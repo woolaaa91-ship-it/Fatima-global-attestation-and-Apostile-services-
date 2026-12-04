@@ -8,6 +8,11 @@ import {
   INITIAL_BUDGET_LEDGER,
 } from "../data/knowledgeBase";
 import {
+  DOCUMENT_CATEGORIES,
+  DOCUMENT_OPTION_GROUPS,
+  DOCUMENT_OPTIONS,
+} from "../data/documentCatalog";
+import {
   Search,
   Database,
   CheckCircle2,
@@ -92,8 +97,9 @@ export const KnowledgeAdmin: React.FC<KnowledgeAdminProps> = ({ onNavigate }) =>
   const [customCategory, setCustomCategory] =
     useState<DocumentCategory>("educational");
   const [customDocType, setCustomDocType] = useState<string>(
-    "Bachelor's / Master's Degree Certificate"
+    "Degree Certificate (Final/Original)"
   );
+  const [customDocFilter, setCustomDocFilter] = useState<string>("");
   const [customPurpose, setCustomPurpose] = useState<string>(
     "Highly Skilled Migrant Visa / University Enrollment"
   );
@@ -809,9 +815,11 @@ export const KnowledgeAdmin: React.FC<KnowledgeAdminProps> = ({ onNavigate }) =>
                 className="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-lg bg-white text-slate-800"
               >
                 <option value="all">All Categories</option>
-                <option value="educational">Educational</option>
-                <option value="personal">Personal</option>
-                <option value="commercial">Commercial</option>
+                {DOCUMENT_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.number}. {cat.label}
+                  </option>
+                ))}
               </select>
               <select
                 value={filterStatus}
@@ -1096,34 +1104,95 @@ export const KnowledgeAdmin: React.FC<KnowledgeAdminProps> = ({ onNavigate }) =>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Document Category
+                  Document Category (5 Groups)
                 </label>
                 <select
                   value={customCategory}
-                  onChange={(e) =>
-                    setCustomCategory(e.target.value as DocumentCategory)
-                  }
+                  onChange={(e) => {
+                    const nextCat = e.target.value as DocumentCategory;
+                    setCustomCategory(nextCat);
+                    const firstInCat = DOCUMENT_OPTIONS.find(
+                      (d) => d.category === nextCat
+                    );
+                    if (firstInCat) setCustomDocType(firstInCat.name);
+                  }}
                   className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value="educational">Educational</option>
-                  <option value="personal">Personal</option>
-                  <option value="commercial">Commercial</option>
+                  {DOCUMENT_CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.number}. {cat.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Specific Indian Document Type
-              </label>
-              <input
-                type="text"
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Specific Indian Document Type (Searchable 69-Doc Catalog)
+                </label>
+                <input
+                  type="search"
+                  value={customDocFilter}
+                  onChange={(e) => setCustomDocFilter(e.target.value)}
+                  placeholder="Quick filter docs..."
+                  className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-slate-50 w-44"
+                />
+              </div>
+              <select
                 required
-                value={customDocType}
-                onChange={(e) => setCustomDocType(e.target.value)}
-                placeholder="e.g., Bachelor's Degree, Police Clearance Certificate, Commercial Invoice"
-                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg"
-              />
+                value={
+                  DOCUMENT_OPTIONS.some((d) => d.name === customDocType)
+                    ? customDocType
+                    : "__custom__"
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "__custom__") {
+                    setCustomDocType("");
+                    return;
+                  }
+                  setCustomDocType(val);
+                  const found = DOCUMENT_OPTIONS.find((d) => d.name === val);
+                  if (found) setCustomCategory(found.category);
+                }}
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white"
+              >
+                {DOCUMENT_OPTION_GROUPS.map((group) => {
+                  const q = customDocFilter.trim().toLowerCase();
+                  const filtered = group.options.filter(
+                    (d) =>
+                      !q ||
+                      d.name.toLowerCase().includes(q) ||
+                      d.searchKeywords.some((k) => k.toLowerCase().includes(q))
+                  );
+                  if (filtered.length === 0) return null;
+                  return (
+                    <optgroup
+                      key={group.category.id}
+                      label={`Category ${group.category.number}: ${group.category.label}`}
+                    >
+                      {filtered.map((doc) => (
+                        <option key={doc.id} value={doc.name}>
+                          {doc.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+                <option value="__custom__">Other / Enter Custom Document Name...</option>
+              </select>
+              {!DOCUMENT_OPTIONS.some((d) => d.name === customDocType) && (
+                <input
+                  type="text"
+                  required
+                  value={customDocType}
+                  onChange={(e) => setCustomDocType(e.target.value)}
+                  placeholder="Enter custom Indian document name..."
+                  className="w-full px-3 py-2 text-xs sm:text-sm border border-teal-500/60 rounded-lg"
+                />
+              )}
             </div>
 
             <div>

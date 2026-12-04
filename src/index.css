@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Merriweather", Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+@view-transition {
+  navigation: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none !important;
+  animation-duration: 0s !important;
+}
+
+:root,
+html,
+body,
+#root {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color-scheme: light only !important;
+  overscroll-behavior-x: none !important;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom;
+}
+
 @layer base {
   *,
   *::before,
@@ -8,25 +37,25 @@
   }
 
   html,
-  body {
+  body,
+  #root {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
+    background-color: #FFFFFF;
+    color-scheme: light only;
+    overscroll-behavior-x: none;
+    touch-action: pan-y pinch-zoom;
   }
 
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: auto;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto !important;
-    }
+  body {
+    margin: 0;
+    min-height: 100%;
+    background-color: #FFFFFF;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -47,7 +76,40 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  button,
+  [role="button"] {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  button:active:not(:disabled),
+  [role="button"]:active:not(:disabled) {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+
+  article[onClick],
+  .fga-clickable-card {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  article[onClick]:active,
+  .fga-clickable-card:active {
+    transform: scale(0.98);
+    background-color: #f9fafb;
+  }
+
   nav[aria-label="Breadcrumb"] {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -55,53 +117,138 @@
   nav[aria-label="Breadcrumb"]::-webkit-scrollbar {
     display: none;
   }
+
+  nav[aria-label="Breadcrumb"] > ol {
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+  }
+
+  nav[aria-label="Breadcrumb"] a,
+  nav[aria-label="Breadcrumb"] button,
+  nav[aria-label="Breadcrumb"] span,
+  nav[aria-label="Breadcrumb"] li {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* High-Contrast Keyboard Focus States (:focus-visible only — zero visual change for mouse/touch users) */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [role="link"]:focus-visible,
+  [role="checkbox"]:focus-visible,
+  [role="combobox"]:focus-visible,
+  [role="option"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 2px;
+  }
 }
 
-@keyframes fgaStrongCtaPulse {
-  0%, 100% {
-    transform: scale(1);
+/* Horizontal Scroll Container ("Our Services / Document Safety / Process" & "Explore Our Services") - Allows both horizontal finger swipe (pan-x) and vertical page scroll (pan-y) while containing horizontal overscroll */
+.fga-horizontal-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  will-change: scroll-position;
+}
+
+.fga-horizontal-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Explore Our Services Carousel — silky mobile horizontal swipe + free vertical page scroll */
+.fga-services-carousel {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fga-services-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Refined Executive Pulse + Sheen for Primary Hero CTA (2 gentle pulses in 5s, 5s pause, repeat) */
+@keyframes fgaSmoothCtaGlow {
+  0%, 25%, 50%, 100% {
+    transform: translateZ(0) scale(1);
     box-shadow:
-      0 10px 25px -4px rgba(6, 30, 62, 0.42),
-      0 0 0 0 rgba(20, 184, 166, 0.65),
-      0 0 16px 1px rgba(45, 212, 191, 0.35);
+      0 10px 24px -6px rgba(6, 30, 62, 0.45),
+      0 0 0 1px rgba(45, 212, 191, 0.3),
+      0 0 14px 0 rgba(20, 184, 166, 0.16);
   }
-  50% {
-    transform: scale(1.02);
+  12.5%, 37.5% {
+    transform: translateZ(0) scale(1.006);
     box-shadow:
-      0 14px 32px -3px rgba(8, 90, 108, 0.58),
-      0 0 0 7px rgba(20, 184, 166, 0),
-      0 0 24px 4px rgba(216, 155, 34, 0.48);
+      0 12px 26px -5px rgba(8, 90, 108, 0.5),
+      0 0 0 1.5px rgba(45, 212, 191, 0.42),
+      0 0 20px 1.5px rgba(212, 155, 39, 0.18);
   }
 }
 
-@keyframes fgaCtaShimmerSweep {
+@keyframes fgaSmoothSheenSweep {
   0% {
-    transform: translateX(-130%) skewX(-22deg);
+    opacity: 1;
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
   }
-  55%, 100% {
-    transform: translateX(230%) skewX(-22deg);
+  14% {
+    opacity: 1;
+    transform: translate3d(250%, 0, 0) skewX(-20deg);
+  }
+  14.01%, 24.99% {
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  }
+  39% {
+    opacity: 1;
+    transform: translate3d(250%, 0, 0) skewX(-20deg);
+  }
+  39.01%, 100% {
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
   }
 }
 
-@keyframes fgaStrongArrowNudge {
-  0%, 100% {
-    transform: translateX(0) scale(1);
+@keyframes fgaSmoothArrowGlide {
+  0%, 25%, 50%, 100% {
+    transform: translate3d(0, 0, 0);
   }
-  30% {
-    transform: translateX(6px) scale(1.12);
-  }
-  45% {
-    transform: translateX(2px) scale(1.04);
-  }
-  65% {
-    transform: translateX(7px) scale(1.15);
+  12.5%, 37.5% {
+    transform: translate3d(3px, 0, 0);
   }
 }
 
 .fga-cta-subtle-glow {
   position: relative;
   overflow: hidden;
-  animation: fgaStrongCtaPulse 2.4s ease-in-out infinite;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  backface-visibility: hidden;
+  will-change: transform, box-shadow;
+  box-shadow:
+    0 10px 24px -6px rgba(6, 30, 62, 0.45),
+    0 0 0 1px rgba(45, 212, 191, 0.3),
+    0 0 14px 0 rgba(20, 184, 166, 0.16);
+  animation: fgaSmoothCtaGlow 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .fga-cta-subtle-glow::after {
@@ -109,20 +256,27 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 45%;
+  z-index: 1;
+  width: 42%;
   height: 100%;
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.09) 40%,
+    rgba(253, 224, 71, 0.12) 55%,
     rgba(255, 255, 255, 0) 100%
   );
   pointer-events: none;
-  animation: fgaCtaShimmerSweep 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  animation: fgaSmoothSheenSweep 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .fga-cta-arrow-nudge {
-  animation: fgaStrongArrowNudge 1.8s ease-in-out infinite;
+  position: relative;
+  z-index: 10;
+  will-change: transform;
+  animation: fgaSmoothArrowGlide 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes fgaCarouselProgress {
@@ -153,7 +307,6 @@
 
 .fga-whatsapp-float {
   animation: fgaWhatsappFloat 2.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 @keyframes fgaStepCardGlow {
@@ -354,6 +507,1113 @@
   animation: fgaInnerBoxShimmer 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ============================================================================
+   Document Safety Tab — Subtle Premium Attention Animation (Teal Glow & Shield)
+   ============================================================================ */
+@keyframes fgaSafetyTabGlow {
+  0%, 100% {
+    box-shadow: 0 1px 2px rgba(15, 118, 110, 0.08), 0 0 0 0 rgba(15, 118, 110, 0);
+  }
+  50% {
+    box-shadow: 0 2px 10px -2px rgba(15, 118, 110, 0.22), 0 0 0 2px rgba(20, 184, 166, 0.22);
+  }
+}
+
+@keyframes fgaSafetyShimmerSweep {
+  0%, 76%, 100% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  94% {
+    transform: translateX(230%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fgaSafetyShieldPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.fga-safety-tab-glow {
+  position: relative;
+  overflow: hidden;
+  animation: fgaSafetyTabGlow 3.8s ease-in-out infinite;
+}
+
+.fga-safety-tab-glow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: fgaSafetyShimmerSweep 6.5s ease-in-out infinite;
+}
+
+.fga-safety-shield-pulse {
+  animation: fgaSafetyShieldPulse 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes fgaStoryModalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fgaStoryModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fga-story-modal-backdrop {
+  animation: fgaStoryModalFade 180ms ease-out forwards;
+}
+
+.fga-story-modal-panel {
+  animation: fgaStoryModalPop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ============================================================================
+   Hero Artwork "APOSTILLE" — Precision Typewriter In & Smoke-Vapor Erase Out
+   ============================================================================ */
+@keyframes fgaApostilleCharIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 1.8px, 0) scale(0.92);
+    filter: blur(0.6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes fgaApostilleSmokeOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    filter: blur(0px);
+  }
+  28% {
+    opacity: 0.78;
+    transform: translate3d(calc(var(--smoke-x, 0px) * 0.35), -4px, 0)
+      scale(1.08, 1.12) rotate(calc(var(--smoke-rot, 0deg) * 0.4));
+    filter: blur(1.4px);
+  }
+  65% {
+    opacity: 0.34;
+    transform: translate3d(calc(var(--smoke-x, 0px) * 0.78), -13px, 0)
+      scale(1.24, 1.32) rotate(calc(var(--smoke-rot, 0deg) * 0.85));
+    filter: blur(3.8px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--smoke-x, 0px), -24px, 0)
+      scale(1.45, 1.55) rotate(var(--smoke-rot, 0deg));
+    filter: blur(7px);
+  }
+}
+
+@keyframes fgaApostilleSmokePuff {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 2px, 0) scale(0.45);
+  }
+  30% {
+    opacity: 0.42;
+    transform: translate3d(calc(var(--puff-x, 2px) * 0.45), -6px, 0) scale(1.05);
+  }
+  70% {
+    opacity: 0.2;
+    transform: translate3d(calc(var(--puff-x, 2px) * 0.85), -16px, 0) scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--puff-x, 2px), -26px, 0) scale(2.05);
+  }
+}
+
+@keyframes fgaApostilleCaretBlink {
+  0%, 49% {
+    opacity: 0.95;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.fga-apostille-stage {
+  container-type: inline-size;
+}
+
+.fga-apostille-char-in {
+  animation: fgaApostilleCharIn 130ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.fga-apostille-char-smoke {
+  animation: fgaApostilleSmokeOut 980ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.fga-apostille-smoke-puff {
+  animation: fgaApostilleSmokePuff 1150ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.fga-apostille-caret {
+  animation: fgaApostilleCaretBlink 760ms steps(1, end) infinite;
+}
+
+/* ============================================================================
+   Hero Artwork Aeroplane & Clouds — Parallax Flight Illusion Over Earth Globe
+   ============================================================================ */
+@keyframes fgaAeroplaneFlight {
+  0% {
+    transform: translate3d(-4.8%, 2.6%, 0) rotate(-1.9deg) scale(0.98);
+    filter: drop-shadow(0 5px 8px rgba(11, 37, 69, 0.12));
+  }
+  25% {
+    transform: translate3d(0.6%, -1.4%, 0) rotate(1.1deg) scale(1.018);
+    filter: drop-shadow(0 10px 14px rgba(11, 37, 69, 0.16));
+  }
+  52% {
+    transform: translate3d(5.2%, -3.2%, 0) rotate(-0.3deg) scale(1.042);
+    filter: drop-shadow(0 14px 18px rgba(11, 37, 69, 0.19));
+  }
+  78% {
+    transform: translate3d(-0.9%, 0.7%, 0) rotate(-2.1deg) scale(1.002);
+    filter: drop-shadow(0 7px 10px rgba(11, 37, 69, 0.14));
+  }
+  100% {
+    transform: translate3d(-4.8%, 2.6%, 0) rotate(-1.9deg) scale(0.98);
+    filter: drop-shadow(0 5px 8px rgba(11, 37, 69, 0.12));
+  }
+}
+
+@keyframes fgaContrailStream {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fgaContrailBreath {
+  0%, 100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes fgaSkyWindGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, -14px, 0);
+  }
+  18% {
+    opacity: 0.68;
+  }
+  72% {
+    opacity: 0.48;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-68px, 34px, 0);
+  }
+}
+
+/* Soft white atmospheric clouds drifting backward-downward along flight reciprocal (-26.7deg) */
+@keyframes fgaCloudParallaxBack {
+  0% {
+    opacity: 0;
+    transform: translate3d(96px, -48px, 0) scale(0.92);
+  }
+  16% {
+    opacity: 0.82;
+  }
+  78% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-138px, 69px, 0) scale(1.06);
+  }
+}
+
+@keyframes fgaCloudParallaxMid {
+  0% {
+    opacity: 0;
+    transform: translate3d(114px, -57px, 0) scale(0.94);
+  }
+  18% {
+    opacity: 0.88;
+  }
+  74% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-154px, 77px, 0) scale(1.08);
+  }
+}
+
+@keyframes fgaCloudParallaxFront {
+  0% {
+    opacity: 0;
+    transform: translate3d(88px, -44px, 0) scale(0.95);
+  }
+  22% {
+    opacity: 0.36;
+  }
+  68% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-148px, 74px, 0) scale(1.1);
+  }
+}
+
+.fga-aeroplane-flight {
+  animation: fgaAeroplaneFlight 5.6s ease-in-out infinite;
+  transform-origin: 54% 52%;
+  will-change: transform, filter;
+}
+
+.fga-contrail-stream {
+  animation: fgaContrailStream 1.85s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.fga-contrail-breath {
+  animation: fgaContrailBreath 3.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.fga-sky-wind-glide {
+  animation: fgaSkyWindGlide 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+  will-change: transform, opacity;
+}
+
+.fga-cloud-parallax-back {
+  animation: fgaCloudParallaxBack 11.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+.fga-cloud-parallax-mid {
+  animation: fgaCloudParallaxMid 7.8s linear infinite;
+  will-change: transform, opacity;
+}
+
+.fga-cloud-parallax-front {
+  animation: fgaCloudParallaxFront 5.4s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   5 Problem Illustrations — Lightweight GPU-Composited Storytelling Motion
+   ============================================================================ */
+@keyframes fgaProblemStageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fgaProblemArtBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.024);
+  }
+}
+
+@keyframes fgaProblemGlassSheen {
+  0%, 62% {
+    opacity: 0;
+    transform: translate3d(-125%, 0, 0) skewX(-20deg);
+  }
+  74% {
+    opacity: 0.42;
+  }
+  92%, 100% {
+    opacity: 0;
+    transform: translate3d(145%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes fgaProblemRouteFlow {
+  0% {
+    stroke-dashoffset: 34;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fgaProblemDecisionPulseA {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fgaProblemDecisionPulseB {
+  0%, 100% {
+    opacity: 0.1;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes fgaProblemSpinnerRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fgaProblemPendingPulse {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes fgaProblemClockSecond {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fgaProblemDeadlineRing {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.fga-problem-stage-enter {
+  animation: fgaProblemStageEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.fga-problem-art-breathe {
+  animation: fgaProblemArtBreathe 7.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fga-problem-glass-sheen {
+  animation: fgaProblemGlassSheen 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fga-problem-route-flow {
+  animation: fgaProblemRouteFlow 1.7s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.fga-problem-decision-a {
+  animation: fgaProblemDecisionPulseA 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fga-problem-decision-b {
+  animation: fgaProblemDecisionPulseB 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fga-problem-spinner-rotate {
+  animation: fgaProblemSpinnerRotate 1.85s linear infinite;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+.fga-problem-pending-pulse {
+  animation: fgaProblemPendingPulse 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.fga-problem-clock-second {
+  animation: fgaProblemClockSecond 12s steps(60, end) infinite;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+.fga-problem-deadline-ring {
+  animation: fgaProblemDeadlineRing 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   Avoid Fake Agents Accordion — Subtle One-Time 2.5s Secret Agent Scuttle
+   ============================================================================ */
+@keyframes fgaSpyRunAcross {
+  0% {
+    opacity: 0;
+    transform: translate3d(0%, 0, 0);
+  }
+  7% {
+    opacity: 0.95;
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes fgaSpyStrideBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes fgaSpyTrailReveal {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  82% {
+    opacity: 0.38;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fgaSpyDustPuff {
+  0%, 100% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  50% {
+    opacity: 0.5;
+    transform: translate3d(-4px, -3px, 0) scale(1.25);
+  }
+}
+
+.fga-spy-runner {
+  animation: fgaSpyRunAcross 2.5s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.fga-spy-stride {
+  animation: fgaSpyStrideBob 0.24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fga-spy-trail {
+  animation: fgaSpyTrailReveal 2.5s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.fga-spy-dust-a {
+  animation: fgaSpyDustPuff 0.36s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.fga-spy-dust-b {
+  animation: fgaSpyDustPuff 0.42s ease-out 0.1s infinite;
+  will-change: transform, opacity;
+}
+
+.fga-spy-dust-c {
+  animation: fgaSpyDustPuff 0.38s ease-out 0.2s infinite;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   Contextual Micro-Animations (Continuous IntersectionObserver + Reset Logic)
+   1. Document Safety Padlock & Shield: Wait 1s -> Play 3x (1.6s each) -> STOP
+   2. Real Samples Magnifier: Wait 1s -> Play 2x (2.4s each) -> 30s pause -> repeat
+   3. Route Finder Paper Plane: 5s infinite loop (2s flight + 3s pause)
+   4. Live Counter Document: Continuous 2.4s gentle floating loop
+   ============================================================================ */
+@keyframes fgaPlaneFlightAcross {
+  0% {
+    opacity: 0;
+    transform: translate3d(0%, 0, 0);
+  }
+  5% {
+    opacity: 0.2;
+  }
+  34% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 0;
+    transform: translate3d(94%, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(94%, 0, 0);
+  }
+}
+
+@keyframes fgaPlaneFlightArc {
+  0% {
+    transform: translate3d(0, 4px, 0) rotate(-10deg) scale(0.92);
+  }
+  20% {
+    transform: translate3d(0, -6px, 0) rotate(-3deg) scale(1.03);
+  }
+  40%, 100% {
+    transform: translate3d(0, 2px, 0) rotate(6deg) scale(0.96);
+  }
+}
+
+@keyframes fgaPlaneTrailReveal {
+  0% {
+    opacity: 0.08;
+    transform: scaleX(0);
+  }
+  8% {
+    opacity: 0.18;
+  }
+  34% {
+    opacity: 0.16;
+    transform: scaleX(1);
+  }
+  44% {
+    opacity: 0.06;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0.06;
+    transform: scaleX(1);
+  }
+}
+
+/* Document Safety single pass (1.6s x 3 iterations = 4.8s, then STOP) */
+@keyframes fgaPadlockClickSingle {
+  0%, 10% {
+    transform: translate3d(0, -1.5px, 0) scale(0.96);
+  }
+  32% {
+    transform: translate3d(0, 1.5px, 0) scale(1.08, 0.93);
+  }
+  54% {
+    transform: translate3d(0, -0.8px, 0) scale(0.98, 1.03);
+  }
+  78%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fgaPadlockShackleSingle {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(0, -2.8px, 0);
+  }
+  34%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fgaLockSparksSingle {
+  0%, 26% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  44% {
+    opacity: 0.95;
+    transform: scale(1.12) rotate(0deg);
+  }
+  74%, 100% {
+    opacity: 0;
+    transform: scale(1.3) rotate(10deg);
+  }
+}
+
+@keyframes fgaLockRingSingle {
+  0%, 26% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  46% {
+    opacity: 0.65;
+    transform: scale(1.08);
+  }
+  78%, 100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes fgaShieldShineSingle {
+  0% {
+    opacity: 0;
+    transform: translate3d(-125%, 0, 0) skewX(-24deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  66% {
+    opacity: 0.85;
+  }
+  78%, 100% {
+    opacity: 0;
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+  }
+}
+
+@keyframes fgaShieldPopSingle {
+  0%, 82%, 100% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fgaShieldGlintSingle {
+  0%, 22% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-35deg);
+  }
+  48% {
+    opacity: 0.95;
+    transform: scale(1.15) rotate(0deg);
+  }
+  76%, 100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(35deg);
+  }
+}
+
+/* Live Counter continuous smooth floating loop */
+@keyframes fgaLiveDocFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+/* Real Samples single pass (2.4s x 2 iterations = 4.8s, then 30s pause via React) */
+@keyframes fgaMagnifierSingleScan {
+  0% {
+    opacity: 0;
+    transform: translate3d(2%, 0, 0) rotate(-6deg);
+  }
+  12% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.2;
+    transform: translate3d(46%, -2px, 0) rotate(3deg);
+  }
+  86% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(84%, 1px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes fgaMagnifierBeamSingle {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  16% {
+    opacity: 0.16;
+  }
+  82% {
+    opacity: 0.14;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* 3. Route Finder: 5-second infinite loop (2s flight + 3s pause) */
+.fga-plane-flight {
+  opacity: 0;
+  animation: fgaPlaneFlightAcross 5s cubic-bezier(0.28, 0.08, 0.24, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.fga-plane-arc {
+  animation: fgaPlaneFlightArc 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fga-plane-trail {
+  opacity: 0.08;
+  animation: fgaPlaneTrailReveal 5s cubic-bezier(0.28, 0.08, 0.24, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* 1. Document Safety: Play exactly 3 times (1.6s each), then STOP */
+.fga-padlock-click-3x {
+  animation: fgaPadlockClickSingle 1.6s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+  will-change: transform;
+}
+
+.fga-padlock-shackle-3x {
+  animation: fgaPadlockShackleSingle 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) 3 forwards;
+  will-change: transform;
+}
+
+.fga-lock-sparks-3x {
+  opacity: 0;
+  animation: fgaLockSparksSingle 1.6s ease-out 3 forwards;
+  will-change: transform, opacity;
+}
+
+.fga-lock-ring-3x {
+  opacity: 0;
+  animation: fgaLockRingSingle 1.6s ease-out 3 forwards;
+  will-change: transform, opacity;
+}
+
+.fga-shield-shine-3x {
+  opacity: 0;
+  animation: fgaShieldShineSingle 1.6s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+  will-change: transform, opacity;
+}
+
+.fga-shield-pop-3x {
+  animation: fgaShieldPopSingle 1.6s ease-in-out 3 forwards;
+  will-change: transform;
+}
+
+.fga-shield-glint-3x {
+  opacity: 0;
+  animation: fgaShieldGlintSingle 1.6s ease-in-out 3 forwards;
+  will-change: transform, opacity;
+}
+
+/* 5. Live Counter: Continuous smooth floating loop without stopping */
+.fga-live-doc-float {
+  animation: fgaLiveDocFloat 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 2. Real Samples: Play exactly 3 times once per session, then STOP */
+.fga-magnifier-burst-2x {
+  opacity: 0;
+  animation-name: fgaMagnifierSingleScan;
+  animation-duration: 2.2s;
+  animation-timing-function: cubic-bezier(0.32, 0.08, 0.24, 1);
+  animation-iteration-count: 3;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.fga-magnifier-beam-burst-2x {
+  opacity: 0;
+  animation-name: fgaMagnifierBeamSingle;
+  animation-duration: 2.2s;
+  animation-timing-function: cubic-bezier(0.32, 0.08, 0.24, 1);
+  animation-iteration-count: 3;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+/* Executive Luxury Trust Icon Highlight — Matches Safety Padlock & Shield (3x then STOP) */
+@keyframes fgaTrustBadgePop3x {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    transform: translate3d(0, -1.5px, 0) scale(1.09);
+  }
+  38% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  52% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fgaTrustBadgeShine3x {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  54% {
+    transform: translate3d(210%, 0, 0) skewX(-24deg);
+    opacity: 0.85;
+  }
+  66%, 100% {
+    transform: translate3d(240%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fgaTrustBadgeGlint3x {
+  0%, 16%, 58%, 100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  34% {
+    opacity: 0.95;
+    transform: scale(1.12) rotate(45deg);
+  }
+  48% {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+  }
+}
+
+@keyframes fgaTrustBadgeRing3x {
+  0%, 10% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  26% {
+    opacity: 0.55;
+    transform: scale(1.06);
+  }
+  54%, 100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+
+@keyframes fgaTrustDotPulse3x {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.35);
+  }
+}
+
+.fga-trust-badge-pop-3x {
+  animation: fgaTrustBadgePop3x 1.6s ease-in-out 3 forwards;
+  animation-delay: var(--trust-stagger, 0ms);
+  will-change: transform;
+}
+
+.fga-trust-badge-shine-3x {
+  opacity: 0;
+  animation: fgaTrustBadgeShine3x 1.6s cubic-bezier(0.22, 1, 0.36, 1) 3 forwards;
+  animation-delay: var(--trust-stagger, 0ms);
+  will-change: transform, opacity;
+}
+
+.fga-trust-badge-glint-3x {
+  opacity: 0;
+  animation: fgaTrustBadgeGlint3x 1.6s ease-in-out 3 forwards;
+  animation-delay: var(--trust-stagger, 0ms);
+  will-change: transform, opacity;
+}
+
+.fga-trust-badge-ring-3x {
+  opacity: 0;
+  animation: fgaTrustBadgeRing3x 1.6s ease-out 3 forwards;
+  animation-delay: var(--trust-stagger, 0ms);
+  will-change: transform, opacity;
+}
+
+.fga-trust-dot-3x {
+  animation: fgaTrustDotPulse3x 1.6s ease-in-out 3 forwards;
+}
+
+.fga-scan-delay-0 {
+  animation-delay: 0s;
+}
+
+.fga-scan-delay-1 {
+  animation-delay: 0.35s;
+}
+
+.fga-scan-delay-2 {
+  animation-delay: 0.7s;
+}
+
+.fga-scan-delay-3 {
+  animation-delay: 1.05s;
+}
+
+/* ============================================================================
+   High-Trust UX Micro-Interactions (GPU transform/opacity only, zero CLS)
+   ============================================================================ */
+@keyframes fgaSheetBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fgaSheetPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fgaCheckPop {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.65);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fgaResultReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fgaFloatBtnEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.fga-sheet-backdrop-in {
+  animation: fgaSheetBackdropIn 160ms ease-out both;
+}
+
+.fga-sheet-panel-in {
+  animation: fgaSheetPanelIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.fga-check-pop {
+  animation: fgaCheckPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+.fga-result-reveal {
+  animation: fgaResultReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.fga-float-btn-enter {
+  animation: fgaFloatBtnEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.fga-stage-card {
+  transition-property: opacity, transform, border-color, box-shadow;
+  transition-duration: 380ms, 380ms, 180ms, 180ms;
+  transition-timing-function:
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    ease,
+    ease;
+  transition-delay: var(--stage-delay, 0ms), var(--stage-delay, 0ms), 0ms, 0ms;
+}
+
+.fga-stage-card-pending {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+.fga-stage-card-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fga-cta-subtle-glow,
   .fga-cta-subtle-glow::after,
@@ -361,6 +1621,13 @@
   .fga-carousel-progress-fill,
   .fga-whatsapp-float,
   .fga-step-card-shine,
+  .fga-sheet-backdrop-in,
+  .fga-sheet-panel-in,
+  .fga-check-pop,
+  .fga-result-reveal,
+  .fga-float-btn-enter,
+  .fga-trust-badge-pop-3x,
+  .fga-trust-dot-3x,
   .fga-inner-select-shine::after,
   .fga-dark-box-shine,
   .fga-dark-box-shine::after,
@@ -368,7 +1635,116 @@
   .fga-finder-box-shine::after,
   .fga-step-badge-active,
   .fga-dropdown-arrow-active,
-  .fga-dark-arrow-active {
+  .fga-dark-arrow-active,
+  .fga-safety-tab-glow,
+  .fga-safety-tab-glow::after,
+  .fga-safety-shield-pulse,
+  .fga-story-modal-backdrop,
+  .fga-story-modal-panel,
+  .fga-apostille-char-in,
+  .fga-apostille-char-smoke,
+  .fga-apostille-smoke-puff,
+  .fga-apostille-caret,
+  .fga-aeroplane-flight,
+  .fga-contrail-stream,
+  .fga-contrail-breath,
+  .fga-sky-wind-glide,
+  .fga-cloud-parallax-back,
+  .fga-cloud-parallax-mid,
+  .fga-cloud-parallax-front,
+  .fga-problem-stage-enter,
+  .fga-problem-art-breathe,
+  .fga-problem-glass-sheen,
+  .fga-problem-route-flow,
+  .fga-problem-decision-a,
+  .fga-problem-decision-b,
+  .fga-problem-spinner-rotate,
+  .fga-problem-pending-pulse,
+  .fga-problem-clock-second,
+  .fga-problem-deadline-ring,
+  .fga-padlock-click-3x,
+  .fga-padlock-shackle-3x,
+  .fga-shield-pop-3x,
+  .fga-live-doc-float {
     animation: none !important;
   }
+
+  .fga-spy-runner,
+  .fga-spy-stride,
+  .fga-spy-trail,
+  .fga-spy-dust-a,
+  .fga-spy-dust-b,
+  .fga-spy-dust-c,
+  .fga-plane-flight,
+  .fga-plane-arc,
+  .fga-plane-trail,
+  .fga-lock-sparks-3x,
+  .fga-lock-ring-3x,
+  .fga-shield-shine-3x,
+  .fga-shield-glint-3x,
+  .fga-trust-badge-shine-3x,
+  .fga-trust-badge-glint-3x,
+  .fga-trust-badge-ring-3x,
+  .fga-magnifier-burst-2x,
+  .fga-magnifier-beam-burst-2x {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .fga-stage-card,
+  .fga-stage-card-pending,
+  .fga-stage-card-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
+
+/* ============================================================================
+   A4 Single-Page Print Styles — DocumentRouteFinder Personalized PDF Checklist
+   ============================================================================ */
+@page {
+  size: A4 portrait;
+  margin: 6mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Isolate ONLY the personalized A4 checklist when triggered from RouteFinder */
+  body.fga-printing-checklist #root {
+    display: none !important;
+  }
+
+  body.fga-printing-checklist #fga-printable-checklist-portal {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .fga-print-sheet {
+    page-break-after: avoid;
+    break-after: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .fga-print-section {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+

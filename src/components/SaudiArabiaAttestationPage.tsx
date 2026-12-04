@@ -1,18 +1,34 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ChevronRight,
   Phone,
-  ExternalLink,
   GraduationCap,
   FileText,
   Briefcase,
+  Check,
+  ArrowRight,
+  AlertTriangle,
 } from "lucide-react";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
+import { LiveActivityBadge } from "./LiveActivityBadge";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { applyRouteSEO } from "../utils/seo";
+import { TECHNICAL_SERVICE_COUNTRY_FAQS } from "../data/consultantFaqs";
+import { getCountryBySlug } from "../data/countryDirectory";
+import { getCountryMasterProfile } from "../data/countryMasterProfiles";
+import {
+  CountryQuickFactTable,
+  CountryVisaPurposeLinks,
+  CountryRecentActivityCard,
+  CountryAuthorityGrid,
+  CountryFeesTimelineCard,
+  CountryOnlineVerificationBox,
+  CountryStoryAndGlobalCta,
+} from "./CountryMasterSections";
 
 interface SaudiArabiaAttestationPageProps {
   onNavigate?: (path: string) => void;
@@ -21,80 +37,120 @@ interface SaudiArabiaAttestationPageProps {
 const SAUDI_PROCESS_STEPS = [
   {
     step: 1,
-    title: "Indian State Verification (State HRD / SDM / Chamber)",
+    title: "State HRD Verification",
+    authority: "Issuing State HRD / State Home / Chamber",
     description:
-      "Educational degrees often require State HRD verification (especially for work visas and professional licensing). Personal documents require SDM/Home Department authentication, and commercial documents require Chamber of Commerce attestation.",
+      "Mandatory for educational degrees from your university's state (Delhi SDM is NOT accepted for Saudi degrees). Personal documents require State Home Department verification; commercial documents require Chamber of Commerce.",
   },
   {
     step: 2,
-    title: "MEA Apostille or Normal Attestation",
+    title: "MEA Attestation",
+    authority: "Ministry of External Affairs, New Delhi",
     description:
-      "The document is submitted to the Ministry of External Affairs (MEA) in India for the Hague Apostille sticker or normal attestation stamp depending on the required route.",
+      "Official MEA Normal Attestation stamp from the Ministry of External Affairs, New Delhi (statutory government fee: ₹0 / Gratis; authorized MEA outsourcing center fee ~₹84–₹90/doc applies — Normal Attestation is required, NOT a Hague Apostille sticker).",
   },
   {
     step: 3,
-    title: "Certified Arabic Translation (Where Required)",
+    title: "Saudi Cultural Attaché",
+    authority: "Saudi Cultural Attaché Office, New Delhi",
     description:
-      "Legal documents, Powers of Attorney (Wakala), inheritance/death claim files, and specific certificates often require certified English-to-Arabic translation.",
+      "Mandatory for educational documents to verify the authenticity of your degree and confirm it is a regular, full-time course (distance/online degrees are generally rejected).",
   },
   {
     step: 4,
-    title: "Saudi Embassy Legalization (When Mandated)",
+    title: "Saudi Embassy Legalization",
+    authority: "Royal Embassy of Saudi Arabia, New Delhi",
     description:
-      "For commercial records, legal claims, or cases where the Saudi authority explicitly requires consular legalization, the document is stamped by the Royal Embassy of Saudi Arabia in New Delhi.",
+      "Consular legalization by the Royal Embassy of Saudi Arabia in New Delhi. The complete Indian-side process (State HRD through Embassy) typically takes 3–5 weeks.",
+  },
+  {
+    step: 5,
+    title: "Saudi MOFA Ratification",
+    authority: "Ministry of Foreign Affairs, Saudi Arabia",
+    description:
+      "Final stamping by the Ministry of Foreign Affairs in Saudi Arabia (official fee: SAR 30 per attestation, approx. ₹650–700; typically 5–10 working days inside Saudi Arabia).",
   },
 ];
 
 const SAUDI_DOCUMENT_CATEGORIES = [
   {
+    badge: "ACADEMIC",
     title: "Educational Documents",
+    route: "State HRD → MEA → Cultural Attaché → Saudi Embassy → MOFA",
     description:
-      "Degrees, Diplomas, Mark Sheets for Employment Visas, Saudi Council of Engineers (SCE), SCFHS, and professional verification.",
+      "Regular full-time Degrees, Diplomas, and Marksheets for Saudi Employment Visas, Qiwa, Saudi Council of Engineers (SCE), and SCFHS.",
+    coveredDocuments: [
+      "Degrees, Certificates and Diplomas (Regular Mode)",
+      "Academic Transcripts and Mark Sheets",
+      "School Leaving Certificates (SSC / HSC)",
+      "Professional Qualification Certificates",
+      "University Bonafide / Verification Letters",
+      "Other Saudi Educational Certificates",
+    ],
     icon: GraduationCap,
   },
   {
+    badge: "PERSONAL",
     title: "Personal & Family Documents",
+    route: "Notary + State Home Dept → MEA → Saudi Embassy → MOFA",
     description:
-      "Marriage Certificates, Birth Certificates, PCC, and Affidavits for Family Residence (Iqama) and Dependent Visas.",
+      "Marriage Certificates, Birth Certificates, PCC, and Affidavits for Family Residence (Iqama / Istiqdam) and Dependent Visas.",
+    coveredDocuments: [
+      "Birth and Marriage Certificates",
+      "Death Certificates",
+      "Affidavits and Statutory Declarations",
+      "Experience Letters and Salary Certificates",
+      "Police Clearance Certificates (PCC)",
+      "No Objection Certificates (NOC)",
+      "Other Saudi Personal / Family Documents",
+    ],
     icon: FileText,
   },
   {
+    badge: "COMMERCIAL & LEGAL",
     title: "Commercial & Legal Documents",
+    route: "Chamber / Home Dept → MEA → Arabic Translation → Saudi Embassy → MOFA",
     description:
       "Power of Attorney (Wakala), Legal Heir & Death Claim Files, Commercial Invoices, Certificates of Origin, and Agency Agreements.",
+    coveredDocuments: [
+      "Power of Attorney (PoA / Wakala)",
+      "Legal Heir Certificate (Warisana) & Death Claim Files",
+      "Certificate of Origin and Commercial Invoices",
+      "Company Incorporation Documents",
+      "Export and Trade Certificates",
+      "Other Saudi Commercial / Legal Documents",
+    ],
     icon: Briefcase,
   },
 ];
 
 export const SAUDI_ATTESTATION_FAQS: FAQItem[] = [
   {
-    question:
-      "Is an MEA Apostille accepted for Saudi Arabia, or do I need Saudi Embassy attestation?",
+    question: "Does Saudi Arabia accept Indian MEA Apostille?",
     answer:
-      "Saudi Arabia is a member of the Hague Apostille Convention, so an MEA Apostille is widely accepted for many personal and educational documents. However, certain employers, commercial chambers, and Saudi courts (for Wakala or death claim cases) still require full Saudi Embassy attestation. Always confirm the exact requirement with your Saudi sponsor or employer.",
+      "No. Even though Saudi Arabia joined the Hague Apostille Convention in December 2022, India is not part of their bilateral agreement for Apostille. Therefore, an Indian MEA Apostille is not valid for Saudi Arabia—all Indian documents require full traditional Embassy Legalization and Saudi MOFA ratification.",
   },
   {
-    question:
-      "Is State HRD mandatory for engineering and medical degrees for Saudi Arabia?",
+    question: "What is the Saudi Cultural Attaché, and why is it required?",
     answer:
-      "For most Saudi employment visas and professional registrations (such as Saudi Council of Engineers or SCFHS), State HRD attestation from the state where your university is located is strongly recommended or mandatory before MEA authentication.",
+      "The Cultural Attaché verifies the authenticity of your educational degree in Saudi Arabia. They strictly check that your degree is a regular, full-time course. Online or distance learning degrees are generally rejected by the Attaché, and State HRD verification (not SDM) is mandatory beforehand.",
+  },
+  {
+    question: "What is the official Saudi MOFA fee?",
+    answer:
+      "The official Saudi MOFA fee is SAR 30 per attestation (approx. ₹650–700). MEA Normal Attestation carries ₹0 statutory government fee (authorized MEA center fee ~₹84–₹90/doc applies), plus Indian state (HRD/Home), Cultural Attaché (for degrees), and Royal Saudi Embassy fees.",
+  },
+  {
+    question: "How long does the Saudi document attestation take?",
+    answer:
+      "The complete Indian-side process (HRD to Embassy) usually takes 3–5 weeks depending on your university and state HRD turnaround. After the document reaches Saudi Arabia, MOFA ratification takes another 5–10 working days.",
   },
   {
     question: "Do documents for Saudi Arabia require Arabic translation?",
     answer:
-      "Standard English educational degrees usually do not require translation for MEA Apostille, though some Saudi authorities may ask for Arabic translation upon arrival. However, legal documents like Powers of Attorney (Wakala), Legal Heir Certificates, and court documents generally require certified Arabic translation.",
+      "Legal documents like Powers of Attorney (Wakala), Legal Heir Certificates (Warisana), Death Claim dossiers, and court papers strictly require certified Arabic translation. Certain Saudi ministries and family sponsorship offices also request Arabic translations alongside attested certificates.",
   },
-  {
-    question:
-      "How long does the Saudi Arabia document authentication process take?",
-    answer:
-      "Timelines depend on whether your document follows the SDM + MEA Apostille route, the State HRD + MEA route, or full Saudi Embassy legalization. State HRD timelines vary by university and state. We provide a clear estimate after reviewing your document scans.",
-  },
-  {
-    question: "Do I need to send the original document, or can I send a color copy?",
-    answer:
-      "It depends strictly on your destination country and the receiving authority.\n\n• For MEA Apostille (Hague countries like UK, USA) and Gulf Embassy attestations (UAE, Saudi Arabia), original documents are generally required.\n• For certain countries or specific visa processes, notarized color copies might be accepted.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific destination.",
-  },
+  ...TECHNICAL_SERVICE_COUNTRY_FAQS,
 ];
 
 export const SAUDI_ATTESTATION_FAQ_SCHEMA = {
@@ -117,16 +173,32 @@ const SAUDI_WHATSAPP_URL = getWhatsAppUrl(
 export const SaudiArabiaAttestationPage: React.FC<
   SaudiArabiaAttestationPageProps
 > = ({ onNavigate }) => {
+  const [selectedSaudiDocs, setSelectedSaudiDocs] = useState<string[]>([
+    "Degrees, Certificates and Diplomas (Regular Mode)",
+  ]);
+  const [activeSaudiAnchorDoc, setActiveSaudiAnchorDoc] = useState<string>(
+    "Degrees, Certificates and Diplomas (Regular Mode)"
+  );
+
+  const handleToggleSaudiDoc = (docItem: string) => {
+    setSelectedSaudiDocs((prev) => {
+      const exists = prev.includes(docItem);
+      const next = exists ? prev.filter((d) => d !== docItem) : [...prev, docItem];
+      if (!exists) {
+        setActiveSaudiAnchorDoc(docItem);
+      } else if (next.length > 0) {
+        setActiveSaudiAnchorDoc(next[next.length - 1]);
+      } else {
+        setActiveSaudiAnchorDoc(docItem);
+      }
+      return next;
+    });
+  };
+  const saudiCountry = getCountryBySlug("saudi-arabia")!;
+  const masterProfile = getCountryMasterProfile(saudiCountry);
+
   useEffect(() => {
-    document.title =
-      "Saudi Arabia Document Attestation from India | Apostille & Embassy Services";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Need Saudi Arabia document attestation from India? Understand the MEA Apostille, State HRD, and Saudi Embassy legalization process for work and family visas."
-      );
-    }
+    applyRouteSEO("/countries/saudi-arabia-attestation");
   }, []);
 
   const handleLinkClick = (
@@ -145,26 +217,29 @@ export const SaudiArabiaAttestationPage: React.FC<
       <div className="bg-white border-b border-slate-200 py-3">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
-            className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
+            className="flex flex-nowrap items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap min-w-0"
             aria-label="Breadcrumb"
           >
             <a
               href="/"
               onClick={(e) => handleLinkClick(e, "/")}
-              className="hover:text-[#0A192F] transition-colors"
+              className="hover:text-[#0A192F] transition-colors shrink-0"
             >
               Home
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <a
-              href="/#services"
-              onClick={(e) => handleLinkClick(e, "/#services")}
-              className="hover:text-[#0A192F] transition-colors"
+              href="/countries"
+              onClick={(e) => handleLinkClick(e, "/countries")}
+              className="hover:text-[#0A192F] transition-colors shrink-0"
             >
               Countries
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-[#0A192F] font-semibold">
+            <span
+              aria-current="page"
+              className="text-[#0A192F] font-semibold shrink-0"
+            >
               Saudi Arabia Attestation
             </span>
           </nav>
@@ -176,8 +251,8 @@ export const SaudiArabiaAttestationPage: React.FC<
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 text-left">
           {/* Small Badge near H1 */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#0F766E] text-white text-xs font-bold uppercase tracking-wider">
-              Apostille &amp; Embassy Routes
+            <span className="inline-flex items-center px-3 py-1 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold uppercase tracking-wider">
+              NO MEA Apostille • Full Embassy &amp; MOFA Route
             </span>
             <span className="text-xs font-semibold text-teal-300 uppercase tracking-wider">
               Kingdom of Saudi Arabia (KSA)
@@ -191,8 +266,17 @@ export const SaudiArabiaAttestationPage: React.FC<
 
           {/* Subtitle Paragraph (16px Body) */}
           <p className="text-base text-slate-200 leading-relaxed max-w-3xl text-left">
-            Complete guidance and assistance for authenticating Indian educational, personal, legal, and commercial documents for use in the Kingdom of Saudi Arabia (KSA). We help you navigate State HRD/SDM verification, MEA Apostille, Arabic translation, and Royal Embassy of Saudi Arabia legalization.
+            End-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for the Kingdom of Saudi Arabia (KSA)—covering mandatory State HRD verification, MEA Normal Attestation, Saudi Cultural Attaché, Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA ratification.
           </p>
+
+          <div>
+            <LiveActivityBadge
+              variant="dark"
+              serviceType="country"
+              countryName="Saudi Arabia (KSA)"
+              isApostilleMember={false}
+            />
+          </div>
 
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
@@ -202,7 +286,7 @@ export const SaudiArabiaAttestationPage: React.FC<
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Enquire about Saudi Attestation on WhatsApp</span>
+              <span>Request Document Pre-Check for Saudi Arabia Visa</span>
             </a>
 
             <a
@@ -218,31 +302,102 @@ export const SaudiArabiaAttestationPage: React.FC<
 
       {/* Main Content Container */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 text-left">
-        {/* 6. Disclaimer Box (Important) */}
+        {/* Important Legal Notice Warning Card (Directly Below Hero Section) */}
+        <section
+          aria-label="Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia"
+          className="bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3"
+        >
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 shrink-0 mt-0.5">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                Official Bilateral Legal Notice • Kingdom of Saudi Arabia
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold text-amber-950 font-display leading-snug">
+                Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia
+              </h2>
+              <p className="text-sm sm:text-base text-amber-950/90 leading-relaxed">
+                Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is <strong>NOT valid for Saudi Arabia</strong>. All Indian documents must go through the traditional full Embassy Legalization route.
+              </p>
+            </div>
+          </div>
+          <div className="bg-amber-100/80 border border-amber-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-amber-950/95 leading-relaxed">
+            <strong>Protect your time &amp; money:</strong> Never pay for an MEA Apostille sticker or Delhi SDM shortcut for a Saudi degree. Share a clear scan on WhatsApp first—we confirm your regular-degree eligibility, State HRD requirement, and full 5-step timeline upfront.
+          </div>
+        </section>
+
+        {/* Verified Quick Fact Table for Saudi Arabia */}
+        <CountryQuickFactTable
+          countryName="Kingdom of Saudi Arabia"
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+        />
+
+        {/* Visa-Specific Quick Links for Saudi Arabia */}
+        <CountryVisaPurposeLinks
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+          onNavigate={onNavigate}
+        />
+
+        {/* Recent Activity from New Delhi Desk */}
+        <CountryRecentActivityCard profile={masterProfile} />
+
+        {/* Disclaimer Box */}
         <DisclaimerBox text="Fatima Global Attestation is a private assistance agency. We are not a government department, the Royal Embassy of Saudi Arabia, or Saudi MOFA. We assist with document coordination, submission, and logistics. Final attestation is subject to the respective authorities' approval." />
 
-        {/* 2. Content Block 1: Apostille vs. Saudi Embassy Attestation (Card Style) */}
-        <ContentCard title="MEA Apostille vs. Saudi Embassy Attestation: What You Should Know">
-          <p className="text-base text-slate-700 leading-relaxed text-left">
-            Saudi Arabia is a member of the Hague Apostille Convention. As a result, many Indian personal and educational documents are now accepted in Saudi Arabia with an MEA Apostille sticker (often preceded by State HRD or SDM verification).
-          </p>
-          <p className="text-base text-slate-700 leading-relaxed text-left">
-            However, specific categories—such as commercial export documents, Powers of Attorney (Wakala), legal heir and death claim files, or specific employer/ministry mandates—still require full Royal Embassy of Saudi Arabia legalization in New Delhi along with certified Arabic translation. We review your sponsor or authority checklist before initiating the process.
-          </p>
+        {/* Key Saudi Rules, Fees & Timeline Info Card */}
+        <ContentCard title="Key Saudi Compliance Facts: Regular Degrees, MOFA Fee & Timelines">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
+              <h3 className="text-sm font-extrabold text-[#0A192F]">
+                State HRD Mandatory (No SDM for Degrees)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Educational degrees must be authenticated by the State HRD of your university&apos;s state. Delhi SDM is not accepted for Saudi educational attestation.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
+              <h3 className="text-sm font-extrabold text-[#0A192F]">
+                Regular Full-Time Degrees Only
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                The Saudi Cultural Attaché strictly checks that your degree was earned through a regular, full-time course. Distance or online degrees are generally rejected.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
+              <h3 className="text-sm font-extrabold text-[#0A192F]">
+                Official Saudi MOFA Fee: SAR 30
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                The official Saudi MOFA ratification fee is SAR 30 per attestation (approx. ₹650–700). Indian state, MEA, Cultural Attaché, and Saudi Embassy fees apply separately.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
+              <h3 className="text-sm font-extrabold text-[#0A192F]">
+                Realistic Processing Time
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Indian-side legalization (State HRD through Royal Saudi Embassy New Delhi) takes <strong>3–5 weeks</strong>, plus <strong>5–10 working days</strong> for Saudi MOFA ratification in KSA.
+              </p>
+            </div>
+          </div>
         </ContentCard>
 
-        {/* Interactive Pre-filled WhatsApp Consultation Box for Saudi Arabia (Placed near top for immediate UX & Conversion) */}
+        {/* Interactive Pre-filled WhatsApp Consultation Box for Saudi Arabia */}
         <DirectWhatsAppConsultationBox
           subjectName="Kingdom of Saudi Arabia (KSA)"
           shortName="Saudi Arabia"
           countryIsoCode="SA"
-          routeBadge="Hague Apostille & Royal Embassy of Saudi Arabia Route"
-          kickerText="Direct Country Desk Consultation"
+          routeBadge="NO MEA Apostille • State HRD → MEA → Cultural Attaché → Saudi Embassy → MOFA"
+          kickerText="Direct Saudi Desk Consultation"
         />
 
-        {/* 3. Content Block 2: The Step-by-Step Process (4 Vertical Numbered Steps/Cards) */}
-        <ContentCard title="The Step-by-Step Process">
-          <div className="space-y-4 pt-1">
+        {/* 5-Step Process Section */}
+        <ContentCard title="Complete Attestation Route for Indian Documents">
+          <div className="space-y-3.5 pt-1">
             {SAUDI_PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
@@ -252,10 +407,15 @@ export const SaudiArabiaAttestationPage: React.FC<
                   {item.step}
                 </div>
                 <div className="space-y-1 min-w-0 flex-1">
-                  <h3 className="text-base font-bold text-[#0A192F] font-display leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-base text-slate-700 leading-relaxed">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-[#0A192F] font-display leading-snug">
+                      Step {item.step}: {item.title}
+                    </h3>
+                    <span className="text-[11px] font-bold text-[#0F766E] bg-teal-50 px-2.5 py-0.5 rounded-md border border-teal-200">
+                      {item.authority}
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -264,97 +424,193 @@ export const SaudiArabiaAttestationPage: React.FC<
           </div>
         </ContentCard>
 
-        {/* 4. Content Block 3: Document Categories (3 Cards Grid) */}
-        <ContentCard title="Document Categories">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        {/* Why Documents Get Rejected + Royal Embassy of Saudi Arabia Details */}
+        <CountryAuthorityGrid
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+        />
+
+        {/* Official Saudi Government Fees (SAR 30 MOFA) & Realistic Timelines */}
+        <CountryFeesTimelineCard
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+        />
+
+        {/* Interactive Document Categories & Covered Documents (3 Cards Grid) */}
+        <ContentCard title="Document Categories & Covered Documents (Tap to Select)">
+          <p className="text-xs sm:text-sm text-slate-600 mb-3">
+            Select the documents you need attested for Saudi Arabia — the <strong className="text-[#0A192F]">Ask now</strong> bar appears right under the document you select for your combined KSA route &amp; quote:
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1 items-start">
             {SAUDI_DOCUMENT_CATEGORIES.map((category, idx) => {
               const IconComponent = category.icon;
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between space-y-2.5 text-left"
+                  className="relative p-4 sm:p-5 pt-7 rounded-2xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between space-y-3 text-left"
                 >
-                  <div className="space-y-2">
-                    <div className="w-9 h-9 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center">
-                      <IconComponent className="w-5 h-5" />
-                    </div>
-                    <h3 className="text-base font-bold text-[#0A192F] font-display leading-snug">
-                      {category.title}
-                    </h3>
+                  <div className="absolute -top-3 left-4">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-white border border-[#0F766E] text-[#0F766E] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
+                      {category.badge}
+                    </span>
                   </div>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                    {category.description}
-                  </p>
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div>
+                        <h3 className="text-base font-extrabold text-[#0A192F] font-display leading-snug">
+                          {category.title}
+                        </h3>
+                        <p className="text-[11px] font-bold text-[#0F766E] mt-0.5">
+                          {category.route}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0">
+                        <IconComponent className="w-4 h-4" />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                      <span className="text-[11px] font-extrabold text-[#0A192F] flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                        <span>Covered Documents:</span>
+                      </span>
+
+                      <ul className="space-y-1.5">
+                        {category.coveredDocuments.map((docItem) => {
+                          const isDocSelected = selectedSaudiDocs.includes(docItem);
+                          const isAnchorForBar = activeSaudiAnchorDoc === docItem;
+                          return (
+                            <li key={docItem} className="flex flex-col">
+                              <div
+                                role="checkbox"
+                                aria-checked={isDocSelected}
+                                tabIndex={0}
+                                onClick={() => handleToggleSaudiDoc(docItem)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    handleToggleSaudiDoc(docItem);
+                                  }
+                                }}
+                                className={`rounded-xl px-3 py-2 border transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-2 text-xs ${
+                                  isDocSelected
+                                    ? "bg-white border-[#0F766E] ring-1 ring-[#0F766E]/25 text-[#0A192F] font-bold shadow-2xs"
+                                    : "bg-white/90 hover:bg-white border-slate-200/90 text-slate-700 font-medium"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`w-4 h-4 rounded flex items-center justify-center shrink-0 transition-colors ${
+                                      isDocSelected
+                                        ? "bg-[#0F766E] text-white border border-[#0F766E]"
+                                        : "bg-slate-50 border border-slate-300 text-transparent"
+                                    }`}
+                                  >
+                                    <Check className="w-3 h-3 stroke-[3]" />
+                                  </span>
+                                  <span className="leading-snug">{docItem}</span>
+                                </div>
+                                <ArrowRight className="w-3 h-3 text-[#0F766E] shrink-0" />
+                              </div>
+
+                              {isAnchorForBar && (
+                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedSaudiDocs(
+                                          selectedSaudiDocs.length > 0 ? [] : [docItem]
+                                        );
+                                      }}
+                                      aria-label={
+                                        selectedSaudiDocs.length > 0
+                                          ? "Clear selected documents"
+                                          : "Select active document"
+                                      }
+                                      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 cursor-pointer"
+                                    >
+                                      <span
+                                        className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                                          selectedSaudiDocs.length > 0
+                                            ? "bg-white text-[#0A192F]"
+                                            : "bg-white/15 border border-white/40 text-transparent"
+                                        }`}
+                                      >
+                                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                      </span>
+                                    </button>
+                                    <div className="min-w-0">
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
+                                        {selectedSaudiDocs.length === 0
+                                          ? "Tap the documents you have"
+                                          : `${selectedSaudiDocs.length} ${
+                                              selectedSaudiDocs.length === 1
+                                                ? "document"
+                                                : "documents"
+                                            } selected`}
+                                      </span>
+                                      {selectedSaudiDocs.length > 0 && (
+                                        <span className="text-[10px] text-teal-300 block truncate mt-0.5">
+                                          {selectedSaudiDocs.join(", ")}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={
+                                      selectedSaudiDocs.length > 0
+                                        ? getWhatsAppUrl(
+                                            `Hello ${BUSINESS_CONFIG.shortName}, I need Saudi Arabia Document Attestation (HRD, MEA, Cultural Attaché, Saudi Embassy & MOFA) for:\n• ${selectedSaudiDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
+                                          )
+                                        : SAUDI_WHATSAPP_URL
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                  >
+                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                    <span>Ask now</span>
+                                  </a>
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
         </ContentCard>
 
-        {/* 5. Official Reference Link (Highlight Box) */}
-        <section className="bg-white rounded-xl border-2 border-[#0F766E]/30 p-5 sm:p-7 shadow-2xs space-y-3 text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] block">
-                Official Government Portal
-              </span>
-              <h2 className="text-lg sm:text-xl font-bold text-[#0A192F] font-display">
-                Saudi Ministry of Foreign Affairs (MOFA)
-              </h2>
-              <p className="text-base text-slate-700 leading-relaxed">
-                Reference the official Ministry of Foreign Affairs portal of the Kingdom of Saudi Arabia for consular and attestation information.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <a
-                href="https://www.mofa.gov.sa/en"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0A192F] hover:bg-slate-800 text-white text-sm font-bold transition-colors"
-              >
-                <span>Saudi MOFA Official Portal</span>
-                <ExternalLink className="w-4 h-4 text-teal-300 shrink-0" />
-              </a>
-            </div>
-          </div>
-        </section>
+        {/* 5. Official Online Verification Box (Saudi MOFA + e-Sanad + MEA) */}
+        <CountryOnlineVerificationBox
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+          onNavigate={onNavigate}
+        />
 
         {/* 7. FAQs Section (Using Reusable FAQAccordion) */}
         <FAQAccordion
-          title="Frequently Asked Questions"
+          title="Frequently Asked Questions — Saudi Arabia Attestation"
           items={SAUDI_ATTESTATION_FAQS}
         />
 
-        {/* 8. Bottom Call to Action (CTA) */}
-        <section className="bg-[#0A192F] text-white rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-white font-display">
-            Need Guidance for Saudi Arabia Document Attestation?
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Share your document type and Saudi visa or sponsor requirement on WhatsApp so we can confirm whether you need State HRD, MEA Apostille, or Saudi Embassy attestation.
-          </p>
-          <div className="pt-1">
-            <a
-              href={SAUDI_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-base font-bold shadow-md transition-colors"
-            >
-              <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
-              <span>Enquire about Saudi Attestation on WhatsApp</span>
-            </a>
-          </div>
-        </section>
+        {/* 8. Human-Touching Story Quote + Peace of Mind Promise + Global Sales CTA */}
+        <CountryStoryAndGlobalCta
+          countryName="Saudi Arabia"
+          countryShortName="Saudi Arabia"
+          profile={masterProfile}
+        />
       </main>
-
-      {/* JSON-LD FAQ Schema Markup */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(SAUDI_ATTESTATION_FAQ_SCHEMA),
-        }}
-      />
     </div>
   );
 };

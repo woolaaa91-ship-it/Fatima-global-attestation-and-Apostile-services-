@@ -22,11 +22,13 @@ import {
   Lock,
   QrCode,
   Clock,
+  AlertTriangle,
 } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import {
   useImagePopupHistory,
   scrollToSectionById,
+  scrollToRouteResult,
 } from "../utils/modalHistory";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
@@ -35,7 +37,25 @@ import { FAQAccordion, FAQItem } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { DocumentSafetyTrustSection } from "./DocumentSafetyTrustSection";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { StickyPageTabs } from "./StickyPageTabs";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
+import { GatherDocumentsSection } from "./GatherDocumentsSection";
+import { TECHNICAL_SERVICE_COUNTRY_FAQS } from "../data/consultantFaqs";
+import { INITIAL_KNOWLEDGE_RECORDS } from "../data/knowledgeBase";
+import { resolveDestinationRoute } from "../utils/routeFinderResolver";
+import { openGlobalPriorityCallModal } from "../utils/priorityCallBus";
+import { buildContextWhatsAppCtaLabel } from "../utils/whatsappCta";
+import {
+  SmartDestinationSelector,
+  useSmartDestinationState,
+} from "./SmartDestinationSelector";
+import {
+  SmartDocumentSelector,
+  useSmartDocumentState,
+  SMART_OTHER_DOC_VALUE,
+} from "./SmartDocumentSelector";
+import { getDocumentByNameOrId } from "../data/documentCatalog";
 
 interface ApostilleServicesPageProps {
   onNavigate?: (path: string) => void;
@@ -61,7 +81,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     image: "/assets/aistudio/apostille_specimen_clean.jpg",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
-      "Hague Convention Countries (UK, USA, Germany, Italy, Australia, France)",
+      "Hague Convention Countries (UK, USA, Italy, France, Austria, Netherlands, Australia)",
     description:
       "Official MEA Apostille specimen on an Indian educational degree certificate showing the computer-generated Hague Convention sticker, CPV Division seal, and preliminary state authentication endorsement. All personal names, serial numbers, QR codes, and signatures are permanently masked.",
     elementsVerified: [
@@ -80,7 +100,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     image: "/samples/sample_sdm_apostille_qr.jpg",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
-      "Hague Member Nations (Europe, USA, Canada, Oman, Saudi Arabia)",
+      "Hague Member Nations (Europe, USA, Canada, Oman, Bahrain, Australia)",
     description:
       "Complete SDM + MEA Hague Apostille chain showing the placement of the Notary Public seal, Sub-Divisional Magistrate (SDM) stamp, and MEA Apostille sticker. All personal names, addresses, certificate numbers, QR codes, and handwritten notes are permanently masked.",
     elementsVerified: [
@@ -154,6 +174,13 @@ const APOSTILLE_DOCUMENTS: ApostilleDocumentOption[] = [
     guideLabel: "Educational Apostille Guide",
   },
   {
+    label: "Birth and Marriage Certificates",
+    shortName: "Birth & Marriage Certificates",
+    shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
+  },
+  {
     label: "Birth Certificate",
     shortName: "Birth Certificate",
     shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
@@ -168,18 +195,46 @@ const APOSTILLE_DOCUMENTS: ApostilleDocumentOption[] = [
     guideLabel: "Personal Document Guide",
   },
   {
-    label: "Police Clearance Certificate (PCC)",
+    label: "Death Certificates",
+    shortName: "Death Certificate",
+    shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
+  },
+  {
+    label: "Affidavits and Statutory Declarations",
+    shortName: "Affidavits & Statutory Declarations",
+    shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
+  },
+  {
+    label: "Experience Letters and Salary Certificates",
+    shortName: "Experience & Salary Certificates",
+    shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
+  },
+  {
+    label: "Police Clearance Certificates (PCC)",
     shortName: "Police Clearance Certificate (PCC)",
-    shortRoute: "SDM / RPO Verification → MEA Apostille",
-    guideSlug: "/sdm-apostille-services",
-    guideLabel: "SDM + Apostille Guide",
+    shortRoute: "Notary + SDM / RPO Verification → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
+  },
+  {
+    label: "No Objection Certificates (NOC)",
+    shortName: "No Objection Certificate (NOC)",
+    shortRoute: "Notary + SDM / State Home Dept → MEA Apostille",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
   },
   {
     label: "Single Status / Bachelorhood Affidavit",
     shortName: "Single Status Affidavit",
     shortRoute: "Notary + SDM Authentication → MEA Apostille",
-    guideSlug: "/sdm-apostille-services",
-    guideLabel: "SDM + Apostille Guide",
+    guideSlug: "/personal-document-attestation",
+    guideLabel: "Personal Document Guide",
   },
   {
     label: "Power of Attorney (POA)",
@@ -200,430 +255,24 @@ const APOSTILLE_DOCUMENTS: ApostilleDocumentOption[] = [
 const HAGUE_COUNTRIES = [
   "United Kingdom (UK)",
   "United States (USA)",
-  "Germany",
   "Italy",
   "France",
+  "Austria",
   "Australia",
   "Canada",
-  "Saudi Arabia",
   "Oman",
+  "Bahrain",
   "Netherlands",
   "Spain",
+  "Portugal",
   "Poland",
+  "Ireland",
+  "Switzerland",
   "Israel",
+  "Japan",
+  "Singapore",
+  "New Zealand",
   "Other Hague Country",
-];
-
-interface InteractiveDocSelectCard {
-  id: string;
-  title: string;
-  subtitle: string;
-  routeBadge: string;
-  routeFinderDocLabel: string;
-  guideSlug: string;
-  bgTintClass: string;
-  illustration: React.ReactNode;
-}
-
-const INTERACTIVE_DOCUMENT_CARDS: InteractiveDocSelectCard[] = [
-  {
-    id: "doc-degree",
-    title: "Degree & education",
-    subtitle: "Degrees, diplomas and mark sheets.",
-    routeBadge: "HRD / SDM → MEA Apostille",
-    routeFinderDocLabel: "Degree Certificate (Bachelor's / Master's / PhD)",
-    guideSlug: "/services/degree-certificate-apostille",
-    bgTintClass: "bg-[#EAF2FD]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="14"
-          y="10"
-          width="34"
-          height="42"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <line
-          x1="20"
-          y1="24"
-          x2="40"
-          y2="24"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="20"
-          y1="31"
-          x2="36"
-          y2="31"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="20"
-          y1="38"
-          x2="30"
-          y2="38"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path d="M22 10L6 17L22 24L38 17L22 10Z" fill="#0B2545" />
-        <path
-          d="M12 20V26C12 28.5 16.5 30.5 22 30.5C27.5 30.5 32 28.5 32 26V20"
-          fill="#1E3A5F"
-        />
-        <path
-          d="M35 18V27"
-          stroke="#D49B27"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <rect
-          x="26"
-          y="42"
-          width="30"
-          height="10"
-          rx="5"
-          transform="rotate(-12 26 42)"
-          fill="#FEF3C7"
-          stroke="#D97706"
-          strokeWidth="1.6"
-        />
-        <circle cx="42" cy="44" r="3.5" fill="#DC2626" />
-        <path
-          d="M41 47L39 54M43 47L46 53"
-          stroke="#DC2626"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "doc-marriage",
-    title: "Marriage certificate",
-    subtitle: "For spouse visas and family moves.",
-    routeBadge: "SDM / Home Dept → MEA Apostille",
-    routeFinderDocLabel: "Marriage Certificate",
-    guideSlug: "/personal-document-attestation",
-    bgTintClass: "bg-[#FBECE8]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="12"
-          y="10"
-          width="34"
-          height="42"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <path
-          d="M29 18C27.8 16.5 25.5 16.5 24.5 18C23.5 19.5 24.5 21.5 29 24.5C33.5 21.5 34.5 19.5 33.5 18C32.5 16.5 30.2 16.5 29 18Z"
-          fill="#E11D48"
-        />
-        <line
-          x1="18"
-          y1="29"
-          x2="38"
-          y2="29"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="18"
-          y1="35"
-          x2="34"
-          y2="35"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle
-          cx="39"
-          cy="43"
-          r="8"
-          stroke="#D97706"
-          strokeWidth="2.8"
-          fill="none"
-        />
-        <circle
-          cx="48"
-          cy="41"
-          r="8"
-          stroke="#F59E0B"
-          strokeWidth="2.8"
-          fill="none"
-        />
-        <polygon points="46,30 48,27 50,30 48,32" fill="#38BDF8" />
-      </svg>
-    ),
-  },
-  {
-    id: "doc-birth",
-    title: "Birth certificate",
-    subtitle: "One you already hold, for visas and schools.",
-    routeBadge: "SDM / Home Dept → MEA Apostille",
-    routeFinderDocLabel: "Birth Certificate",
-    guideSlug: "/personal-document-attestation",
-    bgTintClass: "bg-[#E6F6EC]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="12"
-          y="10"
-          width="34"
-          height="42"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <line
-          x1="18"
-          y1="20"
-          x2="38"
-          y2="20"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="18"
-          y1="27"
-          x2="36"
-          y2="27"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="18"
-          y1="34"
-          x2="30"
-          y2="34"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <ellipse
-          cx="39"
-          cy="44"
-          rx="4"
-          ry="6.5"
-          transform="rotate(-14 39 44)"
-          fill="#EF4444"
-        />
-        <circle cx="35" cy="36" r="1.4" fill="#EF4444" />
-        <circle cx="38" cy="35" r="1.3" fill="#EF4444" />
-        <circle cx="41" cy="35.5" r="1.2" fill="#EF4444" />
-        <ellipse
-          cx="49"
-          cy="41"
-          rx="4"
-          ry="6.5"
-          transform="rotate(12 49 41)"
-          fill="#EF4444"
-        />
-        <circle cx="47" cy="33" r="1.3" fill="#EF4444" />
-        <circle cx="50" cy="33" r="1.4" fill="#EF4444" />
-        <circle cx="53" cy="34.5" r="1.2" fill="#EF4444" />
-      </svg>
-    ),
-  },
-  {
-    id: "doc-commercial",
-    title: "Commercial documents",
-    subtitle: "Company, trade and export papers.",
-    routeBadge: "Chamber of Commerce → MEA Apostille",
-    routeFinderDocLabel: "Commercial Document (COI / Invoice / COO)",
-    guideSlug: "/services/commercial-document-attestation",
-    bgTintClass: "bg-[#F6EFE2]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="22"
-          y="10"
-          width="32"
-          height="40"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <rect x="38" y="21" width="3" height="7" rx="1" fill="#EF4444" />
-        <rect x="43" y="18" width="3" height="10" rx="1" fill="#0B2545" />
-        <rect x="48" y="15" width="3" height="13" rx="1" fill="#0F766E" />
-        <line
-          x1="28"
-          y1="34"
-          x2="48"
-          y2="34"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="28"
-          y1="40"
-          x2="44"
-          y2="40"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <rect x="8" y="28" width="28" height="22" rx="4" fill="#0B2545" />
-        <path
-          d="M17 28V25C17 23.9 17.9 23 19 23H25C26.1 23 27 23.9 27 25V28"
-          stroke="#0B2545"
-          strokeWidth="2.5"
-        />
-        <rect x="19" y="37" width="6" height="4" rx="1" fill="#FBBF24" />
-      </svg>
-    ),
-  },
-  {
-    id: "doc-pcc",
-    title: "PCC & Single Status",
-    subtitle: "Police Clearance & unmarried affidavits.",
-    routeBadge: "SDM / RPO → MEA Apostille",
-    routeFinderDocLabel: "Police Clearance Certificate (PCC)",
-    guideSlug: "/sdm-apostille-services",
-    bgTintClass: "bg-[#E0F2FE]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="12"
-          y="10"
-          width="34"
-          height="42"
-          rx="4"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <line
-          x1="18"
-          y1="20"
-          x2="38"
-          y2="20"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="18"
-          y1="27"
-          x2="34"
-          y2="27"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M44 26L54 30V39C54 46 49.5 51.5 44 54C38.5 51.5 34 46 34 39V30L44 26Z"
-          fill="#0F766E"
-        />
-        <path
-          d="M40 40L43 43L49 37"
-          stroke="#FFFFFF"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "doc-other",
-    title: "Other documents",
-    subtitle: "Experience letters, POA, affidavits and more.",
-    routeBadge: "Notary + SDM → MEA Apostille",
-    routeFinderDocLabel: "Power of Attorney (POA)",
-    guideSlug: "/sdm-apostille-services",
-    bgTintClass: "bg-[#EAEFF5]",
-    illustration: (
-      <svg
-        viewBox="0 0 64 64"
-        className="w-12 h-12 sm:w-14 sm:h-14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="16"
-          y="12"
-          width="32"
-          height="28"
-          rx="3"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        <line
-          x1="22"
-          y1="20"
-          x2="42"
-          y2="20"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          x1="22"
-          y1="26"
-          x2="38"
-          y2="26"
-          stroke="#94A3B8"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path d="M10 28H54L50 50H14L10 28Z" fill="#0B2545" />
-        <rect x="24" y="36" width="16" height="5" rx="2" fill="#FFFFFF" />
-        <line
-          x1="27"
-          y1="38.5"
-          x2="37"
-          y2="38.5"
-          stroke="#EF4444"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
-  },
 ];
 
 interface DocumentCategoryBreakdown {
@@ -648,6 +297,7 @@ const DOCUMENT_CATEGORY_BREAKDOWNS: DocumentCategoryBreakdown[] = [
       "School Leaving Certificates (SSC / HSC)",
       "Professional Qualification Certificates",
       "Migration and Provisional Certificates",
+      "Other Educational Certificates",
     ],
   },
   {
@@ -663,6 +313,7 @@ const DOCUMENT_CATEGORY_BREAKDOWNS: DocumentCategoryBreakdown[] = [
       "Experience Letters and Salary Certificates",
       "Police Clearance Certificates (PCC)",
       "No Objection Certificates (NOC)",
+      "Other Personal / Civil Documents",
     ],
   },
   {
@@ -677,6 +328,7 @@ const DOCUMENT_CATEGORY_BREAKDOWNS: DocumentCategoryBreakdown[] = [
       "Company Incorporation Documents",
       "Export and Trade Certificates",
       "Memorandum and Articles of Association",
+      "Other Commercial / Business Documents",
     ],
   },
 ];
@@ -711,21 +363,21 @@ const APOSTILLE_4_PROCESS_STEPS = [
 const APOSTILLE_GENERAL_STEPS = [
   {
     step: 1,
-    title: "Notarization & State Verification",
+    title: "Regional Level Verification (Notary / University / Chamber)",
     description:
-      "For personal and educational documents, initial verification by a Notary, SDM, or State HRD is often required before MEA submission.",
+      "Initial authentication of the document at the regional level: by a licensed Notary Public for personal documents, the issuing University/Board for academic degrees, or a recognized Chamber of Commerce for commercial documents.",
   },
   {
     step: 2,
-    title: "e-Sanad (If Applicable)",
+    title: "State Level Authentication (State HRD / Home Dept / Delhi SDM / e-Sanad)",
     description:
-      "For eligible digital documents, the process can be initiated online via the government e-Sanad portal.",
+      "Before the Ministry of External Affairs (MEA) accepts a document, it must be authenticated at the State level by the State HRD (educational), State Home Department / GAD / Sub-Divisional Magistrate (SDM New Delhi), or digitally via the government e-Sanad portal.",
   },
   {
     step: 3,
-    title: "MEA Apostille",
+    title: "Central Level Authentication (Ministry of External Affairs - MEA Apostille)",
     description:
-      "The final Apostille sticker is applied by the MEA in New Delhi.",
+      "Based on the signature and seal of the designated State/SDM or Chamber authority, the Ministry of External Affairs (MEA) in New Delhi affixes the computer-generated Hague Convention Apostille sticker with a unique QR code and e-Sanad registration number.",
   },
 ];
 
@@ -764,14 +416,14 @@ const OFFICIAL_RESOURCES = [
 ];
 
 const POPULAR_HAGUE_DESTINATIONS = [
-  { name: "Germany", slug: "/countries/germany" },
-  { name: "Italy", slug: "/countries/italy" },
-  { name: "United Kingdom (UK)", slug: "/countries/uk" },
-  { name: "United States (USA)", slug: "/countries/usa" },
-  { name: "France", slug: "/countries/france" },
-  { name: "Australia", slug: "/countries/australia" },
-  { name: "Saudi Arabia", slug: "/countries/saudi-arabia" },
-  { name: "Israel", slug: "/countries/israel" },
+  { name: "Italy", slug: "/countries/italy-attestation" },
+  { name: "Austria", slug: "/countries/austria-attestation" },
+  { name: "United Kingdom (UK)", slug: "/countries/uk-attestation" },
+  { name: "United States (USA)", slug: "/countries/usa-attestation" },
+  { name: "France", slug: "/countries/france-attestation" },
+  { name: "Netherlands", slug: "/countries/netherlands-attestation" },
+  { name: "Australia", slug: "/countries/australia-attestation" },
+  { name: "Oman", slug: "/countries/oman-attestation" },
 ];
 
 const RELATED_APOSTILLE_GUIDES = [
@@ -786,13 +438,18 @@ const RELATED_APOSTILLE_GUIDES = [
     tag: "Business & Export",
   },
   {
+    title: "Apostille Certificate Verification Guide",
+    slug: "/verify/apostille-certificate",
+    tag: "e-Sanad & Sticker Check",
+  },
+  {
     title: "e-Sanad Guide: Application & Status",
     slug: "/guides/e-sanad",
     tag: "Official Portal Guide",
   },
   {
-    title: "Apostille Agent in Connaught Place, Delhi",
-    slug: "/locations/apostille-agent-delhi",
+    title: "Apostille Agent in Mayur Vihar, Delhi",
+    slug: "/locations/delhi",
     tag: "New Delhi Office",
   },
 ];
@@ -817,7 +474,7 @@ export const APOSTILLE_PAGE_FAQS: FAQItem[] = [
     question:
       "What is the difference between MEA Apostille and Embassy Attestation?",
     answer:
-      "An MEA Apostille sticker is valid across all 120+ Hague Convention member countries (such as the UK, USA, Germany, Italy, France, Australia, Oman, and Saudi Arabia) without needing embassy legalization. Non-Hague countries (such as UAE, Qatar, and Kuwait) require further Embassy Attestation and MOFA verification.",
+      "An MEA Apostille sticker is valid across 120+ Hague Convention member countries (such as the UK, USA, Italy, France, Austria, Netherlands, Australia, Canada, Oman, and Bahrain) without needing embassy legalization. Non-Hague & treaty-exception countries—including UAE, Qatar, Kuwait, Saudi Arabia (Indian MEA Apostille is NOT accepted; requires State HRD → MEA → Saudi Cultural Attaché → Saudi Embassy → Saudi MOFA), Mainland China, and Germany (which maintains an HCCH Article 12 objection with India and uses APS/Consular rules)—require Embassy Attestation or specialized bilateral verification.",
   },
   {
     question:
@@ -831,6 +488,7 @@ export const APOSTILLE_PAGE_FAQS: FAQItem[] = [
     answer:
       "Yes. NRIs in the UK, USA, Europe, Australia, Canada, GCC, and worldwide can send their Indian certificates via international courier or through a family member in India. Fatima Global Attestation coordinates the complete SDM/HRD and MEA Apostille process in New Delhi and dispatches the apostilled originals back via tracked international courier.",
   },
+  ...TECHNICAL_SERVICE_COUNTRY_FAQS,
   {
     question: "Do I need to send the original document, or can I send a color copy?",
     answer:
@@ -839,7 +497,7 @@ export const APOSTILLE_PAGE_FAQS: FAQItem[] = [
   {
     question: "Is it safe to send my original documents via courier? What if they get lost?",
     answer:
-      "We understand original certificates are irreplaceable. We strongly recommend using a reputable, insured courier service (like Blue Dart or DTDC) with tracking. Once received at our Connaught Place desk, your documents are stored securely. We provide a unique FGA Tracking ID so you know exactly where your document is at every stage.",
+      "We understand original certificates are irreplaceable. We strongly recommend using a reputable, insured courier service (like Blue Dart or DTDC) with tracking. Once received at our Mayur Vihar Phase 1, New Delhi office, your documents are stored securely. We provide a unique FGA Tracking ID so you know exactly where your document is at every stage.",
   },
   {
     question: "Can I submit my documents directly to the MEA myself?",
@@ -866,6 +524,28 @@ export const APOSTILLE_PAGE_FAQS: FAQItem[] = [
     answer:
       "Government processing times at State HRD and Embassies vary and are outside our direct control. However, your FGA Tracking ID will show you exactly which stage your document is at. You can also WhatsApp us for a specific update.",
   },
+  {
+    question: "How will I get my original documents back?",
+    answer:
+      "Once the final attestation is complete, we share a photo of the final document. We then dispatch it via insured, trackable courier (like BlueDart) to your address. The tracking number is shared with you on WhatsApp immediately.",
+  },
+  {
+    question:
+      "Does an MEA Apostille or attestation stamp have an expiry date?",
+    answer:
+      "The MEA Apostille sticker or attestation stamp itself has no expiry date on educational certificates (degrees, diplomas, mark sheets) or permanent civil records (birth and marriage certificates). However, time-sensitive documents such as Police Clearance Certificates (PCC), Single Status Affidavits, and Medical Certificates are typically accepted by foreign embassies for 3 to 6 months from their date of issue.",
+  },
+  {
+    question: "Does MEA Apostille or attestation require notarization first?",
+    answer:
+      "Yes, for personal and non-educational documents (such as Birth Certificates, Marriage Certificates, Affidavits, Powers of Attorney, and Experience Certificates), initial authentication by a licensed Notary Public at the Regional Level is mandatory before State Home Department / New Delhi SDM verification and final MEA Apostille.",
+  },
+  {
+    question:
+      "What happens if a document submitted for MEA Apostille is a plain photocopy or found to be fake/forged?",
+    answer:
+      "Under strict Ministry of External Affairs (MEA) statutory guidelines, the MEA does not legalize plain photocopies of documents. Furthermore, if any document or prior seal is found to be fake, altered, or forged, the document is liable to be seized by the MEA and legal action may be initiated against the applicant, with all service charges being strictly non-refundable. Our New Delhi desk conducts a Pre-Submission Scan Audit on WhatsApp first to ensure your document meets all official MEA norms.",
+  },
 ];
 
 const PAN_INDIA_SERVICE_CITIES = [
@@ -886,19 +566,22 @@ const PAN_INDIA_SERVICE_CITIES = [
 export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
   onNavigate,
 }) => {
-  // Route Finder form state vs verified checked state
-  const [selectedDocLabel, setSelectedDocLabel] = useState<string>(
-    APOSTILLE_DOCUMENTS[0].label
-  );
-  const [selectedCountry, setSelectedCountry] = useState<string>(
-    HAGUE_COUNTRIES[0]
-  );
+  // Route Finder form state vs verified checked state (both Document & Country start unselected!)
+  const docState = useSmartDocumentState({
+    initialValue: "",
+    customKind: "document",
+  });
+  const destState = useSmartDestinationState({
+    initialCountry: "",
+    docCategory: docState.inferredCategory,
+    docType: docState.effectiveLabel || undefined,
+  });
   const [checkedRoute, setCheckedRoute] = useState<{
     docLabel: string;
     country: string;
   }>({
-    docLabel: APOSTILLE_DOCUMENTS[0].label,
-    country: HAGUE_COUNTRIES[0],
+    docLabel: "",
+    country: "",
   });
   const [isCheckingRoute, setIsCheckingRoute] = useState<boolean>(false);
   const [routeFlash, setRouteFlash] = useState<boolean>(false);
@@ -910,13 +593,40 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
     markInteracted: markFinderInteracted,
   } = useSequentialBoxShine(3);
 
-  // Interactive Multi-Document Checklist State ("Gather your documents. We'll take it from here.")
-  // Track both selected IDs and the last-interacted card ID so the "Ask now" bar appears directly below the card the user selected!
-  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([
-    "doc-degree",
-  ]);
-  const [activeAnchorCardId, setActiveAnchorCardId] =
-    useState<string>("doc-degree");
+  // Interactive Covered Documents Selection State (inline "Ask now" bar directly under tapped item)
+  const [selectedCoveredByCat, setSelectedCoveredByCat] = useState<
+    Record<string, string[]>
+  >({
+    ACADEMIC: ["Degrees, certificates and Diplomas"],
+    PERSONAL: ["Birth and Marriage Certificates"],
+    COMMERCIAL: ["Power of Attorney (PoA)"],
+  });
+  const [activeCoveredAnchorByCat, setActiveCoveredAnchorByCat] = useState<
+    Record<string, string>
+  >({
+    ACADEMIC: "Degrees, certificates and Diplomas",
+    PERSONAL: "Birth and Marriage Certificates",
+    COMMERCIAL: "Power of Attorney (PoA)",
+  });
+
+  const handleToggleCoveredDocItem = (badge: string, docItem: string) => {
+    setSelectedCoveredByCat((prev) => {
+      const current = prev[badge] || [];
+      const exists = current.includes(docItem);
+      const next = exists
+        ? current.filter((d) => d !== docItem)
+        : [...current, docItem];
+      setActiveCoveredAnchorByCat((anchorPrev) => ({
+        ...anchorPrev,
+        [badge]: !exists
+          ? docItem
+          : next.length > 0
+          ? next[next.length - 1]
+          : docItem,
+      }));
+      return { ...prev, [badge]: next };
+    });
+  };
 
   // Specimen Lightbox State
   const [selectedSpecimen, setSelectedSpecimen] =
@@ -947,44 +657,42 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
     scrollToSectionById("apostille-route-finder", "smooth");
   };
 
+  const isFinderSubmitBlocked = docState.isBlocked || destState.isBlocked;
+
   const handleCheckRouteClick = () => {
+    if (
+      isFinderSubmitBlocked ||
+      !docState.effectiveLabel ||
+      !destState.effectiveCountryName
+    ) {
+      return;
+    }
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
     guideFinderStep(0);
     setIsCheckingRoute(true);
+    const nextDoc = docState.effectiveLabel;
+    const nextCountry = destState.effectiveCountryName;
     setTimeout(() => {
       setCheckedRoute({
-        docLabel: selectedDocLabel,
-        country: selectedCountry,
+        docLabel: nextDoc,
+        country: nextCountry,
       });
       setIsCheckingRoute(false);
       setRouteFlash(true);
-      if (routeResultRef.current) {
-        routeResultRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
         });
-      }
+      });
       setTimeout(() => {
         setRouteFlash(false);
       }, 900);
     }, 180);
-  };
-
-  const handleToggleDocumentCard = (id: string) => {
-    setSelectedDocIds((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
-      if (!exists) {
-        // User just selected this card -> place the "Ask now" bar right below this card
-        setActiveAnchorCardId(id);
-      } else if (next.length > 0) {
-        // User unchecked this card -> move the "Ask now" bar below the most recently selected remaining card
-        setActiveAnchorCardId(next[next.length - 1]);
-      } else {
-        // 0 cards selected -> keep the prompt bar right below the card they just interacted with
-        setActiveAnchorCardId(id);
-      }
-      return next;
-    });
   };
 
   const handleSelectDocInRouteFinder = (
@@ -992,16 +700,21 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
     docLabel: string
   ) => {
     e.stopPropagation();
-    setSelectedDocLabel(docLabel);
-    setCheckedRoute({
-      docLabel,
-      country: selectedCountry,
-    });
-    setRouteFlash(true);
+    const matchedCatalog = getDocumentByNameOrId(docLabel);
+    if (matchedCatalog) {
+      docState.setCustomValue("");
+      docState.setSelectedValue(matchedCatalog.name);
+    } else {
+      docState.setCustomValue("");
+      docState.setSelectedValue(docLabel);
+    }
+    markFinderInteracted();
     scrollToSectionById("apostille-route-finder", "smooth");
-    setTimeout(() => {
-      setRouteFlash(false);
-    }, 1000);
+    if (destState.isBlocked) {
+      guideFinderStep(2);
+    } else {
+      guideFinderStep(3);
+    }
   };
 
   const handleOpenSpecimen = (specimen: ApostilleSpecimenItem) => {
@@ -1036,81 +749,105 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
     "apostille-specimen-popup"
   );
 
-  const hasPendingRouteChange =
-    selectedDocLabel !== checkedRoute.docLabel ||
-    selectedCountry !== checkedRoute.country;
-
-  const checkedDocObj =
-    APOSTILLE_DOCUMENTS.find((d) => d.label === checkedRoute.docLabel) ||
-    APOSTILLE_DOCUMENTS[0];
-
-  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Apostille Route for ${checkedDocObj.label} (${checkedRoute.country}). Please share the timeline and charges.`;
-
-  // Build combined WhatsApp message for ticked documents in "Gather your documents"
-  const selectedDocumentTitles = INTERACTIVE_DOCUMENT_CARDS.filter((c) =>
-    selectedDocIds.includes(c.id)
-  ).map((c) => c.title);
-
-  const multiDocWhatsAppMessage =
-    selectedDocumentTitles.length > 0
-      ? `Hello ${BUSINESS_CONFIG.shortName}, I need MEA Apostille assistance for the following document(s):\n• ${selectedDocumentTitles.join("\n• ")}\n\nPlease share the required process, timeline, and fee estimate.`
-      : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with MEA Apostille Services in India. Please guide me on the process and fees.`;
-
-  const renderSelectionActionBar = () => (
-    <div className="mt-2.5 rounded-2xl bg-[#0A192F] text-white px-3.5 sm:px-5 py-3 shadow-lg border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (selectedDocIds.length > 0) {
-              setSelectedDocIds([]);
-            } else {
-              setSelectedDocIds([activeAnchorCardId]);
-            }
-          }}
-          title={
-            selectedDocIds.length > 0 ? "Clear selection" : "Select document"
-          }
-          className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-            selectedDocIds.length > 0
-              ? "bg-white text-[#0A192F]"
-              : "bg-white/15 border border-white/40 text-transparent"
-          }`}
-        >
-          <Check className="w-4 h-4 stroke-[3]" />
-        </button>
-        <div className="min-w-0">
-          <span className="text-xs sm:text-sm font-extrabold text-white block leading-tight">
-            {selectedDocIds.length === 0
-              ? "Tap the documents you have"
-              : selectedDocIds.length === 1
-              ? "1 document selected"
-              : `${selectedDocIds.length} documents selected`}
-          </span>
-          {selectedDocumentTitles.length > 0 && (
-            <span className="text-[11px] sm:text-xs font-semibold text-teal-300 truncate block mt-0.5">
-              {selectedDocumentTitles.join(", ")}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <a
-        href={getWhatsAppUrl(multiDocWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
-    </div>
+  const hasCheckedRoute = Boolean(
+    checkedRoute.docLabel.trim() && checkedRoute.country.trim()
   );
 
+  const hasPendingRouteChange =
+    hasCheckedRoute &&
+    !isFinderSubmitBlocked &&
+    (docState.effectiveLabel !== checkedRoute.docLabel ||
+      destState.effectiveCountryName !== checkedRoute.country);
+
+  const checkedDocObj: ApostilleDocumentOption = (() => {
+    const presetMatch = APOSTILLE_DOCUMENTS.find(
+      (d) => d.label.toLowerCase() === checkedRoute.docLabel.toLowerCase()
+    );
+    if (presetMatch) return presetMatch;
+
+    const catalogMatch = getDocumentByNameOrId(checkedRoute.docLabel);
+    if (catalogMatch) {
+      const cat = catalogMatch.category;
+      return {
+        label: catalogMatch.name,
+        shortName: catalogMatch.shortChipLabel || catalogMatch.name,
+        shortRoute:
+          cat === "educational"
+            ? "Notary / SDM or State HRD → MEA Apostille"
+            : cat === "commercial"
+            ? "Chamber of Commerce → MEA Apostille"
+            : "Notary + SDM / State Home Dept → MEA Apostille",
+        guideSlug:
+          cat === "educational"
+            ? "/services/degree-certificate-apostille"
+            : cat === "commercial"
+            ? "/services/commercial-document-attestation"
+            : "/personal-document-attestation",
+        guideLabel:
+          cat === "educational"
+            ? "Educational Apostille Guide"
+            : cat === "commercial"
+            ? "Commercial Apostille Guide"
+            : "Personal Document Guide",
+      };
+    }
+
+    const customName = checkedRoute.docLabel || "Selected Document";
+    const lower = customName.toLowerCase();
+    const isEdu =
+      lower.includes("degree") ||
+      lower.includes("diploma") ||
+      lower.includes("marksheet") ||
+      lower.includes("transcript");
+    const isComm =
+      lower.includes("commercial") ||
+      lower.includes("invoice") ||
+      lower.includes("origin") ||
+      lower.includes("chamber") ||
+      lower.includes("export");
+    return {
+      label: customName,
+      shortName: customName,
+      shortRoute: isEdu
+        ? "Notary / SDM or State HRD → MEA Apostille"
+        : isComm
+        ? "Chamber of Commerce → MEA Apostille"
+        : "Notary + SDM / State Home Dept → MEA Apostille",
+      guideSlug: isEdu
+        ? "/services/degree-certificate-apostille"
+        : isComm
+        ? "/services/commercial-document-attestation"
+        : "/personal-document-attestation",
+      guideLabel: isEdu
+        ? "Educational Apostille Guide"
+        : isComm
+        ? "Commercial Apostille Guide"
+        : "Personal Document Guide",
+    };
+  })();
+
+  const checkedResolvedRoute = hasCheckedRoute
+    ? resolveDestinationRoute({
+        rawCountry: checkedRoute.country,
+        docCategory:
+          getDocumentByNameOrId(checkedRoute.docLabel)?.category ||
+          (checkedDocObj.shortName.toLowerCase().includes("degree") ||
+          checkedDocObj.shortName.toLowerCase().includes("marksheet")
+            ? "educational"
+            : checkedDocObj.shortName.toLowerCase().includes("commercial") ||
+              checkedDocObj.shortName.toLowerCase().includes("invoice") ||
+              checkedDocObj.shortName.toLowerCase().includes("origin")
+            ? "commercial"
+            : "personal"),
+        docType: checkedDocObj.label,
+        knowledgeRecords: INITIAL_KNOWLEDGE_RECORDS,
+      })
+    : null;
+
+  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Apostille / Attestation Route for ${checkedDocObj.label} (${checkedRoute.country || "my destination country"}). Please share the exact procedure, timeline, and charges.`;
+
   return (
-    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-hidden pb-12">
+    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-clip pb-12">
       {/* Breadcrumb Navigation */}
       <div className="bg-white border-b border-slate-200 py-2.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1152,7 +889,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-11">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
+            <div className="lg:col-span-7 space-y-4">
               <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                 <Stamp className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Hague Convention 1961 • MEA &amp; e-Sanad Assistance</span>
@@ -1163,30 +900,29 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed max-w-2xl">
-                Professional assistance with MEA Apostille for educational,
-                personal, and commercial documents. We coordinate the process so
-                you don&apos;t have to run between government offices.
+                Official 1961 Hague Convention document authentication via the
+                Ministry of External Affairs (MEA), New Delhi. We coordinate
+                State HRD, Home Department, New Delhi SDM pre-authentication,
+                e-Sanad digital verification, and QR-coded MEA Apostille
+                stickers for educational, personal, and commercial certificates.
               </p>
+
+              {/* Live Social Proof Activity Badge */}
+              <div>
+                <LiveActivityBadge variant="dark" />
+              </div>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <a
-                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-[#0A192F] text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-[#0F766E] shrink-0" />
-                  <span>Talk to an Expert</span>
-                </a>
-
-                <a
                   href={getWhatsAppUrl(
-                    "Hello Fatima Global Attestation, I need assistance with MEA Apostille Services in India."
+                    "Hello Fatima Global Attestation, I want to send a scan of my document for an MEA Apostille pre-check."
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
                 >
                   <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-                  <span>Chat on WhatsApp</span>
+                  <span>Send Scan for Pre-Check</span>
                 </a>
 
                 <a
@@ -1194,14 +930,37 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   onClick={handleScrollToRouteFinder}
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-teal-200 text-xs sm:text-sm font-bold transition-colors"
                 >
-                  <span>Check Document Route</span>
+                  <span>Check Document Route Now</span>
                   <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-[#0A192F] text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <span>Talk to a Delhi Specialist</span>
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-4">
-              <div className="rounded-2xl bg-slate-900/75 border border-teal-400/30 p-4 sm:p-5 shadow-lg space-y-3.5 backdrop-blur-xs">
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-slate-900/75 border border-teal-400/30 overflow-hidden shadow-lg backdrop-blur-xs">
+                <figure className="border-b border-slate-700/80 bg-[#0A192F]">
+                  <div className="aspect-video w-full overflow-hidden">
+                    <img
+                      src="/assets/services/mea-apostille-process-india-flowchart.webp"
+                      alt="Fatima Global MEA Apostille Services - Step-by-step Indian Hague Apostille workflow from State or SDM verification to MEA sticker"
+                      width={1280}
+                      height={720}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="sync"
+                      className="w-full h-full object-cover object-center block"
+                    />
+                  </div>
+                </figure>
+                <div className="p-4 sm:p-5 space-y-3.5">
                 <div className="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center shrink-0">
@@ -1232,7 +991,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-teal-300 shrink-0" />
                     <span>
-                      Valid for UK, USA, Europe, Australia, Oman &amp; KSA
+                      Valid for UK, USA, Europe, Australia, Oman &amp; Bahrain
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
@@ -1251,11 +1010,23 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   <ZoomIn className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span>Inspect Official MEA Apostille Specimen</span>
                 </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </header>
+
+      {/* Sticky On-Page Navigation Bar Right Below Hero */}
+      <StickyPageTabs
+        tabs={[
+          { id: "apostille-route-finder", label: "Route Finder", icon: "finder" },
+          { id: "document-safety-protocol", label: "Document Safety", icon: "safety" },
+          { id: "zero-risk-process", label: "Process", icon: "process" },
+          { id: "apostille-faqs", label: "FAQs", icon: "faqs" },
+          { id: "apostille-enquire", label: "Get Quote", icon: "quote" },
+        ]}
+      />
 
       {/* =====================================================================
           2. INTERACTIVE WIDGET: DOCUMENT ROUTE FINDER (Responsive Check Route)
@@ -1273,7 +1044,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   Quick Route Check
                 </span>
                 <h2 className="text-lg sm:text-xl font-extrabold text-white font-display">
-                  Find Apostille Route for Your Document
+                  Find the Apostille Route for Your Document
                 </h2>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 rounded-full self-start sm:self-center">
@@ -1282,103 +1053,69 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-              {/* Dropdown 1: Select Document */}
-              <div className="sm:col-span-5 space-y-1">
-                <div className="flex items-center justify-between gap-1.5">
-                  <label
-                    htmlFor="apostille-rf-doc"
-                    className={`block text-xs font-bold transition-colors ${
-                      activeFinderShineStep === 1 ? "text-amber-300" : "text-teal-200"
-                    }`}
-                  >
-                    1. Select Document
-                  </label>
-                  {activeFinderShineStep === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                      <span>Select document</span>
-                    </span>
-                  )}
-                </div>
-                <div
-                  className={`relative rounded-xl transition-all duration-300 ${
-                    activeFinderShineStep === 1 ? "fga-finder-box-shine" : ""
-                  }`}
-                >
-                  <select
-                    id="apostille-rf-doc"
-                    value={selectedDocLabel}
-                    onFocus={markFinderInteracted}
-                    onChange={(e) => {
-                      setSelectedDocLabel(e.target.value);
-                      guideFinderStep(2);
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                  >
-                    {APOSTILLE_DOCUMENTS.map((doc) => (
-                      <option key={doc.label} value={doc.label}>
-                        {doc.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              {/* Dropdown 1: Searchable Document Combobox (69+ Docs + Other, Unselected by Default) */}
+              <div className="sm:col-span-5">
+                <SmartDocumentSelector
+                  id="apostille-rf-doc"
+                  label="1. Select Document (69+)"
+                  mode="catalog-all"
+                  theme="dark"
+                  placeholder="Search or select document (e.g., Degree, Birth, PCC)..."
+                  shineActive={activeFinderShineStep === 1}
+                  shineHintText="Select document"
+                  selectedValue={docState.selectedValue}
+                  customValue={docState.customValue}
+                  onSelectValue={(val) => {
+                    docState.setSelectedValue(val);
+                    if (val && val !== SMART_OTHER_DOC_VALUE) {
+                      guideFinderStep(destState.isBlocked ? 2 : 3);
+                    }
+                  }}
+                  onCustomValueChange={docState.setCustomValue}
+                  onFocus={markFinderInteracted}
+                  validation={docState.validation}
+                  customPlaceholder="Type valid document name (e.g., Adoption Deed, Bonafide)..."
+                />
               </div>
 
-              {/* Dropdown 2: Select Destination Country */}
-              <div className="sm:col-span-4 space-y-1">
-                <div className="flex items-center justify-between gap-1.5">
-                  <label
-                    htmlFor="apostille-rf-country"
-                    className={`block text-xs font-bold transition-colors ${
-                      activeFinderShineStep === 2 ? "text-amber-300" : "text-teal-200"
-                    }`}
-                  >
-                    2. Select Destination Country
-                  </label>
-                  {activeFinderShineStep === 2 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                      <span>Select country</span>
-                    </span>
-                  )}
-                </div>
-                <div
-                  className={`relative rounded-xl transition-all duration-300 ${
-                    activeFinderShineStep === 2 ? "fga-finder-box-shine" : ""
-                  }`}
-                >
-                  <select
-                    id="apostille-rf-country"
-                    value={selectedCountry}
-                    onFocus={markFinderInteracted}
-                    onChange={(e) => {
-                      setSelectedCountry(e.target.value);
-                      guideFinderStep(3);
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                  >
-                    {HAGUE_COUNTRIES.map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Dropdown 2: Searchable Destination Country + Validated "Other" */}
+              <div className="sm:col-span-4">
+                <SmartDestinationSelector
+                  id="apostille-rf-country"
+                  label="2. Select Destination Country (125+)"
+                  mode="hague-first"
+                  shineActive={activeFinderShineStep === 2}
+                  shineHintText="Select country"
+                  selectedCountry={destState.selectedCountry}
+                  customCountry={destState.customCountry}
+                  onSelectCountry={(val) => {
+                    destState.setSelectedCountry(val);
+                    guideFinderStep(docState.isBlocked ? 1 : 3);
+                  }}
+                  onCustomCountryChange={destState.setCustomCountry}
+                  onFocus={markFinderInteracted}
+                  validation={destState.validation}
+                  contextLabel="MEA Apostille / Attestation"
+                />
               </div>
 
               {/* Button: Check Route */}
-              <div className="sm:col-span-3">
+              <div className="sm:col-span-3 sm:pt-5">
                 <button
                   type="button"
                   onClick={handleCheckRouteClick}
-                  disabled={isCheckingRoute}
-                  className={`w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
-                    hasPendingRouteChange
-                      ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/70"
-                      : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F]"
+                  disabled={isCheckingRoute || isFinderSubmitBlocked}
+                  className={`w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 inline-flex items-center justify-center gap-1.5 ${
+                    isFinderSubmitBlocked
+                      ? "bg-slate-600 text-slate-300 border border-slate-500 cursor-not-allowed opacity-75"
+                      : hasPendingRouteChange || !hasCheckedRoute
+                      ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                      : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F] cursor-pointer active:scale-[0.98]"
                   } ${
-                    activeFinderShineStep === 3 ? "fga-finder-box-shine ring-2 ring-amber-300" : ""
+                    !isFinderSubmitBlocked && activeFinderShineStep === 3
+                      ? "fga-finder-box-shine ring-2 ring-amber-300"
+                      : ""
                   }`}
                 >
                   {isCheckingRoute ? (
@@ -1388,9 +1125,25 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-[#0A192F] shrink-0" />
+                      {!isFinderSubmitBlocked &&
+                      (hasPendingRouteChange || !hasCheckedRoute) ? (
+                        <span
+                          className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      )}
                       <span>
-                        {hasPendingRouteChange
+                        {docState.isUnselected
+                          ? "Select Document"
+                          : docState.isBlocked
+                          ? "Enter Valid Document"
+                          : destState.isUnselected
+                          ? "Select Country"
+                          : destState.isBlocked
+                          ? "Enter Valid Country"
+                          : hasPendingRouteChange
                           ? "Check Updated Route"
                           : "Check Route"}
                       </span>
@@ -1404,8 +1157,11 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               <div className="rounded-lg bg-amber-400/15 border border-amber-300/40 px-3.5 py-2 text-xs text-amber-200 flex items-center justify-between gap-2">
                 <span>
                   Selection changed to{" "}
-                  <strong className="text-white">{selectedDocLabel}</strong> for{" "}
-                  <strong className="text-white">{selectedCountry}</strong>. Tap{" "}
+                  <strong className="text-white">{docState.effectiveLabel}</strong> for{" "}
+                  <strong className="text-white">
+                    {destState.effectiveCountryName}
+                  </strong>
+                  . Tap{" "}
                   <strong className="text-amber-300">
                     &ldquo;Check Updated Route&rdquo;
                   </strong>{" "}
@@ -1414,20 +1170,57 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </div>
             )}
 
-            {/* Concise, Responsive Result Bar */}
+            {/* Prompt State vs. Verified Route Result Bar */}
+            {!checkedResolvedRoute ? (
+              <div
+                ref={routeResultRef}
+                className={`rounded-xl border border-dashed px-4 py-3.5 flex items-start gap-3 transition-colors ${
+                  !isFinderSubmitBlocked
+                    ? "border-amber-300/60 bg-amber-400/10"
+                    : "border-teal-400/40 bg-white/5"
+                }`}
+              >
+                <Globe
+                  className={`w-4.5 h-4.5 shrink-0 mt-0.5 ${
+                    !isFinderSubmitBlocked ? "text-amber-300" : "text-teal-300"
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-white">
+                    {!isFinderSubmitBlocked
+                      ? `All set! Tap the highlighted “Check Route” button above for ${docState.effectiveLabel} → ${destState.effectiveCountryName}`
+                      : !docState.isBlocked
+                      ? `Document selected (${docState.effectiveLabel}) — now search or select your destination country above`
+                      : "Search or select your document & destination country above, then tap “Check Route”"}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                    Every country follows different Apostille, Embassy, or Special Treaty rules. Search across 69+ Indian documents and 125+ countries to view your exact verified chain.
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div
               ref={routeResultRef}
               className={`rounded-xl border px-4 py-3.5 transition-all duration-300 ${
                 routeFlash
                   ? "bg-emerald-900/95 border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                  : checkedResolvedRoute.isHagueConventionApplicable === false
+                  ? "bg-amber-950/75 border-amber-400/50"
                   : "bg-emerald-950/85 border-emerald-400/40"
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider ${
+                        checkedResolvedRoute.isHagueConventionApplicable === false
+                          ? "bg-amber-500/25 border-amber-400/50 text-amber-200"
+                          : "bg-emerald-500/25 border-emerald-400/40 text-emerald-200"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
                       <span>
                         Route Verified • {checkedDocObj.shortName} →{" "}
                         {checkedRoute.country}
@@ -1435,21 +1228,71 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5">
-                    This document requires MEA Apostille. (No embassy needed for
-                    Hague countries).
-                  </p>
-
-                  <p className="text-[11px] sm:text-xs text-teal-200">
-                    Standard Chain:{" "}
-                    <strong className="text-amber-300">
-                      {checkedDocObj.shortRoute}
-                    </strong>{" "}
-                    for{" "}
-                    <strong className="text-white">
-                      {checkedRoute.country}
-                    </strong>
-                  </p>
+                  {checkedResolvedRoute.isGermany ? (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5">
+                        HCCH Article 12 Exception: Germany does NOT accept Indian MEA Apostille stickers.
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-200">
+                        Required Chain:{" "}
+                        <strong className="text-amber-300">
+                          APS Certificate (Academic) / German Mission Consular Verification + Certified German Translation
+                        </strong>
+                      </p>
+                    </>
+                  ) : checkedResolvedRoute.isSaudi ? (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5">
+                        Saudi Arabia (KSA) Requires Full Embassy &amp; MOFA Attestation (Indian MEA Apostille Is NOT Accepted).
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-200">
+                        Required Chain:{" "}
+                        <strong className="text-amber-300">
+                          State HRD / SDM / Chamber → MEA Normal Attestation (₹0 Govt Fee) → Saudi Cultural Attaché / Royal Saudi Embassy → Saudi MOFA
+                        </strong>
+                      </p>
+                    </>
+                  ) : checkedResolvedRoute.isChina ? (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5">
+                        HCCH Article 12 Objection: Mainland China does NOT accept Indian MEA Apostille.
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-200">
+                        Required Chain:{" "}
+                        <strong className="text-amber-300">
+                          State HRD / SDM / Chamber → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization in New Delhi
+                        </strong>
+                      </p>
+                    </>
+                  ) : checkedResolvedRoute.isHagueConventionApplicable === false ? (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5">
+                        {checkedRoute.country} is a Non-Hague Country — Full Embassy Legalization Required (Not Apostille).
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-200">
+                        Required Chain:{" "}
+                        <strong className="text-amber-300">
+                          State HRD / SDM / Chamber → MEA Normal Attestation (₹0 Govt Fee) → {checkedRoute.country} Embassy → Destination MOFA
+                        </strong>
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5">
+                        This document requires MEA Hague Apostille (₹50 MEA statutory fee — no embassy needed for Hague Convention members).
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-teal-200">
+                        Standard Chain:{" "}
+                        <strong className="text-amber-300">
+                          {checkedDocObj.shortRoute}
+                        </strong>{" "}
+                        for{" "}
+                        <strong className="text-white">
+                          {checkedRoute.country}
+                        </strong>
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1462,6 +1305,20 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
 
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openGlobalPriorityCallModal({
+                        defaultDocument: checkedDocObj.shortName,
+                        defaultNote: `Need Apostille route guidance for ${checkedDocObj.shortName} to ${checkedRoute.country}.`,
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-[#0A192F] text-xs font-extrabold transition-colors shadow-xs cursor-pointer"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                    <span>Book Priority Call</span>
+                  </button>
+
                   <a
                     href={getWhatsAppUrl(routeFinderWhatsAppMessage)}
                     target="_blank"
@@ -1469,11 +1326,17 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition-colors"
                   >
                     <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                    <span>Ask on WhatsApp</span>
+                    <span>
+                      {buildContextWhatsAppCtaLabel({
+                        country: checkedRoute.country,
+                        fallback: "Get Exact Quote on WhatsApp",
+                      })}
+                    </span>
                   </a>
                 </div>
               </div>
             </div>
+            )}
           </div>
         </div>
       </section>
@@ -1488,112 +1351,11 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           {/* PART A: Interactive Multi-Select Document Cards ("Gather your documents. We'll take it from here.") */}
-          <div className="space-y-5 sm:space-y-6">
-            <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
-                <span className="w-6 h-0.5 bg-[#0F766E] rounded-full" />
-                <span>Documents We Assist With</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A192F] font-display tracking-tight leading-[1.15]">
-                Gather your documents. We&apos;ll take it from here.
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Tick everything you need help with, then send one enquiry — the{" "}
-                <strong className="text-[#0A192F]">Ask now</strong> bar appears
-                right under the document you select.
-              </p>
-            </div>
-
-            {/* Interactive Document-Wise Cards Grid with Inline "Ask now" Bar Under the Active Card */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-start">
-              {INTERACTIVE_DOCUMENT_CARDS.map((card) => {
-                const isSelected = selectedDocIds.includes(card.id);
-                const isAnchorForBar = activeAnchorCardId === card.id;
-                return (
-                  <div key={card.id} className="flex flex-col">
-                    <div
-                      onClick={() => handleToggleDocumentCard(card.id)}
-                      role="checkbox"
-                      aria-checked={isSelected}
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleToggleDocumentCard(card.id);
-                        }
-                      }}
-                      className={`rounded-2xl p-4 sm:p-5 border transition-all duration-150 cursor-pointer select-none flex flex-col justify-between gap-3.5 shadow-2xs hover:shadow-md ${
-                        isSelected
-                          ? "bg-white border-2 border-[#0A192F] ring-2 ring-[#0F766E]/15"
-                          : "bg-white border-slate-200/90 hover:border-[#0F766E]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3.5">
-                        {/* Left Illustration Box */}
-                        <div
-                          className={`w-16 h-16 sm:w-18 sm:h-18 rounded-2xl ${card.bgTintClass} flex items-center justify-center shrink-0`}
-                        >
-                          {card.illustration}
-                        </div>
-
-                        {/* Center Title & Description */}
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <h3 className="text-base sm:text-lg font-extrabold text-[#0A192F] font-display leading-snug">
-                            {card.title}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-slate-600 leading-snug">
-                            {card.subtitle}
-                          </p>
-                        </div>
-
-                        {/* Right Interactive Checkbox */}
-                        <div
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-                            isSelected
-                              ? "bg-[#0F766E] border-2 border-[#0F766E] text-white shadow-2xs"
-                              : "bg-white border-2 border-slate-300 text-transparent"
-                          }`}
-                        >
-                          <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
-                        </div>
-                      </div>
-
-                      {/* Card Footer: Route Badge + Direct Guide Link */}
-                      <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={(e) =>
-                            handleSelectDocInRouteFinder(
-                              e,
-                              card.routeFinderDocLabel
-                            )
-                          }
-                          className="font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors truncate cursor-pointer text-left"
-                        >
-                          {card.routeBadge}
-                        </button>
-
-                        <a
-                          href={card.guideSlug}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleLinkClick(e, card.guideSlug);
-                          }}
-                          className="inline-flex items-center gap-1 font-extrabold text-[#0A192F] hover:text-[#0F766E] shrink-0 transition-colors"
-                        >
-                          <span>Open Guide</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* Inline Action Bar Directly Underneath the Selected / Active Document Card */}
-                    {isAnchorForBar && renderSelectionActionBar()}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <GatherDocumentsSection
+            onNavigate={onNavigate}
+            onSelectDocForRouteFinder={handleSelectDocInRouteFinder}
+            sectionId="apostille-gather-documents"
+          />
 
           {/* PART B: SEO Document Category Breakdown Cards (ACADEMIC, PERSONAL, COMMERCIAL) */}
           <div className="pt-6 border-t border-slate-200/80 space-y-6">
@@ -1612,62 +1374,191 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-3">
-              {DOCUMENT_CATEGORY_BREAKDOWNS.map((cat) => (
-                <div
-                  key={cat.badge}
-                  className="relative bg-white rounded-3xl border border-slate-200/95 shadow-xs hover:shadow-md transition-shadow pt-8 pb-6 px-5 sm:px-7 flex flex-col justify-between gap-5"
-                >
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="inline-block px-5 py-1.5 rounded-full bg-white border-[1.5px] border-[#0F766E] text-[#0F766E] text-xs font-extrabold uppercase tracking-wider shadow-2xs">
-                      {cat.badge}
-                    </span>
-                  </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-3 items-start">
+              {DOCUMENT_CATEGORY_BREAKDOWNS.map((cat) => {
+                const selectedInCat = selectedCoveredByCat[cat.badge] || [];
+                const activeAnchorDoc =
+                  activeCoveredAnchorByCat[cat.badge] ||
+                  cat.coveredDocuments[0];
+                const catWhatsAppMsg =
+                  selectedInCat.length > 0
+                    ? `Hello ${BUSINESS_CONFIG.shortName}, I need ${cat.title} (${cat.routeSummary}) assistance for:\n• ${selectedInCat.join("\n• ")}\n\nPlease share the process, timeline, and fee breakdown.`
+                    : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with ${cat.title} (${cat.routeSummary}). Please guide me.`;
 
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight">
-                        {cat.title}
-                      </h3>
-                      <p className="text-xs font-bold text-[#0F766E]">
-                        {cat.routeSummary}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1">
-                      <span className="w-5 h-5 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </span>
-                      <span className="text-sm sm:text-base font-extrabold text-[#0A192F]">
-                        Covered Documents:
+                return (
+                  <div
+                    key={cat.badge}
+                    className="relative bg-white rounded-3xl border border-slate-200/95 shadow-xs hover:shadow-md transition-shadow pt-8 pb-6 px-5 sm:px-7 flex flex-col justify-between gap-5"
+                  >
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                      <span className="inline-block px-5 py-1.5 rounded-full bg-white border-[1.5px] border-[#0F766E] text-[#0F766E] text-xs font-extrabold uppercase tracking-wider shadow-2xs">
+                        {cat.badge}
                       </span>
                     </div>
 
-                    <ul className="space-y-3 pt-1">
-                      {cat.coveredDocuments.map((docItem, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 text-sm sm:text-[15px] text-slate-700 leading-snug"
-                        >
-                          <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0 mt-1" />
-                          <span>{docItem}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <h3 className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight">
+                          {cat.title}
+                        </h3>
+                        <p className="text-xs font-bold text-[#0F766E]">
+                          {cat.routeSummary}
+                        </p>
+                      </div>
 
-                  <div className="pt-4 border-t border-slate-100">
-                    <a
-                      href={cat.guideSlug}
-                      onClick={(e) => handleLinkClick(e, cat.guideSlug)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-[#0F766E] text-xs sm:text-sm font-bold text-[#0A192F] hover:text-[#0F766E] flex items-center justify-between gap-2 transition-colors"
-                    >
-                      <span>{cat.guideCta}</span>
-                      <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0" />
-                    </a>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-5 h-5 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </span>
+                          <span className="text-sm sm:text-base font-extrabold text-[#0A192F]">
+                            Covered Documents:
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+                          Tap to Select
+                        </span>
+                      </div>
+
+                      <ul className="space-y-2 pt-1">
+                        {cat.coveredDocuments.map((docItem, idx) => {
+                          const isChecked = selectedInCat.includes(docItem);
+                          const isAnchorForBar = activeAnchorDoc === docItem;
+                          return (
+                            <li key={idx} className="flex flex-col">
+                              <div
+                                role="checkbox"
+                                aria-checked={isChecked}
+                                tabIndex={0}
+                                onClick={() =>
+                                  handleToggleCoveredDocItem(cat.badge, docItem)
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    handleToggleCoveredDocItem(
+                                      cat.badge,
+                                      docItem
+                                    );
+                                  }
+                                }}
+                                className={`w-full rounded-xl px-3 py-2.5 border text-left transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-2.5 ${
+                                  isChecked
+                                    ? "bg-teal-50/70 border-[#0F766E] text-[#0A192F] font-bold shadow-2xs"
+                                    : "bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/90 text-slate-700 font-medium"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                                      isChecked
+                                        ? "bg-[#0F766E] text-white border border-[#0F766E]"
+                                        : "bg-white border border-slate-300 text-transparent"
+                                    }`}
+                                  >
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  </span>
+                                  <span className="text-xs sm:text-sm leading-snug break-words">
+                                    {docItem}
+                                  </span>
+                                </div>
+
+                                {APOSTILLE_DOCUMENTS.some(
+                                  (d) => d.label === docItem
+                                ) && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) =>
+                                      handleSelectDocInRouteFinder(e, docItem)
+                                    }
+                                    className="text-[10px] font-extrabold text-[#0F766E] hover:text-[#0A192F] underline decoration-teal-500/50 underline-offset-2 shrink-0 cursor-pointer"
+                                  >
+                                    Route
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Inline WhatsApp Action Bar Directly Underneath the Selected / Active Document Row */}
+                              {isAnchorForBar && (
+                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedCoveredByCat((prev) => ({
+                                          ...prev,
+                                          [cat.badge]:
+                                            selectedInCat.length > 0
+                                              ? []
+                                              : [docItem],
+                                        }));
+                                      }}
+                                      aria-label={
+                                        selectedInCat.length > 0
+                                          ? "Clear selected documents"
+                                          : "Select active document"
+                                      }
+                                      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                                    >
+                                      <span
+                                        className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                                          selectedInCat.length > 0
+                                            ? "bg-white text-[#0A192F]"
+                                            : "bg-white/15 border border-white/40 text-transparent"
+                                        }`}
+                                      >
+                                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                      </span>
+                                    </button>
+                                    <div className="min-w-0">
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
+                                        {selectedInCat.length === 0
+                                          ? "Tap the documents you have"
+                                          : `${selectedInCat.length} ${
+                                              selectedInCat.length === 1
+                                                ? "document"
+                                                : "documents"
+                                            } selected`}
+                                      </span>
+                                      {selectedInCat.length > 0 && (
+                                        <span className="text-[10px] text-teal-300 truncate block mt-0.5">
+                                          {selectedInCat.join(", ")}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={getWhatsAppUrl(catWhatsAppMsg)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                  >
+                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                    <span>Ask now</span>
+                                  </a>
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100">
+                      <a
+                        href={cat.guideSlug}
+                        onClick={(e) => handleLinkClick(e, cat.guideSlug)}
+                        className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-[#0F766E] text-xs sm:text-sm font-bold text-[#0A192F] hover:text-[#0F766E] flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <span>{cat.guideCta}</span>
+                        <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0" />
+                      </a>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1749,9 +1640,12 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                 >
                   <img
                     src={sample.image}
-                    alt={`${sample.title} (${sample.privacyLabel})`}
+                    alt={`Fatima Global MEA Apostille Specimen - ${sample.title} (${sample.privacyLabel} preview)`}
+                    width={800}
+                    height={1067}
                     className="w-full h-full object-contain rounded border border-slate-200/70 bg-white group-hover:scale-[1.02] transition-transform duration-300"
                     loading="lazy"
+                    decoding="async"
                   />
 
                   <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#0B2545]/90 text-[9px] sm:text-[10px] font-semibold text-teal-300 shadow-2xs truncate max-w-[85%] pointer-events-none">
@@ -1791,17 +1685,6 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                       <ZoomIn className="w-3 h-3 text-teal-700 shrink-0" />
                       <span className="truncate">Zoom 2x</span>
                     </button>
-
-                    <a
-                      href={getWhatsAppUrl(sample.whatsappMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-7 h-7 flex items-center justify-center text-[#25D366] hover:bg-emerald-50 rounded-md transition-colors shrink-0"
-                      title="Enquire on WhatsApp"
-                      aria-label="Enquire on WhatsApp"
-                    >
-                      <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#25D366]" />
-                    </a>
                   </div>
                 </div>
               </div>
@@ -1824,7 +1707,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Your original certificates are irreplaceable. We combine direct
-              New Delhi coordination in Connaught Place with strict document
+              New Delhi coordination in Mayur Vihar Phase 1 with strict document
               safety, transparent government fee disclosure, and verifiable QR
               tracking.
             </p>
@@ -1834,18 +1717,20 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
             {APOSTILLE_TRUST_FACTORS.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3.5 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col gap-2 transition-colors hover:border-teal-300 min-w-0"
+                className="p-3.5 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between gap-2 transition-colors hover:border-teal-300 min-w-0"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                  {item.icon}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-xs sm:text-sm font-bold text-[#0B2545] font-display leading-snug break-words">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug break-words">
-                    {item.desc}
-                  </p>
+                <div className="space-y-2 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                    {item.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#0B2545] font-display leading-snug break-words">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug break-words">
+                      {item.desc}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -1864,41 +1749,46 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
 
                 <h3 className="text-base sm:text-xl font-extrabold text-white font-display leading-snug">
                   100% Genuine MEA Apostille with Serial &amp; QR Verification —
-                  Coordinated from Connaught Place, New Delhi
+                  Coordinated from Mayur Vihar Phase 1, New Delhi
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                      <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
-                      <span>Verifiable MEA Sticker</span>
+                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                        <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>Verifiable MEA Sticker</span>
+                      </div>
+                      <p className="text-[11px] text-slate-200 leading-snug">
+                        Every MEA Apostille carries a unique government serial
+                        number &amp; QR code shared via scan before dispatch.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-200 leading-snug">
-                      Every MEA Apostille carries a unique government serial
-                      number &amp; QR code shared via scan before dispatch.
-                    </p>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                      <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
-                      <span>New Delhi Central Desk</span>
+                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                        <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>New Delhi Office</span>
+                      </div>
+                      <p className="text-[11px] text-slate-200 leading-snug">
+                        147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-200 leading-snug">
-                      Barakhamba Road, Connaught Place, New Delhi 110001 — close
-                      to MEA CPV Division &amp; RAC channels.
-                    </p>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                      <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                      <span>Safe Original Handling</span>
+                  <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                        <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>Safe Original Handling</span>
+                      </div>
+                      <p className="text-[11px] text-slate-200 leading-snug">
+                        Zero lamination tampering, waterproof hard-board courier
+                        sleeves &amp; live step-by-step status updates.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-200 leading-snug">
-                      Zero lamination tampering, waterproof hard-board courier
-                      sleeves &amp; live step-by-step status updates.
-                    </p>
                   </div>
                 </div>
               </div>
@@ -1914,19 +1804,22 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                 </p>
                 <div className="flex flex-col sm:flex-row lg:flex-col gap-2 pt-1">
                   <a
-                    href="/apostille-tracking"
-                    onClick={(e) => handleLinkClick(e, "/apostille-tracking")}
+                    href="/track-document"
+                    onClick={(e) => handleLinkClick(e, "/track-document")}
                     className="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-[#0A192F] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                   >
-                    <span>Track Apostille Order Status</span>
+                    <span>Track My Document Order</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                   <a
-                    href="/about-us"
-                    onClick={(e) => handleLinkClick(e, "/about-us")}
+                    href="/verify/apostille-certificate"
+                    onClick={(e) =>
+                      handleLinkClick(e, "/verify/apostille-certificate")
+                    }
                     className="w-full py-2 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>About Fatima Global Attestation</span>
+                    <span>Verify Apostille Certificate</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-teal-300" />
                   </a>
                 </div>
               </div>
@@ -1968,7 +1861,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-white text-sm font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
                       {item.step}
                     </div>
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1 min-w-0 flex-1">
                       <h3 className="text-sm sm:text-base font-bold text-[#0A192F] font-display">
                         {item.title}
                       </h3>
@@ -2016,32 +1909,36 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="p-3.5 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E] block">
-                      Hague Member Countries (120+)
-                    </span>
-                    <h4 className="font-bold text-[#0A192F]">
-                      MEA Apostille Sticker Only
-                    </h4>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Accepted directly in UK, USA, Germany, Italy, France,
-                      Australia, Canada, Oman, Saudi Arabia &amp; Israel. No
-                      foreign embassy stamp needed.
-                    </p>
+                  <div className="p-3.5 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-1.5">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E] block">
+                        Hague Member Countries (120+)
+                      </span>
+                      <h4 className="font-bold text-[#0A192F]">
+                        MEA Apostille Sticker Only
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        Accepted directly in UK, USA, Italy, France, Austria,
+                        Netherlands, Australia, Canada, Oman, Saudi Arabia &amp;
+                        Israel. No foreign embassy stamp needed.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">
-                      Non-Hague Countries
-                    </span>
-                    <h4 className="font-bold text-[#0A192F]">
-                      MEA + Embassy Attestation
-                    </h4>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Destinations like UAE, Qatar &amp; Kuwait require state
-                      authentication, MEA normal attestation, and Embassy + MOFA
-                      legalization.
-                    </p>
+                  <div className="p-3.5 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-1.5">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">
+                        Non-Hague &amp; Treaty Exceptions
+                      </span>
+                      <h4 className="font-bold text-[#0A192F]">
+                        Embassy Legalization / Bilateral Route
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        UAE, Qatar, Kuwait &amp; Mainland China require MEA normal
+                        attestation + Embassy legalization; Germany requires APS /
+                        consular verification due to its Article 12 objection.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2060,7 +1957,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   coordinates the complete authentication chain from our central
                   office in{" "}
                   <strong className="text-[#0A192F]">
-                    Connaught Place, New Delhi
+                    Mayur Vihar Phase 1, New Delhi
                   </strong>
                   . You do not need to travel to New Delhi in person.
                 </p>
@@ -2100,6 +1997,68 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </div>
             </ContentCard>
 
+            {/* Content Block 5: Statutory MEA Compliance, Collection Hours & Anti-Forgery Advisory */}
+            <ContentCard title="MEA Statutory Rules, Office Timings & Document Compliance">
+              <div className="space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div className="p-3.5 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
+                  <h3 className="font-bold text-[#0A192F] font-display">
+                    1. Original Documents Only (No Plain Photocopies Legalized)
+                  </h3>
+                  <p>
+                    The Ministry of External Affairs (MEA), Government of India,
+                    does not legalize plain photocopies of documents. The MEA
+                    authenticates original certificates only after they have been
+                    duly verified with the signature and seal of designated
+                    Regional and State authorities (State HRD, Home Department /
+                    GAD, New Delhi SDM, or Chamber of Commerce). Applicants are
+                    advised not to rely on unauthorized touts for MEA
+                    Attestation/Apostille services.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-teal-50/60 border border-teal-200/80 space-y-1">
+                  <h3 className="font-bold text-[#0A192F] font-display">
+                    2. Document Deposit, Collection Timings &amp; Authorized
+                    Representative Protocol
+                  </h3>
+                  <p>
+                    Original documents may be deposited or collected at our{" "}
+                    <strong className="text-[#0A192F]">
+                      Mayur Vihar Phase 1, New Delhi
+                    </strong>{" "}
+                    desk between{" "}
+                    <strong className="text-[#0A192F]">
+                      09:30 hrs and 18:30 hrs (Monday to Saturday, excluding
+                      Sundays and gazetted holidays)
+                    </strong>{" "}
+                    either in person, through an authorized representative, or
+                    via tracked pan-India courier. Completed documents are
+                    handed over or dispatched upon verification of the
+                    acknowledgment receipt / FGA Tracking ID and settlement of
+                    applicable service charges.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-red-50/70 border border-red-200/90 space-y-1">
+                  <h3 className="font-bold text-red-950 font-display flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+                    <span>
+                      3. Strict Anti-Forgery &amp; Fake Document Seizure Warning
+                    </span>
+                  </h3>
+                  <p className="text-red-900/90">
+                    If any submitted certificate or prior verification seal is
+                    found to be fake, altered, or forged, the document is liable
+                    to be <strong>seized by the Ministry of External Affairs</strong>,
+                    and the Ministry may initiate appropriate legal action
+                    against the applicant. Service and coordination charges paid
+                    are strictly non-refundable under any circumstances in cases
+                    of fake or forged documents.
+                  </p>
+                </div>
+              </div>
+            </ContentCard>
+
             {/* Official Links Section (MEA & HCCH) */}
             <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xs">
               <h2 className="text-base sm:text-lg font-bold text-[#0A192F] font-display">
@@ -2135,12 +2094,14 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               <DocumentSafetyTrustSection onNavigate={onNavigate} isEmbedded={true} />
             </div>
 
-            {/* FAQs Accordion (5 Comprehensive FAQs matching JSON-LD FAQPage Schema) */}
-            <FAQAccordion
-              title="Frequently Asked Questions — MEA Apostille"
-              subtitle="Key facts on the official ₹50 MEA fee, submission via RACs / e-Sanad, required documents, and processing timelines."
-              items={APOSTILLE_PAGE_FAQS}
-            />
+            {/* FAQs Accordion (Comprehensive FAQs matching JSON-LD FAQPage Schema) */}
+            <div id="apostille-faqs" className="scroll-mt-28">
+              <FAQAccordion
+                title="Frequently Asked Questions — MEA Apostille"
+                subtitle="Key facts on the official ₹50 MEA fee, submission via RACs / e-Sanad, required documents, and processing timelines."
+                items={APOSTILLE_PAGE_FAQS}
+              />
+            </div>
 
             {/* Internal SEO Links: Popular Hague Destination Countries & Related Guides */}
             <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-2xs">
@@ -2275,7 +2236,11 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                   >
                     <img
                       src={selectedSpecimen.image}
-                      alt={`${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      alt={`Fatima Global MEA Apostille Specimen - Full-resolution inspection of ${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      width={800}
+                      height={1067}
+                      loading="lazy"
+                      decoding="async"
                       className={`block rounded-lg border border-slate-200 bg-white shadow-2xs transition-all duration-200 ${
                         isZoomed
                           ? "w-[200%] max-w-none h-auto"
@@ -2329,7 +2294,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                     className="w-full flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-white" />
-                    <span>Inquire About This Process on WhatsApp</span>
+                    <span>Get Exact Quote on WhatsApp</span>
                   </a>
                 </div>
               </div>

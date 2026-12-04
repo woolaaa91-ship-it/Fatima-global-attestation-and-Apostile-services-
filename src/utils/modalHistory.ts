@@ -1,16 +1,39 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import {
+  hasOpenOverlayInStack,
+  isOverlayBackStackHandlingPopState,
+  useOverlayBackHandler,
+} from "./overlayBackStack";
 
 let activePopupCount = 0;
 let ignoreAppPopStateUntil = 0;
+let suppressPopupScrollRestoreUntil = 0;
 let savedOriginalOverflow: string | null = null;
 let savedOriginalPaddingRight: string | null = null;
 
+export function suppressNextPopupScrollRestore(durationMs = 700): void {
+  suppressPopupScrollRestoreUntil = Math.max(
+    suppressPopupScrollRestoreUntil,
+    Date.now() + durationMs
+  );
+}
+
 export function isAnyImagePopupOpen(): boolean {
-  return activePopupCount > 0;
+  return activePopupCount > 0 || hasOpenOverlayInStack();
 }
 
 export function shouldIgnoreAppPopState(): boolean {
-  return activePopupCount > 0 || Date.now() < ignoreAppPopStateUntil;
+  return (
+    activePopupCount > 0 ||
+    isOverlayBackStackHandlingPopState() ||
+    Date.now() < ignoreAppPopStateUntil
+  );
+}
+
+export function clearIgnoreAppPopState(): void {
+  if (activePopupCount === 0 && !hasOpenOverlayInStack()) {
+    ignoreAppPopStateUntil = 0;
+  }
 }
 
 function notifyPopupStateChange(): void {
@@ -48,10 +71,15 @@ function unlockBodyScroll(): void {
   }
 
   if (activePopupCount === 0) {
-    if (savedOriginalOverflow !== null) {
-      document.body.style.overflow = savedOriginalOverflow;
-      savedOriginalOverflow = null;
+    const restoredOverflow =
+      savedOriginalOverflow && savedOriginalOverflow !== "hidden"
+        ? savedOriginalOverflow
+        : "";
+    document.body.style.overflow = restoredOverflow;
+    if (document.documentElement.style.overflow === "hidden") {
+      document.documentElement.style.overflow = "";
     }
+    savedOriginalOverflow = null;
     if (savedOriginalPaddingRight !== null) {
       document.body.style.paddingRight = savedOriginalPaddingRight;
       savedOriginalPaddingRight = null;
@@ -84,16 +112,30 @@ export function getStickyHeaderHeight(): number {
 export function scrollToPageTop(behavior: ScrollBehavior = "instant"): void {
   if (typeof window === "undefined") return;
 
-  if (activePopupCount === 0 && savedOriginalOverflow !== null) {
-    document.body.style.overflow = savedOriginalOverflow;
-    savedOriginalOverflow = null;
+  if (activePopupCount === 0 && typeof document !== "undefined") {
+    if (savedOriginalOverflow !== null) {
+      document.body.style.overflow =
+        savedOriginalOverflow !== "hidden" ? savedOriginalOverflow : "";
+      savedOriginalOverflow = null;
+    } else if (document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
+    if (document.documentElement.style.overflow === "hidden") {
+      document.documentElement.style.overflow = "";
+    }
     if (savedOriginalPaddingRight !== null) {
       document.body.style.paddingRight = savedOriginalPaddingRight;
       savedOriginalPaddingRight = null;
     }
   }
 
-  if (behavior === "instant" || behavior === "auto") {
+  const prefersReduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const effectiveBehavior: ScrollBehavior =
+    prefersReduced && behavior === "smooth" ? "instant" : behavior;
+
+  if (effectiveBehavior === "instant" || effectiveBehavior === "auto") {
     try {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     } catch {
@@ -107,37 +149,72 @@ export function scrollToPageTop(behavior: ScrollBehavior = "instant"): void {
   }
 
   try {
-    window.scrollTo({ top: 0, left: 0, behavior });
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   } catch {
     window.scrollTo(0, 0);
   }
 }
 
+// Note: Route-level popstate scroll restoration is handled deterministically with "instant" behavior in App.tsx and smartBackNavigation.ts.
+
 /**
- * Global popstate listener to restore exact previous scroll position
- * when user presses browser Back button after clicking hash anchors (e.g. #document-safety-protocol).
+ * Returns combined height of the sticky navbar PLUS any sticky on-page tab strip
+ * (`StickyPageTabs`) so mobile route-result scrolls always begin cleanly at the
+ * very top of the result box and never hide underneath sticky bars.
  */
-if (typeof window !== "undefined") {
-  window.addEventListener("popstate", (event) => {
-    if (shouldIgnoreAppPopState()) return;
+export function getTotalStickyTopOffset(): number {
+  const headerHeight = getStickyHeaderHeight();
+  if (typeof document === "undefined") return headerHeight;
 
-    if (event.state && typeof event.state.__fgaScrollY === "number") {
-      const prefersReduced =
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const targetY = event.state.__fgaScrollY;
-
-      try {
-        window.scrollTo({
-          top: targetY,
-          left: 0,
-          behavior: prefersReduced ? ("instant" as ScrollBehavior) : "smooth",
-        });
-      } catch {
-        window.scrollTo(0, targetY);
-      }
+  const stickyTabsNav = document.querySelector(
+    'nav[aria-label="On-page section navigation"]'
+  );
+  const stickyTabsBar = stickyTabsNav?.closest(".sticky") as HTMLElement | null;
+  if (stickyTabsBar) {
+    const barHeight = stickyTabsBar.getBoundingClientRect().height;
+    if (barHeight > 0 && barHeight < 120) {
+      return Math.round(headerHeight + barHeight);
     }
-  });
+  }
+  return Math.round(headerHeight);
+}
+
+/**
+ * Smoothly glides a newly revealed route result card so the very start (top edge)
+ * of the result box sits cleanly below the sticky navbar and any sticky tab bar on mobile.
+ */
+export function scrollToRouteResult(
+  element: HTMLElement | null,
+  extraOffsetPx = 14
+): void {
+  if (typeof window === "undefined" || !element) return;
+
+  const prefersReduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stickyOffset = getTotalStickyTopOffset() + extraOffsetPx;
+  const rect = element.getBoundingClientRect();
+  const currentScrollY =
+    window.scrollY ??
+    window.pageYOffset ??
+    document.documentElement.scrollTop ??
+    0;
+
+  // Never scroll further down than the exact start of the result card
+  const targetY = Math.max(
+    0,
+    Math.round(currentScrollY + rect.top - stickyOffset)
+  );
+
+  try {
+    window.scrollTo({
+      top: targetY,
+      left: 0,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  } catch {
+    window.scrollTo(0, targetY);
+  }
 }
 
 /**
@@ -156,6 +233,20 @@ export function scrollToSectionById(
 
   const cleanId = rawSectionId.replace(/^\/?#/, "").trim();
   if (!cleanId) return false;
+
+  if (activePopupCount === 0) {
+    if (document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
+    if (document.documentElement.style.overflow === "hidden") {
+      document.documentElement.style.overflow = "";
+    }
+  }
+
+  // Ensure any deferred next/dynamic below-the-fold sections hydrate immediately on anchor click
+  window.dispatchEvent(
+    new CustomEvent("fga-force-load-dynamic", { detail: cleanId })
+  );
 
   const elem =
     document.getElementById(cleanId) ||
@@ -215,9 +306,129 @@ export function scrollToSectionById(
 }
 
 /**
- * Manages History API state, Android/browser Back button interception,
- * body overflow='hidden' lock while open, and exact overflow + scroll position
- * restoration when closed by the X button or Android/browser Back button.
+ * Prevents the classic single-open accordion scroll-jump bug where collapsing a tall
+ * panel above yanks the newly clicked item off the top of the screen behind the sticky header.
+ *
+ * Call `captureBeforeOpen(cardEl)` right before opening a new item. On the exact
+ * pre-paint frame (`useLayoutEffect`), this compensates `window.scrollY` instantly so
+ * the clicked header never teleports off-screen, then smoothly glides the opened card
+ * cleanly below the sticky navbar if it sits too low or extends below the viewport.
+ */
+export function useAccordionScrollAnchor(
+  activeKey: string | number | null,
+  options?: { preferTopOnOpen?: boolean }
+): (element: HTMLElement | null) => void {
+  const preferTopOnOpen = options?.preferTopOnOpen ?? false;
+  const pendingRef = useRef<{
+    element: HTMLElement;
+    prevTop: number;
+  } | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const captureBeforeOpen = useCallback((element: HTMLElement | null) => {
+    if (!element || typeof window === "undefined") {
+      pendingRef.current = null;
+      return;
+    }
+    pendingRef.current = {
+      element,
+      prevTop: element.getBoundingClientRect().top,
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const pending = pendingRef.current;
+    if (!pending || typeof window === "undefined") return;
+    pendingRef.current = null;
+
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const { element, prevTop } = pending;
+    if (!document.body.contains(element)) return;
+
+    const headerOffset = getStickyHeaderHeight() + 12;
+    const viewportHeight = window.innerHeight || 720;
+    const currentScrollY =
+      window.scrollY ??
+      window.pageYOffset ??
+      document.documentElement.scrollTop ??
+      0;
+
+    // 1. Pre-paint instant scroll compensation:
+    // Keep the clicked card right where the user tapped it (never hidden behind sticky header).
+    const safeStartTop = Math.max(
+      headerOffset,
+      Math.min(prevTop, viewportHeight - 96)
+    );
+    const rectNow = element.getBoundingClientRect();
+    const delta = rectNow.top - safeStartTop;
+
+    if (Math.abs(delta) > 2) {
+      const anchoredY = Math.max(0, currentScrollY + delta);
+      try {
+        window.scrollTo({
+          top: anchoredY,
+          left: 0,
+          behavior: "instant" as ScrollBehavior,
+        });
+      } catch {
+        window.scrollTo(0, anchoredY);
+      }
+    }
+
+    // 2. Post-paint gentle alignment:
+    // If the newly opened card is a long guide (preferTopOnOpen) or its answer extends
+    // below the viewport, smoothly bring its header cleanly below the sticky navbar.
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (!document.body.contains(element)) return;
+
+      const freshRect = element.getBoundingClientRect();
+      const isCutOffTop = freshRect.top < headerOffset - 2;
+      const isCutOffBottom = freshRect.bottom > viewportHeight - 16;
+      const isBelowIdealTop = freshRect.top > headerOffset + 20;
+
+      if (isCutOffTop || (isBelowIdealTop && (preferTopOnOpen || isCutOffBottom))) {
+        const freshScrollY =
+          window.scrollY ??
+          window.pageYOffset ??
+          document.documentElement.scrollTop ??
+          0;
+        const targetY = Math.max(0, freshScrollY + freshRect.top - headerOffset);
+        const prefersReduced =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try {
+          window.scrollTo({
+            top: targetY,
+            left: 0,
+            behavior: prefersReduced ? ("instant" as ScrollBehavior) : "smooth",
+          });
+        } catch {
+          window.scrollTo(0, targetY);
+        }
+      }
+    });
+  }, [activeKey, preferTopOnOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  return captureBeforeOpen;
+}
+
+/**
+ * Manages centralized History API Back button interception (via overlayBackStack),
+ * Escape key closing, body overflow='hidden' lock while open, and exact scroll
+ * position restoration when closed via Close button or Android/browser Back.
  */
 export function useImagePopupHistory(
   isOpen: boolean,
@@ -229,15 +440,23 @@ export function useImagePopupHistory(
 
   const savedScrollYRef = useRef<number>(0);
   const savedScrollXRef = useRef<number>(0);
-  const historyPushedRef = useRef<boolean>(false);
-  const closedByPopStateRef = useRef<boolean>(false);
+  const openedPathnameRef = useRef<string>("");
+
+  // Delegate Back button & Escape handling to the single global overlay stack
+  const handleOverlayClose = useCallback(() => {
+    onCloseRef.current();
+  }, []);
+
+  useOverlayBackHandler(isOpen, handleOverlayClose, {
+    id: `popup:${popupId}`,
+    level: "modal",
+  });
 
   useEffect(() => {
     if (!isOpen || typeof window === "undefined") {
       return;
     }
 
-    // 1. Capture exact scroll position before locking body scroll
     const startY =
       window.scrollY ??
       window.pageYOffset ??
@@ -251,114 +470,30 @@ export function useImagePopupHistory(
 
     savedScrollYRef.current = startY;
     savedScrollXRef.current = startX;
-    closedByPopStateRef.current = false;
+    openedPathnameRef.current = window.location.pathname || "/";
 
-    // 2. Prevent browser native scroll restoration from jumping the page on Back
-    const prevScrollRestoration =
-      "scrollRestoration" in window.history
-        ? window.history.scrollRestoration
-        : null;
-    try {
-      if ("scrollRestoration" in window.history) {
-        window.history.scrollRestoration = "manual";
-      }
-    } catch {
-      // Ignore if restricted by browser environment
-    }
-
-    // 3. Push a single history state entry for this popup session
-    if (!historyPushedRef.current) {
-      const currentState =
-        window.history.state && typeof window.history.state === "object"
-          ? window.history.state
-          : {};
-      try {
-        window.history.pushState(
-          { ...currentState, __fgaImagePopup: popupId, __fgaScrollY: startY },
-          "",
-          window.location.href
-        );
-        historyPushedRef.current = true;
-      } catch {
-        historyPushedRef.current = false;
-      }
-    }
-
-    // 4. Set document.body.style.overflow = 'hidden' only while popup is open
     lockBodyScroll();
 
-    // 5. Listen for Android/Browser Back button (popstate) and Escape key
-    const handlePopState = () => {
-      if (!historyPushedRef.current) return;
-      historyPushedRef.current = false;
-      closedByPopStateRef.current = true;
-      ignoreAppPopStateUntil = Date.now() + 250;
-      onCloseRef.current();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCloseRef.current();
-      }
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    window.addEventListener("keydown", handleKeyDown);
-
-    // 6. Cleanup when popup closes (via X button, Back button, backdrop, or unmount)
     return () => {
-      window.removeEventListener("popstate", handlePopState);
-      window.removeEventListener("keydown", handleKeyDown);
-
-      // Restore body's original overflow value and paddingRight
       unlockBodyScroll();
+
+      const currentPathname = window.location.pathname || "/";
+      if (currentPathname !== openedPathnameRef.current) {
+        return;
+      }
 
       const restoreY = savedScrollYRef.current;
       const restoreX = savedScrollXRef.current;
+      const shouldSuppressScrollRestore = () =>
+        Date.now() < suppressPopupScrollRestoreUntil;
 
-      const enforceScrollPosition = () => {
+      if (!shouldSuppressScrollRestore()) {
         window.scrollTo(restoreX, restoreY);
         requestAnimationFrame(() => {
-          window.scrollTo(restoreX, restoreY);
+          if (!shouldSuppressScrollRestore()) {
+            window.scrollTo(restoreX, restoreY);
+          }
         });
-      };
-
-      enforceScrollPosition();
-
-      // If closed via visible X button / backdrop / Escape (not via browser Back),
-      // pop the modal's history entry so the user never has to press Back twice.
-      if (historyPushedRef.current && !closedByPopStateRef.current) {
-        historyPushedRef.current = false;
-        ignoreAppPopStateUntil = Date.now() + 300;
-
-        const onCleanupPopState = () => {
-          window.removeEventListener("popstate", onCleanupPopState);
-          ignoreAppPopStateUntil = Date.now() + 150;
-          enforceScrollPosition();
-          try {
-            if (prevScrollRestoration && "scrollRestoration" in window.history) {
-              window.history.scrollRestoration = prevScrollRestoration;
-            }
-          } catch {}
-        };
-
-        window.addEventListener("popstate", onCleanupPopState);
-        try {
-          window.history.back();
-        } catch {
-          window.removeEventListener("popstate", onCleanupPopState);
-        }
-      } else {
-        closedByPopStateRef.current = false;
-        setTimeout(() => {
-          enforceScrollPosition();
-          try {
-            if (prevScrollRestoration && "scrollRestoration" in window.history) {
-              window.history.scrollRestoration = prevScrollRestoration;
-            }
-          } catch {}
-        }, 30);
       }
     };
   }, [isOpen, popupId]);

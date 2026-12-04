@@ -1,22 +1,51 @@
 import React from "react";
-import { CheckCircle2, Info } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info, Phone } from "lucide-react";
 import type { DedicatedSeoPageData } from "../data/dedicatedPages";
+import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 import {
   PageLayout,
   ContentCard,
   OfficialLinksCard,
 } from "./PageLayout";
 import { FAQAccordion } from "./FAQAccordion";
+import { StateHrdRouteSelector } from "./StateHrdRouteSelector";
+import { StateHrdSpecimenShowcase } from "./StateHrdSpecimenShowcase";
 
 interface DedicatedSeoPageProps {
   page: DedicatedSeoPageData;
   onNavigate: (path: string) => void;
 }
 
+const INDIVIDUAL_DOCUMENT_PAGE_SLUGS = new Set<string>([
+  "/services/pcc-apostille",
+  "/services/birth-certificate-apostille",
+  "/services/marriage-certificate-apostille",
+  "/services/single-status-certificate-apostille",
+  "/services/power-of-attorney-apostille",
+  "/services/death-certificate-apostille",
+  "/services/experience-medical-certificate-apostille",
+]);
+
 export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
   page,
   onNavigate,
 }) => {
+  const isIndividualDocumentPage = INDIVIDUAL_DOCUMENT_PAGE_SLUGS.has(
+    page.slug
+  );
+  const isStateHrdPage =
+    page.slug === "/services/state-hrd-home-department-attestation";
+
+  const scrollToForm = () => {
+    const el = document.getElementById("page-enquiry-form");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      onNavigate("/contact-us");
+    }
+  };
+
   return (
     <PageLayout
       breadcrumbs={page.breadcrumbs}
@@ -24,12 +53,27 @@ export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
       title={page.h1}
       intro={page.intro}
       whatsappMessage={page.whatsappMessage}
+      primaryCtaText={page.ctaConfig?.primaryButtonText}
+      sidebarCtaBadge={page.ctaConfig?.badge}
+      sidebarCtaHeadline={page.ctaConfig?.headline}
+      sidebarCtaDescription={page.ctaConfig?.description}
+      sidebarCtaButtonText={page.ctaConfig?.primaryButtonText}
+      consultationRouteBadge={page.ctaConfig?.routeBadge}
       targetKeywords={page.targetKeywords}
       quoteServiceSlug={page.slug}
       quoteTitle={`Enquire About ${page.h1}`}
       relatedLinks={page.relatedLinks}
+      isIndividualDocumentPage={isIndividualDocumentPage}
+      hideRepetitiveForms={isStateHrdPage}
+      documentCtaName={page.h1}
       onNavigate={onNavigate}
     >
+      {/* Intuitive Document + Issuing State -> WhatsApp Selection Flow on State HRD Page */}
+      {isStateHrdPage && <StateHrdRouteSelector />}
+
+      {/* Verified Maharashtra State HRD & Home Department (Mantralaya, Mumbai) Real Specimen */}
+      {isStateHrdPage && <StateHrdSpecimenShowcase />}
+
       {/* Render Official Government / Authority Portals if present */}
       {page.officialLinks && page.officialLinks.length > 0 && (
         <OfficialLinksCard links={page.officialLinks} />
@@ -55,7 +99,7 @@ export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
                   <div className="w-7 h-7 rounded-lg bg-[#0A192F] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
                     {st.stepNumber}
                   </div>
-                  <div className="space-y-1 min-w-0">
+                  <div className="space-y-1 min-w-0 flex-1">
                     <h3 className="text-sm font-bold text-[#0A192F] font-display">
                       {st.heading}
                     </h3>
@@ -129,6 +173,55 @@ export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
           )}
         </ContentCard>
       ))}
+
+      {/* Service-Specific SEO Call-to-Action Card (Hidden on individual document pages & State HRD page which already has the dedicated Document + State selector CTA) */}
+      {!isIndividualDocumentPage && !isStateHrdPage && page.ctaConfig && (
+        <section
+          aria-label={`${page.h1} Call to Action`}
+          className="rounded-2xl bg-gradient-to-br from-[#0A192F] via-[#0E2442] to-[#0F5257] text-white p-5 sm:p-7 border border-teal-500/30 shadow-md space-y-4"
+        >
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 rounded-full">
+              {page.ctaConfig.badge}
+            </span>
+            <h2 className="text-lg sm:text-xl font-extrabold font-display leading-snug text-white">
+              {page.ctaConfig.headline}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              {page.ctaConfig.description}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={getWhatsAppUrl(page.whatsappMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+              <span>{page.ctaConfig.primaryButtonText}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            >
+              <span>Request Formal Quote</span>
+              <ArrowRight className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+            </button>
+
+            <a
+              href={`tel:${BUSINESS_CONFIG.telPhone}`}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-900/50 hover:bg-slate-900 text-teal-200 border border-slate-700 text-xs font-semibold transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <span>{BUSINESS_CONFIG.displayPhone}</span>
+            </a>
+          </div>
+        </section>
+      )}
 
       {/* Render Page FAQs */}
       <FAQAccordion

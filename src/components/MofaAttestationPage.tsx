@@ -33,6 +33,7 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { CountryFlag } from "./CountryFlag";
 import { QuoteForm } from "./QuoteForm";
+import { LiveActivityBadge } from "./LiveActivityBadge";
 
 interface MofaAttestationPageProps {
   onNavigate?: (path: string) => void;
@@ -145,6 +146,16 @@ const MOFA_SELECTABLE_DOCUMENTS: MofaInteractiveDocItem[] = [
       "Required for LLC/freezone company setup in Dubai/Abu Dhabi/Riyadh/Doha, bank account opening, and customs export clearance.",
     timeline: "5–8 Working Days (Chamber + MEA + Embassy)",
   },
+  {
+    id: "mofa-other-documents",
+    title: "Other Document for MOFA Attestation",
+    categoryBadge: "Custom • Medical, PCC, Experience or Multi-Doc",
+    chainSummary:
+      "Applicable State / Chamber → Indian MEA → Destination Embassy → MOFA",
+    purposeNote:
+      "Need MOFA attestation for Police Clearance (PCC), Medical Fitness, Experience Certificate, Divorce Decree, or a combined family/business dossier? Select this to get the exact route.",
+    timeline: "Confirm Exact Timeline on WhatsApp",
+  },
 ];
 
 const COUNTRY_MOFA_GUIDES = [
@@ -186,11 +197,11 @@ const COUNTRY_MOFA_GUIDES = [
     isoCode: "SA",
     slug: "/countries/saudi-arabia-attestation",
     route:
-      "State HRD/SDM → MEA Apostille or Saudi Embassy → Saudi MOFA (Riyadh/Jeddah)",
-    feeNote: "Hague Apostille for General Docs • Embassy + MOFA for Wakala/Commercial",
+      "State HRD / Home Dept → MEA Normal Attestation → Cultural Attaché (Degrees) → Royal Saudi Embassy → Saudi MOFA",
+    feeNote: "NO Indian MEA Apostille • Full Saudi Embassy + MOFA Route (SAR 30)",
     portal: "https://www.mofa.gov.sa",
     details:
-      "While Saudi Arabia accepts MEA Hague Apostille for standard personal and academic certificates, legal documents (Sharia Wakala, Legal Heir/Death Claim dossiers), commercial records, and specific ministry visas still require Royal Embassy of Saudi Arabia + Saudi MOFA attestation.",
+      "Indian MEA Apostille stickers are NOT valid for Saudi Arabia visa and embassy filings. Educational degrees require State HRD (no SDM), MEA Normal Attestation, Saudi Cultural Attaché, Royal Saudi Embassy legalization in New Delhi, and final Saudi MOFA ratification (SAR 30).",
   },
 ];
 
@@ -199,7 +210,7 @@ export const MOFA_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "What is the difference between MEA Attestation in India and MOFA Attestation?",
     answer:
-      "In India, the foreign ministry is called the Ministry of External Affairs (MEA), located in New Delhi. In Gulf countries (UAE, Qatar, Kuwait, Saudi Arabia, Bahrain, Oman), the foreign ministry is called the Ministry of Foreign Affairs (MOFA). For an Indian document to receive a Gulf MOFA stamp, it must first be authenticated in India by State HRD/SDM, Indian MEA, and the respective Gulf Embassy in New Delhi.",
+      "In India, the foreign ministry is called the Ministry of External Affairs (MEA), located in New Delhi. In Gulf countries (UAE, Qatar, Kuwait, Saudi Arabia), the foreign ministry is called the Ministry of Foreign Affairs (MOFA). For an Indian document to receive a UAE, Qatar, Kuwait, or Saudi MOFA stamp, it must first be authenticated in India by State HRD/SDM, Indian MEA Normal Attestation, and the respective Gulf Embassy in New Delhi. (Note: Oman and Bahrain are Hague Apostille Convention members and accept an Indian MEA Hague Apostille sticker directly for standard personal and educational documents without Embassy stamping.)",
   },
   {
     question:
@@ -211,7 +222,7 @@ export const MOFA_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "What are the official government fees for Indian MEA and UAE Embassy + MOFA attestation?",
     answer:
-      "In India, the official MEA government fee is ₹50 per document for the Normal Attestation stamp (plus a nominal ₹18–₹90 outsourced agency service fee). For UAE, the official consular fee is 150 AED for UAE Mission (Embassy) attestation and 150 AED for UAE MOFA attestation for personal/educational certificates.",
+      "In India, the official MEA statutory government fee is ₹0 (Gratis) for Physical Normal Attestation, ₹40 for e-Sanad Normal Attestation, and ₹50 for Physical Hague Apostille stickers, plus nominal authorized MEA outsourcing center handling charges (~₹84–₹90/doc). For UAE, the official consular fee is AED 150 for UAE Embassy attestation and AED 150 for UAE MOFA attestation on personal/educational certificates.",
   },
   {
     question:
@@ -223,7 +234,7 @@ export const MOFA_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "Is State HRD mandatory before MEA, Embassy, and MOFA attestation for degree certificates?",
     answer:
-      "It depends on the destination country and university. Kuwait Embassy, Saudi Cultural Mission (SACM), and specific government employers require State HRD verification. However, for most UAE, Qatar, and Oman private-sector employment visas, the faster 2–3 working day Delhi SDM + MEA + Embassy route is widely accepted.",
+      "It depends on the destination country and university. Kuwait Embassy, Saudi Cultural Mission (SACM), and specific government employers require State HRD verification. However, for most UAE and Qatar private-sector employment visas, the faster 2–3 working day Delhi SDM + MEA + Embassy route is widely accepted (while Oman and Bahrain accept MEA Hague Apostille without Embassy stamping).",
   },
   {
     question:
@@ -235,7 +246,7 @@ export const MOFA_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "Do I need MOFA attestation on Marriage and Birth Certificates for a Gulf Family Visa?",
     answer:
-      "Yes. To sponsor your spouse or children on a family residence visa in UAE, Qatar, Kuwait, or Oman, your Indian Marriage Certificate and child's Birth Certificate must complete SDM/Home Dept → Indian MEA → Gulf Embassy in New Delhi → Destination MOFA attestation.",
+      "Yes for Non-Hague GCC states. To sponsor your spouse or children on a family residence visa in UAE, Qatar, Kuwait, or Saudi Arabia, your Indian Marriage Certificate and child's Birth Certificate must complete SDM/Home Dept → Indian MEA Normal Attestation → Gulf Embassy in New Delhi → Destination MOFA attestation. For Oman and Bahrain (Hague members), an MEA Hague Apostille sticker is accepted without Embassy stamping.",
   },
   {
     question:
@@ -291,15 +302,6 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
 
   useEffect(() => {
     applyRouteSEO("/services/mofa-attestation");
-    document.title =
-      "MOFA Attestation Services in India | UAE, Qatar, Kuwait & Saudi MOFA";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Complete MOFA Attestation Services from India for UAE, Qatar, Kuwait, Saudi Arabia, Bahrain & Oman. Coordinate State HRD/SDM, Indian MEA, Gulf Embassy & Digital MOFA verification."
-      );
-    }
   }, []);
 
   const handleLinkClick = (
@@ -435,42 +437,80 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
 
       {/* 1. Hero Section (Matches Homepage & Core Service Pages) */}
       <header className="bg-[#0A192F] text-white py-8 sm:py-12 border-b border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#0F766E] text-white text-xs font-bold uppercase tracking-wider">
-              MEA + Gulf Embassy + MOFA Route
-            </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
-              UAE • Qatar • Kuwait • Saudi Arabia • Bahrain • Oman
-            </span>
-          </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#0F766E] text-white text-xs font-bold uppercase tracking-wider">
+                  MEA + Gulf Embassy + MOFA Route
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
+                  UAE • Qatar • Kuwait • Saudi Arabia • Bahrain • Oman
+                </span>
+              </div>
 
-          <h1 className="text-[28px] sm:text-[32px] lg:text-4xl font-extrabold text-white font-display tracking-tight leading-tight">
-            MOFA Attestation Services from India (Ministry of Foreign Affairs)
-          </h1>
+              <h1 className="text-[28px] sm:text-[32px] lg:text-4xl font-extrabold text-white font-display tracking-tight leading-tight">
+                MOFA Attestation Services from India (Ministry of Foreign Affairs)
+              </h1>
 
-          <p className="text-base text-slate-200 leading-relaxed max-w-3xl">
-            Complete end-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for Gulf &amp; Non-Hague countries. We coordinate Indian State HRD/SDM verification, Ministry of External Affairs (MEA) stamping, Foreign Embassy legalization in New Delhi, and final Ministry of Foreign Affairs (MOFA) attestation.
-          </p>
+              <p className="text-base text-slate-200 leading-relaxed max-w-2xl">
+                Complete end-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for Gulf &amp; Non-Hague countries. We coordinate Indian State HRD/SDM verification, Ministry of External Affairs (MEA) stamping, Foreign Embassy legalization in New Delhi, and final Ministry of Foreign Affairs (MOFA) attestation.
+              </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href={getWhatsAppUrl(multiMofaWhatsAppMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Chat with us for MOFA Attestation</span>
-            </a>
+              {/* Shared Homepage Live Activity Badge */}
+              <div className="pt-1">
+                <LiveActivityBadge variant="dark" />
+              </div>
 
-            <a
-              href={`tel:${BUSINESS_CONFIG.telPhone}`}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold transition-colors"
-            >
-              <Phone className="w-4 h-4 text-teal-300 shrink-0" />
-              <span>Call {BUSINESS_CONFIG.displayPhone}</span>
-            </a>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={getWhatsAppUrl(multiMofaWhatsAppMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>Chat with us for MOFA Attestation</span>
+                </a>
+
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-teal-300 shrink-0" />
+                  <span>Call {BUSINESS_CONFIG.displayPhone}</span>
+                </a>
+
+                <a
+                  href="/mofa-verification"
+                  onClick={(e) => handleLinkClick(e, "/mofa-verification")}
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-[#D49B27]/50 text-amber-200 hover:text-white text-sm font-bold transition-colors"
+                >
+                  <FileCheck2 className="w-4 h-4 text-[#D49B27] shrink-0" />
+                  <span>Verify UAE MOFA Attestation Online</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <figure className="rounded-2xl overflow-hidden border border-teal-400/30 bg-slate-900/80 shadow-lg">
+                <div className="aspect-video w-full overflow-hidden bg-[#0A192F]">
+                  <img
+                    src="/assets/services/mofa-attestation-gulf-countries-guide.webp"
+                    alt="Fatima Global MOFA Attestation Services - Complete Gulf legalization guide for UAE, Qatar, Kuwait, Saudi Arabia, Oman, and Bahrain documents"
+                    width={1280}
+                    height={720}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    className="w-full h-full object-cover object-center block"
+                  />
+                </div>
+                <figcaption className="px-3.5 py-2.5 text-[11px] text-slate-300 text-center border-t border-slate-800 leading-snug">
+                  Mandatory for UAE, Qatar &amp; Kuwait after Indian MEA + Embassy stamps (and select Saudi/GCC consular filings).
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </header>
@@ -499,7 +539,7 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
         </div>
 
         {/* Disclaimer Box */}
-        <DisclaimerBox text="Fatima Global Attestation is a private assistance agency based in Connaught Place, New Delhi. We are not a government department, MEA, Foreign Embassy, or MOFA. Government fees (₹50 MEA fee + official Embassy/MOFA consular tariffs) and timelines apply. Our charges are separate for document coordination and secure courier logistics." />
+        <DisclaimerBox text="Fatima Global Attestation is a private assistance agency based at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi. We are not a government department, MEA, Foreign Embassy, or MOFA. Government fees (₹50 MEA fee + official Embassy/MOFA consular tariffs) and timelines apply. Our charges are separate for document coordination and secure courier logistics." />
 
         {/* Interactive Pre-filled WhatsApp Consultation Box (Placed near top with sequential shine animation) */}
         <DirectWhatsAppConsultationBox
@@ -544,8 +584,11 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                   <div className="aspect-[4/5] w-full bg-slate-100 flex items-center justify-center overflow-hidden p-2">
                     <img
                       src={item.image}
-                      alt={item.title}
+                      alt={`Fatima Global MOFA Attestation Specimen - ${item.title} verified stamp preview`}
+                      width={800}
+                      height={1067}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-200"
                     />
                   </div>
@@ -611,6 +654,15 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                     <WhatsAppIcon className="w-4 h-4 text-white" />
                     <span>Enquire for Similar MOFA Attestation</span>
                   </a>
+
+                  <a
+                    href="/mofa-verification"
+                    onClick={(e) => handleLinkClick(e, "/mofa-verification")}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs sm:text-sm font-bold transition-colors"
+                  >
+                    <FileCheck2 className="w-4 h-4 text-[#0F766E]" />
+                    <span>UAE MOFA Verification Guide</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -634,13 +686,13 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                 step: "Step 2",
                 badge: "Government of India",
                 title: "Ministry of External Affairs (MEA, New Delhi)",
-                desc: "After state/SDM authentication, the Ministry of External Affairs (MEA) in New Delhi affixes its official Normal Attestation stamp & signature on the reverse of the certificate (₹50 government fee).",
+                desc: "After state/SDM authentication, the Ministry of External Affairs (MEA) in New Delhi affixes its official Normal Attestation stamp & signature on the reverse of the certificate (₹0 Gratis physical MEA fee; ₹40 for e-Sanad Normal Attestation; ₹50 applies only to Hague Apostille).",
               },
               {
                 step: "Step 3",
                 badge: "Diplomatic Mission in India",
                 title: "Destination Gulf Embassy Attestation (New Delhi)",
-                desc: "The MEA-attested document is submitted to the Embassy of the destination country in New Delhi (UAE Embassy, Qatar Embassy, Kuwait Embassy, Saudi Embassy, Oman or Bahrain Embassy).",
+                desc: "The MEA-attested document is submitted to the Embassy of the destination country in New Delhi (UAE Embassy, Qatar Embassy, Kuwait Embassy, or Royal Saudi Embassy; note that Oman and Bahrain are Hague Apostille countries and do not require Embassy stamping for standard personal/educational certificates).",
               },
               {
                 step: "Step 4",
@@ -718,24 +770,38 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                  <a
-                    href={item.slug}
-                    onClick={(e) => handleLinkClick(e, item.slug)}
-                    className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0F766E] hover:text-[#0A192F] transition-colors"
-                  >
-                    <span>Open Country Guide</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                <div className="pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={item.slug}
+                      onClick={(e) => handleLinkClick(e, item.slug)}
+                      className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0F766E] hover:text-[#0A192F] transition-colors"
+                    >
+                      <span>Open Guide</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+
+                    <a
+                      href={item.portal}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0F766E]"
+                    >
+                      <span>Portal</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
 
                   <a
-                    href={item.portal}
+                    href={getWhatsAppUrl(
+                      `Hello ${BUSINESS_CONFIG.shortName},\n\nI need MOFA Attestation for ${item.country}.\n\nPlease share the process, required documents and charges.\n\nThank you.`
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0F766E]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-bold transition-colors whitespace-nowrap"
                   >
-                    <span>Official Portal</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <WhatsAppIcon className="w-3 h-3 text-[#25D366] shrink-0" />
+                    <span>WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -990,7 +1056,11 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                   >
                     <img
                       src={selectedSpecimen.image}
-                      alt={selectedSpecimen.title}
+                      alt={`Fatima Global MOFA Attestation Specimen - Full-resolution inspection of ${selectedSpecimen.title}`}
+                      width={800}
+                      height={1067}
+                      loading="lazy"
+                      decoding="async"
                       className={`block rounded-lg border border-slate-200 bg-white shadow-2xs transition-all duration-200 ${
                         isZoomed
                           ? "w-[200%] max-w-none h-auto"
@@ -1027,14 +1097,6 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
           </div>
         </div>
       )}
-
-      {/* JSON-LD FAQ Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(MOFA_ATTESTATION_FAQ_SCHEMA),
-        }}
-      />
     </div>
   );
 };

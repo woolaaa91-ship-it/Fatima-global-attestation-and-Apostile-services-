@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import {
   ChevronRight,
+  ChevronDown,
   Phone,
   Languages,
   GraduationCap,
@@ -18,13 +19,16 @@ import {
 } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { applyRouteSEO } from "../utils/seo";
+import { useRouter } from "../navigation/useRouter";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
+import { LiveActivityBadge } from "./LiveActivityBadge";
 import {
   ACCEPTED_DOCUMENT_CATEGORIES_SPEC,
+  ALL_LANGUAGE_TRANSLATION_PAGES,
   INTERNATIONAL_LANGUAGE_PAGES,
   REGIONAL_TO_ENGLISH_LANGUAGE_PAGES,
   type LanguageTranslationPageData,
@@ -77,6 +81,8 @@ const RELATED_ATTESTATION_SERVICES = [
 export const LanguageTranslationDetailPage: React.FC<
   LanguageTranslationDetailPageProps
 > = ({ page, onNavigate }) => {
+  const router = useRouter(onNavigate);
+
   useEffect(() => {
     applyRouteSEO(page.slug);
   }, [page.slug]);
@@ -85,9 +91,16 @@ export const LanguageTranslationDetailPage: React.FC<
     e: React.MouseEvent<HTMLAnchorElement>,
     path: string
   ) => {
-    if (onNavigate) {
-      e.preventDefault();
-      onNavigate(path);
+    e.preventDefault();
+    router.push(path);
+  };
+
+  const handleLanguageSelectChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const nextPath = e.target.value;
+    if (nextPath && nextPath !== page.slug) {
+      router.push(nextPath);
     }
   };
 
@@ -151,6 +164,11 @@ export const LanguageTranslationDetailPage: React.FC<
             {page.introParagraphs[0]}
           </p>
 
+          {/* Service-Specific Live Activity (Translation: 1–50 Pages + Language Pairs) */}
+          <div className="pt-1">
+            <LiveActivityBadge variant="dark" serviceType="translation" />
+          </div>
+
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
               href={whatsappEnquiryUrl}
@@ -178,6 +196,62 @@ export const LanguageTranslationDetailPage: React.FC<
               <span>Call {BUSINESS_CONFIG.displayPhone}</span>
             </a>
           </div>
+
+          {/* URL-Driven Language Translation Selector (26 Languages) */}
+          <div className="mt-4 bg-slate-900/90 border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-md space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+              <div className="sm:col-span-6">
+                <label
+                  htmlFor="translation-language-select"
+                  className="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5"
+                >
+                  Select Translation Language ({ALL_LANGUAGE_TRANSLATION_PAGES.length} Languages):
+                </label>
+                <div className="relative">
+                  <select
+                    id="translation-language-select"
+                    value={page.slug}
+                    onChange={handleLanguageSelectChange}
+                    className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-sm font-semibold px-3.5 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
+                  >
+                    <optgroup label="International Languages (16)">
+                      {INTERNATIONAL_LANGUAGE_PAGES.map((item) => (
+                        <option key={item.slug} value={item.slug}>
+                          {item.cardTitle}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Indian Regional Languages to English (10)">
+                      {REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.map((item) => (
+                        <option key={item.slug} value={item.slug}>
+                          {item.cardTitle}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-teal-300 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                </div>
+              </div>
+
+              <div className="sm:col-span-6 space-y-1.5">
+                <span className="block text-xs font-bold uppercase tracking-wider text-teal-300">
+                  Dedicated Pages for Popular Languages:
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {sameCategoryPeers.slice(0, 4).map((peer) => (
+                    <a
+                      key={peer.slug}
+                      href={peer.slug}
+                      onClick={(e) => handleLinkClick(e, peer.slug)}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-600 text-slate-200 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      {peer.languageName}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -192,43 +266,49 @@ export const LanguageTranslationDetailPage: React.FC<
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3">
-            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
-                <Globe className="w-4 h-4 shrink-0" />
-                <span>Translation Scope</span>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span>Translation Scope</span>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                  {page.directionBadge}
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Educational, Personal, Legal, Visa &amp; Commercial Documents.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
-                {page.directionBadge}
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Educational, Personal, Legal, Visa &amp; Commercial Documents.
-              </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
-                <FileCheck2 className="w-4 h-4 shrink-0" />
-                <span>Name &amp; Layout Accuracy</span>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                  <FileCheck2 className="w-4 h-4 shrink-0" />
+                  <span>Name &amp; Layout Accuracy</span>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                  Passport-Matched Spelling
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Mirror-formatted translation checked against your Passport copy.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
-                Passport-Matched Spelling
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Mirror-formatted translation checked against your Passport copy.
-              </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
-                <Clock className="w-4 h-4 shrink-0" />
-                <span>Typical Turnaround</span>
+            <div className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                  <Clock className="w-4 h-4 shrink-0" />
+                  <span>Typical Turnaround</span>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                  24–48 Working Hours
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Digital PDF draft shared for verification prior to finalization.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[#0A192F]">
-                24–48 Working Hours
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Digital PDF draft shared for verification prior to finalization.
-              </p>
             </div>
           </div>
         </ContentCard>
@@ -414,7 +494,7 @@ export const LanguageTranslationDetailPage: React.FC<
                 <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
                   {stepObj.step}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0 flex-1">
                   <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] font-display">
                     {stepObj.title}
                   </h3>
@@ -599,8 +679,6 @@ export const LanguageTranslationDetailPage: React.FC<
         <section
           id="language-translation-faqs"
           aria-labelledby="language-faq-heading"
-          itemScope
-          itemType="https://schema.org/FAQPage"
           className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6 shadow-2xs scroll-mt-20"
         >
           <div className="space-y-1.5">
@@ -621,101 +699,71 @@ export const LanguageTranslationDetailPage: React.FC<
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-amber-300 flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-amber-300 flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
+                    1. Document Requirements
+                  </h3>
                 </div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
-                  1. Document Requirements
-                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  A clear PDF scan or photo (front &amp; back) plus a{" "}
+                  <strong className="text-[#0A192F]">Passport copy</strong> for
+                  exact spelling cross-verification. Originals are only needed if
+                  physical MEA Apostille or Embassy stamping is also required.
+                </p>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                A clear PDF scan or photo (front &amp; back) plus a{" "}
-                <strong className="text-[#0A192F]">Passport copy</strong> for
-                exact spelling cross-verification. Originals are only needed if
-                physical MEA Apostille or Embassy stamping is also required.
-              </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
+                    2. Translation Verification &amp; Attestation
+                  </h3>
                 </div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
-                  2. Translation Verification &amp; Attestation
-                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Formatted in a structured{" "}
+                  <strong className="text-[#0A192F]">A4 mirror layout</strong>{" "}
+                  with a translator verification statement, plus optional{" "}
+                  <strong className="text-[#0A192F]">
+                    Notary, SDM, MEA Apostille &amp; Embassy
+                  </strong>{" "}
+                  attestation coordination.
+                </p>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Formatted in a structured{" "}
-                <strong className="text-[#0A192F]">A4 mirror layout</strong>{" "}
-                with a translator verification statement, plus optional{" "}
-                <strong className="text-[#0A192F]">
-                  Notary, SDM, MEA Apostille &amp; Embassy
-                </strong>{" "}
-                attestation coordination.
-              </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-amber-300 flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4" />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-amber-300 flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
+                    3. Delivery Timelines &amp; Dispatch
+                  </h3>
                 </div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#0A192F] font-display">
-                  3. Delivery Timelines &amp; Dispatch
-                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  <strong className="text-[#0A192F]">24–48 working hours</strong>{" "}
+                  for standard 1–2 page certificates and{" "}
+                  <strong className="text-[#0A192F]">2–4 working days</strong> for
+                  multi-page legal or commercial files, with WhatsApp PDF draft
+                  review and tracked courier delivery.
+                </p>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                <strong className="text-[#0A192F]">24–48 working hours</strong>{" "}
-                for standard 1–2 page certificates and{" "}
-                <strong className="text-[#0A192F]">2–4 working days</strong> for
-                multi-page legal or commercial files, with WhatsApp PDF draft
-                review and tracked courier delivery.
-              </p>
             </div>
           </div>
 
           <FAQAccordion
             title={`Common Questions About ${page.cardTitle}`}
             items={page.faqs}
-          />
-
-          {/* Embedded JSON-LD FAQPage Structured Data for Google Search Rich Results */}
-          <script
-            id="fga-language-faqpage-jsonld"
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "@id": `${
-                  typeof window !== "undefined" && window.location?.origin
-                    ? window.location.origin
-                    : "https://fatimaglobalattestation.com"
-                }${page.slug}#faqpage`,
-                name: `Frequently Asked Questions — ${page.cardTitle}`,
-                url: `${
-                  typeof window !== "undefined" && window.location?.origin
-                    ? window.location.origin
-                    : "https://fatimaglobalattestation.com"
-                }${page.slug}`,
-                mainEntity: page.faqs.map((faq, idx) => ({
-                  "@type": "Question",
-                  "@id": `${
-                    typeof window !== "undefined" && window.location?.origin
-                      ? window.location.origin
-                      : "https://fatimaglobalattestation.com"
-                  }${page.slug}#faq-question-${idx + 1}`,
-                  name: faq.question,
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: faq.answer,
-                  },
-                })),
-              }),
-            }}
           />
         </section>
       </main>

@@ -13,6 +13,19 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete, forceShow = 
     // If forceShow is true, always display
     if (forceShow) return true;
     try {
+      // Automatically bypass full-screen splash for search & AI crawlers and headless browsers
+      if (typeof navigator !== "undefined") {
+        const ua = navigator.userAgent || "";
+        if (
+          navigator.webdriver ||
+          /bot|crawl|spider|slurp|google|bing|yandex|duckduck|baidu|oai-searchbot|chatgpt|gptbot|perplexity|claudebot|anthropic|applebot|facebookexternalhit|lighthouse|headless/i.test(
+            ua
+          )
+        ) {
+          return false;
+        }
+      }
+
       // Check if user already saw the intro in this browser session
       const alreadySeen = sessionStorage.getItem(STORAGE_KEY);
       if (alreadySeen) return false;
@@ -150,8 +163,8 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete, forceShow = 
         </div>
 
         {/* Step 3: Brand Name: "FATIMA GLOBAL" letter-by-letter reveal */}
-        <div className="overflow-hidden py-1 mb-2">
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#0B2545] tracking-[0.18em] sm:tracking-[0.24em] font-serif uppercase flex items-center justify-center">
+        <div className="overflow-hidden py-1 mb-2 max-w-full">
+          <h2 className="text-xl min-[380px]:text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#0B2545] tracking-[0.1em] min-[380px]:tracking-[0.16em] sm:tracking-[0.24em] font-serif uppercase flex flex-wrap items-center justify-center max-w-full">
             {brandLetters.map((char, idx) => {
               const isSpace = char === " ";
               if (isSpace) {
@@ -174,21 +187,21 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete, forceShow = 
                 </span>
               );
             })}
-          </h1>
+          </h2>
         </div>
 
         {/* Step 4: Service Line: "ATTESTATION & APOSTILLE SERVICES" */}
         <div
-          className={`transition-all duration-700 ease-out transform ${
+          className={`max-w-full transition-all duration-700 ease-out transform ${
             step >= 3 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
           }`}
         >
-          <div className="flex items-center justify-center gap-2 sm:gap-3 my-2">
-            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-r from-transparent to-[#C89D4B]" />
-            <p className="text-[10px] sm:text-xs md:text-sm font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-[#008DA8] uppercase font-sans">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 my-2 max-w-full">
+            <span className="h-[1px] w-5 sm:w-12 bg-gradient-to-r from-transparent to-[#C89D4B] shrink-0" />
+            <p className="text-[10px] sm:text-xs md:text-sm font-semibold tracking-[0.12em] min-[380px]:tracking-[0.18em] sm:tracking-[0.28em] text-[#008DA8] uppercase font-sans leading-snug">
               ATTESTATION &amp; APOSTILLE SERVICES
             </p>
-            <span className="h-[1px] w-6 sm:w-12 bg-gradient-to-l from-transparent to-[#C89D4B]" />
+            <span className="h-[1px] w-5 sm:w-12 bg-gradient-to-l from-transparent to-[#C89D4B] shrink-0" />
           </div>
         </div>
 

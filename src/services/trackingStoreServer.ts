@@ -549,6 +549,9 @@ export class TrackingRateLimiter {
   private hits = new Map<string, number[]>();
   private readonly windowMs: number;
   private readonly maxAttempts: number;
+  private lastSweepAt = 0;
+  private static readonly MAX_TRACKED_IPS = 25_000;
+  private static readonly SWEEP_INTERVAL_MS = 10_000;
 
   constructor(windowMs = 60_000, maxAttempts = 15) {
     this.windowMs = windowMs;
@@ -557,8 +560,13 @@ export class TrackingRateLimiter {
 
   private pruneAndGetRecent(ipKey: string, now: number): number[] {
     const cutoff = now - this.windowMs;
-    // Periodically clean up stale keys if map grows large
-    if (this.hits.size > 2000) {
+
+    // Throttled sweep (at most once per 10s) so 100k concurrent hits never trigger O(N^2) loops
+    if (
+      this.hits.size > 4000 &&
+      now - this.lastSweepAt > TrackingRateLimiter.SWEEP_INTERVAL_MS
+    ) {
+      this.lastSweepAt = now;
       for (const [k, timestamps] of this.hits.entries()) {
         const filtered = timestamps.filter((t) => t > cutoff);
         if (filtered.length === 0) {
@@ -568,6 +576,14 @@ export class TrackingRateLimiter {
         }
       }
     }
+
+    // Strict O(1) LRU eviction cap to prevent Heap Out-Of-Memory under 100k+ unique IP floods
+    while (this.hits.size >= TrackingRateLimiter.MAX_TRACKED_IPS) {
+      const oldestKey = this.hits.keys().next().value;
+      if (oldestKey === undefined) break;
+      this.hits.delete(oldestKey);
+    }
+
     const recent = (this.hits.get(ipKey) || []).filter((t) => t > cutoff);
     if (recent.length > 0) {
       this.hits.set(ipKey, recent);
@@ -882,6 +898,8 @@ export class TrackingRepository {
   private readonly corruptedFile: string;
   private simulatedFailureMode = false;
   private writeInProgress = false;
+  private cachedStore: PersistentTrackingStore | null = null;
+  private cachedStoreMtimeMs = 0;
   private recoveryStatus: StoreRecoveryStatus = {
     status: "healthy",
     lastRecoveryAt: null,
@@ -996,6 +1014,11 @@ export class TrackingRepository {
 
     if (primaryExists) {
       try {
+        const stat = fs.statSync(this.storeFile);
+        if (this.cachedStore && stat.mtimeMs === this.cachedStoreMtimeMs) {
+          return this.cachedStore;
+        }
+
         const raw = fs.readFileSync(this.storeFile, "utf-8");
         const validated = parseAndValidateTrackingStore(
           raw,
@@ -1010,6 +1033,8 @@ export class TrackingRepository {
           );
         }
 
+        this.cachedStore = validated;
+        this.cachedStoreMtimeMs = stat.mtimeMs;
         return validated;
       } catch (primaryErr: any) {
         const reason = primaryErr?.message || String(primaryErr);
@@ -1163,6 +1188,14 @@ export class TrackingRepository {
       atomicWriteFileSync(this.backupFile, serializedNext);
 
       store.updatedAt = nextUpdatedAt;
+      try {
+        const stat = fs.statSync(this.storeFile);
+        this.cachedStore = payloadToWrite;
+        this.cachedStoreMtimeMs = stat.mtimeMs;
+      } catch {
+        this.cachedStore = null;
+        this.cachedStoreMtimeMs = 0;
+      }
     } catch (err: any) {
       console.error("Error saving tracking store:", err);
       throw new Error(

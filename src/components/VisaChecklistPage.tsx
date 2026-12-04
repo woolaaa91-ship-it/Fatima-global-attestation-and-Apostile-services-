@@ -1,10 +1,12 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
   ChevronRight,
   CheckCircle2,
   FileCheck2,
   ShieldAlert,
   ArrowRight,
+  ArrowLeft,
   Stamp,
   GraduationCap,
   FileText,
@@ -14,19 +16,33 @@ import {
   Search,
   Building2,
   Lightbulb,
+  Phone,
+  Globe2,
 } from "lucide-react";
 import {
   VISA_CHECKLIST_COUNTRIES,
   VISA_CHECKLIST_PAGES,
+  getRotatingPopularItems,
   type VisaChecklistData,
   type VisaTypeSlug,
 } from "../data/visaChecklists";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { applyRouteSEO } from "../utils/seo";
-import { useRouter } from "../navigation/useRouter";
+import { useRouter } from "next/navigation";
+import { usePersistedPageState } from "../utils/smartBackNavigation";
+import {
+  anchorElementAfterCollapse,
+  dismissKeyboardAndScrollToResults,
+} from "../utils/scrollAnchor";
 import { FAQAccordion } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { CountryFlag } from "./CountryFlag";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { ServicePathwaySwitcher } from "./ServicePathwaySwitcher";
+import { StickyPageTabs, type PageTabItem } from "./StickyPageTabs";
+import { DocumentSafetyTrustSection } from "./DocumentSafetyTrustSection";
+import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
+import { QuoteForm } from "./QuoteForm";
 
 interface VisaChecklistPageProps {
   checklist: VisaChecklistData;
@@ -36,21 +52,40 @@ interface VisaChecklistPageProps {
 const POPULAR_QUICK_LINKS: { label: string; slug: string; isoCode: string }[] = [
   { label: "Italy Student Visa", slug: "/visa-checklist/italy-student-visa", isoCode: "IT" },
   { label: "Germany Work Visa", slug: "/visa-checklist/germany-work-visa", isoCode: "DE" },
-  { label: "Israel Work Visa (B/1)", slug: "/visa-checklist/israel-work-visa", isoCode: "IL" },
-  { label: "UK Student Visa", slug: "/visa-checklist/uk-student-visa", isoCode: "GB" },
   { label: "UAE Work Visa", slug: "/visa-checklist/uae-work-visa", isoCode: "AE" },
   { label: "Saudi Work Visa", slug: "/visa-checklist/saudi-arabia-work-visa", isoCode: "SA" },
+  { label: "UK Student Visa", slug: "/visa-checklist/uk-student-visa", isoCode: "GB" },
+  { label: "Israel Work Visa (B/1)", slug: "/visa-checklist/israel-work-visa", isoCode: "IL" },
   { label: "Portugal Work Visa", slug: "/visa-checklist/portugal-work-visa", isoCode: "PT" },
   { label: "Canada Study Permit", slug: "/visa-checklist/canada-student-visa", isoCode: "CA" },
 ];
 
-export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
+const VISA_PAGE_TABS: PageTabItem[] = [
+  { id: "visa-checklist-cards-section", label: "1. Visa Checklist", icon: "services" },
+  { id: "document-safety-section", label: "2. Document Safety", icon: "safety" },
+  { id: "visa-human-tips-section", label: "3. VFS & Embassy Tips", icon: "process" },
+  { id: "all-visa-directory-section", label: "4. All 64 Countries", icon: "finder" },
+  { id: "visa-checklist-faq-section", label: "5. FAQs", icon: "faqs" },
+];
+
+export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
   checklist,
   onNavigate,
 }) => {
   const router = useRouter(onNavigate);
-  const [directorySearch, setDirectorySearch] = useState("");
-  const [directoryFilter, setDirectoryFilter] = useState<"all" | VisaTypeSlug>("all");
+  const [directorySearch, setDirectorySearch] = usePersistedPageState<string>(
+    `visa_page_search_${checklist.slugParam}`,
+    ""
+  );
+  const [directoryFilter, setDirectoryFilter] = usePersistedPageState<
+    "all" | VisaTypeSlug
+  >(`visa_page_filter_${checklist.slugParam}`, "all");
+  const [showAllDirectory, setShowAllDirectory] =
+    usePersistedPageState<boolean>(
+      `visa_page_show_all_${checklist.slugParam}`,
+      false
+    );
+  const directoryGridRef = useRef<HTMLDivElement | null>(null);
 
   // Sync static SEO metadata (Title, Meta Description, Canonical URL & JSON-LD) for this dedicated URL
   useEffect(() => {
@@ -103,51 +138,101 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
     });
   }, [directorySearch, directoryFilter]);
 
+  const visibleDirectoryPages = useMemo(() => {
+    if (directorySearch.trim() !== "" || showAllDirectory) {
+      return filteredDirectoryPages;
+    }
+    return getRotatingPopularItems(filteredDirectoryPages, 4, 28);
+  }, [filteredDirectoryPages, directorySearch, showAllDirectory]);
+
   return (
-    <div className="bg-slate-50 min-h-screen w-full max-w-full overflow-x-hidden pb-20 sm:pb-16 text-left">
+    <div className="bg-slate-50 min-h-screen w-full max-w-full overflow-x-clip pb-16 sm:pb-14 text-left">
+      {/* Cross-Navigation Service Pathway Switcher */}
+      <ServicePathwaySwitcher
+        currentPath="/visa-checklist"
+        onNavigate={onNavigate}
+        variant="light"
+      />
+
       {/* Breadcrumb Bar */}
-      <div className="bg-white border-b border-slate-200 py-3">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-white border-b border-slate-200 py-2.5">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
+            className="flex flex-nowrap items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap min-w-0"
           >
-            <a
+            <Link
               href="/"
-              onClick={(e) => handleLinkClick(e, "/")}
-              className="hover:text-[#0B2545] transition-colors"
+              onClick={() => onNavigate("/")}
+              className="hover:text-[#0B2545] transition-colors shrink-0"
             >
               Home
-            </a>
+            </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <a
-              href="/#visa-checklists"
-              onClick={(e) => handleLinkClick(e, "/#visa-checklists")}
-              className="hover:text-[#0B2545] transition-colors"
+            <Link
+              href="/visa-checklist"
+              onClick={() => onNavigate("/visa-checklist")}
+              className="hover:text-[#0B2545] font-medium transition-colors shrink-0"
             >
               Visa Checklist
-            </a>
+            </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-[#0B2545] font-semibold">
-              {checklist.countryName} {checklist.visaTypeDisplay}
+            <span
+              aria-current="page"
+              className="text-[#0B2545] font-semibold shrink-0"
+            >
+              {checklist.countryName} {checklist.visaTypeDisplay} Checklist
             </span>
           </nav>
+
+          <a
+            href="/visa-checklist"
+            onClick={(e) => handleLinkClick(e, "/visa-checklist")}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0B2545] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span>View All 64 Countries (128 Visa Checklists)</span>
+          </a>
         </div>
       </div>
 
-      {/* 1. HERO SECTION (Dedicated Static Page per Country & Visa Type) */}
-      <header className="bg-[#0B2545] text-white py-9 sm:py-13 border-b border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <CountryFlag
-              isoCode={checklist.isoCode}
+      {/* 1. HERO SECTION (Dedicated Static Page per Country & Visa Type - Flat & Wide) */}
+      <header className="bg-gradient-to-br from-[#0A192F] via-[#0B2545] to-[#0F3F49] text-white py-6 sm:py-9 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <CountryFlag
+                isoCode={checklist.isoCode}
+                countryName={checklist.countryName}
+                size="md"
+                className="!w-10 !h-7 rounded shadow-xs border border-white/20"
+              />
+              <span className="text-xs font-semibold tracking-wider uppercase text-teal-300">
+                Visa Checklist · {checklist.visaSubtypeNote}
+              </span>
+            </div>
+
+            <a
+              href="/visa-checklist"
+              onClick={(e) => handleLinkClick(e, "/visa-checklist")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-bold text-[#F3C969] transition-colors"
+            >
+              <Globe2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Browse All 64 Countries Directory</span>
+            </a>
+          </div>
+
+          {/* Live Activity Badge (Country-Specific Visa Assistance without Student Numbers) */}
+          <div>
+            <LiveActivityBadge
+              variant="dark"
+              serviceType="visa-assistance"
               countryName={checklist.countryName}
-              size="md"
-              className="!w-10 !h-7 rounded shadow-xs border border-white/20"
+              countrySlug={checklist.countrySlug}
+              visaType={checklist.visaType}
+              visaSubtypeNote={checklist.visaSubtypeNote}
+              isApostilleMember={checklist.isHagueMember}
             />
-            <span className="text-xs font-semibold tracking-wider uppercase text-teal-300">
-              Visa Checklist · {checklist.visaSubtypeNote}
-            </span>
           </div>
 
           <div className="space-y-3">
@@ -160,15 +245,19 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
             </p>
           </div>
 
-          {/* URL-Driven Country & Visa Type Dropdowns */}
-          <div className="bg-slate-900/90 border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+          {/* URL-Driven Country & Visa Type Dropdowns (Flat & Wide) */}
+          <div className="bg-slate-900/90 border border-slate-700/90 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-md space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                Navigate to Another Country or Visa Checklist ({VISA_CHECKLIST_COUNTRIES.length} Countries)
+                Switch Country ({VISA_CHECKLIST_COUNTRIES.length} Countries) or Visa Category
               </span>
-              <code className="text-[11px] font-mono text-teal-300 bg-slate-950/90 border border-slate-700 px-2.5 py-0.5 rounded-md">
-                {checklist.slug}
-              </code>
+              <a
+                href="/visa-checklist"
+                onClick={(e) => handleLinkClick(e, "/visa-checklist")}
+                className="text-xs font-bold text-teal-300 hover:text-white underline underline-offset-4 transition-colors"
+              >
+                Open Full 64-Country Visa Checklist Hub →
+              </a>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -230,11 +319,10 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
                 <span className="text-[11px] font-semibold text-slate-400">
                   Dedicated Pages for {checklist.countryName}:
                 </span>
-                <a
+                <Link
                   href={`/visa-checklist/${checklist.countrySlug}-student-visa`}
-                  onClick={(e) =>
-                    handleLinkClick(
-                      e,
+                  onClick={() =>
+                    router.push(
                       `/visa-checklist/${checklist.countrySlug}-student-visa`
                     )
                   }
@@ -245,12 +333,11 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
                   }`}
                 >
                   {checklist.countryName} Student Visa
-                </a>
-                <a
+                </Link>
+                <Link
                   href={`/visa-checklist/${checklist.countrySlug}-work-visa`}
-                  onClick={(e) =>
-                    handleLinkClick(
-                      e,
+                  onClick={() =>
+                    router.push(
                       `/visa-checklist/${checklist.countrySlug}-work-visa`
                     )
                   }
@@ -261,18 +348,27 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
                   }`}
                 >
                   {checklist.countryName} Work Visa
-                </a>
+                </Link>
               </div>
 
-              <a
-                href={getWhatsAppUrl(checklist.ctaWhatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-              >
-                <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-                <span>Check My Document Route on WhatsApp</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={getWhatsAppUrl(checklist.ctaWhatsappMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>Send Scan for Pre-Check</span>
+                </a>
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#F3C969] shrink-0" />
+                  <span>Talk to a Delhi Specialist</span>
+                </a>
+              </div>
             </div>
 
             {/* Popular Checklists Bar */}
@@ -305,40 +401,43 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
         </div>
       </header>
 
-      {/* Main Content Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-10 sm:space-y-12">
-        {/* 2. IMPORTANT INFO BOX (Dynamic per country) */}
+      {/* Sticky Section Navigation Tabs */}
+      <StickyPageTabs tabs={VISA_PAGE_TABS} />
+
+      {/* Main Content Container (Expanded Width max-w-7xl & Compact Spacing) */}
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-7 sm:space-y-9">
+        {/* 2. IMPORTANT INFO BOX (Dynamic per country - Flat & Wide) */}
         <section
           aria-labelledby="important-visa-rule-heading"
-          className="bg-white rounded-2xl border border-teal-200 p-5 sm:p-7 shadow-xs space-y-5"
+          className="bg-white rounded-2xl border border-teal-200 px-4 py-3.5 sm:px-6 sm:py-4.5 shadow-xs space-y-3.5"
         >
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#0F766E] shrink-0 mt-0.5">
-              <Info className="w-5 h-5" />
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#0F766E] shrink-0 mt-0.5">
+              <Info className="w-4.5 h-4.5" />
             </div>
-            <div className="space-y-1.5 min-w-0">
+            <div className="space-y-1 min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] block">
                 Official VFS / Embassy Convention &amp; Legalization Summary
               </span>
               <h2
                 id="important-visa-rule-heading"
-                className="text-lg sm:text-xl font-extrabold text-[#0B2545] font-display"
+                className="text-base sm:text-xl font-extrabold text-[#0B2545] font-display"
               >
                 {checklist.importantInfoTitle}
               </h2>
-              <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
                 {checklist.importantInfoText}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-0.5">
             {checklist.importantHighlights.map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1"
+                className="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 space-y-0.5"
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
                   {item.label}
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-[#0B2545] block leading-snug">
@@ -348,7 +447,7 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
             ))}
           </div>
 
-          <div className="rounded-xl bg-slate-900 text-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="rounded-xl bg-slate-900 text-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-teal-400 shrink-0" />
               <span>
@@ -362,33 +461,37 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
           </div>
         </section>
 
-        {/* 3. THE CHECKLIST (Cards with "Apostille Required" badges & Service Call-to-Action) */}
-        <section aria-labelledby="visa-checklist-cards-heading" className="space-y-6">
-          <div className="space-y-2">
+        {/* 3. THE CHECKLIST (Cards with "Apostille Required" badges & Service Call-to-Action - Flat & Wide) */}
+        <section
+          id="visa-checklist-cards-section"
+          aria-labelledby="visa-checklist-cards-heading"
+          className="space-y-4 scroll-mt-24"
+        >
+          <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] block">
               Document-by-Document Checklist &amp; Legalization Guide
             </span>
             <h2
               id="visa-checklist-cards-heading"
-              className="text-xl sm:text-3xl font-extrabold text-[#0B2545] font-display tracking-tight"
+              className="text-xl sm:text-2xl font-extrabold text-[#0B2545] font-display tracking-tight"
             >
               {checklist.countryName} {checklist.visaTypeDisplay} Checklist
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-4xl leading-relaxed">
               Below are the three core document groups required for your {checklist.countryName}{" "}
               {checklist.visaTypeDisplay.toLowerCase()} application, along with the exact authentication and translation services we provide at Fatima Global Attestation.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
             {checklist.requirementCards.map((card, idx) => {
               const isTeal = card.badgeTone === "teal";
               return (
                 <article
                   key={card.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-5"
+                  className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 shadow-xs flex flex-col justify-between gap-3.5 w-full"
                 >
-                  <div className="space-y-4">
+                  <div className="space-y-2.5">
                     {/* Prominent Apostille / Attestation Badge */}
                     <div>
                       <span
@@ -490,8 +593,9 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
 
         {/* 3B. PRACTICAL VFS / EMBASSY SUBMISSION TIPS (Human-First Guidance) */}
         <section
+          id="visa-human-tips-section"
           aria-labelledby="visa-human-tips-heading"
-          className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5"
+          className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5 scroll-mt-24"
         >
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0 mt-0.5">
@@ -511,30 +615,43 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {checklist.humanTips.map((tip, i) => (
               <div
                 key={i}
-                className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-1.5"
+                className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 sm:p-4 flex flex-col justify-between gap-2"
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#0B2545] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                    {i + 1}
-                  </span>
-                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0B2545]">
-                    {tip.title}
-                  </h3>
+                <div className="space-y-1.5">
+                  <div className="flex items-start sm:items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-[#0B2545] text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                      {i + 1}
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0B2545] leading-snug">
+                      {tip.title}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                    {tip.detail}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed pl-7">
-                  {tip.detail}
-                </p>
               </div>
             ))}
           </div>
         </section>
 
+        {/* 3C. DOCUMENT SAFETY PROTOCOL + ZERO-RISK SENDING + RETURN DELIVERY CLARITY */}
+        <div id="document-safety-section" className="scroll-mt-24">
+          <DocumentSafetyTrustSection
+            onNavigate={onNavigate}
+            isEmbedded={true}
+          />
+        </div>
+
         {/* Related Services & All Country Visa Checklists Directory */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <section
+          id="all-visa-directory-section"
+          className="bg-white rounded-2xl border border-slate-200 px-4 py-4 sm:px-6 sm:py-5 shadow-xs space-y-5 scroll-mt-24"
+        >
           <div className="space-y-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] block">
               Our Services for {checklist.countryName} Applicants
@@ -565,7 +682,7 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
             ))}
           </div>
 
-          {/* Searchable Directory of All Countries (Student & Work Visa Checklists) */}
+          {/* Searchable Directory of All Countries (Priority-Sorted, No Nested Mobile Scroll Trap) */}
           <div className="pt-6 border-t border-slate-200/80 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -615,27 +732,49 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
             </div>
 
             {/* Search Input */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = e.currentTarget.querySelector(
+                  'input[type="search"]'
+                ) as HTMLInputElement | null;
+                dismissKeyboardAndScrollToResults(
+                  directoryGridRef.current,
+                  input,
+                  96
+                );
+              }}
+              className="relative flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:border-[#0F766E] focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-500/20 p-1 gap-1.5 transition-all"
+            >
+              <Search aria-hidden="true" className="w-4 h-4 text-slate-400 ml-2.5 shrink-0 pointer-events-none" />
               <input
                 type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 value={directorySearch}
                 onChange={(e) => setDirectorySearch(e.target.value)}
-                placeholder="Search any country or visa type (e.g., Israel Work Visa, Italy Student, Portugal, Germany, Lithuania, Russia, Japan)..."
+                placeholder="Search country or visa (Italy, Germany, UAE...)"
                 aria-label="Search country visa checklists"
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-[#0F766E] focus:bg-white text-xs sm:text-sm text-slate-800 pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="w-full min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 px-1 py-1.5 focus:outline-none"
               />
-            </div>
+              <button
+                type="submit"
+                className="h-8 px-3 rounded-lg bg-[#0B2545] hover:bg-[#0F766E] text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
+              >
+                Search
+              </button>
+            </form>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
-              {filteredDirectoryPages.map((item) => {
+            <div ref={directoryGridRef} className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 transition-all duration-300 ease-in-out scroll-mt-24">
+              {visibleDirectoryPages.map((item) => {
                 const isActive = item.slug === checklist.slug;
                 return (
                   <a
                     key={item.slug}
                     href={item.slug}
                     onClick={(e) => handleLinkClick(e, item.slug)}
-                    className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
                       isActive
                         ? "bg-[#0B2545] text-white border-[#0B2545]"
                         : "bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#0F766E] hover:text-[#0F766E]"
@@ -658,28 +797,81 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
                 );
               })}
             </div>
-          </div>
-        </section>
 
-        {/* 4. DISCLAIMER (CRITICAL) */}
-        <section aria-label="Official Visa Checklist Disclaimer">
-          <div className="rounded-2xl bg-amber-50/90 border border-amber-300 p-5 sm:p-6 flex items-start gap-3.5 text-amber-950 shadow-2xs">
-            <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-900 block">
-                Important Advisory &amp; Private Agency Disclaimer
-              </span>
-              <p className="text-xs sm:text-sm leading-relaxed font-medium text-amber-950">
-                {checklist.disclaimerText}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              {directorySearch.trim() === "" &&
+                filteredDirectoryPages.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (showAllDirectory) {
+                        anchorElementAfterCollapse(e.currentTarget);
+                      }
+                      setShowAllDirectory((prev) => !prev);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B2545] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-bold shadow-2xs transition-all duration-200 cursor-pointer"
+                  >
+                    <span>
+                      {showAllDirectory
+                        ? "Show 4 Popular Checklists (Hide List)"
+                        : `See All ${filteredDirectoryPages.length} Country Checklists`}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#F3C969] transition-transform duration-300 ${
+                        showAllDirectory ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
+
+              <a
+                href="/visa-checklist"
+                onClick={(e) => handleLinkClick(e, "/visa-checklist")}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0B2545] transition-colors"
+              >
+                <span>Open Full Visa Checklist Directory Hub</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </a>
             </div>
           </div>
         </section>
 
+        {/* Direct WhatsApp Consultation Box + Quote Form */}
+        <section className="space-y-8">
+          <DirectWhatsAppConsultationBox
+            subjectName={`${checklist.countryName} ${checklist.visaTypeDisplay}`}
+            shortName={checklist.countryName}
+            countryIsoCode={checklist.isoCode}
+            routeBadge={
+              checklist.isHagueMember
+                ? "MEA Hague Apostille"
+                : `${checklist.countryName} Embassy Attestation`
+            }
+          />
+
+          <QuoteForm
+            initialServiceSlug={
+              checklist.isHagueMember
+                ? "/services/apostille"
+                : "/services/embassy-legalization"
+            }
+            prefillDetails={{
+              destinationCountry: checklist.countryName,
+              purpose:
+                checklist.visaType === "student-visa"
+                  ? "Higher Education / University Admission"
+                  : "Employment Visa / Work Permit",
+            }}
+            title={`Request Your ${checklist.countryName} ${checklist.visaTypeDisplay} Fee Breakdown`}
+            subtitle={`Share your issuing state and document list for ${checklist.countryName}. Our New Delhi desk will reply within 30 minutes with the exact authentication route, fee, and timeline.`}
+          />
+        </section>
+
         {/* 5. FAQS (Accordion) */}
         <section
+          id="visa-checklist-faq-section"
           aria-labelledby="visa-checklist-faq-heading"
-          className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6"
+          className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-24"
         >
           <div className="space-y-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] block">
@@ -703,7 +895,7 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
         >
           <div className="space-y-2 max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-300 block">
-              Connaught Place, New Delhi Desk · Pan-India Courier Support
+              Mayur Vihar Phase 1, New Delhi Office · Pan-India Courier Support
             </span>
             <h2
               id="visa-checklist-cta-heading"
@@ -728,18 +920,38 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = ({
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold shadow-md transition-colors cursor-pointer"
             >
               <WhatsAppIcon className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" />
-              <span>Check My Document Route on WhatsApp</span>
+              <span>Get Exact Quote on WhatsApp</span>
             </a>
 
             <a
               href={`tel:${BUSINESS_CONFIG.telPhone}`}
               className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
             >
-              <span>Call {BUSINESS_CONFIG.displayPhone}</span>
+              <Phone className="w-4 h-4 text-[#F3C969] shrink-0" />
+              <span>Talk to a Delhi Specialist</span>
             </a>
+          </div>
+        </section>
+
+        {/* 7. DISCLAIMER (Moved to bottom of page for clean UX & full transparency) */}
+        <section aria-label="Official Visa Checklist Disclaimer">
+          <div className="rounded-2xl bg-amber-50/90 border border-amber-300 p-5 sm:p-6 flex items-start gap-3.5 text-amber-950 shadow-2xs">
+            <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-900 block">
+                Important Advisory &amp; Private Agency Disclaimer
+              </span>
+              <p className="text-xs sm:text-sm leading-relaxed font-medium text-amber-950">
+                {checklist.disclaimerText}
+              </p>
+            </div>
           </div>
         </section>
       </main>
     </div>
   );
-};
+});
+
+VisaChecklistPage.displayName = "VisaChecklistPage";
+export default VisaChecklistPage;
+

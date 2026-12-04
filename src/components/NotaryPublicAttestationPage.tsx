@@ -31,6 +31,7 @@ import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import {
   useImagePopupHistory,
   scrollToSectionById,
+  scrollToRouteResult,
 } from "../utils/modalHistory";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
@@ -39,6 +40,22 @@ import { FAQAccordion, FAQItem } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { INITIAL_KNOWLEDGE_RECORDS } from "../data/knowledgeBase";
+import { resolveDestinationRoute } from "../utils/routeFinderResolver";
+import {
+  SmartDestinationSelector,
+  SMART_DOMESTIC_INDIA_VALUE,
+  useSmartDestinationState,
+} from "./SmartDestinationSelector";
+import {
+  SmartDocumentSelector,
+  useSmartDocumentState,
+  SMART_OTHER_DOC_VALUE,
+  type SmartSelectableOption,
+} from "./SmartDocumentSelector";
+import { openGlobalPriorityCallModal } from "../utils/priorityCallBus";
+import { buildContextWhatsAppCtaLabel } from "../utils/whatsappCta";
 
 interface NotaryPublicAttestationPageProps {
   onNavigate?: (path: string) => void;
@@ -173,12 +190,67 @@ const NOTARY_EXECUTION_MODES = [
   "Standalone Advocate Notary Attestation Only (Domestic / True Copy)",
 ];
 
+const NOTARY_DOC_SELECTABLE_OPTIONS: SmartSelectableOption[] =
+  NOTARY_DOCUMENT_OPTIONS.map((doc) => ({
+    label: doc.label,
+    value: doc.label,
+    shortTag: doc.shortName,
+    group: "Affidavits, POAs & Certificates for Notarization",
+    badge: doc.shortName.toLowerCase().includes("affidavit")
+      ? "Affidavit"
+      : doc.shortName.toLowerCase().includes("poa")
+      ? "POA / Wakala"
+      : "Notary",
+    badgeTone: doc.shortName.toLowerCase().includes("poa") ? "amber" : "teal",
+    keywords: [doc.shortName, doc.label, "notary", "estamp", "affidavit", "poa"],
+  }));
+
+const NOTARY_MODE_SELECTABLE_OPTIONS: SmartSelectableOption[] = [
+  {
+    label: NOTARY_EXECUTION_MODES[0],
+    value: NOTARY_EXECUTION_MODES[0],
+    shortTag: "Notary + SDM + MEA Apostille",
+    group: "Authentication Levels",
+    badge: "Hague",
+    badgeTone: "teal",
+    keywords: ["apostille", "hague", "sdm", "mea", "notary"],
+  },
+  {
+    label: NOTARY_EXECUTION_MODES[1],
+    value: NOTARY_EXECUTION_MODES[1],
+    shortTag: "Notary + SDM + MEA + Embassy",
+    group: "Authentication Levels",
+    badge: "Embassy",
+    badgeTone: "amber",
+    keywords: ["embassy", "uae", "saudi", "qatar", "kuwait", "mofa", "gcc"],
+  },
+  {
+    label: NOTARY_EXECUTION_MODES[2],
+    value: NOTARY_EXECUTION_MODES[2],
+    shortTag: "e-Stamp Drafting + Notary + SDM",
+    group: "Authentication Levels",
+    badge: "e-Stamp",
+    badgeTone: "indigo",
+    keywords: ["estamp", "e-stamp", "drafting", "affidavit", "poa"],
+  },
+  {
+    label: NOTARY_EXECUTION_MODES[3],
+    value: NOTARY_EXECUTION_MODES[3],
+    shortTag: "Standalone Notary (Domestic)",
+    group: "Authentication Levels",
+    badge: "Domestic",
+    badgeTone: "slate",
+    keywords: ["standalone", "domestic", "india", "true copy", "notary only"],
+  },
+];
+
 const NOTARY_DESTINATIONS = [
-  "Hague Convention Countries (Germany, Italy, UK, USA, France, Spain, Australia)",
+  "Hague Convention Countries (Italy, France, Netherlands, Austria, UK, USA, Spain, Australia, Oman, Bahrain)",
   "United Arab Emirates (UAE Work, Family & Property POA)",
-  "Saudi Arabia (KSA Wakala, Legal Heir, Family & Work Visa)",
-  "Qatar, Kuwait, Oman & Bahrain (GCC Missions)",
-  "Canada, New Zealand, Malaysia & Other Countries",
+  "Saudi Arabia (KSA Wakala, Legal Heir, Family & Work Visa — Embassy + MOFA)",
+  "Qatar, Kuwait, Egypt & China (MEA Normal + Embassy Legalization)",
+  "Germany (Consular Signature Certification / HCCH Art. 12 Rule)",
+  "Canada, New Zealand, Israel, Switzerland & Other Hague Countries",
   "Domestic Use in India (Courts, Banks, Passport Office, FRRO)",
 ];
 
@@ -512,6 +584,39 @@ const INTERACTIVE_NOTARY_DOC_CARDS: InteractiveNotaryDocCard[] = [
       </svg>
     ),
   },
+  {
+    id: "notary-other-documents",
+    title: "Other Notary / Affidavit Document",
+    subtitle: "Custom declarations, sponsorship letters, consent forms & legal deeds.",
+    routeBadge: "Notary Public Seal (+ Optional SDM / MEA)",
+    routeFinderDocLabel: "Other Notary / Affidavit / Legal Declaration Document",
+    bgTintClass: "bg-[#F6EFE2]",
+    illustration: (
+      <svg
+        viewBox="0 0 64 64"
+        className="w-12 h-12 sm:w-14 sm:h-14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="14"
+          y="12"
+          width="36"
+          height="40"
+          rx="4"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="2"
+        />
+        <path
+          d="M32 22V42M22 32H42"
+          stroke="#0F766E"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
 ];
 
 interface NotarySpecimenItem {
@@ -531,7 +636,7 @@ const NOTARY_SPECIMENS: NotarySpecimenItem[] = [
     id: "notary-sdm-attestation-specimen",
     title: "Advocate Notary Public & Delhi SDM Authentication Specimen (Pre-MEA Step)",
     badge: "Notary + SDM Specimen",
-    image: "/samples/notary_sdm_attestation_specimen.jpg",
+    image: "/samples/notary_sdm_attestation_specimen.jpg?v=2",
     privacyLabel:
       "Illustrative Sample — Notary Reg. No., Entry No. & Officer Name Masked",
     destinationOrUse:
@@ -551,7 +656,7 @@ const NOTARY_SPECIMENS: NotarySpecimenItem[] = [
     id: "notary-circular-seal-closeup",
     title: "Advocate Notary Public Circular Seal & 'ATTESTED' Endorsement (Close-Up)",
     badge: "Official Notary Public Seal",
-    image: "/samples/notary_public_seal_closeup.jpg",
+    image: "/samples/notary_public_seal_closeup.jpg?v=2",
     privacyLabel:
       "Illustrative Sample — Advocate Name & Registration Number Masked",
     destinationOrUse:
@@ -639,14 +744,14 @@ const NOTARY_OFFICIAL_PORTALS = [
 ];
 
 const POPULAR_NOTARY_COUNTRIES = [
-  { name: "Germany (Single Status / Study)", slug: "/countries/germany" },
-  { name: "Italy (Nulla Osta / DOV)", slug: "/countries/italy" },
+  { name: "Germany (Single Status / Study)", slug: "/countries/germany-attestation" },
+  { name: "Italy (Nulla Osta / DOV)", slug: "/countries/italy-attestation" },
   { name: "UAE (POA / Family Visa)", slug: "/countries/uae-mofa-attestation" },
   { name: "Saudi Arabia (Wakala / KSA)", slug: "/countries/saudi-arabia-attestation" },
-  { name: "United Kingdom (UK)", slug: "/countries/uk" },
-  { name: "United States (USA)", slug: "/countries/usa" },
-  { name: "Qatar", slug: "/countries/qatar" },
-  { name: "Kuwait", slug: "/countries/kuwait" },
+  { name: "United Kingdom (UK)", slug: "/countries/uk-attestation" },
+  { name: "United States (USA)", slug: "/countries/usa-attestation" },
+  { name: "Qatar", slug: "/countries/qatar-attestation" },
+  { name: "Kuwait", slug: "/countries/kuwait-attestation" },
 ];
 
 const RELATED_NOTARY_GUIDES = [
@@ -662,7 +767,7 @@ const RELATED_NOTARY_GUIDES = [
   },
   {
     title: "Saudi Arabia Death Claim & Wakala Assistance",
-    slug: "/services/saudi-death-claim",
+    slug: "/services/saudi-arabia-death-claim",
     tag: "Wakala & Legal Heir",
   },
   {
@@ -706,7 +811,7 @@ export const NOTARY_PUBLIC_FAQS: FAQItem[] = [
     question:
       "Why do Birth, Marriage, and Police Clearance Certificates require Notary attestation before SDM?",
     answer:
-      "Under the fast-track Delhi SDM route, the Sub-Divisional Magistrate authenticates the document following preliminary verification and endorsement by a licensed Advocate Notary Public in Delhi, which then enables the Ministry of External Affairs (MEA) to affix the ₹50 Apostille sticker or Normal Attestation stamp.",
+      "Under the fast-track Delhi SDM route, the Sub-Divisional Magistrate authenticates the document following preliminary verification and endorsement by a licensed Advocate Notary Public in Delhi, which then enables the Ministry of External Affairs (MEA) to affix the ₹50 physical Hague Apostille sticker or ₹0 (Gratis) physical Normal Attestation stamp (e-Sanad digital Normal Attestation fee is ₹40).",
   },
   {
     question:
@@ -741,24 +846,24 @@ const NOTARY_HERO_WHATSAPP_URL = getWhatsAppUrl(
 export const NotaryPublicAttestationPage: React.FC<
   NotaryPublicAttestationPageProps
 > = ({ onNavigate }) => {
-  // Interactive Notary Route Finder State
-  const [selectedDocLabel, setSelectedDocLabel] = useState<string>(
-    NOTARY_DOCUMENT_OPTIONS[0].label
-  );
-  const [selectedMode, setSelectedMode] = useState<string>(
-    NOTARY_EXECUTION_MODES[0]
-  );
-  const [selectedDestination, setSelectedDestination] = useState<string>(
-    NOTARY_DESTINATIONS[0]
-  );
+  // Interactive Notary Route Finder State (all unselected by default)
+  const notaryDocState = useSmartDocumentState({ initialValue: "" });
+  const notaryModeState = useSmartDocumentState({ initialValue: "" });
+  const selectedDocLabel = notaryDocState.effectiveLabel;
+  const selectedMode = notaryModeState.effectiveLabel;
+  const destState = useSmartDestinationState({
+    initialCountry: "",
+    docCategory: "personal",
+    docType: selectedDocLabel,
+  });
   const [checkedRoute, setCheckedRoute] = useState<{
     docLabel: string;
     mode: string;
     destination: string;
   }>({
-    docLabel: NOTARY_DOCUMENT_OPTIONS[0].label,
-    mode: NOTARY_EXECUTION_MODES[0],
-    destination: NOTARY_DESTINATIONS[0],
+    docLabel: "",
+    mode: "",
+    destination: "",
   });
   const [isCheckingRoute, setIsCheckingRoute] = useState<boolean>(false);
   const [routeFlash, setRouteFlash] = useState<boolean>(false);
@@ -787,15 +892,6 @@ export const NotaryPublicAttestationPage: React.FC<
 
   useEffect(() => {
     applyRouteSEO("/services/notary-public");
-    document.title =
-      "Notary Public Attestation in India | Affidavits, POA & Pre-MEA Notarization | Fatima Global Attestation";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Professional assistance with Notary Public attestation, affidavit drafting, Power of Attorney execution, and initial notarization required prior to SDM and MEA Apostille in India."
-      );
-    }
   }, []);
 
   const handleLinkClick = (
@@ -808,22 +904,41 @@ export const NotaryPublicAttestationPage: React.FC<
     }
   };
 
+  const isRouteFormBlocked =
+    notaryDocState.isBlocked ||
+    notaryModeState.isBlocked ||
+    destState.isBlocked;
+
   const handleCheckNotaryRoute = () => {
+    if (
+      isRouteFormBlocked ||
+      !selectedDocLabel ||
+      !selectedMode ||
+      !destState.effectiveCountryName
+    ) {
+      return;
+    }
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
     setIsCheckingRoute(true);
+    const nextDest = destState.effectiveCountryName;
     setTimeout(() => {
       setCheckedRoute({
         docLabel: selectedDocLabel,
         mode: selectedMode,
-        destination: selectedDestination,
+        destination: nextDest,
       });
       setIsCheckingRoute(false);
       setRouteFlash(true);
-      if (routeResultRef.current) {
-        routeResultRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
         });
-      }
+      });
       setTimeout(() => {
         setRouteFlash(false);
       }, 900);
@@ -850,17 +965,12 @@ export const NotaryPublicAttestationPage: React.FC<
     docLabel: string
   ) => {
     e.stopPropagation();
-    setSelectedDocLabel(docLabel);
-    setCheckedRoute({
-      docLabel,
-      mode: selectedMode,
-      destination: selectedDestination,
-    });
-    setRouteFlash(true);
+    notaryDocState.setSelectedValue(docLabel);
+    notaryDocState.setCustomValue("");
+    guideFinderStep(
+      notaryModeState.isBlocked ? 2 : destState.isBlocked ? 3 : 4
+    );
     scrollToSectionById("notary-route-finder", "smooth");
-    setTimeout(() => {
-      setRouteFlash(false);
-    }, 1000);
   };
 
   const handleOpenSpecimen = (specimen: NotarySpecimenItem) => {
@@ -895,16 +1005,56 @@ export const NotaryPublicAttestationPage: React.FC<
     "notary-public-specimen-popup"
   );
 
+  const hasCheckedDestination = Boolean(
+    checkedRoute.docLabel.trim() &&
+      checkedRoute.mode.trim() &&
+      checkedRoute.destination.trim()
+  );
+
   const hasPendingRouteChange =
-    selectedDocLabel !== checkedRoute.docLabel ||
-    selectedMode !== checkedRoute.mode ||
-    selectedDestination !== checkedRoute.destination;
+    hasCheckedDestination &&
+    !isRouteFormBlocked &&
+    (selectedDocLabel !== checkedRoute.docLabel ||
+      selectedMode !== checkedRoute.mode ||
+      destState.effectiveCountryName !== checkedRoute.destination);
 
-  const checkedDocObj =
-    NOTARY_DOCUMENT_OPTIONS.find((d) => d.label === checkedRoute.docLabel) ||
-    NOTARY_DOCUMENT_OPTIONS[0];
+  const checkedDocObj: NotaryDocumentOption =
+    NOTARY_DOCUMENT_OPTIONS.find((d) => d.label === checkedRoute.docLabel) || {
+      label: checkedRoute.docLabel || "Notarized Document",
+      shortName: checkedRoute.docLabel || "Notarized Document",
+      recommendedChain:
+        "Advocate Notary Public Attestation → Delhi SDM → MEA Apostille / Embassy",
+      timelineNote: "Same Day (Notary) | 2–3 Working Days (Notary + SDM + MEA)",
+    };
 
-  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Notary & Legalization Route for:\n• Document / Affidavit: ${checkedDocObj.shortName}\n• Execution Mode: ${checkedRoute.mode}\n• Destination: ${checkedRoute.destination}\n\nPlease share the e-Stamp/Notary requirement, timeline, and fee breakdown.`;
+  const isCheckedDomesticIndia =
+    checkedRoute.destination === SMART_DOMESTIC_INDIA_VALUE;
+
+  const checkedResolvedRoute =
+    !hasCheckedDestination || isCheckedDomesticIndia
+      ? null
+      : resolveDestinationRoute({
+          rawCountry: checkedRoute.destination,
+          docCategory: "personal",
+          docType: checkedDocObj.shortName,
+          knowledgeRecords: INITIAL_KNOWLEDGE_RECORDS,
+        });
+
+  const computedNotaryChain = !hasCheckedDestination
+    ? ""
+    : isCheckedDomesticIndia
+    ? "e-Stamp Paper + Advocate Notary Public Seal & Registration (Domestic India Use Only — No MEA / Embassy Needed)"
+    : checkedResolvedRoute?.isGermany
+    ? "e-Stamp + Advocate Notary → SDM / State Home Dept → German Mission Consular Verification / Sworn Translation (NO Indian MEA Apostille — HCCH Art. 12)"
+    : checkedResolvedRoute?.isSaudi
+    ? "e-Stamp + Advocate Notary → SDM / State Home Dept → MEA Normal Attestation (₹0 Govt Fee) → Royal Saudi Embassy → Saudi MOFA (NO MEA Apostille)"
+    : checkedResolvedRoute?.isChina
+    ? "e-Stamp + Advocate Notary → SDM / State Home Dept → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization (HCCH Art. 12)"
+    : checkedResolvedRoute?.isHagueConventionApplicable === false
+    ? `e-Stamp + Advocate Notary → SDM / State Home Dept → MEA Normal Attestation (₹0 Govt Fee) → ${checkedRoute.destination} Embassy + MOFA`
+    : `e-Stamp + Advocate Notary → SDM / State Home Dept → MEA Hague Apostille (₹50 Statutory Fee — No Embassy Needed for ${checkedRoute.destination})`;
+
+  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Notary & Legalization Route for:\n• Document / Affidavit: ${checkedDocObj.shortName}\n• Execution Mode: ${checkedRoute.mode}\n• Destination: ${checkedRoute.destination || "my destination country"}\n• Chain: ${computedNotaryChain}\n\nPlease share the e-Stamp/Notary requirement, timeline, and fee breakdown.`;
 
   const selectedNotaryTitles = INTERACTIVE_NOTARY_DOC_CARDS.filter((c) =>
     selectedNotaryIds.includes(c.id)
@@ -1016,6 +1166,11 @@ export const NotaryPublicAttestationPage: React.FC<
           <p className="text-base text-slate-200 leading-relaxed max-w-3xl text-left">
             Notary Public attestation is the foundational first step in India&apos;s document legalization hierarchy. Issued by a government-appointed Advocate Notary under the Notaries Act, 1952, notarization certifies the execution of affidavits, powers of attorney, and document copies before they proceed to Sub-Divisional Magistrate (SDM), State Home Department, and Ministry of External Affairs (MEA) authentication.
           </p>
+
+          {/* Shared Homepage Live Activity Badge */}
+          <div className="pt-1">
+            <LiveActivityBadge variant="dark" />
+          </div>
 
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
@@ -1149,131 +1304,88 @@ export const NotaryPublicAttestationPage: React.FC<
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            {/* Dropdown 1: Document / Affidavit Type */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="notary-rf-doc"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 1 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  1. Document / Affidavit Type
-                </label>
-                {activeFinderShineStep === 1 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select document</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 1 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="notary-rf-doc"
-                  value={selectedDocLabel}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedDocLabel(e.target.value);
-                    guideFinderStep(2);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {NOTARY_DOCUMENT_OPTIONS.map((doc) => (
-                    <option key={doc.label} value={doc.label}>
-                      {doc.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            {/* Dropdown 1: Searchable Document / Affidavit Combobox (Unselected by Default) */}
+            <div className="sm:col-span-4">
+              <SmartDocumentSelector
+                id="notary-rf-doc"
+                label="1. Document / Affidavit Type"
+                mode="custom-list"
+                theme="dark"
+                customOptions={NOTARY_DOC_SELECTABLE_OPTIONS}
+                includeMultipleOption={false}
+                placeholder="Search or select doc (e.g., Single Status, POA, NOC)..."
+                otherOptionLabel="Other Affidavit / Document to Notarize"
+                customPlaceholder="Type document name (e.g., Gap Affidavit, Indemnity Bond)..."
+                shineActive={activeFinderShineStep === 1}
+                shineHintText="Select document"
+                selectedValue={notaryDocState.selectedValue}
+                customValue={notaryDocState.customValue}
+                onSelectValue={(val) => {
+                  notaryDocState.setSelectedValue(val);
+                  if (val && val !== SMART_OTHER_DOC_VALUE) {
+                    guideFinderStep(
+                      notaryModeState.isBlocked
+                        ? 2
+                        : destState.isBlocked
+                        ? 3
+                        : 4
+                    );
+                  }
+                }}
+                onCustomValueChange={notaryDocState.setCustomValue}
+                onFocus={markFinderInteracted}
+                validation={notaryDocState.validation}
+              />
             </div>
 
-            {/* Dropdown 2: Execution & Legalization Mode */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="notary-rf-mode"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 2 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  2. Required Authentication Level
-                </label>
-                {activeFinderShineStep === 2 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select level</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 2 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="notary-rf-mode"
-                  value={selectedMode}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedMode(e.target.value);
-                    guideFinderStep(3);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {NOTARY_EXECUTION_MODES.map((modeItem) => (
-                    <option key={modeItem} value={modeItem}>
-                      {modeItem}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Dropdown 2: Searchable Authentication Level Combobox (Unselected by Default) */}
+            <div className="sm:col-span-4">
+              <SmartDocumentSelector
+                id="notary-rf-mode"
+                label="2. Required Authentication Level"
+                mode="custom-list"
+                theme="dark"
+                customOptions={NOTARY_MODE_SELECTABLE_OPTIONS}
+                includeMultipleOption={false}
+                includeOtherOption={false}
+                placeholder="Search or select level (Apostille, Embassy, Domestic)..."
+                shineActive={activeFinderShineStep === 2}
+                shineHintText="Select level"
+                selectedValue={notaryModeState.selectedValue}
+                customValue={notaryModeState.customValue}
+                onSelectValue={(val) => {
+                  notaryModeState.setSelectedValue(val);
+                  if (val) {
+                    guideFinderStep(destState.isBlocked ? 3 : 4);
+                  }
+                }}
+                onCustomValueChange={notaryModeState.setCustomValue}
+                onFocus={markFinderInteracted}
+                validation={notaryModeState.validation}
+              />
             </div>
 
-            {/* Dropdown 3: Destination Country */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="notary-rf-dest"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 3 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  3. Destination Country / Jurisdiction
-                </label>
-                {activeFinderShineStep === 3 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select country</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 3 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="notary-rf-dest"
-                  value={selectedDestination}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedDestination(e.target.value);
-                    guideFinderStep(4);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {NOTARY_DESTINATIONS.map((dest) => (
-                    <option key={dest} value={dest}>
-                      {dest}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Dropdown 3: Searchable Destination Country / Jurisdiction + Validated "Other" */}
+            <div className="sm:col-span-4">
+              <SmartDestinationSelector
+                id="notary-rf-dest"
+                label="3. Destination Country / Jurisdiction (125+)"
+                mode="all"
+                includeDomesticIndia={true}
+                shineActive={activeFinderShineStep === 3}
+                shineHintText="Select country"
+                selectedCountry={destState.selectedCountry}
+                customCountry={destState.customCountry}
+                onSelectCountry={(val) => {
+                  destState.setSelectedCountry(val);
+                  guideFinderStep(4);
+                }}
+                onCustomCountryChange={destState.setCustomCountry}
+                onFocus={markFinderInteracted}
+                validation={destState.validation}
+                contextLabel="Notary Public & MEA Legalization"
+              />
             </div>
           </div>
 
@@ -1284,13 +1396,17 @@ export const NotaryPublicAttestationPage: React.FC<
                 guideFinderStep(0);
                 handleCheckNotaryRoute();
               }}
-              disabled={isCheckingRoute}
-              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
-                hasPendingRouteChange
-                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/70"
-                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F]"
+              disabled={isCheckingRoute || isRouteFormBlocked}
+              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 inline-flex items-center justify-center gap-1.5 ${
+                isRouteFormBlocked
+                  ? "bg-slate-600 text-slate-300 border border-slate-500 cursor-not-allowed opacity-75"
+                  : hasPendingRouteChange || !hasCheckedDestination
+                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F] cursor-pointer active:scale-[0.98]"
               } ${
-                activeFinderShineStep === 4 ? "fga-finder-box-shine ring-2 ring-amber-300" : ""
+                !isRouteFormBlocked && activeFinderShineStep === 4
+                  ? "fga-finder-box-shine ring-2 ring-amber-300"
+                  : ""
               }`}
             >
               {isCheckingRoute ? (
@@ -1300,9 +1416,27 @@ export const NotaryPublicAttestationPage: React.FC<
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[#0A192F] shrink-0" />
+                  {!isRouteFormBlocked &&
+                  (hasPendingRouteChange || !hasCheckedDestination) ? (
+                    <span
+                      className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  )}
                   <span>
-                    {hasPendingRouteChange
+                    {notaryDocState.isUnselected
+                      ? "Select Document / Affidavit"
+                      : notaryDocState.isBlocked
+                      ? "Enter Valid Document"
+                      : notaryModeState.isUnselected
+                      ? "Select Authentication Level"
+                      : destState.isUnselected
+                      ? "Select Destination Country"
+                      : destState.isBlocked
+                      ? "Enter Valid Country"
+                      : hasPendingRouteChange
                       ? "Check Updated Notary Route"
                       : "Check Notary Route"}
                   </span>
@@ -1318,16 +1452,46 @@ export const NotaryPublicAttestationPage: React.FC<
                 &ldquo;Check Updated Notary Route&rdquo;
               </strong>{" "}
               above to view the authentication chain for{" "}
-              <strong className="text-white">{selectedDocLabel}</strong>.
+              <strong className="text-white">{selectedDocLabel}</strong> (
+              <strong className="text-white">{destState.effectiveCountryName}</strong>).
             </div>
           )}
 
-          {/* Result Card */}
+          {/* Prompt State vs. Result Card */}
+          {!hasCheckedDestination ? (
+            <div
+              ref={routeResultRef}
+              className="rounded-xl border border-dashed border-teal-400/40 bg-white/5 px-4 py-3.5 flex items-start gap-3"
+            >
+              <Globe className="w-4.5 h-4.5 text-teal-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-white">
+                  {!isRouteFormBlocked
+                    ? 'All 3 fields ready — tap "Check Notary Route" above to view your verified chain'
+                    : 'Select your document, authentication level, and destination above, then tap "Check Notary Route"'}
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                  {selectedDocLabel ? (
+                    <>
+                      Choose Domestic India or any of 125+ overseas countries to see the exact e-Stamp, Notary, SDM, MEA Apostille, or Embassy chain for{" "}
+                      <strong className="text-teal-200">{selectedDocLabel}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Search across affidavits, POAs, civil certificates, Domestic India, and 125+ overseas destinations.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          ) : (
           <div
             ref={routeResultRef}
             className={`rounded-xl border px-4 py-3.5 transition-all duration-300 ${
               routeFlash
                 ? "bg-emerald-900/95 border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                : checkedResolvedRoute?.isHagueConventionApplicable === false
+                ? "bg-amber-950/75 border-amber-400/50"
                 : "bg-emerald-950/85 border-emerald-400/40"
             }`}
           >
@@ -1345,7 +1509,7 @@ export const NotaryPublicAttestationPage: React.FC<
                 <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5">
                   Chain:{" "}
                   <span className="text-amber-300">
-                    {checkedDocObj.recommendedChain}
+                    {computedNotaryChain}
                   </span>
                 </p>
 
@@ -1359,7 +1523,20 @@ export const NotaryPublicAttestationPage: React.FC<
                 </p>
               </div>
 
-              <div className="shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openGlobalPriorityCallModal({
+                      defaultDocument: checkedDocObj.shortName,
+                      defaultNote: `Need Notary / SDM guidance for ${checkedDocObj.shortName} (${checkedRoute.destination}).`,
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-[#0A192F] text-xs font-extrabold transition-colors shadow-xs cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <span>Book Priority Call</span>
+                </button>
                 <a
                   href={getWhatsAppUrl(routeFinderWhatsAppMessage)}
                   target="_blank"
@@ -1367,11 +1544,20 @@ export const NotaryPublicAttestationPage: React.FC<
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold transition-colors"
                 >
                   <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Ask on WhatsApp</span>
+                  <span>
+                    {buildContextWhatsAppCtaLabel({
+                      country:
+                        checkedRoute.destination === SMART_DOMESTIC_INDIA_VALUE
+                          ? ""
+                          : checkedRoute.destination,
+                      fallback: "Ask on WhatsApp",
+                    })}
+                  </span>
                 </a>
               </div>
             </div>
           </div>
+          )}
         </section>
 
         {/* 5. INTERACTIVE DOCUMENT-WISE SELECTOR WITH INLINE "ASK NOW" BAR */}
@@ -1487,7 +1673,7 @@ export const NotaryPublicAttestationPage: React.FC<
                 <div className="w-10 h-10 rounded-xl bg-white border border-teal-100 flex items-center justify-center shadow-2xs shrink-0 mt-0.5">
                   {item.icon}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 flex-1 min-w-0">
                   <h3 className="text-sm sm:text-base font-bold text-[#0A192F] font-display">
                     {item.title}
                   </h3>
@@ -1681,9 +1867,12 @@ export const NotaryPublicAttestationPage: React.FC<
                 >
                   <img
                     src={sample.image}
-                    alt={`${sample.title} (${sample.privacyLabel})`}
+                    alt={`Fatima Global Notary Public Attestation - ${sample.title} (${sample.privacyLabel} preview)`}
+                    width={800}
+                    height={1067}
                     className="w-full h-full object-contain rounded border border-slate-200/70 bg-white group-hover:scale-[1.02] transition-transform duration-300"
                     loading="lazy"
+                    decoding="async"
                   />
 
                   <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#0B2545]/90 text-[10px] font-semibold text-teal-300 shadow-2xs pointer-events-none">
@@ -1755,56 +1944,64 @@ export const NotaryPublicAttestationPage: React.FC<
             {NOTARY_TRUST_FACTORS.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col gap-2"
+                className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-2"
               >
-                <div className="w-9 h-9 rounded-lg bg-white border border-teal-100 flex items-center justify-center shrink-0">
-                  {item.icon}
+                <div className="space-y-2">
+                  <div className="w-9 h-9 rounded-lg bg-white border border-teal-100 flex items-center justify-center shrink-0">
+                    {item.icon}
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#0A192F] font-display">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
-                <h3 className="text-xs sm:text-sm font-bold text-[#0A192F] font-display">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {item.desc}
-                </p>
               </div>
             ))}
           </div>
 
           <div className="rounded-xl bg-gradient-to-br from-[#0A192F] via-[#0E2442] to-[#0D4A56] text-white p-4 sm:p-5 border border-teal-400/30">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Official Register Entry &amp; e-Stamp</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>Official Register Entry &amp; e-Stamp</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Every notarized affidavit and POA is recorded with an Advocate
+                    Notary Entry Number and Government e-Stamp certificate where
+                    required.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Every notarized affidavit and POA is recorded with an Advocate
-                  Notary Entry Number and Government e-Stamp certificate where
-                  required.
-                </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Connaught Place, New Delhi</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>Mayur Vihar Phase 1, New Delhi</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Direct coordination from Mayur Vihar Phase 1, New Delhi –
+                    110091 — close to Patiala House Courts, SDM offices, and MEA
+                    CPV Division.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Direct coordination from Barakhamba Road, New Delhi 110001 —
-                  close to Patiala House Courts, SDM offices, and MEA CPV
-                  Division.
-                </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>PAN-India &amp; NRI Courier Support</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>PAN-India &amp; NRI Courier Support</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Doorstep pickup across India and direct DHL/FedEx dispatch for
+                    NRIs in Europe, UK, USA, UAE, and Saudi Arabia.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Doorstep pickup across India and direct DHL/FedEx dispatch for
-                  NRIs in Europe, UK, USA, UAE, and Saudi Arabia.
-                </p>
               </div>
             </div>
           </div>
@@ -1994,7 +2191,11 @@ export const NotaryPublicAttestationPage: React.FC<
                   >
                     <img
                       src={selectedSpecimen.image}
-                      alt={`${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      alt={`Fatima Global Notary Public Attestation - Full-resolution inspection of ${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      width={800}
+                      height={1067}
+                      loading="lazy"
+                      decoding="async"
                       className={`block rounded-lg border border-slate-200 bg-white shadow-2xs transition-all duration-200 ${
                         isZoomed
                           ? "w-[200%] max-w-none h-auto"
@@ -2056,14 +2257,6 @@ export const NotaryPublicAttestationPage: React.FC<
           </div>
         </div>
       )}
-
-      {/* JSON-LD FAQ Schema Markup */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(NOTARY_PUBLIC_FAQ_SCHEMA),
-        }}
-      />
     </div>
   );
 };

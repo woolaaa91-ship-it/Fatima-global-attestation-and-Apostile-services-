@@ -1,37 +1,113 @@
 import React from "react";
+import {
+  Skeleton,
+  CountryCardsSkeleton,
+  VisaChecklistSkeleton,
+  ServicesGridSkeleton,
+  DocumentSafetySkeleton,
+  RouteFinderSkeleton,
+  SampleGallerySkeleton,
+  ProcessStepsSkeleton,
+  TestimonialsSkeleton,
+  QuoteFormSkeleton,
+  FaqSectionSkeleton,
+  FooterSkeleton,
+  PageSkeleton,
+} from "./Skeleton";
 
-interface LoadingFallbackProps {
-  type?: "section" | "page" | "card";
+export type LoadingFallbackVariant =
+  | "section"
+  | "page"
+  | "card"
+  | "services-grid"
+  | "countries"
+  | "visa-checklist"
+  | "safety"
+  | "route-finder"
+  | "gallery"
+  | "process"
+  | "testimonials"
+  | "quote-form"
+  | "faq"
+  | "footer";
+
+export interface LoadingFallbackProps {
+  type?: LoadingFallbackVariant;
   title?: string;
 }
 
+/**
+ * Zero-CLS High-Fidelity Skeleton Loader system replacing plain "Loading..." text.
+ * Matches final component bounding-box dimensions across all dynamic sections and pages.
+ */
 export const LoadingFallback: React.FC<LoadingFallbackProps> = ({
   type = "section",
   title,
 }) => {
-  if (type === "page") {
-    return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 space-y-4">
-        <div className="w-9 h-9 border-3 border-teal-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs font-semibold text-slate-500 animate-pulse">
-          {title || "Loading Fatima Global Attestation..."}
-        </p>
-      </div>
-    );
-  }
+  const renderSkeleton = () => {
+    switch (type) {
+      case "page":
+        return <PageSkeleton />;
+      case "services-grid":
+        return <ServicesGridSkeleton />;
+      case "countries":
+        return <CountryCardsSkeleton count={4} />;
+      case "visa-checklist":
+        return <VisaChecklistSkeleton rows={6} />;
+      case "safety":
+        return <DocumentSafetySkeleton />;
+      case "route-finder":
+        return <RouteFinderSkeleton />;
+      case "gallery":
+        return <SampleGallerySkeleton />;
+      case "process":
+        return <ProcessStepsSkeleton />;
+      case "testimonials":
+        return <TestimonialsSkeleton />;
+      case "quote-form":
+        return <QuoteFormSkeleton />;
+      case "faq":
+        return <FaqSectionSkeleton />;
+      case "footer":
+        return <FooterSkeleton />;
+      case "card":
+        return (
+          <div
+            aria-hidden="true"
+            className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 min-h-[168px]"
+          >
+            <Skeleton className="w-10 h-10 rounded-xl" />
+            <Skeleton variant="text" className="h-5 w-3/4" />
+            <Skeleton variant="text" className="h-3 w-full" />
+            <Skeleton variant="text" className="h-3 w-5/6" />
+          </div>
+        );
+      case "section":
+      default:
+        return <CountryCardsSkeleton count={4} />;
+    }
+  };
 
   return (
-    <div className="w-full py-8 px-4 max-w-7xl mx-auto" aria-hidden="true">
-      <div className="space-y-4 animate-pulse">
-        <div className="h-4 bg-slate-200/80 rounded w-1/4 mx-auto" />
-        <div className="h-8 bg-slate-200/80 rounded w-1/2 mx-auto" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
-          <div className="h-44 bg-slate-100 rounded-xl border border-slate-200/60" />
-          <div className="h-44 bg-slate-100 rounded-xl border border-slate-200/60" />
-          <div className="h-44 bg-slate-100 rounded-xl border border-slate-200/60" />
-          <div className="h-44 bg-slate-100 rounded-xl border border-slate-200/60" />
-        </div>
-      </div>
+    <div role="status" aria-live="polite" className="contents">
+      <span className="sr-only">{title ? `Loading ${title}...` : "Loading content..."}</span>
+      {renderSkeleton()}
     </div>
   );
+};
+
+export {
+  Skeleton,
+  CountryCardsSkeleton,
+  VisaChecklistSkeleton,
+  ServicesGridSkeleton,
+  DocumentSafetySkeleton,
+  RouteFinderSkeleton,
+  SampleGallerySkeleton,
+  ProcessStepsSkeleton,
+  TestimonialsSkeleton,
+  QuoteFormSkeleton,
+  FaqSectionSkeleton,
+  FooterSkeleton,
+  PageSkeleton,
 };

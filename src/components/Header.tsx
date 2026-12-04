@@ -1,21 +1,237 @@
-import React, { useState, useEffect } from "react";
-import { getWhatsAppUrl } from "../config/business";
-import { Menu, X, ChevronDown } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import {
+  Menu,
+  X,
+  ChevronDown,
+  ChevronRight,
+  FileCheck2,
+  GraduationCap,
+  Users,
+  Briefcase,
+  Landmark,
+  Globe2,
+  Languages,
+  Stamp,
+  HeartHandshake,
+  BookOpen,
+  FileBadge,
+  MapPin,
+  Search,
+  SearchCheck,
+  Home,
+  Phone,
+  Sparkles,
+  ShieldCheck,
+  Building2,
+  Info,
+  Compass,
+} from "lucide-react";
 import { SERVICES } from "../data/services";
 import { DEDICATED_SEO_PAGES } from "../data/dedicatedPages";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import {
+  useImagePopupHistory,
+  suppressNextPopupScrollRestore,
+} from "../utils/modalHistory";
+import { useOverlayBackHandler } from "../utils/overlayBackStack";
+import { incrementNavigationSignalCount } from "../navigation/useRouter";
 
 interface HeaderProps {
   currentPath: string;
   onNavigate: (path: string) => void;
 }
 
+interface CuratedServiceNavItem {
+  title: string;
+  compactTitle?: string;
+  subtitle: string;
+  slug: string;
+  aliases?: string[];
+  badge?: string;
+  tier: "core" | "specialized";
+  iconBg: string;
+  iconColor: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const CURATED_SERVICE_MENU_ITEMS: CuratedServiceNavItem[] = [
+  {
+    title: "Apostille Services in India",
+    subtitle: "MEA Hague Stamp · 120+ Countries",
+    slug: "/services/apostille",
+    aliases: ["/apostille-services-india"],
+    badge: "Popular",
+    tier: "core",
+    iconBg: "bg-blue-50 border-blue-200/70",
+    iconColor: "text-blue-700",
+    icon: FileCheck2,
+  },
+  {
+    title: "Degree & Educational Apostille",
+    subtitle: "Degrees, Diplomas & Marksheets",
+    slug: "/services/degree-certificate-apostille",
+    aliases: ["/educational-document-attestation"],
+    tier: "core",
+    iconBg: "bg-emerald-50 border-emerald-200/70",
+    iconColor: "text-emerald-700",
+    icon: GraduationCap,
+  },
+  {
+    title: "State HRD & Home Dept Attestation",
+    subtitle: "State Education HRD, GAD & Home Dept",
+    slug: "/services/state-hrd-home-department-attestation",
+    aliases: ["/state-hrd-attestation"],
+    tier: "core",
+    iconBg: "bg-cyan-50 border-cyan-200/70",
+    iconColor: "text-cyan-700",
+    icon: Building2,
+  },
+  {
+    title: "Personal Document Attestation",
+    subtitle: "Birth, Marriage, PCC, Death & POA",
+    slug: "/personal-document-attestation",
+    aliases: ["/services/personal-document-attestation"],
+    tier: "core",
+    iconBg: "bg-rose-50 border-rose-200/70",
+    iconColor: "text-rose-700",
+    icon: Users,
+  },
+  {
+    title: "Commercial Document Attestation",
+    subtitle: "Invoices, COO, POA & Chamber Stamp",
+    slug: "/services/commercial-document-attestation",
+    aliases: [
+      "/commercial-document-attestation",
+      "/chamber-of-commerce-apostille",
+      "/chamber-of-commerce-mea-attestation",
+    ],
+    tier: "core",
+    iconBg: "bg-indigo-50 border-indigo-200/70",
+    iconColor: "text-indigo-700",
+    icon: Briefcase,
+  },
+  {
+    title: "Embassy Legalization Services",
+    compactTitle: "Embassy Legalization",
+    subtitle: "Non-Hague Consular Stamping",
+    slug: "/services/embassy-legalization",
+    aliases: [
+      "/embassy-legalisation-india",
+      "/embassy-legalization-services",
+      "/embassy-legalization-all-countries",
+    ],
+    tier: "specialized",
+    iconBg: "bg-purple-50 border-purple-200/70",
+    iconColor: "text-purple-700",
+    icon: Landmark,
+  },
+  {
+    title: "MOFA Attestation Services",
+    compactTitle: "MOFA Attestation",
+    subtitle: "UAE, Saudi, Qatar, Kuwait",
+    slug: "/services/mofa-attestation",
+    aliases: ["/mofa-attestation", "/gulf-mofa-attestation"],
+    tier: "specialized",
+    iconBg: "bg-amber-50 border-amber-200/70",
+    iconColor: "text-amber-700",
+    icon: Globe2,
+  },
+  {
+    title: "Language Translation Services",
+    compactTitle: "Language Translation",
+    subtitle: "Arabic, European & Regional",
+    slug: "/services/document-translation",
+    aliases: ["/document-translation-services", "/language-translation-services"],
+    tier: "specialized",
+    iconBg: "bg-orange-50 border-orange-200/70",
+    iconColor: "text-orange-700",
+    icon: Languages,
+  },
+  {
+    title: "Notary Public & SDM Attestation",
+    compactTitle: "Notary & Delhi SDM",
+    subtitle: "Affidavits, Single Status & POA",
+    slug: "/services/notary-public",
+    aliases: ["/notary-attestation-india", "/notary-public-attestation"],
+    tier: "specialized",
+    iconBg: "bg-slate-100 border-slate-200/80",
+    iconColor: "text-slate-800",
+    icon: Stamp,
+  },
+  {
+    title: "Saudi Arabia Death Claim Assistance",
+    compactTitle: "Saudi Death Claim",
+    subtitle: "Warisana & Shariah Wakala",
+    slug: "/services/saudi-arabia-death-claim",
+    aliases: ["/saudi-arabia-death-claim-assistance"],
+    tier: "specialized",
+    iconBg: "bg-teal-50 border-teal-200/70",
+    iconColor: "text-teal-700",
+    icon: HeartHandshake,
+  },
+  {
+    title: "Document Safety & Security Protocol",
+    compactTitle: "Document Safety",
+    subtitle: "CCTV Unboxing & Tracking",
+    slug: "/document-safety",
+    aliases: ["/services/document-safety", "/guides/remove-lamination"],
+    tier: "specialized",
+    iconBg: "bg-emerald-50 border-emerald-200/80",
+    iconColor: "text-emerald-700",
+    icon: ShieldCheck,
+  },
+];
+
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
+  const trackDropdownRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileTrackDropdownRef = React.useRef<HTMLDivElement | null>(null);
+  const deferredNavTimerRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (deferredNavTimerRef.current !== null) {
+        window.clearTimeout(deferredNavTimerRef.current);
+      }
+    };
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+  }, []);
+
+  const closeServicesDropdown = useCallback(() => {
+    setServicesDropdownOpen(false);
+  }, []);
+
+  const closeTrackDropdown = useCallback(() => {
+    setTrackDropdownOpen(false);
+  }, []);
+
+  // Allow hardware/browser Back button on mobile to close the open navigation drawer
+  useImagePopupHistory(
+    mobileMenuOpen,
+    closeMobileMenu,
+    "mobile-navigation-drawer"
+  );
+
+  // Register Header dropdowns so mobile Back & Escape close them before navigating away
+  useOverlayBackHandler(servicesDropdownOpen, closeServicesDropdown, {
+    id: "header-services-dropdown",
+    level: "dropdown",
+  });
+
+  useOverlayBackHandler(trackDropdownOpen, closeTrackDropdown, {
+    id: "header-track-dropdown",
+    level: "dropdown",
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,27 +242,149 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (path: string) => {
+  // Automatically close menus when route changes
+  useEffect(() => {
     setMobileMenuOpen(false);
     setServicesDropdownOpen(false);
+    setTrackDropdownOpen(false);
+  }, [currentPath]);
+
+  // Close Track & Verify dropdown on outside click (Escape & Back handled by overlayBackStack)
+  useEffect(() => {
+    if (!trackDropdownOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      const inDesktop =
+        trackDropdownRef.current &&
+        target &&
+        trackDropdownRef.current.contains(target);
+      const inMobile =
+        mobileTrackDropdownRef.current &&
+        target &&
+        mobileTrackDropdownRef.current.contains(target);
+      if (!inDesktop && !inMobile) {
+        setTrackDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [trackDropdownOpen]);
+
+  // Close mobile navigation drawer or services dropdown on Escape key
+  useEffect(() => {
+    if (!mobileMenuOpen && !servicesDropdownOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          const toggleBtn = document.querySelector<HTMLButtonElement>(
+            'button[aria-controls="mobile-navigation-drawer"]'
+          );
+          window.requestAnimationFrame(() => toggleBtn?.focus());
+        }
+        if (servicesDropdownOpen) {
+          setServicesDropdownOpen(false);
+        }
+      }
+    };
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [mobileMenuOpen, servicesDropdownOpen]);
+
+  const handleNavClick = (path: string) => {
+    const isHashTarget = path.startsWith("#") || path.includes("#");
+    const wasMobileMenuOpen = mobileMenuOpen;
+
+    if (deferredNavTimerRef.current !== null) {
+      window.clearTimeout(deferredNavTimerRef.current);
+      deferredNavTimerRef.current = null;
+    }
+
+    if (wasMobileMenuOpen && isHashTarget) {
+      // Tell Link.tsx this click is handled so it does not fire a synchronous duplicate navigation
+      incrementNavigationSignalCount();
+      // Keep the drawer's history.back() cleanup intact, but stop it from yanking scroll back to savedScrollY
+      suppressNextPopupScrollRestore(800);
+      setMobileMenuOpen(false);
+      setServicesDropdownOpen(false);
+      setTrackDropdownOpen(false);
+      deferredNavTimerRef.current = window.setTimeout(() => {
+        deferredNavTimerRef.current = null;
+        onNavigate(path);
+      }, 90);
+      return;
+    }
+
+    setMobileMenuOpen(false);
+    setServicesDropdownOpen(false);
+    setTrackDropdownOpen(false);
     onNavigate(path);
+  };
+
+  const isTrackVerifyHubActive = currentPath === "/track-and-verify";
+  const isTrackDocActive =
+    currentPath === "/track-document" ||
+    currentPath === "/track" ||
+    currentPath === "/track-order" ||
+    currentPath === "/verify-document";
+  const isApostilleVerifyActive =
+    currentPath === "/verify/apostille-certificate" ||
+    currentPath === "/apostille-tracking";
+  const isUaeMofaVerifyActive =
+    currentPath === "/verify/uae-mofa-attestation" ||
+    currentPath === "/mofa-verification" ||
+    currentPath === "/mofa-tracking" ||
+    currentPath === "/verify-mofa" ||
+    currentPath === "/guides/mofa-verification";
+  const isTrackVerifyActive =
+    isTrackVerifyHubActive ||
+    isTrackDocActive ||
+    isApostilleVerifyActive ||
+    isUaeMofaVerifyActive;
+
+  const handleTrackMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')
+    );
+    if (items.length === 0) return;
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = items[(currentIndex + 1) % items.length];
+      next?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = items[(currentIndex - 1 + items.length) % items.length];
+      prev?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      items[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      items[items.length - 1]?.focus();
+    }
   };
 
   const navItems = [
     { label: "Home", path: "/" },
     { label: "Our Services", path: "/#services", hasDropdown: true },
+    { label: "Personal Docs", path: "/personal-document-attestation" },
     { label: "Countries", path: "/countries" },
+    { label: "Visa Checklist", path: "/visa-checklist" },
     { label: "UAE Attestation", path: "/countries/uae-mofa-attestation" },
-    { label: "Saudi Attestation", path: "/countries/saudi-arabia-attestation" },
     { label: "e-Sanad Guide", path: "/guides/e-sanad" },
-    { label: "Track & Verify", path: "/apostille-tracking" },
-    { label: "Delhi Desk", path: "/locations/apostille-agent-delhi" },
     { label: "Contact Us", path: "/contact-us" },
   ];
 
   const isServiceRouteActive =
     SERVICES.some((s) => s.slug === currentPath) ||
     DEDICATED_SEO_PAGES.some((p) => p.slug === currentPath);
+
+  const isMenuItemActive = (item: CuratedServiceNavItem) =>
+    currentPath === item.slug ||
+    Boolean(item.aliases && item.aliases.includes(currentPath));
 
   return (
     <header
@@ -59,20 +397,20 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-2 sm:gap-6 min-w-0">
           {/* Zone 1: Official Brand Logo Lockup */}
-          <a
+          <Link
             href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("/");
-            }}
+            onClick={() => handleNavClick("/")}
             className="flex items-center text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm group py-0.5 cursor-pointer min-w-0 shrink"
             aria-label="Fatima Global Attestation Home"
           >
             <BrandLogo variant="compact" className="h-7 sm:h-10 md:h-11" />
-          </a>
+          </Link>
 
-          {/* Zone 2: Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+          {/* Zone 2: Desktop Navigation Links (xl+ ensures zero overflow at 1024px–1279px and zoomed laptops) */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden xl:flex items-center gap-3 2xl:gap-4.5 text-[13px] 2xl:text-sm font-medium text-slate-600 min-w-0"
+          >
             {navItems.map((item) => {
               if (item.hasDropdown) {
                 return (
@@ -82,12 +420,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                     onMouseEnter={() => setServicesDropdownOpen(true)}
                     onMouseLeave={() => setServicesDropdownOpen(false)}
                   >
-                    <a
+                    <Link
                       href="/#services"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleNavClick("/#services");
-                      }}
+                      onClick={() => handleNavClick("/#services")}
                       className={`flex items-center gap-1.5 py-1 whitespace-nowrap transition-colors hover:text-[#0A192F] ${
                         isServiceRouteActive
                           ? "text-[#0F766E] font-semibold"
@@ -102,72 +437,109 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                             : "text-slate-400"
                         }`}
                       />
-                    </a>
+                    </Link>
 
                     {servicesDropdownOpen && (
-                      <div className="absolute top-full left-0 w-84 pt-2 z-50">
-                        <div className="bg-white rounded-xl shadow-xl border border-slate-200 py-2 overflow-hidden">
-                          <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70">
-                            <span className="text-[11px] font-semibold text-[#0F766E] uppercase tracking-wider">
-                              Dedicated Service &amp; Country Pages
+                      <div className="absolute top-full left-0 w-[420px] max-w-[calc(100vw-2rem)] pt-2 z-50">
+                        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                          <div className="px-4 py-2.5 border-b border-slate-100 bg-[#0A192F] text-white flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                              Core Attestation &amp; Apostille Services
                             </span>
-                          </div>
-                          <div className="max-h-[400px] overflow-y-auto py-1 divide-y divide-slate-100">
-                            {DEDICATED_SEO_PAGES.filter(
-                              (p) =>
-                                p.category !== "location" ||
-                                p.slug === "/locations/apostille-agent-delhi"
-                            ).map((p) => (
-                              <a
-                                key={p.slug}
-                                href={p.slug}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleNavClick(p.slug);
-                                }}
-                                className={`w-full text-left px-4 py-2.5 text-xs font-medium transition-colors flex items-center justify-between gap-3 ${
-                                  currentPath === p.slug
-                                    ? "bg-teal-50 text-[#0F766E] font-bold"
-                                    : "text-slate-700 hover:bg-slate-50 hover:text-[#0A192F]"
-                                }`}
-                              >
-                                <span className="truncate">{p.h1}</span>
-                                <span className="text-[10px] text-slate-400 shrink-0 font-normal">
-                                  Open →
-                                </span>
-                              </a>
-                            ))}
-                            <a
-                              href="/visa-checklist/italy-student-visa"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleNavClick("/visa-checklist/italy-student-visa");
-                              }}
-                              className={`w-full text-left px-4 py-2.5 text-xs font-medium transition-colors flex items-center justify-between gap-3 ${
-                                currentPath.startsWith("/visa-checklist")
-                                  ? "bg-teal-50 text-[#0F766E] font-bold"
-                                  : "text-slate-700 hover:bg-slate-50 hover:text-[#0A192F]"
-                              }`}
-                            >
-                              <span className="truncate">
-                                Visa Checklists (Student &amp; Work Visa Guides)
-                              </span>
-                              <span className="text-[10px] text-[#0F766E] shrink-0 font-bold">
-                                Checklist →
-                              </span>
-                            </a>
-                          </div>
-                          <div className="p-2 border-t border-slate-100 bg-slate-50 text-center">
-                            <a
+                            <Link
                               href="/#services"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleNavClick("/#services");
-                              }}
-                              className="text-xs font-semibold text-[#0F766E] hover:text-[#0A192F] transition-colors"
+                              onClick={() => handleNavClick("/#services")}
+                              className="text-[11px] font-bold text-amber-300 hover:underline"
                             >
-                              View All Services &amp; Countries Grid
-                            </a>
+                              View All Grid →
+                            </Link>
+                          </div>
+                          <ul className="max-h-[min(440px,calc(100dvh-160px))] overflow-y-auto p-2 space-y-1 list-none m-0">
+                            {CURATED_SERVICE_MENU_ITEMS.map((serviceItem) => {
+                              const IconComp = serviceItem.icon;
+                              const active = isMenuItemActive(serviceItem);
+                              return (
+                                <li key={serviceItem.slug}>
+                                  <Link
+                                    href={serviceItem.slug}
+                                    onClick={() => handleNavClick(serviceItem.slug)}
+                                    className={`w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-start gap-3 group ${
+                                      active
+                                        ? "bg-teal-50/90 border border-teal-200"
+                                        : "hover:bg-slate-50 border border-transparent"
+                                    }`}
+                                  >
+                                    <div
+                                      aria-hidden="true"
+                                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${serviceItem.iconBg}`}
+                                    >
+                                      <IconComp
+                                        aria-hidden="true"
+                                        className={`w-4 h-4 ${serviceItem.iconColor}`}
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span
+                                          className={`text-xs font-extrabold truncate ${
+                                            active
+                                              ? "text-[#0F766E]"
+                                              : "text-[#0A192F] group-hover:text-[#0F766E]"
+                                          }`}
+                                        >
+                                          {serviceItem.title}
+                                        </span>
+                                        {serviceItem.badge && (
+                                          <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200/80 shrink-0">
+                                            {serviceItem.badge}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-[11px] text-slate-500 leading-snug truncate mt-0.5">
+                                        {serviceItem.subtitle}
+                                      </p>
+                                    </div>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <div className="px-3.5 py-2.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 text-[11px]">
+                            <Link
+                              href="/countries"
+                              onClick={() => handleNavClick("/countries")}
+                              className="font-bold text-[#0A192F] hover:text-[#0F766E] transition-colors whitespace-nowrap"
+                            >
+                              120+ Countries →
+                            </Link>
+                            <Link
+                              href="/pricing"
+                              onClick={() => handleNavClick("/pricing")}
+                              className="font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors whitespace-nowrap"
+                            >
+                              Fee Matrix →
+                            </Link>
+                            <Link
+                              href="/about-us"
+                              onClick={() => handleNavClick("/about-us")}
+                              className="font-bold text-slate-700 hover:text-[#0F766E] transition-colors whitespace-nowrap"
+                            >
+                              About Us →
+                            </Link>
+                            <Link
+                              href="/blog"
+                              onClick={() => handleNavClick("/blog")}
+                              className="font-bold text-slate-700 hover:text-[#0F766E] transition-colors whitespace-nowrap"
+                            >
+                              Blog →
+                            </Link>
+                            <Link
+                              href="/visa-checklist"
+                              onClick={() => handleNavClick("/visa-checklist")}
+                              className="font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors whitespace-nowrap"
+                            >
+                              Checklists →
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -179,250 +551,679 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               const isActive =
                 item.path === "/"
                   ? currentPath === "/"
+                  : item.path === "/visa-checklist"
+                  ? currentPath.startsWith("/visa-checklist")
+                  : item.path === "/personal-document-attestation"
+                  ? currentPath === "/personal-document-attestation" ||
+                    currentPath === "/services/personal-document-attestation"
                   : item.path.startsWith("#")
                   ? false
                   : currentPath === item.path;
 
               return (
-                <a
+                <Link
                   key={item.label}
                   href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.path);
-                  }}
+                  onClick={() => handleNavClick(item.path)}
                   className={`py-1 whitespace-nowrap transition-colors hover:text-[#0A192F] ${
                     isActive ? "text-[#0F766E] font-semibold" : ""
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               );
             })}
+            {/* Desktop Track & Verify Dropdown */}
+            <div
+              ref={trackDropdownRef}
+              className="relative shrink-0"
+              onMouseEnter={() => setTrackDropdownOpen(true)}
+              onMouseLeave={() => setTrackDropdownOpen(false)}
+            >
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={trackDropdownOpen}
+                onClick={() => setTrackDropdownOpen((prev) => !prev)}
+                className={`ml-0.5 2xl:ml-1 px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors shadow-2xs shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
+                  isTrackVerifyActive
+                    ? "bg-[#0F766E] text-white"
+                    : "bg-[#0A192F] text-white hover:bg-slate-900"
+                }`}
+              >
+                <span>Track &amp; Verify</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    trackDropdownOpen ? "rotate-180 text-teal-200" : "text-teal-300"
+                  }`}
+                />
+              </button>
+
+              {trackDropdownOpen && (
+                <div
+                  className="absolute top-full right-0 w-80 pt-2 z-50"
+                  onKeyDown={handleTrackMenuKeyDown}
+                >
+                  <div
+                    role="menu"
+                    aria-label="Track and Verify Options"
+                    className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden p-1.5 space-y-1"
+                  >
+                    <Link
+                      href="/track-document"
+                      role="menuitem"
+                      onClick={() => handleNavClick("/track-document")}
+                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                        isTrackDocActive
+                          ? "bg-slate-100 border border-[#0B2545]/25"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-[#0B2545] flex items-center justify-center shrink-0 mt-0.5">
+                        <Search className="w-4 h-4 text-teal-300" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`text-xs font-extrabold block leading-snug ${
+                            isTrackDocActive
+                              ? "text-[#0B2545]"
+                              : "text-[#0A192F] group-hover:text-[#0F766E]"
+                          }`}
+                        >
+                          Track My Document
+                        </span>
+                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
+                          Track your Fatima Global Attestation order.
+                        </span>
+                      </div>
+                    </Link>
+
+                    <div
+                      role="separator"
+                      aria-hidden="true"
+                      className="my-1 border-t border-slate-100"
+                    />
+
+                    <Link
+                      href="/verify/apostille-certificate"
+                      role="menuitem"
+                      onClick={() =>
+                        handleNavClick("/verify/apostille-certificate")
+                      }
+                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                        isApostilleVerifyActive
+                          ? "bg-teal-50 border border-teal-200"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                        <FileCheck2 className="w-4 h-4 text-[#0F766E]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`text-xs font-extrabold block leading-snug ${
+                            isApostilleVerifyActive
+                              ? "text-[#0F766E]"
+                              : "text-[#0A192F] group-hover:text-[#0F766E]"
+                          }`}
+                        >
+                          Apostille Certificate Verification
+                        </span>
+                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
+                          Verify Indian MEA Apostille certificates and access
+                          relevant e-Sanad verification guidance.
+                        </span>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/mofa-verification"
+                      role="menuitem"
+                      onClick={() =>
+                        handleNavClick("/mofa-verification")
+                      }
+                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#D49B27] ${
+                        isUaeMofaVerifyActive
+                          ? "bg-[#FDF9EE] border border-[#D49B27]/50"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-amber-50 border border-[#D49B27]/50 flex items-center justify-center shrink-0 mt-0.5">
+                        <ShieldCheck className="w-4 h-4 text-[#B4821E]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`text-xs font-extrabold block leading-snug ${
+                            isUaeMofaVerifyActive
+                              ? "text-[#0B2545]"
+                              : "text-[#0A192F] group-hover:text-[#0F766E]"
+                          }`}
+                        >
+                          UAE MOFA Verification
+                        </span>
+                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
+                          Verify UAE MOFA attestation using the AEDA reference
+                          number.
+                        </span>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           </nav>
 
-          {/* Mobile Actions: Quick Track Link + Navigation Toggle */}
-          <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
-            <a
-              href="/apostille-tracking"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/apostille-tracking");
-              }}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors ${
-                currentPath === "/apostille-tracking"
-                  ? "bg-[#0F766E] text-white"
-                  : "bg-[#0A192F] text-white hover:bg-slate-900"
-              }`}
-            >
-              Track &amp; Verify
-            </a>
+          {/* Mobile & Compact-Laptop Actions: Track & Verify Dropdown + Navigation Toggle */}
+          <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+            <div ref={mobileTrackDropdownRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={trackDropdownOpen}
+                onClick={() => setTrackDropdownOpen((prev) => !prev)}
+                className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1 cursor-pointer ${
+                  isTrackVerifyActive
+                    ? "bg-[#0F766E] text-white"
+                    : "bg-[#0A192F] text-white hover:bg-slate-900"
+                }`}
+              >
+                <span>Track &amp; Verify</span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-200 ${
+                    trackDropdownOpen ? "rotate-180 text-teal-200" : "text-teal-300"
+                  }`}
+                />
+              </button>
+
+              {trackDropdownOpen && (
+                <div
+                  className="absolute top-full right-0 w-72 sm:w-80 pt-2 z-50"
+                  onKeyDown={handleTrackMenuKeyDown}
+                >
+                  <div
+                    role="menu"
+                    aria-label="Track and Verify Options"
+                    className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden p-1.5 space-y-1"
+                  >
+                    <Link
+                      href="/track-document"
+                      role="menuitem"
+                      onClick={() => handleNavClick("/track-document")}
+                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                        isTrackDocActive
+                          ? "bg-slate-100 border border-[#0B2545]/25"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-[#0B2545] flex items-center justify-center shrink-0 mt-0.5">
+                        <Search className="w-3.5 h-3.5 text-teal-300" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
+                          Track My Document
+                        </span>
+                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
+                          Track your Fatima Global Attestation order.
+                        </span>
+                      </div>
+                    </Link>
+
+                    <div
+                      role="separator"
+                      aria-hidden="true"
+                      className="my-1 border-t border-slate-100"
+                    />
+
+                    <Link
+                      href="/verify/apostille-certificate"
+                      role="menuitem"
+                      onClick={() =>
+                        handleNavClick("/verify/apostille-certificate")
+                      }
+                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                        isApostilleVerifyActive
+                          ? "bg-teal-50 border border-teal-200"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <FileCheck2 className="w-3.5 h-3.5 text-[#0F766E]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
+                          Apostille Certificate Verification
+                        </span>
+                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
+                          Verify Indian MEA Apostille certificates and access
+                          relevant e-Sanad verification guidance.
+                        </span>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/mofa-verification"
+                      role="menuitem"
+                      onClick={() =>
+                        handleNavClick("/mofa-verification")
+                      }
+                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#D49B27] ${
+                        isUaeMofaVerifyActive
+                          ? "bg-[#FDF9EE] border border-[#D49B27]/50"
+                          : "hover:bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-amber-50 border border-[#D49B27]/50 flex items-center justify-center shrink-0 mt-0.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#B4821E]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
+                          UAE MOFA Verification
+                        </span>
+                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
+                          Verify UAE MOFA attestation using the AEDA reference
+                          number.
+                        </span>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none cursor-pointer shrink-0"
-              aria-label="Toggle navigation menu"
+              className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer shrink-0"
+              aria-label={
+                mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
             >
               {mobileMenuOpen ? (
-                <X className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                <X aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
               ) : (
-                <Menu className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                <Menu aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* =====================================================================
+          REDESIGNED MOBILE NAVIGATION DRAWER
+          Clean, categorized, icon-guided, and immediately understandable
+         ===================================================================== */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-3.5 pt-2.5 pb-6 shadow-xl max-h-[calc(100dvh-56px)] overflow-y-auto overscroll-contain">
-          <div className="grid grid-cols-2 gap-1.5 mb-2.5">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/");
-              }}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
-                currentPath === "/"
-                  ? "bg-teal-50 text-[#0F766E] border-teal-200"
-                  : "bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100"
-              }`}
-            >
-              Home
-            </a>
-
-            <a
-              href="/countries"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/countries");
-              }}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
-                currentPath === "/countries" || currentPath.startsWith("/countries/")
-                  ? "bg-teal-50 text-[#0F766E] border-teal-200"
-                  : "bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100"
-              }`}
-            >
-              All Countries (A–Z)
-            </a>
-
-            <a
-              href="/guides/e-sanad"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/guides/e-sanad");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold text-[#0F766E] bg-teal-50/80 border border-teal-200 hover:bg-teal-100 transition-colors"
-            >
-              e-Sanad Guide
-            </a>
-
-            <a
-              href="/countries/uae-mofa-attestation"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/countries/uae-mofa-attestation");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              UAE MOFA Attestation
-            </a>
-
-            <a
-              href="/countries/saudi-arabia-attestation"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/countries/saudi-arabia-attestation");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              Saudi Attestation
-            </a>
-
-            <a
-              href="/locations/apostille-agent-delhi"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/locations/apostille-agent-delhi");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              Delhi (CP) Desk
-            </a>
-
-            <a
-              href="/apostille-tracking"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/apostille-tracking");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              Track &amp; Verify
-            </a>
-
-            <a
-              href="/blog"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/blog");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              Knowledge Centre
-            </a>
-
-            <a
-              href="/visa-checklist/italy-student-visa"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/visa-checklist/italy-student-visa");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold text-[#0F766E] bg-teal-50/80 border border-teal-200 hover:bg-teal-100 transition-colors"
-            >
-              Visa Checklists
-            </a>
-
-            <a
-              href="/contact-us"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("/contact-us");
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50/70 text-[#0A192F] border-slate-200/80 hover:bg-slate-100 transition-colors"
-            >
-              Contact Us
-            </a>
-          </div>
-
-          {/* Dedicated Service Pages Accordion */}
-          <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-            <div className="px-3 py-2 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+        <nav
+          id="mobile-navigation-drawer"
+          aria-label="Mobile navigation"
+          className="xl:hidden border-t border-slate-200 bg-slate-50/95 backdrop-blur-md px-3.5 pt-3 pb-6 shadow-2xl max-h-[calc(100dvh-56px)] overflow-y-auto overscroll-contain space-y-3.5"
+        >
+          {/* 1. Primary Core Services Section (Open by default, clear titles + 1-line subtitles) */}
+          <div className="rounded-2xl border border-slate-200/95 bg-white shadow-2xs overflow-hidden">
+            <div className="px-3 py-2.5 bg-[#0A192F] text-white flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setMobileServicesOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 text-left text-xs font-bold text-[#0A192F] uppercase tracking-wider cursor-pointer focus:outline-none"
+                aria-expanded={mobileServicesOpen}
+                className="flex items-center gap-1.5 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-md min-w-0 flex-1"
               >
-                <span>Dedicated Service &amp; Country Pages</span>
+                <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-white">
+                  Attestation &amp; Apostille Services
+                </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                    mobileServicesOpen ? "rotate-180 text-[#0F766E]" : ""
+                  aria-hidden="true"
+                  className={`w-4 h-4 text-teal-300 transition-transform duration-200 shrink-0 ${
+                    mobileServicesOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
-              <a
+              <Link
                 href="/#services"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick("/#services");
-                }}
-                className="text-xs text-[#0F766E] font-bold hover:underline shrink-0"
+                onClick={() => handleNavClick("/#services")}
+                className="text-[11px] text-teal-300 font-bold hover:text-white shrink-0 whitespace-nowrap"
               >
-                View Grid →
-              </a>
+                All Services →
+              </Link>
             </div>
 
             {mobileServicesOpen && (
-              <div className="p-1.5 divide-y divide-slate-100">
-                {DEDICATED_SEO_PAGES.filter(
-                  (p) =>
-                    p.category !== "location" ||
-                    p.slug === "/locations/apostille-agent-delhi"
-                ).map((p) => (
-                  <a
-                    key={p.slug}
-                    href={p.slug}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(p.slug);
-                    }}
-                    className={`block w-full text-left px-2.5 py-2 rounded-md text-xs font-medium leading-snug transition-colors ${
-                      currentPath === p.slug
-                        ? "bg-teal-50 text-[#0F766E] font-bold"
-                        : "text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {p.h1}
-                  </a>
-                ))}
+              <div className="p-2 space-y-2">
+                {/* Tier 1: Core Pathways (Clean, readable full-width rows without cutoff clutter) */}
+                <ul className="divide-y divide-slate-100 list-none m-0 p-0">
+                  {CURATED_SERVICE_MENU_ITEMS.filter((i) => i.tier === "core").map(
+                    (serviceItem) => {
+                      const IconComp = serviceItem.icon;
+                      const active = isMenuItemActive(serviceItem);
+                      return (
+                        <li key={serviceItem.slug}>
+                          <Link
+                            href={serviceItem.slug}
+                            onClick={() => handleNavClick(serviceItem.slug)}
+                            className={`w-full text-left px-2.5 py-2 rounded-xl transition-all flex items-center justify-between gap-2.5 active:scale-[0.98] ${
+                              active
+                                ? "bg-teal-50/90 text-[#0F766E]"
+                                : "hover:bg-slate-50 text-[#0A192F]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                              <div
+                                aria-hidden="true"
+                                className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${serviceItem.iconBg}`}
+                              >
+                                <IconComp
+                                  aria-hidden="true"
+                                  className={`w-4 h-4 ${serviceItem.iconColor}`}
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span
+                                    className={`text-xs font-extrabold leading-snug ${
+                                      active ? "text-[#0F766E]" : "text-[#0A192F]"
+                                    }`}
+                                  >
+                                    {serviceItem.title}
+                                  </span>
+                                  {serviceItem.badge && (
+                                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-[#0F766E] border border-teal-200/80 shrink-0">
+                                      {serviceItem.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                                  {serviceItem.subtitle}
+                                </p>
+                              </div>
+                            </div>
+                            <ChevronRight
+                              aria-hidden="true"
+                              className={`w-4 h-4 shrink-0 ${
+                                active ? "text-[#0F766E]" : "text-slate-400"
+                              }`}
+                            />
+                          </Link>
+                        </li>
+                      );
+                    }
+                  )}
+                </ul>
+
+                {/* Tier 2: Consular, Translation & Specialized (Compact 2-Col Grid for low scroll height) */}
+                <div className="pt-2 border-t border-slate-100">
+                  <span className="px-1.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                    Embassy, MOFA, Translation &amp; Legal
+                  </span>
+                  <ul className="grid grid-cols-2 gap-1.5 list-none m-0 p-0">
+                    {CURATED_SERVICE_MENU_ITEMS.filter(
+                      (i) => i.tier === "specialized"
+                    ).map((serviceItem) => {
+                      const IconComp = serviceItem.icon;
+                      const active = isMenuItemActive(serviceItem);
+                      return (
+                        <li key={serviceItem.slug} className="flex min-w-0">
+                          <Link
+                            href={serviceItem.slug}
+                            onClick={() => handleNavClick(serviceItem.slug)}
+                            className={`w-full p-2 rounded-xl border transition-all flex items-start gap-2 active:scale-[0.98] ${
+                              active
+                                ? "bg-teal-50/90 border-teal-300 text-[#0F766E]"
+                                : "bg-slate-50/70 hover:bg-slate-50 border-slate-200/80 text-[#0A192F]"
+                            }`}
+                          >
+                            <div
+                              aria-hidden="true"
+                              className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${serviceItem.iconBg}`}
+                            >
+                              <IconComp
+                                aria-hidden="true"
+                                className={`w-3.5 h-3.5 ${serviceItem.iconColor}`}
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <span
+                                className={`text-[11.5px] font-extrabold block leading-tight ${
+                                  active ? "text-[#0F766E]" : "text-[#0A192F]"
+                                }`}
+                              >
+                                {serviceItem.compactTitle || serviceItem.title}
+                              </span>
+                              <span className="text-[10px] text-slate-500 block leading-tight mt-0.5">
+                                {serviceItem.subtitle}
+                              </span>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
             )}
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-100">
+          {/* 2. Country Guides & Visa Checklists (2x2 Visual Cards) */}
+          <div className="space-y-1.5">
+            <span className="px-1 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 block">
+              Destinations &amp; Visa Checklists
+            </span>
+            <ul className="grid grid-cols-2 gap-2 list-none m-0 p-0">
+              {[
+                {
+                  title: "UAE Attestation",
+                  sub: "Embassy + UAE MOFA",
+                  path: "/countries/uae-mofa-attestation",
+                  icon: Globe2,
+                  activeMatch:
+                    currentPath === "/countries/uae-mofa-attestation" ||
+                    currentPath === "/uae-attestation-services",
+                },
+                {
+                  title: "Saudi Attestation",
+                  sub: "HRD, Embassy & MOFA",
+                  path: "/countries/saudi-arabia-attestation",
+                  icon: Landmark,
+                  activeMatch:
+                    currentPath === "/countries/saudi-arabia-attestation" ||
+                    currentPath === "/saudi-arabia-attestation-services",
+                },
+                {
+                  title: "All Countries (A–Z)",
+                  sub: "120+ Country Guides",
+                  path: "/countries",
+                  icon: Globe2,
+                  activeMatch: currentPath === "/countries",
+                },
+                {
+                  title: "Visa Checklists",
+                  sub: "Student & Work (64)",
+                  path: "/visa-checklist",
+                  icon: FileBadge,
+                  activeMatch: currentPath.startsWith("/visa-checklist"),
+                },
+              ].map((dest) => {
+                const DestIcon = dest.icon;
+                return (
+                  <li key={dest.path} className="flex min-w-0">
+                    <Link
+                      href={dest.path}
+                      onClick={() => handleNavClick(dest.path)}
+                      className={`w-full p-2.5 rounded-xl border transition-all flex items-start gap-2.5 active:scale-[0.98] ${
+                        dest.activeMatch
+                          ? "bg-[#0F766E] text-white border-[#0F766E] shadow-xs"
+                          : "bg-white text-[#0A192F] border-slate-200/90 hover:border-[#0F766E]"
+                      }`}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                          dest.activeMatch
+                            ? "bg-white/15 text-white"
+                            : "bg-teal-50 text-[#0F766E]"
+                        }`}
+                      >
+                        <DestIcon aria-hidden="true" className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`text-xs font-extrabold block leading-snug truncate ${
+                            dest.activeMatch ? "text-white" : "text-[#0A192F]"
+                          }`}
+                        >
+                          {dest.title}
+                        </span>
+                        <span
+                          className={`text-[10.5px] block truncate ${
+                            dest.activeMatch ? "text-teal-100" : "text-slate-500"
+                          }`}
+                        >
+                          {dest.sub}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* 3. Quick Navigation & Trust Links (Balanced 2x4 Grid including About Us) */}
+          <div className="space-y-1.5">
+            <span className="px-1 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 block">
+              Quick Navigation &amp; Trust
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                {
+                  label: "Home",
+                  path: "/",
+                  icon: Home,
+                  active: currentPath === "/",
+                },
+                {
+                  label: "About Us",
+                  path: "/about-us",
+                  icon: Info,
+                  active:
+                    currentPath === "/about-us" || currentPath === "/about",
+                },
+                {
+                  label: "Track & Verify Hub",
+                  path: "/track-and-verify",
+                  icon: ShieldCheck,
+                  active: isTrackVerifyHubActive,
+                },
+                {
+                  label: "Track My Document",
+                  path: "/track-document",
+                  icon: SearchCheck,
+                  active: isTrackDocActive,
+                },
+                {
+                  label: "Apostille Verification",
+                  path: "/verify/apostille-certificate",
+                  icon: FileCheck2,
+                  active: isApostilleVerifyActive,
+                },
+                {
+                  label: "UAE MOFA Verification",
+                  path: "/mofa-verification",
+                  icon: ShieldCheck,
+                  active: isUaeMofaVerifyActive,
+                },
+                {
+                  label: "e-Sanad Portal Guide",
+                  path: "/guides/e-sanad",
+                  icon: BookOpen,
+                  active:
+                    currentPath === "/guides/e-sanad" ||
+                    currentPath === "/e-sanad-paper-documents",
+                },
+                {
+                  label: "Knowledge Centre",
+                  path: "/blog",
+                  icon: BookOpen,
+                  active:
+                    currentPath === "/blog" || currentPath.startsWith("/blog/"),
+                },
+                {
+                  label: "Delhi (Mayur Vihar) Desk",
+                  path: "/locations/delhi",
+                  icon: MapPin,
+                  active:
+                    currentPath === "/locations/delhi" ||
+                    currentPath === "/locations/apostille-agent-delhi",
+                },
+                {
+                  label: "Document Route Finder",
+                  path: "/document-route-finder",
+                  icon: Compass,
+                  active:
+                    currentPath === "/document-route-finder" ||
+                    currentPath === "/route-finder",
+                },
+                {
+                  label: "Frequently Asked Questions",
+                  path: "/faqs",
+                  icon: FileCheck2,
+                  active: currentPath === "/faqs",
+                },
+                {
+                  label: "Contact & Timings",
+                  path: "/contact-us",
+                  icon: Phone,
+                  active: currentPath === "/contact-us",
+                },
+              ].map((navLink) => {
+                const NavIcon = navLink.icon;
+                return (
+                  <Link
+                    key={navLink.path}
+                    href={navLink.path}
+                    onClick={() => handleNavClick(navLink.path)}
+                    className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 active:scale-[0.98] ${
+                      navLink.active
+                        ? "bg-teal-50 text-[#0F766E] border-teal-300 shadow-2xs"
+                        : "bg-white text-[#0A192F] border-slate-200/90 hover:bg-slate-50"
+                    }`}
+                  >
+                    <NavIcon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        navLink.active ? "text-[#0F766E]" : "text-slate-500"
+                      }`}
+                    />
+                    <span className="truncate">{navLink.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4. Direct Action Footer inside Mobile Drawer */}
+          <div className="pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <a
               href={getWhatsAppUrl(
-                "Hello Fatima Global Attestation, I would like to request guidance for document attestation/apostille services."
+                "Hello Fatima Global Attestation, I would like to send a scan of my document for a pre-submission audit."
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-extrabold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Chat on WhatsApp</span>
+              <span>Send Scan for Pre-Check</span>
+            </a>
+            <a
+              href={`tel:${BUSINESS_CONFIG.telPhone}`}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-[#0A192F] bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <span>Call Delhi Desk: {BUSINESS_CONFIG.displayPhone}</span>
             </a>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

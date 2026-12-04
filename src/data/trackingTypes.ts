@@ -38,7 +38,7 @@ export const TRACKING_SERVICE_TYPES = [
   "Document Translation Services",
   "Embassy Legalization Services",
   "UAE Embassy Attestation & MOFA",
-  "Saudi Arabia Document Attestation / Apostille",
+  "Saudi Arabia Document Attestation & MOFA",
   "Saudi Arabia Death Claim Assistance",
   "Educational Document Attestation",
   "Personal Document Attestation",

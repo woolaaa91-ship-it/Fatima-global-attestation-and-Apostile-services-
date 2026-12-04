@@ -7,12 +7,15 @@ import {
   Compass,
   BookOpen,
   MapPin,
+  ShieldCheck,
 } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { QuoteForm } from "./QuoteForm";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
+import { DocumentWhatsAppCTA } from "./DocumentWhatsAppCTA";
+import { LiveActivityBadge } from "./LiveActivityBadge";
 
 export interface BreadcrumbItem {
   label: string;
@@ -31,8 +34,10 @@ interface PageHeaderProps {
   title: string;
   intro: string;
   whatsappMessage?: string;
+  primaryCtaText?: string;
   targetKeywords?: string[];
   onEnquireClick?: () => void;
+  isIndividualDocumentPage?: boolean;
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({
@@ -40,8 +45,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   title,
   intro,
   whatsappMessage,
+  primaryCtaText,
   targetKeywords,
   onEnquireClick,
+  isIndividualDocumentPage = false,
 }) => {
   return (
     <header className="bg-white border-b border-slate-200 py-7 sm:py-12">
@@ -61,33 +68,40 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             {intro}
           </p>
 
-          {/* Prominent WhatsApp CTA + Call + Enquire */}
+          {/* Shared Homepage Live Activity Badge */}
+          <div className="pt-1">
+            <LiveActivityBadge variant="light" />
+          </div>
+
+          {/* Prominent WhatsApp CTA + Call + Enquire (Clean Call-only on Individual Document Pages to avoid duplicate WhatsApp CTAs) */}
           <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <a
-              href={getWhatsAppUrl(whatsappMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Chat on WhatsApp ({BUSINESS_CONFIG.displayPhone})</span>
-            </a>
+            {!isIndividualDocumentPage && (
+              <a
+                href={getWhatsAppUrl(whatsappMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                <span>{primaryCtaText || "Send Scan for Pre-Check"}</span>
+              </a>
+            )}
 
             <a
               href={`tel:${BUSINESS_CONFIG.telPhone}`}
               className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-bold text-[#0A192F] bg-white hover:bg-[#F3F4F6] border border-slate-300 rounded-xl transition-colors"
             >
               <Phone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-              <span>Call {BUSINESS_CONFIG.displayPhone}</span>
+              <span>Talk to a Delhi Specialist</span>
             </a>
 
-            {onEnquireClick && (
+            {!isIndividualDocumentPage && onEnquireClick && (
               <button
                 type="button"
                 onClick={onEnquireClick}
                 className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-bold text-[#0F766E] bg-teal-50/80 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors cursor-pointer"
               >
-                <span>Request Free Guidance</span>
+                <span>Request Transparent Quote</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
               </button>
             )}
@@ -204,6 +218,12 @@ interface PageLayoutProps {
   title: string;
   intro: string;
   whatsappMessage?: string;
+  primaryCtaText?: string;
+  sidebarCtaBadge?: string;
+  sidebarCtaHeadline?: string;
+  sidebarCtaDescription?: string;
+  sidebarCtaButtonText?: string;
+  consultationRouteBadge?: string;
   targetKeywords?: string[];
   quoteServiceSlug?: string;
   quoteTitle?: string;
@@ -213,6 +233,9 @@ interface PageLayoutProps {
     category: string;
   }[];
   onNavigate: (path: string) => void;
+  isIndividualDocumentPage?: boolean;
+  hideRepetitiveForms?: boolean;
+  documentCtaName?: string;
   children: React.ReactNode;
 }
 
@@ -222,11 +245,20 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   title,
   intro,
   whatsappMessage,
+  primaryCtaText,
+  sidebarCtaBadge,
+  sidebarCtaHeadline,
+  sidebarCtaDescription,
+  sidebarCtaButtonText,
+  consultationRouteBadge,
   targetKeywords,
   quoteServiceSlug,
   quoteTitle,
   relatedLinks,
   onNavigate,
+  isIndividualDocumentPage = false,
+  hideRepetitiveForms = false,
+  documentCtaName,
   children,
 }) => {
   const scrollToEnquire = () => {
@@ -239,12 +271,12 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   };
 
   return (
-    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-hidden pb-16 sm:pb-12">
+    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-clip pb-16 sm:pb-12">
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-slate-200 py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
-            className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
+            className="flex flex-nowrap items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap min-w-0"
             aria-label="Breadcrumb"
           >
             {breadcrumbs.map((crumb, idx) => {
@@ -261,12 +293,15 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
                         e.preventDefault();
                         onNavigate(crumb.path!);
                       }}
-                      className="hover:text-[#0A192F] transition-colors"
+                      className="hover:text-[#0A192F] transition-colors shrink-0"
                     >
                       {crumb.label}
                     </a>
                   ) : (
-                    <span className="text-[#0A192F] font-semibold">
+                    <span
+                      aria-current="page"
+                      className="text-[#0A192F] font-semibold shrink-0"
+                    >
                       {crumb.label}
                     </span>
                   )}
@@ -283,8 +318,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         title={title}
         intro={intro}
         whatsappMessage={whatsappMessage}
+        primaryCtaText={primaryCtaText}
         targetKeywords={targetKeywords}
-        onEnquireClick={scrollToEnquire}
+        onEnquireClick={hideRepetitiveForms ? undefined : scrollToEnquire}
+        isIndividualDocumentPage={isIndividualDocumentPage}
       />
 
       {/* Main Content + Sidebar Grid */}
@@ -295,16 +332,29 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 items-start">
-          {/* 7-Column Primary Content */}
-          <main className="lg:col-span-7 min-w-0 space-y-6 sm:space-y-7">
+          {/* Primary Content Column */}
+          <main
+            className={`${
+              isIndividualDocumentPage || hideRepetitiveForms
+                ? "lg:col-span-8"
+                : "lg:col-span-7"
+            } min-w-0 space-y-6 sm:space-y-7`}
+          >
             {children}
 
-            <DirectWhatsAppConsultationBox
-              subjectName={title}
-              shortName={kicker}
-              routeBadge={kicker}
-              kickerText="Direct Desk Consultation"
-            />
+            {isIndividualDocumentPage ? (
+              <DocumentWhatsAppCTA
+                documentName={documentCtaName || title}
+                slug={quoteServiceSlug}
+              />
+            ) : !hideRepetitiveForms ? (
+              <DirectWhatsAppConsultationBox
+                subjectName={title}
+                shortName={kicker}
+                routeBadge={consultationRouteBadge || kicker}
+                kickerText="Direct Desk Consultation"
+              />
+            ) : null}
 
             {/* Related Dedicated Pages */}
             {relatedLinks && relatedLinks.length > 0 && (
@@ -361,10 +411,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
                   </a>
 
                   <a
-                    href="/locations/apostille-agent-delhi"
+                    href="/locations/delhi"
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate("/locations/apostille-agent-delhi");
+                      onNavigate("/locations/delhi");
                     }}
                     className="p-3.5 rounded-xl bg-teal-50/80 hover:bg-teal-100 border border-teal-200 text-[#0A192F] transition-colors flex items-center justify-between gap-3"
                   >
@@ -372,7 +422,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
                       <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" />
                       <div className="min-w-0">
                         <span className="text-xs font-bold block truncate">
-                          Connaught Place, New Delhi Desk
+                          Mayur Vihar Phase 1, New Delhi Desk
                         </span>
                         <span className="text-[11px] text-slate-600 block truncate">
                           PAN-India Courier &amp; Submission Support
@@ -386,45 +436,90 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
             )}
           </main>
 
-          {/* 5-Column Sticky Sidebar: Direct WhatsApp Card + Enquiry Form */}
-          <aside className="lg:col-span-5 min-w-0 space-y-6 lg:sticky lg:top-20">
-            <div className="bg-[#0A192F] text-white rounded-xl p-6 shadow-sm space-y-4">
-              <span className="text-xs font-bold text-teal-300 uppercase tracking-wider block">
-                Connaught Place, New Delhi • PAN-India Service
-              </span>
-              <h2 className="text-base sm:text-lg font-bold text-white font-display leading-snug">
-                Need Document Review or Process Guidance?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Share your document type and destination country on WhatsApp. Our team verifies whether you require Notary, SDM, State HRD, Chamber of Commerce, MEA Apostille, or Embassy Legalization.
-              </p>
-              <a
-                href={getWhatsAppUrl(whatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
-              >
-                <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-                <span>Inquire on WhatsApp ({BUSINESS_CONFIG.displayPhone})</span>
-              </a>
-              <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
-                <span>Direct Desk Call:</span>
-                <a
-                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                  className="font-bold text-teal-300 hover:underline"
-                >
-                  {BUSINESS_CONFIG.displayPhone}
-                </a>
+          {/* Sticky Sidebar */}
+          <aside
+            className={`${
+              isIndividualDocumentPage || hideRepetitiveForms
+                ? "lg:col-span-4"
+                : "lg:col-span-5"
+            } min-w-0 space-y-6 lg:sticky lg:top-20`}
+          >
+            {isIndividualDocumentPage || hideRepetitiveForms ? (
+              <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Original Document Handling</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Every certificate received at our Mayur Vihar Phase 1, New Delhi desk is logged on CCTV, sleeved in waterproof rigid folders, and tracked live with an FGA Tracking ID.
+                </p>
+                <div className="pt-1 flex flex-col gap-2 text-xs">
+                  <a
+                    href="/document-safety"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate("/document-safety");
+                    }}
+                    className="font-bold text-[#0A192F] hover:text-[#0F766E] inline-flex items-center justify-between py-1.5 border-b border-slate-100"
+                  >
+                    <span>Document Safety &amp; Lamination Protocol</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  </a>
+                  <a
+                    href="/track-document"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate("/track-document");
+                    }}
+                    className="font-bold text-[#0A192F] hover:text-[#0F766E] inline-flex items-center justify-between py-1.5"
+                  >
+                    <span>Track Existing Order Status</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  </a>
+                </div>
               </div>
-            </div>
+            ) : (
+              <>
+                <div className="bg-[#0A192F] text-white rounded-xl p-6 shadow-sm space-y-4">
+                  <span className="text-xs font-bold text-teal-300 uppercase tracking-wider block">
+                    {sidebarCtaBadge || "Mayur Vihar Phase 1, New Delhi • PAN-India Service"}
+                  </span>
+                  <h2 className="text-base sm:text-lg font-bold text-white font-display leading-snug">
+                    {sidebarCtaHeadline || "Need Document Review or Process Guidance?"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {sidebarCtaDescription ||
+                      "Share your document type and destination country on WhatsApp. Our team verifies whether you require Notary, SDM, State HRD, Chamber of Commerce, MEA Apostille, or Embassy Legalization."}
+                  </p>
+                  <a
+                    href={getWhatsAppUrl(whatsappMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                    <span>{sidebarCtaButtonText || "Get Exact Quote on WhatsApp"}</span>
+                  </a>
+                  <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+                    <span>Talk to a Delhi Specialist:</span>
+                    <a
+                      href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                      className="font-bold text-teal-300 hover:underline"
+                    >
+                      {BUSINESS_CONFIG.displayPhone}
+                    </a>
+                  </div>
+                </div>
 
-            <div id="page-enquiry-form" className="scroll-mt-24">
-              <QuoteForm
-                initialServiceSlug={quoteServiceSlug}
-                title={quoteTitle || `Enquire About ${title}`}
-                subtitle="Provide your document type and destination country for accurate procedural guidance."
-              />
-            </div>
+                <div id="page-enquiry-form" className="scroll-mt-24">
+                  <QuoteForm
+                    initialServiceSlug={quoteServiceSlug}
+                    title={quoteTitle || `Enquire About ${title}`}
+                    subtitle="Provide your document type and destination country for accurate procedural guidance."
+                  />
+                </div>
+              </>
+            )}
 
             <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">

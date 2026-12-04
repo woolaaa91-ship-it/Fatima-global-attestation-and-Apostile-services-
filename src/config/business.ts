@@ -6,6 +6,8 @@
 export const BUSINESS_CONFIG = {
   name: "Fatima Global Attestation & Apostille Services",
   shortName: "Fatima Global Attestation",
+  founderName: "Azad K",
+  founderTitle: "Founder & Senior Attestation Specialist",
   tagline: "YOUR DOCUMENTS, READY FOR THE WORLD",
   subheading: "APOSTILLE • ATTESTATION • EMBASSY LEGALIZATION • TRANSLATION",
   /**
@@ -15,7 +17,6 @@ export const BUSINESS_CONFIG = {
   siteUrl: (() => {
     const candidates = [
       typeof import.meta !== "undefined" ? (import.meta as any).env?.VITE_SITE_URL : undefined,
-      typeof process !== "undefined" ? process.env?.APP_URL : undefined,
       typeof process !== "undefined" ? process.env?.VITE_SITE_URL : undefined,
       typeof process !== "undefined" ? process.env?.SITE_URL : undefined,
     ];
@@ -23,7 +24,10 @@ export const BUSINESS_CONFIG = {
       if (
         typeof candidate === "string" &&
         /^https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i.test(candidate.trim()) &&
-        !candidate.includes("YOUR-CUSTOM-DOMAIN-HERE")
+        !candidate.includes("YOUR-CUSTOM-DOMAIN-HERE") &&
+        !candidate.includes(".run.app") &&
+        !candidate.includes("localhost") &&
+        !candidate.includes("127.0.0.1")
       ) {
         return candidate.trim().replace(/\/+$/, "");
       }
@@ -48,12 +52,14 @@ export const BUSINESS_CONFIG = {
   /**
    * Business email address
    */
-  email: "info@fatimaglobalattestation.com", // PLACEHOLDER: Replace with actual business email
+  email: "info@fatimaglobalattestation.com",
+  careersEmailFallback: "info@fatimaglobalattestation.com",
   
   /**
    * Business physical location / office address
    */
-  address: "Barakhamba Road, Connaught Place, New Delhi 110001, India",
+  address: "147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi",
+  walkInNote: "Courier submissions accepted.",
   serviceCoverage: "Pan-India document collection and courier facilitation across all states and Union Territories.",
 
   /**

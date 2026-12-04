@@ -31,6 +31,7 @@ import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import {
   useImagePopupHistory,
   scrollToSectionById,
+  scrollToRouteResult,
 } from "../utils/modalHistory";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
@@ -39,6 +40,21 @@ import { FAQAccordion, FAQItem } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { INITIAL_KNOWLEDGE_RECORDS } from "../data/knowledgeBase";
+import { resolveDestinationRoute } from "../utils/routeFinderResolver";
+import { openGlobalPriorityCallModal } from "../utils/priorityCallBus";
+import { buildContextWhatsAppCtaLabel } from "../utils/whatsappCta";
+import {
+  SmartDestinationSelector,
+  useSmartDestinationState,
+} from "./SmartDestinationSelector";
+import {
+  SmartDocumentSelector,
+  useSmartDocumentState,
+  SMART_OTHER_DOC_VALUE,
+  type SmartSelectableOption,
+} from "./SmartDocumentSelector";
 
 interface CommercialDocumentAttestationPageProps {
   onNavigate?: (path: string) => void;
@@ -49,7 +65,7 @@ const COMMERCIAL_ROUTES_OVERVIEW = [
     badge: "Route 1 • Hague Member Countries",
     title: "Chamber of Commerce + MEA Apostille",
     description:
-      "For Hague Convention countries (e.g., Germany, Italy, USA, UK, France, Netherlands, Spain, Oman). Your corporate document is first verified by a recognized Chamber of Commerce and then receives the ₹50 MEA Commercial Apostille sticker.",
+      "For Hague Convention countries (e.g., Italy, USA, UK, France, Netherlands, Spain, Oman, Canada). Your corporate document is first verified by a recognized Chamber of Commerce and then receives the ₹50 MEA Commercial Apostille sticker. (Note: Germany maintains an HCCH Article 12 objection and requires German Mission certification for commercial POAs.)",
   },
   {
     badge: "Route 2 • Gulf, Middle East & Non-Hague",
@@ -69,7 +85,7 @@ const OFFICIAL_COMMERCIAL_FEES_AND_TIMELINES = [
   {
     title: "MEA Commercial Government Fee",
     description:
-      "₹50 per commercial document for the official MEA Apostille sticker or MEA Normal Attestation stamp.",
+      "Official MEA statutory fee is ₹50 per document for Physical Hague Apostille, ₹0 (Gratis) for Physical Normal Attestation, and ₹40 for e-Sanad Normal Attestation (plus nominal authorized outsourcing center fee).",
     icon: <Stamp className="w-5 h-5 text-[#0F766E]" />,
   },
   {
@@ -161,15 +177,46 @@ const CHAMBER_JURISDICTION_OPTIONS = [
   "All India Registered Pvt. Ltd. / LLP / Partnership / Exporter (IEC)",
 ];
 
+const COMMERCIAL_DOC_SELECTABLE_OPTIONS: SmartSelectableOption[] =
+  COMMERCIAL_ROUTE_DOC_OPTIONS.map((doc) => ({
+    label: doc.label,
+    value: doc.label,
+    shortTag: doc.shortName,
+    group: "Commercial & Export Documents",
+    badge: "Commercial",
+    badgeTone: "amber",
+    keywords: [
+      doc.shortName,
+      doc.label,
+      "export",
+      "company",
+      "business",
+      "chamber",
+      "corporate",
+    ],
+  }));
+
+const CHAMBER_HUB_SELECTABLE_OPTIONS: SmartSelectableOption[] =
+  CHAMBER_JURISDICTION_OPTIONS.map((region) => ({
+    label: region,
+    value: region,
+    shortTag: region.split("(")[0].trim(),
+    group: "Indian Chamber & Corporate Hubs",
+    badge: "Chamber Hub",
+    badgeTone: "teal",
+    keywords: [region, "chamber", "commerce", "india", "company", "iec"],
+  }));
+
 const COMMERCIAL_DESTINATIONS = [
-  "UAE (Dubai / Abu Dhabi — Chamber + MEA + UAE Embassy + MOFA)",
-  "Saudi Arabia (KSA — Chamber + MEA Apostille / Saudi Embassy)",
-  "Qatar / Kuwait / Bahrain (Chamber + MEA + GCC Embassy)",
-  "Germany / Italy / France / Netherlands (Chamber + MEA Apostille)",
+  "UAE (Dubai / Abu Dhabi — Chamber + MEA Normal + UAE Embassy + MOFA)",
+  "Saudi Arabia (KSA — Chamber + MEA Normal + Saudi Embassy + MOFA)",
+  "Qatar / Kuwait (Chamber + MEA Normal + GCC Embassy + MOFA)",
+  "Italy / France / Netherlands / Spain / Austria (Chamber + MEA Apostille)",
   "United States (USA) / United Kingdom (UK) (Chamber + MEA Apostille)",
-  "Egypt / Iraq / Jordan / Algeria (Chamber + MEA + Arab Embassy)",
-  "Vietnam / China / Thailand / Philippines (Asian Trade Legalization)",
-  "Oman / Spain / Poland / Other Hague Convention Country",
+  "Egypt / Iraq / Jordan / Algeria (Chamber + MEA Normal + Arab Embassy)",
+  "China / Thailand / Philippines (Asian Trade Embassy Legalization)",
+  "Oman / Bahrain / Poland / Other Hague Convention Country (MEA Apostille)",
+  "Germany (HCCH Art. 12 Objection — German Mission / Consular Certification)",
 ];
 
 interface InteractiveCommDocCard {
@@ -484,6 +531,39 @@ const INTERACTIVE_COMMERCIAL_CARDS: InteractiveCommDocCard[] = [
       </svg>
     ),
   },
+  {
+    id: "comm-other-documents",
+    title: "Other Commercial / Export Document",
+    subtitle: "Agency agreements, tender authorizations, GST/IEC or custom trade docs.",
+    routeBadge: "Chamber of Commerce → MEA Apostille / Embassy",
+    routeFinderDocLabel: "Other Commercial / Corporate / Export Document",
+    bgTintClass: "bg-[#F6EFE2]",
+    illustration: (
+      <svg
+        viewBox="0 0 64 64"
+        className="w-12 h-12 sm:w-14 sm:h-14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="14"
+          y="12"
+          width="36"
+          height="40"
+          rx="4"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="2"
+        />
+        <path
+          d="M32 22V42M22 32H42"
+          stroke="#0F766E"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
 ];
 
 interface CommercialSpecimenItem {
@@ -506,7 +586,7 @@ const COMMERCIAL_SPECIMENS: CommercialSpecimenItem[] = [
     image: "/samples/sample_chamber_apostille_commercial.jpg",
     privacyLabel: "Illustrative Sample — Corporate Details Protected",
     destinationOrUse:
-      "Hague Convention Countries (Germany, Italy, USA, UK, France, Netherlands, Oman)",
+      "Hague Convention Countries (Italy, Austria, USA, UK, France, Netherlands, Oman, Bahrain)",
     description:
       "Indian corporate document reverse side showing the recognized Chamber of Commerce authentication seal alongside the Ministry of External Affairs (MEA) Commercial Hague Apostille sticker and CPV circular stamp. Company names, signatory details, QR codes, and serial numbers are permanently masked.",
     elementsVerified: [
@@ -603,7 +683,7 @@ const COMMERCIAL_TRUST_FACTORS = [
   {
     icon: <Compass className="w-5 h-5 text-teal-700" />,
     title: "Direct Apex Chamber Liaison",
-    desc: "Fast coordination with MEA-recognized Chambers of Commerce in New Delhi alongside our Connaught Place desk.",
+    desc: "Fast coordination with MEA-recognized Chambers of Commerce in New Delhi alongside our Mayur Vihar Phase 1, New Delhi office.",
   },
   {
     icon: <Receipt className="w-5 h-5 text-teal-700" />,
@@ -638,12 +718,12 @@ const COMMERCIAL_OFFICIAL_PORTALS = [
 const POPULAR_EXPORT_AND_CORPORATE_COUNTRIES = [
   { name: "UAE (Chamber + MEA + Embassy)", slug: "/countries/uae-mofa-attestation" },
   { name: "Saudi Arabia (KSA)", slug: "/countries/saudi-arabia-attestation" },
-  { name: "Qatar", slug: "/countries/qatar" },
-  { name: "Kuwait", slug: "/countries/kuwait" },
-  { name: "Germany", slug: "/countries/germany" },
-  { name: "Italy", slug: "/countries/italy" },
-  { name: "United States (USA)", slug: "/countries/usa" },
-  { name: "Oman", slug: "/countries/oman" },
+  { name: "Qatar", slug: "/countries/qatar-attestation" },
+  { name: "Kuwait", slug: "/countries/kuwait-attestation" },
+  { name: "Germany", slug: "/countries/germany-attestation" },
+  { name: "Italy", slug: "/countries/italy-attestation" },
+  { name: "United States (USA)", slug: "/countries/usa-attestation" },
+  { name: "Oman", slug: "/countries/oman-attestation" },
 ];
 
 const RELATED_COMMERCIAL_GUIDES = [
@@ -691,7 +771,7 @@ export const COMMERCIAL_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "Can our company courier commercial documents from outside Delhi?",
     answer:
-      "Yes. Exporters and corporate teams across India courier their signed commercial documents and supporting KYC copies to our Connaught Place, New Delhi desk for Chamber of Commerce, MEA, and Embassy processing.",
+      "Yes. Exporters and corporate teams across India courier their signed commercial documents and supporting KYC copies to our Mayur Vihar Phase 1, New Delhi office for Chamber of Commerce, MEA, and Embassy processing.",
   },
   {
     question:
@@ -738,24 +818,24 @@ const COMMERCIAL_WHATSAPP_URL = getWhatsAppUrl(
 export const CommercialDocumentAttestationPage: React.FC<
   CommercialDocumentAttestationPageProps
 > = ({ onNavigate }) => {
-  // Interactive Commercial & Chamber Route Finder State
-  const [selectedDocLabel, setSelectedDocLabel] = useState<string>(
-    COMMERCIAL_ROUTE_DOC_OPTIONS[0].label
-  );
-  const [selectedChamberRegion, setSelectedChamberRegion] = useState<string>(
-    CHAMBER_JURISDICTION_OPTIONS[0]
-  );
-  const [selectedCountry, setSelectedCountry] = useState<string>(
-    COMMERCIAL_DESTINATIONS[0]
-  );
+  // Interactive Commercial & Chamber Route Finder State (all unselected by default)
+  const commDocState = useSmartDocumentState({ initialValue: "" });
+  const chamberState = useSmartDocumentState({ initialValue: "" });
+  const selectedDocLabel = commDocState.effectiveLabel;
+  const selectedChamberRegion = chamberState.effectiveLabel;
+  const destState = useSmartDestinationState({
+    initialCountry: "",
+    docCategory: "commercial",
+    docType: selectedDocLabel,
+  });
   const [checkedRoute, setCheckedRoute] = useState<{
     docLabel: string;
     chamberRegion: string;
     country: string;
   }>({
-    docLabel: COMMERCIAL_ROUTE_DOC_OPTIONS[0].label,
-    chamberRegion: CHAMBER_JURISDICTION_OPTIONS[0],
-    country: COMMERCIAL_DESTINATIONS[0],
+    docLabel: "",
+    chamberRegion: "",
+    country: "",
   });
   const [isCheckingRoute, setIsCheckingRoute] = useState<boolean>(false);
   const [routeFlash, setRouteFlash] = useState<boolean>(false);
@@ -783,15 +863,6 @@ export const CommercialDocumentAttestationPage: React.FC<
 
   useEffect(() => {
     applyRouteSEO("/services/commercial-document-attestation");
-    document.title =
-      "Commercial Document Attestation in India | Chamber of Commerce, MEA & Embassy";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Get assistance with commercial document attestation and apostille in India. Chamber of Commerce, MEA, and Embassy legalization for invoices, POA, and corporate documents."
-      );
-    }
   }, []);
 
   const handleLinkClick = (
@@ -804,22 +875,39 @@ export const CommercialDocumentAttestationPage: React.FC<
     }
   };
 
+  const isRouteFormBlocked =
+    commDocState.isBlocked || chamberState.isBlocked || destState.isBlocked;
+
   const handleCheckCommercialRoute = () => {
+    if (
+      isRouteFormBlocked ||
+      !selectedDocLabel ||
+      !selectedChamberRegion ||
+      !destState.effectiveCountryName
+    ) {
+      return;
+    }
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
     setIsCheckingRoute(true);
+    const nextCountry = destState.effectiveCountryName;
     setTimeout(() => {
       setCheckedRoute({
         docLabel: selectedDocLabel,
         chamberRegion: selectedChamberRegion,
-        country: selectedCountry,
+        country: nextCountry,
       });
       setIsCheckingRoute(false);
       setRouteFlash(true);
-      if (routeResultRef.current) {
-        routeResultRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
         });
-      }
+      });
       setTimeout(() => {
         setRouteFlash(false);
       }, 900);
@@ -846,17 +934,10 @@ export const CommercialDocumentAttestationPage: React.FC<
     docLabel: string
   ) => {
     e.stopPropagation();
-    setSelectedDocLabel(docLabel);
-    setCheckedRoute({
-      docLabel,
-      chamberRegion: selectedChamberRegion,
-      country: selectedCountry,
-    });
-    setRouteFlash(true);
+    commDocState.setSelectedValue(docLabel);
+    commDocState.setCustomValue("");
+    guideFinderStep(chamberState.isBlocked ? 2 : destState.isBlocked ? 3 : 4);
     scrollToSectionById("commercial-route-finder", "smooth");
-    setTimeout(() => {
-      setRouteFlash(false);
-    }, 1000);
   };
 
   const handleOpenSpecimen = (specimen: CommercialSpecimenItem) => {
@@ -891,17 +972,57 @@ export const CommercialDocumentAttestationPage: React.FC<
     "commercial-attestation-specimen-popup"
   );
 
-  const hasPendingRouteChange =
-    selectedDocLabel !== checkedRoute.docLabel ||
-    selectedChamberRegion !== checkedRoute.chamberRegion ||
-    selectedCountry !== checkedRoute.country;
+  const hasCheckedCountry = Boolean(
+    checkedRoute.docLabel.trim() &&
+      checkedRoute.chamberRegion.trim() &&
+      checkedRoute.country.trim()
+  );
 
-  const checkedDocObj =
+  const hasPendingRouteChange =
+    hasCheckedCountry &&
+    !isRouteFormBlocked &&
+    (selectedDocLabel !== checkedRoute.docLabel ||
+      selectedChamberRegion !== checkedRoute.chamberRegion ||
+      destState.effectiveCountryName !== checkedRoute.country);
+
+  const checkedDocObj: CommercialDocRouteOption =
     COMMERCIAL_ROUTE_DOC_OPTIONS.find(
       (d) => d.label === checkedRoute.docLabel
-    ) || COMMERCIAL_ROUTE_DOC_OPTIONS[0];
+    ) || {
+      label: checkedRoute.docLabel || "Commercial Document",
+      shortName: checkedRoute.docLabel || "Commercial Document",
+      recommendedChain:
+        "Chamber of Commerce → MEA Attestation / Apostille → Embassy (if Non-Hague)",
+      timelineNote: "2–3 Working Days (Apostille) | 4–8 Working Days (Embassy)",
+    };
 
-  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Commercial & Chamber of Commerce Route for:\n• Document: ${checkedDocObj.shortName}\n• Company / Chamber Hub: ${checkedRoute.chamberRegion}\n• Destination: ${checkedRoute.country}\n\nPlease share the Chamber + MEA + Apostille/Embassy timeline and fee quotation.`;
+  const checkedResolvedRoute = hasCheckedCountry
+    ? resolveDestinationRoute({
+        rawCountry: checkedRoute.country,
+        docCategory: "commercial",
+        docType: checkedDocObj.shortName,
+        knowledgeRecords: INITIAL_KNOWLEDGE_RECORDS,
+      })
+    : null;
+
+  const computedCommercialChain = !checkedResolvedRoute
+    ? ""
+    : checkedResolvedRoute.isGermany
+    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → German Mission Consular Legalization (NO Indian MEA Apostille — HCCH Art. 12)"
+    : checkedResolvedRoute.isSaudi
+    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Royal Saudi Embassy → Saudi MOFA (NO MEA Apostille)"
+    : checkedResolvedRoute.isChina
+    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization (HCCH Art. 12 Objection)"
+    : checkedResolvedRoute.isHagueConventionApplicable === false
+    ? `Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → ${checkedRoute.country} Embassy → Destination MOFA`
+    : `Chamber of Commerce → MEA Hague Apostille (₹50 Statutory Fee — No Embassy Needed for ${checkedRoute.country})`;
+
+  const computedCommercialMeaFeeNote =
+    checkedResolvedRoute?.isHagueConventionApplicable === false
+      ? "Official MEA Normal Attestation Fee: ₹0 Govt Fee (Chamber + Embassy fees separate)"
+      : "Official MEA Apostille Fee: ₹50/document (Chamber fee separate)";
+
+  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Commercial & Chamber of Commerce Route for:\n• Document: ${checkedDocObj.shortName}\n• Company / Chamber Hub: ${checkedRoute.chamberRegion}\n• Destination: ${checkedRoute.country || "my destination country"}\n• Route: ${computedCommercialChain}\n\nPlease share the Chamber + MEA + Apostille/Embassy timeline and fee quotation.`;
 
   const selectedCommTitles = INTERACTIVE_COMMERCIAL_CARDS.filter((c) =>
     selectedCommIds.includes(c.id)
@@ -1022,6 +1143,11 @@ export const CommercialDocumentAttestationPage: React.FC<
             Dedicated coordination for authenticating Indian corporate, trade, and export documents for international business setup, customs clearance, and overseas tenders. We manage Chamber of Commerce attestation, MEA Apostille, and Foreign Embassy legalization.
           </p>
 
+          {/* Shared Homepage Live Activity Badge */}
+          <div className="pt-1">
+            <LiveActivityBadge variant="dark" />
+          </div>
+
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
               href={COMMERCIAL_WHATSAPP_URL}
@@ -1064,9 +1190,9 @@ export const CommercialDocumentAttestationPage: React.FC<
               through SDM or State HRD. The Ministry of External Affairs (MEA)
               strictly requires{" "}
               <strong>Chamber of Commerce authentication first</strong>. For
-              Hague countries (Germany, Italy, USA, UK), Chamber + MEA Apostille
-              is valid; for Gulf &amp; non-Hague nations (UAE, Qatar, Kuwait,
-              Egypt, Vietnam), full{" "}
+              Hague countries (Italy, USA, UK, France, Netherlands), Chamber +
+              MEA Apostille is valid; for Gulf &amp; non-Hague nations (UAE,
+              Saudi Arabia, Qatar, Kuwait, Egypt, Vietnam), full{" "}
               <strong>Chamber + MEA + Foreign Embassy Legalization</strong> is
               mandatory.
             </p>
@@ -1137,131 +1263,84 @@ export const CommercialDocumentAttestationPage: React.FC<
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            {/* Dropdown 1: Commercial Document */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="comm-rf-doc"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 1 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  1. Commercial / Export Document
-                </label>
-                {activeFinderShineStep === 1 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select document</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 1 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="comm-rf-doc"
-                  value={selectedDocLabel}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedDocLabel(e.target.value);
-                    guideFinderStep(2);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {COMMERCIAL_ROUTE_DOC_OPTIONS.map((doc) => (
-                    <option key={doc.label} value={doc.label}>
-                      {doc.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            {/* Dropdown 1: Searchable Commercial Document Combobox (Unselected by Default) */}
+            <div className="sm:col-span-4">
+              <SmartDocumentSelector
+                id="comm-rf-doc"
+                label="1. Commercial / Export Document"
+                mode="custom-list"
+                theme="dark"
+                customOptions={COMMERCIAL_DOC_SELECTABLE_OPTIONS}
+                includeMultipleOption={false}
+                placeholder="Search or select doc (e.g., Invoice, COO, POA)..."
+                otherOptionLabel="Other Commercial / Export Document (Specify)"
+                customPlaceholder="Type commercial document (e.g., Free Sale Cert, Agency Deed)..."
+                shineActive={activeFinderShineStep === 1}
+                shineHintText="Select document"
+                selectedValue={commDocState.selectedValue}
+                customValue={commDocState.customValue}
+                onSelectValue={(val) => {
+                  commDocState.setSelectedValue(val);
+                  if (val && val !== SMART_OTHER_DOC_VALUE) {
+                    guideFinderStep(
+                      chamberState.isBlocked ? 2 : destState.isBlocked ? 3 : 4
+                    );
+                  }
+                }}
+                onCustomValueChange={commDocState.setCustomValue}
+                onFocus={markFinderInteracted}
+                validation={commDocState.validation}
+              />
             </div>
 
-            {/* Dropdown 2: Chamber / Corporate Jurisdiction */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="comm-rf-chamber"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 2 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  2. Chamber / Company Location
-                </label>
-                {activeFinderShineStep === 2 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select location</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 2 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="comm-rf-chamber"
-                  value={selectedChamberRegion}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedChamberRegion(e.target.value);
-                    guideFinderStep(3);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {CHAMBER_JURISDICTION_OPTIONS.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Dropdown 2: Searchable Chamber / Company Hub Combobox (Unselected by Default) */}
+            <div className="sm:col-span-4">
+              <SmartDocumentSelector
+                id="comm-rf-chamber"
+                label="2. Chamber / Company Location"
+                mode="custom-list"
+                theme="dark"
+                customOptions={CHAMBER_HUB_SELECTABLE_OPTIONS}
+                includeMultipleOption={false}
+                placeholder="Search city or chamber (e.g., Delhi, Mumbai, Gujarat)..."
+                otherOptionLabel="Other Indian City / Chamber of Commerce"
+                customPlaceholder="Type your city or state (e.g., Kolkata, Indore, Kochi)..."
+                shineActive={activeFinderShineStep === 2}
+                shineHintText="Select location"
+                selectedValue={chamberState.selectedValue}
+                customValue={chamberState.customValue}
+                onSelectValue={(val) => {
+                  chamberState.setSelectedValue(val);
+                  if (val && val !== SMART_OTHER_DOC_VALUE) {
+                    guideFinderStep(destState.isBlocked ? 3 : 4);
+                  }
+                }}
+                onCustomValueChange={chamberState.setCustomValue}
+                onFocus={markFinderInteracted}
+                validation={chamberState.validation}
+              />
             </div>
 
-            {/* Dropdown 3: Destination Country */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="comm-rf-country"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 3 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  3. Importing / Destination Country
-                </label>
-                {activeFinderShineStep === 3 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select country</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 3 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="comm-rf-country"
-                  value={selectedCountry}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedCountry(e.target.value);
-                    guideFinderStep(4);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {COMMERCIAL_DESTINATIONS.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Dropdown 3: Searchable Destination Country + Validated "Other" */}
+            <div className="sm:col-span-4">
+              <SmartDestinationSelector
+                id="comm-rf-country"
+                label="3. Importing / Destination Country (125+)"
+                mode="all"
+                shineActive={activeFinderShineStep === 3}
+                shineHintText="Select country"
+                selectedCountry={destState.selectedCountry}
+                customCountry={destState.customCountry}
+                onSelectCountry={(val) => {
+                  destState.setSelectedCountry(val);
+                  guideFinderStep(4);
+                }}
+                onCustomCountryChange={destState.setCustomCountry}
+                onFocus={markFinderInteracted}
+                validation={destState.validation}
+                contextLabel="Commercial Document Attestation / Apostille"
+              />
             </div>
           </div>
 
@@ -1272,13 +1351,17 @@ export const CommercialDocumentAttestationPage: React.FC<
                 guideFinderStep(0);
                 handleCheckCommercialRoute();
               }}
-              disabled={isCheckingRoute}
-              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
-                hasPendingRouteChange
-                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/70"
-                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F]"
+              disabled={isCheckingRoute || isRouteFormBlocked}
+              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 inline-flex items-center justify-center gap-1.5 ${
+                isRouteFormBlocked
+                  ? "bg-slate-600 text-slate-300 border border-slate-500 cursor-not-allowed opacity-75"
+                  : hasPendingRouteChange || !hasCheckedCountry
+                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F] cursor-pointer active:scale-[0.98]"
               } ${
-                activeFinderShineStep === 4 ? "fga-finder-box-shine ring-2 ring-amber-300" : ""
+                !isRouteFormBlocked && activeFinderShineStep === 4
+                  ? "fga-finder-box-shine ring-2 ring-amber-300"
+                  : ""
               }`}
             >
               {isCheckingRoute ? (
@@ -1288,9 +1371,29 @@ export const CommercialDocumentAttestationPage: React.FC<
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[#0A192F] shrink-0" />
+                  {!isRouteFormBlocked &&
+                  (hasPendingRouteChange || !hasCheckedCountry) ? (
+                    <span
+                      className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  )}
                   <span>
-                    {hasPendingRouteChange
+                    {commDocState.isUnselected
+                      ? "Select Commercial Document"
+                      : commDocState.isBlocked
+                      ? "Enter Valid Document"
+                      : chamberState.isUnselected
+                      ? "Select Chamber / Location"
+                      : chamberState.isBlocked
+                      ? "Enter Valid City / Chamber"
+                      : destState.isUnselected
+                      ? "Select Destination Country"
+                      : destState.isBlocked
+                      ? "Enter Valid Country"
+                      : hasPendingRouteChange
                       ? "Check Updated Commercial Route"
                       : "Check Commercial Route"}
                   </span>
@@ -1306,16 +1409,46 @@ export const CommercialDocumentAttestationPage: React.FC<
                 &ldquo;Check Updated Commercial Route&rdquo;
               </strong>{" "}
               above to view the authentication chain for{" "}
-              <strong className="text-white">{selectedDocLabel}</strong>.
+              <strong className="text-white">{selectedDocLabel}</strong> (
+              <strong className="text-white">{destState.effectiveCountryName}</strong>).
             </div>
           )}
 
-          {/* Result Card */}
+          {/* Prompt State vs. Result Card */}
+          {!checkedResolvedRoute ? (
+            <div
+              ref={routeResultRef}
+              className="rounded-xl border border-dashed border-teal-400/40 bg-white/5 px-4 py-3.5 flex items-start gap-3"
+            >
+              <Globe className="w-4.5 h-4.5 text-teal-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-white">
+                  {!isRouteFormBlocked
+                    ? 'All 3 fields ready — tap "Check Commercial Route" above to view your verified chain'
+                    : 'Select your document, Chamber location, and importing country above, then tap "Check Commercial Route"'}
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                  {selectedDocLabel ? (
+                    <>
+                      Verify the exact Chamber of Commerce → MEA → Embassy/Apostille chain for{" "}
+                      <strong className="text-teal-200">{selectedDocLabel}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Search across corporate documents, Indian Chambers of Commerce, and 125+ importing countries.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          ) : (
           <div
             ref={routeResultRef}
             className={`rounded-xl border px-4 py-3.5 transition-all duration-300 ${
               routeFlash
                 ? "bg-emerald-900/95 border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                : checkedResolvedRoute.isHagueConventionApplicable === false
+                ? "bg-amber-950/75 border-amber-400/50"
                 : "bg-emerald-950/85 border-emerald-400/40"
             }`}
           >
@@ -1333,7 +1466,7 @@ export const CommercialDocumentAttestationPage: React.FC<
                 <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5">
                   Chain:{" "}
                   <span className="text-amber-300">
-                    {checkedDocObj.recommendedChain}
+                    {computedCommercialChain}
                   </span>
                 </p>
 
@@ -1346,11 +1479,24 @@ export const CommercialDocumentAttestationPage: React.FC<
                   <strong className="text-amber-200">
                     {checkedDocObj.timelineNote}
                   </strong>{" "}
-                  (Official MEA Fee: ₹50/document)
+                  ({computedCommercialMeaFeeNote})
                 </p>
               </div>
 
-              <div className="shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openGlobalPriorityCallModal({
+                      defaultDocument: checkedDocObj.shortName,
+                      defaultNote: `Need Chamber of Commerce & MEA guidance for ${checkedDocObj.shortName} to ${checkedRoute.country}.`,
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-[#0A192F] text-xs font-extrabold transition-colors shadow-xs cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <span>Book Priority Call</span>
+                </button>
                 <a
                   href={getWhatsAppUrl(routeFinderWhatsAppMessage)}
                   target="_blank"
@@ -1358,11 +1504,17 @@ export const CommercialDocumentAttestationPage: React.FC<
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold transition-colors"
                 >
                   <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Ask on WhatsApp</span>
+                  <span>
+                    {buildContextWhatsAppCtaLabel({
+                      country: checkedRoute.country,
+                      fallback: "Ask on WhatsApp",
+                    })}
+                  </span>
                 </a>
               </div>
             </div>
           </div>
+          )}
         </section>
 
         {/* NEW COMMERCIAL ADDITION 3: INTERACTIVE CORPORATE & EXPORT DOCUMENT SELECTOR WITH INLINE "ASK NOW" BAR */}
@@ -1477,7 +1629,7 @@ export const CommercialDocumentAttestationPage: React.FC<
                 <div className="w-10 h-10 rounded-xl bg-white border border-teal-100 flex items-center justify-center shadow-2xs shrink-0 mt-0.5">
                   {item.icon}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 flex-1 min-w-0">
                   <h3 className="text-sm sm:text-base font-bold text-[#0A192F] font-display">
                     {item.title}
                   </h3>
@@ -1573,12 +1725,11 @@ export const CommercialDocumentAttestationPage: React.FC<
                     Target Destinations
                   </td>
                   <td className="py-3 px-3.5 text-slate-700">
-                    Germany, Italy, France, Spain, Netherlands, UK, USA, Poland,
-                    Oman
+                    Italy, Austria, France, Spain, Netherlands, UK, USA, Poland,
+                    Oman, Bahrain (Germany uses German Mission consular rules)
                   </td>
                   <td className="py-3 px-3.5 text-slate-700">
-                    UAE, Qatar, Kuwait, Saudi Arabia (Trade Invoices), Egypt,
-                    Iraq, Vietnam
+                    UAE, Qatar, Kuwait, Saudi Arabia, Egypt, Iraq, Mainland China
                   </td>
                   <td className="py-3 px-3.5 text-slate-700">
                     All Middle East, European, African, and Asian import customs
@@ -1677,9 +1828,12 @@ export const CommercialDocumentAttestationPage: React.FC<
                 >
                   <img
                     src={sample.image}
-                    alt={`${sample.title} (${sample.privacyLabel})`}
+                    alt={`Fatima Global Commercial Document Attestation - ${sample.title} (${sample.privacyLabel} preview)`}
+                    width={800}
+                    height={1067}
                     className="w-full h-full object-contain rounded border border-slate-200/70 bg-white group-hover:scale-[1.02] transition-transform duration-300"
                     loading="lazy"
+                    decoding="async"
                   />
 
                   <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#0B2545]/90 text-[10px] font-semibold text-teal-300 shadow-2xs pointer-events-none">
@@ -1751,57 +1905,65 @@ export const CommercialDocumentAttestationPage: React.FC<
             {COMMERCIAL_TRUST_FACTORS.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col gap-2"
+                className="p-4 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between gap-2"
               >
-                <div className="w-9 h-9 rounded-lg bg-white border border-teal-100 flex items-center justify-center shrink-0">
-                  {item.icon}
+                <div className="space-y-2">
+                  <div className="w-9 h-9 rounded-lg bg-white border border-teal-100 flex items-center justify-center shrink-0">
+                    {item.icon}
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#0A192F] font-display">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
-                <h3 className="text-xs sm:text-sm font-bold text-[#0A192F] font-display">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {item.desc}
-                </p>
               </div>
             ))}
           </div>
 
           <div className="rounded-xl bg-gradient-to-br from-[#0A192F] via-[#0E2442] to-[#0D4A56] text-white p-4 sm:p-5 border border-teal-400/30">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Verifiable Chamber &amp; MEA Stamps</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>Verifiable Chamber &amp; MEA Stamps</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    High-resolution scans of completed Chamber seals, MEA stickers,
+                    and Embassy stamps shared with your export desk before courier
+                    dispatch.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  High-resolution scans of completed Chamber seals, MEA stickers,
-                  and Embassy stamps shared with your export desk before courier
-                  dispatch.
-                </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Connaught Place, New Delhi</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>Mayur Vihar Phase 1, New Delhi</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Strategically located at Mayur Vihar Phase 1, New Delhi –
+                    110091 — close to national Chambers, MEA CPV Division, and
+                    Diplomatic Missions.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Strategically located at Barakhamba Road, New Delhi 110001 —
-                  close to national Chambers, MEA CPV Division, and Diplomatic
-                  Missions.
-                </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Strict Corporate Confidentiality</span>
+              <div className="p-3 rounded-xl bg-white/8 border border-white/15 flex flex-col justify-between gap-1.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
+                    <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>Strict Corporate Confidentiality</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Commercial contracts, export pricing, pharmaceutical dossiers,
+                    and board resolutions are handled with strict B2B
+                    confidentiality.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Commercial contracts, export pricing, pharmaceutical dossiers,
-                  and board resolutions are handled with strict B2B
-                  confidentiality.
-                </p>
               </div>
             </div>
           </div>
@@ -2017,7 +2179,11 @@ export const CommercialDocumentAttestationPage: React.FC<
                   >
                     <img
                       src={selectedSpecimen.image}
-                      alt={`${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      alt={`Fatima Global Commercial Document Attestation - Full-resolution inspection of ${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      width={800}
+                      height={1067}
+                      loading="lazy"
+                      decoding="async"
                       className={`block rounded-lg border border-slate-200 bg-white shadow-2xs transition-all duration-200 ${
                         isZoomed
                           ? "w-[200%] max-w-none h-auto"

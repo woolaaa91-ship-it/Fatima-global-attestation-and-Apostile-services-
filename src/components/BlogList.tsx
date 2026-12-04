@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   BlogPost,
   BLOG_CATEGORIES,
@@ -6,10 +6,10 @@ import {
   resolvePostThumbnail,
 } from "../data/blog";
 import { getWhatsAppUrl } from "../config/business";
+import { usePersistedPageState } from "../utils/smartBackNavigation";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import {
   BookOpen,
-  Search,
   Calendar,
   Clock,
   ArrowRight,
@@ -74,7 +74,103 @@ const CATEGORY_PLACEHOLDER_META: Record<
 export const ArticleCategoryThumbnail: React.FC<{
   post: BlogPost;
   className?: string;
-}> = ({ post }) => {
+  priority?: boolean;
+  eager?: boolean;
+  variant?: "card" | "hero";
+  sizes?: string;
+}> = ({
+  post,
+  className = "w-full h-full object-cover object-center",
+  priority = false,
+  eager = false,
+}) => {
+  const effectiveSrc = resolvePostThumbnail(post);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [shouldPreload, setShouldPreload] = useState(priority || eager);
+
+  useEffect(() => {
+    setImgFailed(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
+  }, [effectiveSrc]);
+
+  // Predictive warm-preload ~900px (~1.5 screens) ahead of viewport so cards are ready BEFORE scrolling to them
+  useEffect(() => {
+    if (priority || eager || shouldPreload) return;
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+      setShouldPreload(true);
+      return;
+    }
+    const node = containerRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldPreload(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px", threshold: 0.01 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [priority, eager, shouldPreload]);
+
+  if (effectiveSrc && !imgFailed) {
+    return (
+      <div
+        ref={containerRef}
+        className="relative w-full h-full bg-slate-100 overflow-hidden"
+      >
+        {/* Lightweight Shimmer Skeleton (eliminates dead dark-navy box & half-painted scanline lag) */}
+        {!isLoaded && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-100 via-white to-teal-50/70 animate-pulse flex items-center justify-center"
+          >
+            <div className="flex flex-col items-center gap-2 opacity-60">
+              <div className="w-10 h-10 rounded-xl bg-teal-600/10 border border-teal-500/20 flex items-center justify-center">
+                <BookOpen className="w-4 h-4 text-teal-700/60" />
+              </div>
+              <div className="h-1.5 w-20 rounded-full bg-slate-300/70" />
+            </div>
+          </div>
+        )}
+
+        <img
+          ref={imgRef}
+          src={effectiveSrc}
+          alt={
+            post.featuredImageAlt ||
+            `Fatima Global Knowledge Centre - ${post.title} attestation and apostille guide`
+          }
+          width={1280}
+          height={720}
+          loading={priority || eager || shouldPreload ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setIsLoaded(true)}
+          onError={() => {
+            setImgFailed(true);
+            setIsLoaded(true);
+          }}
+          className={`${className} transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
+    );
+  }
+
   const meta = CATEGORY_PLACEHOLDER_META[post.category] || {
     subtitle: "Official Documentation & Procedural Guide",
     Icon: ShieldCheck,
@@ -97,24 +193,20 @@ export const ArticleCategoryThumbnail: React.FC<{
 
 export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All Articles");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] =
+    usePersistedPageState<string>("blog_list_selected_category", "All Articles");
 
   useEffect(() => {
     setPosts(getAllBlogPosts());
   }, []);
 
   const filteredPosts = posts.filter((post) => {
-    const matchesCategory =
+    return (
       selectedCategory === "All Articles" ||
       post.category === selectedCategory ||
       (selectedCategory === "e-Sanad" && (post.category as string).includes("e-Sanad")) ||
-      (selectedCategory === "Translation" && (post.category as string).includes("Translation"));
-    const matchesSearch =
-      post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      post.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesSearch;
+      (selectedCategory === "Translation" && (post.category as string).includes("Translation"))
+    );
   });
 
   return (
@@ -158,32 +250,23 @@ export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
       </header>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-8">
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-8">
         
-        {/* Search & Category Filter Controls */}
+        {/* Category Filter Controls */}
         <div className="space-y-4">
-          
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            {/* Search Box */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search articles (e.g. Apostille, UAE, SDM, e-Sanad, POA)..."
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 shadow-2xs transition-all"
-              />
-            </div>
-          </div>
-
           {/* Category Tabs (Segmented Buttons) */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/80 rounded-xl">
+          <div
+            role="group"
+            aria-label="Filter articles by category"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/80 rounded-xl"
+          >
             {BLOG_CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
                     ? "bg-white text-slate-950 shadow-xs"
                     : "text-slate-600 hover:text-slate-950"
@@ -193,107 +276,124 @@ export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
               </button>
             ))}
           </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            Showing {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"} in {selectedCategory}.
+          </p>
 
         </div>
 
         {/* Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredPosts.length > 0 ? (
-            filteredPosts.map((post) => (
-              <article
-                key={post.id}
-                className="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group"
-              >
-                {/* Featured Image */}
-                <div
-                  className="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer border-b border-slate-100"
-                  onClick={() => onNavigate(`/blog/${post.slug}`)}
+        <div className="scroll-mt-24">
+        {filteredPosts.length > 0 ? (
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 list-none m-0 p-0">
+            {filteredPosts.map((post, index) => (
+              <li key={post.id} className="flex min-w-0">
+                <article
+                  className="w-full bg-white rounded-2xl border border-slate-200/90 hover:border-teal-500/60 shadow-2xs hover:shadow-lg hover:shadow-slate-900/10 hover:-translate-y-1.5 transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 will-change-transform flex flex-col justify-between overflow-hidden group"
                 >
-                  <ArticleCategoryThumbnail post={post} />
-                  <div className="absolute top-3 left-3">
-                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#0B2545]/90 text-teal-300 border border-amber-400/30 rounded-md backdrop-blur-xs shadow-2xs">
-                      {post.category}
-                    </span>
-                  </div>
-                </div>
+                  {/* Featured 16:9 Banner Image */}
+                  <a
+                    href={`/blog/${post.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/blog/${post.slug}`);
+                    }}
+                    className="block relative aspect-video bg-slate-100 overflow-hidden cursor-pointer border-b border-slate-100"
+                    aria-label={post.title}
+                  >
+                    <ArticleCategoryThumbnail
+                      post={post}
+                      priority={index < 2}
+                      eager={index < 4}
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                  </a>
 
-                {/* Article Card Body */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  
-                  <div className="space-y-3">
-                    {/* Metadata line: date & read time */}
-                    <div className="flex items-center gap-3 text-xs text-slate-400">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{post.publishedDate}</span>
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{post.readTime}</span>
-                      </span>
+                  {/* Article Card Body */}
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                    
+                    <div className="space-y-3">
+                      {/* Category & Metadata Row */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200/80 rounded-md">
+                          {post.category}
+                        </span>
+                        <div className="flex items-center gap-2.5 text-[11px] text-slate-500">
+                          <span className="flex items-center gap-1">
+                            <Calendar aria-hidden="true" className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{post.publishedDate}</span>
+                          </span>
+                          <span aria-hidden="true">•</span>
+                          <span className="flex items-center gap-1">
+                            <Clock aria-hidden="true" className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{post.readTime}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Headline */}
+                      <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors font-display line-clamp-2">
+                        <a
+                          href={`/blog/${post.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/blog/${post.slug}`);
+                          }}
+                        >
+                          {post.title}
+                        </a>
+                      </h2>
+
+                      {/* Excerpt */}
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                        {post.excerpt}
+                      </p>
                     </div>
 
-                    {/* Headline */}
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors font-display line-clamp-2">
+                    {/* Card Footer: Author + Read Link */}
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <div
+                          aria-hidden="true"
+                          className="w-7 h-7 rounded-full bg-slate-900 text-teal-400 flex items-center justify-center text-xs font-bold shrink-0"
+                        >
+                          F
+                        </div>
+                        <span className="text-[11px] font-medium text-slate-600 truncate max-w-[120px]">
+                          {post.author.name}
+                        </span>
+                      </div>
+
                       <a
                         href={`/blog/${post.slug}`}
                         onClick={(e) => {
                           e.preventDefault();
                           onNavigate(`/blog/${post.slug}`);
                         }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 hover:text-teal-900 transition-colors"
                       >
-                        {post.title}
+                        <span>Read Guide</span>
+                        <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </a>
-                    </h2>
-
-                    {/* Excerpt */}
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                      {post.excerpt}
-                    </p>
-                  </div>
-
-                  {/* Card Footer: Author + Read Link */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-slate-900 text-teal-400 flex items-center justify-center text-xs font-bold shrink-0">
-                        F
-                      </div>
-                      <span className="text-[11px] font-medium text-slate-600 truncate max-w-[120px]">
-                        {post.author.name}
-                      </span>
                     </div>
 
-                    <a
-                      href={`/blog/${post.slug}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(`/blog/${post.slug}`);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 hover:text-teal-900 transition-colors"
-                    >
-                      <span>Read Guide</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </a>
                   </div>
-
-                </div>
-              </article>
-            ))
-          ) : (
-            <div className="col-span-full p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3 text-slate-500 text-sm">
-              <p>No guides match your search query: "{searchQuery}".</p>
-              <button
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("All Articles");
-                }}
-                className="text-xs font-semibold text-teal-700 hover:underline"
-              >
-                Clear Filters
-              </button>
-            </div>
-          )}
+                </article>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3 text-slate-500 text-sm">
+            <p>No guides found in this category yet.</p>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("All Articles")}
+              className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
+            >
+              Show All Articles
+            </button>
+          </div>
+        )}
         </div>
 
         {/* WhatsApp Consultation Prompt */}
@@ -317,7 +417,7 @@ export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
           </a>
         </div>
 
-      </div>
+      </main>
     </div>
   );
 };

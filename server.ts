@@ -1,10 +1,11 @@
 import express, { type Request, type Response, type NextFunction } from "express";
+import compression from "compression";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
-import { GoogleGenAI } from "@google/genai";
+import type { GoogleGenAI } from "@google/genai";
 import {
   type KnowledgeRecord,
   type ResearchBudgetLedger,
@@ -17,10 +18,12 @@ import {
 } from "./src/data/knowledgeBase.ts";
 import {
   resolveRouteSEO,
+  buildStaticRouteSeoNoscript,
   generateRobotsTxt,
-  generateSitemapXml,
+  generateLlmsTxt,
+  generateLlmsFullTxt,
 } from "./src/utils/seo.ts";
-import { getVisaChecklistByPath } from "./src/data/visaChecklists.ts";
+import { generateSitemapXml } from "./src/utils/generateSitemap.ts";
 import {
   TrackingRepository,
   TrackingRateLimiter,
@@ -56,7 +59,24 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 3000;
+function resolveServerPort(): number {
+  const portEqArg = process.argv.find((arg) => arg.startsWith("--port="));
+  if (portEqArg) {
+    const parsed = Number(portEqArg.slice("--port=".length));
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  const portArgIdx = process.argv.indexOf("--port");
+  if (portArgIdx !== -1 && process.argv[portArgIdx + 1]) {
+    const parsed = Number(process.argv[portArgIdx + 1]);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  if (process.env.NODE_ENV === "development") {
+    return 3000;
+  }
+  return Number(process.env.PORT) || 3000;
+}
+
+const PORT = resolveServerPort();
 const DATA_DIR = resolveWritableDataDir(path.resolve(__dirname, "data"));
 const STORE_FILE = path.join(DATA_DIR, "knowledge_store.json");
 const LOCAL_ADMIN_TOKEN_FILE = path.join(DATA_DIR, ".admin_token");
@@ -279,25 +299,30 @@ function loadStore(): PersistentKnowledgeStore {
       const raw = fs.readFileSync(STORE_FILE, "utf-8");
       const parsed = JSON.parse(raw) as PersistentKnowledgeStore;
 
-      // Sync seed records metadata & ensure all initial seed records exist
+      // Sync curated official seed records so updated statutory/treaty rules (e.g., Germany & China Art. 12)
+      // always take precedence over stale cached disk copies, while preserving any admin-researched records.
       const seedMap = new Map(INITIAL_KNOWLEDGE_RECORDS.map((s) => [s.id, s]));
       const existingIds = new Set<string>();
+      let storeMutated = false;
 
       parsed.records = parsed.records.map((rec) => {
         existingIds.add(rec.id);
         const seedMatch = seedMap.get(rec.id);
         if (
           seedMatch &&
-          rec.lastVerifiedDate === "2025-02-15" &&
-          rec.researchMetadata?.researchedAt === "2025-02-15T00:00:00Z"
+          rec.researchMetadata?.modelUsed === "curated_official_seed"
         ) {
-          return {
-            ...rec,
-            verificationStatus: seedMatch.verificationStatus,
-            researchMetadata: {
-              ...seedMatch.researchMetadata,
-            },
-          };
+          const seedSerialized = JSON.stringify(seedMatch);
+          const recSerialized = JSON.stringify(rec);
+          if (seedSerialized !== recSerialized) {
+            storeMutated = true;
+            return {
+              ...seedMatch,
+              researchMetadata: {
+                ...seedMatch.researchMetadata,
+              },
+            };
+          }
         }
         return rec;
       });
@@ -305,7 +330,13 @@ function loadStore(): PersistentKnowledgeStore {
       for (const seed of INITIAL_KNOWLEDGE_RECORDS) {
         if (!existingIds.has(seed.id)) {
           parsed.records.push(seed);
+          storeMutated = true;
         }
+      }
+
+      if (storeMutated) {
+        parsed.updatedAt = new Date().toISOString();
+        saveStore(parsed);
       }
 
       parsed.ledger.maxBudgetLimit = MAX_BUDGET_HARD_CAP;
@@ -392,12 +423,13 @@ function classifyAuthorityType(
   return "WEB_GROUNDING";
 }
 
-function getGeminiClient(): GoogleGenAI | null {
+async function getGeminiClient(): Promise<GoogleGenAI | null> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY" || apiKey.trim() === "") {
     return null;
   }
-  return new GoogleGenAI({
+  const { GoogleGenAI: GoogleGenAIClient } = await import("@google/genai");
+  return new GoogleGenAIClient({
     apiKey,
     httpOptions: {
       headers: {
@@ -472,7 +504,7 @@ async function performGroundedRouteResearch(params: {
     );
   }
 
-  const ai = getGeminiClient();
+  const ai = await getGeminiClient();
   if (!ai) {
     throw new Error(
       "GEMINI_API_KEY is not configured on the server. Configure GEMINI_API_KEY in Settings > Secrets to run live Google Search grounded research."
@@ -646,6 +678,30 @@ Return ONLY a valid JSON object matching this exact structure (no markdown code 
         : [],
       verificationStatus,
       lastVerifiedDate: new Date().toISOString().split("T")[0],
+      issuingState:
+        documentCategory === "commercial"
+          ? "All 36 Indian States & UTs (Chamber of Commerce + MEA New Delhi)"
+          : documentCategory === "educational"
+          ? "All 36 Indian States & UTs (Issuing-State HRD or Delhi SDM)"
+          : "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
+      requiredSupportingDocuments: Array.isArray(parsed.requiredSupportingDocuments)
+        ? parsed.requiredSupportingDocuments.map(String)
+        : [
+            `Original ${documentType} (un-laminated reverse side)`,
+            "Clear passport copy (front & back pages)",
+          ],
+      nextReviewDate: "2027-05-29",
+      contentReviewer:
+        "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
+      applicableServicePage:
+        documentCategory === "commercial"
+          ? "/services/commercial-document-attestation"
+          : documentCategory === "educational"
+          ? "/services/degree-certificate-apostille"
+          : Boolean(parsed.isHagueConventionApplicable)
+          ? "/services/apostille"
+          : "/services/embassy-legalization",
+      applicableLocationPage: "/locations/delhi",
       officialSources: groundingSources.slice(0, 6),
       researchMetadata: {
         modelUsed: selectedModel,
@@ -680,6 +736,34 @@ Return ONLY a valid JSON object matching this exact structure (no markdown code 
 
 async function startServer() {
   const app = express();
+  app.disable("x-powered-by");
+
+  // Gzip / deflate response compression for HTML, JSON, JS, CSS, SVG, XML
+  app.use(
+    compression({
+      threshold: 1024,
+    })
+  );
+
+  // Essential HTTP Security Headers (iframe-safe for preview & strict MIME/referrer hygiene)
+  const isProdServer = isProductionEnvironment(process.env);
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("X-DNS-Prefetch-Control", "off");
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    );
+    if (isProdServer) {
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains; preload"
+      );
+    }
+    next();
+  });
 
   // Configure proxy trust strictly when TRUSTED_PROXY_HOPS is explicitly set to a
   // positive integer N matching the deployment reverse-proxy topology.
@@ -696,10 +780,16 @@ async function startServer() {
 
   app.use(express.json({ limit: "2mb" }));
 
-  // Ensure initial store & admin token are initialized on disk
-  const bootStore = loadStore();
-  saveStore(bootStore);
-  const adminTokenInfo = getConfiguredAdminToken();
+  // Ensure initial store & admin token are initialized on disk asynchronously without blocking port binding
+  setImmediate(() => {
+    try {
+      const bootStore = loadStore();
+      saveStore(bootStore);
+      getConfiguredAdminToken();
+    } catch (initErr) {
+      console.warn("Initial store warmup warning:", initErr);
+    }
+  });
 
   // ==========================================================================
   // PUBLIC READ-ONLY API 1: GET /api/knowledge/status
@@ -749,7 +839,7 @@ async function startServer() {
         selectedModel: "gemini-3.8-flash",
         googleSearchGroundingSupported: true,
         adminAuthProtected: true,
-        adminTokenSource: adminTokenInfo.source,
+        adminTokenSource: getConfiguredAdminToken().source,
         databaseType: "Persistent Server JSON Store (data/knowledge_store.json)",
         backupFile: "data/knowledge_store.backup.json",
         updatedAt: store.updatedAt,
@@ -835,13 +925,25 @@ async function startServer() {
       return;
     }
 
-    // Look for same country + same category (Partial match -> requires document-specific confirmation)
-    const categoryMatch = store.records.find(
-      (r) =>
-        r.destinationCountry.toLowerCase() ===
-          String(destinationCountry).toLowerCase() &&
-        r.documentCategory === documentCategory
-    );
+    // Look for same country + same category (or mapped fallback category for medical_religious / specialized)
+    const fallbackCategory =
+      documentCategory === "medical_religious" ||
+      documentCategory === "specialized"
+        ? "personal"
+        : documentCategory;
+    const categoryMatch =
+      store.records.find(
+        (r) =>
+          r.destinationCountry.toLowerCase() ===
+            String(destinationCountry).toLowerCase() &&
+          r.documentCategory === documentCategory
+      ) ||
+      store.records.find(
+        (r) =>
+          r.destinationCountry.toLowerCase() ===
+            String(destinationCountry).toLowerCase() &&
+          r.documentCategory === fallbackCategory
+      );
     if (categoryMatch) {
       res.json({
         matchType: "country_category",
@@ -1135,6 +1237,29 @@ async function startServer() {
         id,
         lastVerifiedDate:
           item.lastVerifiedDate || new Date().toISOString().split("T")[0],
+        issuingState:
+          item.issuingState ||
+          "All 36 Indian States & UTs (Issuing-State HRD / Home Dept or Delhi SDM)",
+        requiredSupportingDocuments: Array.isArray(item.requiredSupportingDocuments)
+          ? item.requiredSupportingDocuments.map(String)
+          : [
+              `Original ${item.documentType} (un-laminated reverse side)`,
+              "Applicant passport copy (front & back pages)",
+            ],
+        nextReviewDate: item.nextReviewDate || "2027-05-29",
+        contentReviewer:
+          item.contentReviewer ||
+          "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
+        applicableServicePage:
+          item.applicableServicePage ||
+          (item.documentCategory === "commercial"
+            ? "/services/commercial-document-attestation"
+            : item.documentCategory === "educational"
+            ? "/services/degree-certificate-apostille"
+            : item.isHagueConventionApplicable
+            ? "/services/apostille"
+            : "/services/embassy-legalization"),
+        applicableLocationPage: item.applicableLocationPage || "/locations/delhi",
       };
 
       if (existingIdx >= 0) {
@@ -1194,6 +1319,353 @@ async function startServer() {
       actorRole,
     };
   };
+
+  // ============================================================================
+  // REAL-TIME CROSS-DEVICE FGA TRACKING ORDERS & ADMIN SETTINGS STORE (/admin <-> /track)
+  // ============================================================================
+  const FGA_SIMPLE_STORE_FILE = path.join(DATA_DIR, "fga_simple_orders.json");
+  const FGA_ADMIN_SETTINGS_FILE = path.join(
+    DATA_DIR,
+    "fga_admin_settings.json"
+  );
+
+  interface ServerFgaSimpleOrder {
+    fgaId: string;
+    customerName: string;
+    status: string;
+    delayReason?: string;
+    customerPhone?: string;
+    customerDob?: string;
+    documentNote?: string;
+    createdAt: string;
+    updatedAt: string;
+    history: Array<{
+      status: string;
+      delayReason?: string;
+      updatedAt: string;
+    }>;
+  }
+
+  interface ServerFgaAdminSettings {
+    email: string;
+    password: string;
+    securityQuestion: string;
+    securityAnswer: string;
+    updatedAt: string;
+  }
+
+  const DEFAULT_SERVER_ADMIN_SETTINGS: ServerFgaAdminSettings = {
+    email: "info@fatimaglobalattestation.com",
+    password: "Fatima@2026",
+    securityQuestion: "What is your favorite city?",
+    securityAnswer: "delhi",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+
+  const readFgaAdminSettings = (): ServerFgaAdminSettings => {
+    try {
+      if (!fs.existsSync(FGA_ADMIN_SETTINGS_FILE)) {
+        return DEFAULT_SERVER_ADMIN_SETTINGS;
+      }
+      const raw = fs.readFileSync(FGA_ADMIN_SETTINGS_FILE, "utf-8");
+      const parsed = JSON.parse(raw);
+      return {
+        email: DEFAULT_SERVER_ADMIN_SETTINGS.email,
+        password:
+          typeof parsed?.password === "string" &&
+          parsed.password.trim().length > 0
+            ? parsed.password.trim()
+            : DEFAULT_SERVER_ADMIN_SETTINGS.password,
+        securityQuestion:
+          typeof parsed?.securityQuestion === "string" &&
+          parsed.securityQuestion.trim().length > 0
+            ? parsed.securityQuestion.trim()
+            : DEFAULT_SERVER_ADMIN_SETTINGS.securityQuestion,
+        securityAnswer:
+          typeof parsed?.securityAnswer === "string" &&
+          parsed.securityAnswer.trim().length > 0
+            ? parsed.securityAnswer.trim().toLowerCase()
+            : DEFAULT_SERVER_ADMIN_SETTINGS.securityAnswer,
+        updatedAt: parsed?.updatedAt || DEFAULT_SERVER_ADMIN_SETTINGS.updatedAt,
+      };
+    } catch {
+      return DEFAULT_SERVER_ADMIN_SETTINGS;
+    }
+  };
+
+  const writeFgaAdminSettings = (settings: ServerFgaAdminSettings): void => {
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      atomicWriteFileSync(
+        FGA_ADMIN_SETTINGS_FILE,
+        JSON.stringify(settings, null, 2)
+      );
+    } catch {}
+  };
+
+  const isAuthorizedFgaAdminClient = (req: express.Request): boolean => {
+    return req.headers["x-fga-admin-client"] === "fga-admin-panel-v1";
+  };
+
+  app.get("/api/fga-admin/settings", (req, res) => {
+    if (!isAuthorizedFgaAdminClient(req)) {
+      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      return;
+    }
+    res.json({ settings: readFgaAdminSettings() });
+  });
+
+  app.post("/api/fga-admin/settings", (req, res) => {
+    if (!isAuthorizedFgaAdminClient(req)) {
+      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      return;
+    }
+    const body = req.body || {};
+    const current = readFgaAdminSettings();
+    const updated: ServerFgaAdminSettings = {
+      email: DEFAULT_SERVER_ADMIN_SETTINGS.email,
+      password:
+        typeof body.password === "string" && body.password.trim().length > 0
+          ? sanitizePlainText(body.password.trim(), 120)
+          : current.password,
+      securityQuestion:
+        typeof body.securityQuestion === "string" &&
+        body.securityQuestion.trim().length > 0
+          ? sanitizePlainText(body.securityQuestion.trim(), 200)
+          : current.securityQuestion,
+      securityAnswer:
+        typeof body.securityAnswer === "string" &&
+        body.securityAnswer.trim().length > 0
+          ? sanitizePlainText(body.securityAnswer.trim().toLowerCase(), 120)
+          : current.securityAnswer,
+      updatedAt: new Date().toISOString(),
+    };
+    writeFgaAdminSettings(updated);
+    res.json({ ok: true, settings: updated });
+  });
+
+  const STRICT_SERVER_FGA_ID_REGEX = /^FGA-\d{4}-(?:\d{8}|\d{4})$/;
+
+  const readFgaSimpleOrders = (): ServerFgaSimpleOrder[] => {
+    try {
+      if (!fs.existsSync(FGA_SIMPLE_STORE_FILE)) {
+        return [];
+      }
+      const raw = fs.readFileSync(FGA_SIMPLE_STORE_FILE, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+
+      // Deduplicate by uppercase fgaId and filter out any malformed IDs
+      const map = new Map<string, ServerFgaSimpleOrder>();
+      for (const item of parsed) {
+        if (
+          !item ||
+          typeof item.fgaId !== "string" ||
+          !STRICT_SERVER_FGA_ID_REGEX.test(item.fgaId.trim().toUpperCase())
+        ) {
+          continue;
+        }
+        const key = item.fgaId.trim().toUpperCase();
+        const existing = map.get(key);
+        if (
+          !existing ||
+          new Date(item.updatedAt || 0).getTime() >=
+            new Date(existing.updatedAt || 0).getTime()
+        ) {
+          map.set(key, { ...item, fgaId: key });
+        }
+      }
+      return Array.from(map.values()).sort(
+        (a, b) =>
+          new Date(b.updatedAt || 0).getTime() -
+          new Date(a.updatedAt || 0).getTime()
+      );
+    } catch {
+      return [];
+    }
+  };
+
+  const writeFgaSimpleOrders = (orders: ServerFgaSimpleOrder[]): void => {
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      atomicWriteFileSync(
+        FGA_SIMPLE_STORE_FILE,
+        JSON.stringify(orders, null, 2)
+      );
+    } catch {
+      // Ignore write error in read-only environments
+    }
+  };
+
+  app.get("/api/fga-orders", (req, res) => {
+    if (!isAuthorizedFgaAdminClient(req)) {
+      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      return;
+    }
+    const orders = readFgaSimpleOrders();
+    res.json({ orders });
+  });
+
+  app.get("/api/fga-orders/:id", (req, res) => {
+    const ipKey = getClientIpKey(req);
+    const rate = publicTrackingLimiter.check(ipKey);
+    res.setHeader("X-RateLimit-Remaining", String(rate.remaining));
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({
+        error: "Too many tracking requests. Please wait a moment and try again.",
+      });
+      return;
+    }
+
+    const rawId = String(req.params.id || "")
+      .trim()
+      .toUpperCase();
+    if (!rawId || !STRICT_SERVER_FGA_ID_REGEX.test(rawId)) {
+      res.status(400).json({ error: "Invalid FGA ID format." });
+      return;
+    }
+    const orders = readFgaSimpleOrders();
+    const found = orders.find((o) => o.fgaId.toUpperCase() === rawId);
+    if (!found) {
+      res.status(404).json({
+        error: "Tracking ID not found. Contact us on WhatsApp.",
+      });
+      return;
+    }
+    res.json({ found: true, order: found });
+  });
+
+  const ALLOWED_WORKFLOW_STATUSES = [
+    "Received at Delhi Desk",
+    "SDM Attestation",
+    "State HRD Verification",
+    "Mantralaya Verification",
+    "Chamber of Commerce",
+    "MEA Attestation",
+    "MEA Apostille",
+    "Translation",
+    "Embassy Attestation",
+    "UAE MOFA",
+    "Saudi MOFA",
+    "Dispatched to Client",
+    "On Hold / Delay Reason",
+    "Received",
+    "HRD",
+    "MEA",
+    "Embassy",
+    "Dispatched",
+  ];
+
+  app.post("/api/fga-orders", (req, res) => {
+    if (!isAuthorizedFgaAdminClient(req)) {
+      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      return;
+    }
+    const body = req.body || {};
+    const fgaId = sanitizePlainText(String(body.fgaId || ""), 20)
+      .trim()
+      .toUpperCase();
+    if (!fgaId || !STRICT_SERVER_FGA_ID_REGEX.test(fgaId)) {
+      res.status(400).json({ error: "Invalid FGA ID format." });
+      return;
+    }
+    const customerName =
+      sanitizePlainText(String(body.customerName || "Valued Client"), 80) ||
+      "Valued Client";
+    const status = ALLOWED_WORKFLOW_STATUSES.includes(body.status)
+      ? String(body.status)
+      : "Received at Delhi Desk";
+    const delayReason =
+      body.delayReason !== undefined && String(body.delayReason).trim() !== ""
+        ? sanitizePlainText(String(body.delayReason).trim(), 200)
+        : undefined;
+    const customerPhone = body.customerPhone
+      ? sanitizePlainText(String(body.customerPhone).replace(/[^0-9+]/g, ""), 16)
+      : undefined;
+    const customerDob = body.customerDob
+      ? sanitizePlainText(String(body.customerDob).trim(), 20)
+      : undefined;
+    const documentNote = body.documentNote
+      ? sanitizePlainText(String(body.documentNote), 150)
+      : undefined;
+    const nowIso = new Date().toISOString();
+
+    const orders = readFgaSimpleOrders();
+    const existingIdx = orders.findIndex(
+      (o) => o.fgaId.toUpperCase() === fgaId
+    );
+
+    let savedOrder: ServerFgaSimpleOrder;
+    if (existingIdx >= 0) {
+      // Update existing record in place (never create duplicate!)
+      const prev = orders[existingIdx];
+      const history = Array.isArray(prev.history) ? [...prev.history] : [];
+      const last = history[history.length - 1];
+      if (
+        !last ||
+        last.status !== status ||
+        (delayReason && last.delayReason !== delayReason)
+      ) {
+        history.push({ status, delayReason, updatedAt: nowIso });
+      }
+      savedOrder = {
+        ...prev,
+        fgaId,
+        customerName,
+        status,
+        delayReason:
+          status === "On Hold / Delay Reason"
+            ? delayReason || prev.delayReason
+            : delayReason || undefined,
+        customerPhone:
+          customerPhone !== undefined ? customerPhone : prev.customerPhone,
+        customerDob:
+          customerDob !== undefined ? customerDob : prev.customerDob,
+        documentNote:
+          documentNote !== undefined ? documentNote : prev.documentNote,
+        updatedAt: nowIso,
+        history,
+      };
+      orders.splice(existingIdx, 1);
+      orders.unshift(savedOrder);
+    } else {
+      savedOrder = {
+        fgaId,
+        customerName,
+        status,
+        delayReason,
+        customerPhone,
+        customerDob,
+        documentNote,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        history: [{ status, delayReason, updatedAt: nowIso }],
+      };
+      orders.unshift(savedOrder);
+    }
+
+    writeFgaSimpleOrders(orders);
+    res.json({ ok: true, order: savedOrder });
+  });
+
+  app.delete("/api/fga-orders/:id", (req, res) => {
+    if (!isAuthorizedFgaAdminClient(req)) {
+      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      return;
+    }
+    const rawId = String(req.params.id || "")
+      .trim()
+      .toUpperCase();
+    const orders = readFgaSimpleOrders();
+    const filtered = orders.filter((o) => o.fgaId.toUpperCase() !== rawId);
+    writeFgaSimpleOrders(filtered);
+    res.json({ ok: true });
+  });
 
   // 1. PUBLIC ORDER TRACKING LOOKUP (Rate-limited, strips all internal fields)
   app.post("/api/tracking/lookup", (req, res) => {
@@ -2101,22 +2573,70 @@ async function startServer() {
     next();
   });
 
+  // In-memory cached robots.txt, sitemap.xml, llms.txt & llms-full.txt
+  let cachedRobotsTxt: string | null = null;
+  let cachedSitemapXml: string | null = null;
+  let cachedLlmsTxt: string | null = null;
+  let cachedLlmsFullTxt: string | null = null;
+
   app.get("/robots.txt", (_req, res) => {
+    if (!cachedRobotsTxt) {
+      cachedRobotsTxt = generateRobotsTxt();
+    }
     res
       .status(200)
       .setHeader("Content-Type", "text/plain; charset=utf-8")
-      .send(generateRobotsTxt());
+      .setHeader(
+        "Cache-Control",
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      )
+      .send(cachedRobotsTxt);
   });
 
   app.get("/sitemap.xml", (_req, res) => {
+    if (!cachedSitemapXml) {
+      cachedSitemapXml = generateSitemapXml();
+    }
     res
       .status(200)
       .setHeader("Content-Type", "application/xml; charset=utf-8")
-      .send(generateSitemapXml());
+      .setHeader(
+        "Cache-Control",
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      )
+      .send(cachedSitemapXml);
+  });
+
+  app.get("/llms.txt", (_req, res) => {
+    if (!cachedLlmsTxt) {
+      cachedLlmsTxt = generateLlmsTxt();
+    }
+    res
+      .status(200)
+      .setHeader("Content-Type", "text/plain; charset=utf-8")
+      .setHeader(
+        "Cache-Control",
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      )
+      .send(cachedLlmsTxt);
+  });
+
+  app.get("/llms-full.txt", (_req, res) => {
+    if (!cachedLlmsFullTxt) {
+      cachedLlmsFullTxt = generateLlmsFullTxt();
+    }
+    res
+      .status(200)
+      .setHeader("Content-Type", "text/plain; charset=utf-8")
+      .setHeader(
+        "Cache-Control",
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      )
+      .send(cachedLlmsFullTxt);
   });
 
   // ==========================================================================
-  // Server-Side Route SEO Injection Helper for Crawlers & Social Previews
+  // Server-Side Route SEO Injection + High-Concurrency LRU HTML Cache
   // ==========================================================================
   const escapeHtmlAttr = (str: string) =>
     str
@@ -2125,15 +2645,39 @@ async function startServer() {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+  interface CachedRenderedRouteHtml {
+    html: string;
+    status: number;
+    robots: string;
+    cachedAt: number;
+  }
+
+  const MAX_HTML_CACHE_ENTRIES = 500;
+  const HTML_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+  const renderedRouteHtmlCache = new Map<string, CachedRenderedRouteHtml>();
+
   const injectRouteSEOIntoHtml = (
     rawHtml: string,
-    reqPath: string
+    reqPath: string,
+    useCache = false
   ): { html: string; status: number; robots: string } => {
+    const cacheKey = reqPath.trim() || "/";
+    if (useCache) {
+      const existing = renderedRouteHtmlCache.get(cacheKey);
+      if (existing && Date.now() - existing.cachedAt < HTML_CACHE_TTL_MS) {
+        return existing;
+      }
+    }
+
     const seo = resolveRouteSEO(reqPath);
     const safeTitle = escapeHtmlAttr(seo.title);
     const safeDesc = escapeHtmlAttr(seo.description);
     const safeUrl = escapeHtmlAttr(seo.canonicalUrl);
     const safeImg = escapeHtmlAttr(seo.ogImage);
+    const robotsMetaContent =
+      seo.robots === "index, follow"
+        ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        : seo.robots;
 
     let html = rawHtml
       .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
@@ -2143,11 +2687,17 @@ async function startServer() {
       )
       .replace(
         /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="robots" content="${seo.robots}" />`
+        `<meta name="robots" content="${robotsMetaContent}" />`
       )
       .replace(
         /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-        `<link rel="canonical" href="${safeUrl}" />`
+        seo.isFound ? `<link rel="canonical" href="${safeUrl}" />` : ""
+      )
+      .replace(
+        /<link\s+rel="alternate"\s+hreflang="(en-in|en|x-default)"\s+href="[^"]*"\s*\/?>/gi,
+        seo.isIndexable
+          ? `<link rel="alternate" hreflang="$1" href="${safeUrl}" />`
+          : ""
       )
       .replace(
         /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
@@ -2170,6 +2720,10 @@ async function startServer() {
         `<meta property="og:image" content="${safeImg}" />`
       )
       .replace(
+        /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:image:alt" content="${safeTitle}" />`
+      )
+      .replace(
         /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
         `<meta name="twitter:title" content="${safeTitle}" />`
       )
@@ -2182,6 +2736,19 @@ async function startServer() {
         `<meta name="twitter:image" content="${safeImg}" />`
       );
 
+    if (seo.path !== "/") {
+      html = html.replace(
+        /<link\s+rel="preload"[^>]*href="\/assets\/aistudio\/hero_reference_illustration_clean\.webp"[^>]*\/?>\s*/i,
+        ""
+      );
+    }
+
+    if (!seo.ogImage.endsWith("/og-share-card.jpg")) {
+      html = html
+        .replace(/<meta\s+property="og:image:width"\s+content="[^"]*"\s*\/?>\s*/i, "")
+        .replace(/<meta\s+property="og:image:height"\s+content="[^"]*"\s*\/?>\s*/i, "");
+    }
+
     const jsonLdBlock =
       seo.jsonLd.length > 0
         ? `<script id="fga-route-structured-data" type="application/ld+json">${JSON.stringify(seo.jsonLd)}</script>`
@@ -2191,34 +2758,64 @@ async function startServer() {
       jsonLdBlock
     );
 
-    // Inject static SEO H1 and checklist summary inside <noscript> for non-JS crawlers on /visa-checklist/[slug]
-    const reqPathClean = (reqPath.split("?")[0] || "/").replace(/\/+$/, "") || "/";
-    if (reqPathClean.startsWith("/visa-checklist/")) {
-      const checklist = getVisaChecklistByPath(reqPathClean);
-      if (checklist) {
-        const staticSeoSnapshot = `<noscript id="fga-static-visa-checklist"><article><h1>${escapeHtmlAttr(
-          checklist.h1
-        )}</h1><p>${escapeHtmlAttr(checklist.subtitle)}</p><h2>${escapeHtmlAttr(
-          checklist.importantInfoTitle
-        )}</h2><p>${escapeHtmlAttr(checklist.importantInfoText)}</p></article></noscript>`;
-        html = html.replace(/<\/body>/i, `${staticSeoSnapshot}</body>`);
-      }
+    // Inject static SEO H1, intro, steps & FAQs inside <noscript> for non-JS crawlers across all routes
+    html = html.replace(
+      /<noscript\s+id="fga-static-seo-snapshot">[\s\S]*?<\/noscript>/gi,
+      ""
+    );
+    const staticSeoSnapshot = buildStaticRouteSeoNoscript(reqPath);
+    if (staticSeoSnapshot) {
+      html = html.replace(/<\/body>/i, `${staticSeoSnapshot}</body>`);
     }
 
-    return {
+    const result: CachedRenderedRouteHtml = {
       html,
       status: seo.isFound ? 200 : 404,
       robots: seo.robots,
+      cachedAt: Date.now(),
     };
+
+    if (useCache) {
+      while (renderedRouteHtmlCache.size >= MAX_HTML_CACHE_ENTRIES) {
+        const oldestKey = renderedRouteHtmlCache.keys().next().value;
+        if (oldestKey === undefined) break;
+        renderedRouteHtmlCache.delete(oldestKey);
+      }
+      renderedRouteHtmlCache.set(cacheKey, result);
+    }
+
+    return result;
   };
 
-  // Canonical 301 redirects for bare /visa-checklist or legacy /visa-checklists/:slug
-  app.get(["/visa-checklist", "/visa-checklists"], (_req, res) => {
-    res.redirect(301, "/visa-checklist/italy-student-visa");
+  // Canonical 301 redirects for legacy /visa-checklists or /visa-checklists/:slug
+  // Note: /visa-checklist renders the dedicated Visa Checklist Hub Page directly (200 OK)
+  app.get("/visa-checklists", (_req, res) => {
+    res.redirect(301, "/visa-checklist");
   });
 
   app.get("/visa-checklists/:slug", (req, res) => {
     res.redirect(301, `/visa-checklist/${req.params.slug}`);
+  });
+
+  // Canonical 301 redirects eliminating duplicate sitemap URL pairs
+  app.get("/services/uae-mofa-attestation", (_req, res) => {
+    res.redirect(301, "/countries/uae-mofa-attestation");
+  });
+
+  app.get("/services/saudi-arabia-attestation", (_req, res) => {
+    res.redirect(301, "/countries/saudi-arabia-attestation");
+  });
+
+  app.get("/services/saudi-death-claim", (_req, res) => {
+    res.redirect(301, "/services/saudi-arabia-death-claim");
+  });
+
+  app.get("/verify/uae-mofa-attestation", (_req, res) => {
+    res.redirect(301, "/mofa-verification");
+  });
+
+  app.get("/countries/canada-apostille", (_req, res) => {
+    res.redirect(301, "/countries/canada-attestation");
   });
 
   const isHtmlRouteRequest = (reqPath: string): boolean => {
@@ -2262,6 +2859,12 @@ async function startServer() {
     !isDevServerProcess;
 
   const serveStaticDist = () => {
+    // Cache base index.html template in RAM once so 100k concurrent requests do zero disk I/O
+    const targetHtmlFile = fs.existsSync(distIndexFile)
+      ? distIndexFile
+      : path.resolve(__dirname, "index.html");
+    const cachedBaseDistHtml = fs.readFileSync(targetHtmlFile, "utf-8");
+
     // 1. Immutable Long-Term Edge CDN Caching for Bundled Static Assets
     app.use(
       express.static(distPath, {
@@ -2288,18 +2891,22 @@ async function startServer() {
         return next();
       }
       try {
-        const targetHtmlFile = fs.existsSync(distIndexFile)
-          ? distIndexFile
-          : path.resolve(__dirname, "index.html");
-        const rawHtml = fs.readFileSync(targetHtmlFile, "utf-8");
-        const { html, robots } = injectRouteSEOIntoHtml(rawHtml, fullReqUrl);
+        // Only bypass HTML cache if query string has a unique tracking token
+        const hasDynamicQuery = fullReqUrl.includes("?");
+        const { html, status, robots } = injectRouteSEOIntoHtml(
+          cachedBaseDistHtml,
+          fullReqUrl,
+          !hasDynamicQuery
+        );
         res
-          .status(200)
+          .status(status)
           .setHeader("Content-Type", "text/html; charset=utf-8")
           .setHeader("X-Robots-Tag", robots)
           .setHeader(
             "Cache-Control",
-            "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+            hasDynamicQuery || status !== 200
+              ? "private, no-cache, no-store, must-revalidate"
+              : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
           )
           .send(html);
       } catch (err) {
@@ -2307,6 +2914,8 @@ async function startServer() {
       }
     });
   };
+
+  let scheduleViteWarmup: (() => void) | null = null;
 
   if (isCloudRunOrStart && fs.existsSync(distIndexFile)) {
     serveStaticDist();
@@ -2320,7 +2929,13 @@ async function startServer() {
         viteInitPromise = (async () => {
           const { createServer: createViteServer } = await import("vite");
           const v = await createViteServer({
-            server: { middlewareMode: true },
+            server: {
+              middlewareMode: true,
+              allowedHosts: true,
+              hmr: false,
+              ws: false,
+              watch: null,
+            },
             appType: "custom",
           });
           viteInstance = v;
@@ -2333,12 +2948,46 @@ async function startServer() {
       return viteInitPromise;
     };
 
-    try {
-      await getOrInitVite();
-    } catch (viteErr) {
-      console.warn(
-        "Initial Vite load deferred (dependencies may still be installing):",
-        viteErr
+    scheduleViteWarmup = () => {
+      setImmediate(() => {
+        void getOrInitVite().catch((viteErr) => {
+          console.warn(
+            "Initial Vite load deferred (dependencies may still be installing):",
+            viteErr
+          );
+        });
+      });
+    };
+
+    // Serve static images directly with browser caching instead of Vite's `no-cache` middleware
+    const publicAssetsDir = path.resolve(__dirname, "public", "assets");
+    const publicSamplesDir = path.resolve(__dirname, "public", "samples");
+    const devStaticAssetHeaders = (res: express.Response) => {
+      res.setHeader(
+        "Cache-Control",
+        "public, max-age=604800, stale-while-revalidate=86400"
+      );
+    };
+    if (fs.existsSync(publicAssetsDir)) {
+      app.use(
+        "/assets",
+        express.static(publicAssetsDir, {
+          maxAge: "7d",
+          etag: true,
+          lastModified: true,
+          setHeaders: devStaticAssetHeaders,
+        })
+      );
+    }
+    if (fs.existsSync(publicSamplesDir)) {
+      app.use(
+        "/samples",
+        express.static(publicSamplesDir, {
+          maxAge: "7d",
+          etag: true,
+          lastModified: true,
+          setHeaders: devStaticAssetHeaders,
+        })
       );
     }
 
@@ -2346,14 +2995,14 @@ async function startServer() {
       try {
         const vite = await getOrInitVite();
         if (req.url && req.url.startsWith("/src/")) {
-          vite.moduleGraph.invalidateAll();
           res.setHeader(
             "Cache-Control",
             "no-store, no-cache, must-revalidate"
           );
         }
         return vite.middlewares(req, res, next);
-      } catch {
+      } catch (viteMiddlewareErr) {
+        console.error("Vite middleware error:", viteMiddlewareErr);
         return next();
       }
     });
@@ -2375,12 +3024,13 @@ async function startServer() {
           req.originalUrl,
           template
         );
-        const { html, robots } = injectRouteSEOIntoHtml(
+        const { html, status, robots } = injectRouteSEOIntoHtml(
           transformed,
-          fullReqUrl
+          fullReqUrl,
+          false
         );
         res
-          .status(200)
+          .status(status)
           .setHeader("Content-Type", "text/html")
           .setHeader("X-Robots-Tag", robots)
           .send(html);
@@ -2390,9 +3040,13 @@ async function startServer() {
             ? distIndexFile
             : path.resolve(__dirname, "index.html");
           const rawHtml = fs.readFileSync(targetHtmlFile, "utf-8");
-          const { html, robots } = injectRouteSEOIntoHtml(rawHtml, fullReqUrl);
+          const { html, status, robots } = injectRouteSEOIntoHtml(
+            rawHtml,
+            fullReqUrl,
+            true
+          );
           res
-            .status(200)
+            .status(status)
             .setHeader("Content-Type", "text/html")
             .setHeader("X-Robots-Tag", robots)
             .send(html);
@@ -2403,14 +3057,22 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const httpServer = app.listen(PORT, "0.0.0.0", () => {
     console.log(
       `Fatima Global Attestation Server running on http://0.0.0.0:${PORT}`
     );
+    if (scheduleViteWarmup) {
+      scheduleViteWarmup();
+    }
   });
+
+  // High-concurrency load-balancer tuning (Cloud Run / Cloudflare 100k+ concurrent connections)
+  httpServer.keepAliveTimeout = 65_000;
+  httpServer.headersTimeout = 66_000;
 }
 
 startServer().catch((err) => {
   console.error("Failed to start server:", err);
   process.exit(1);
 });
+

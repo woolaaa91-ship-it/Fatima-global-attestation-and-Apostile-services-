@@ -1,0 +1,27 @@
+{
+  "name": "Fatima Global Attestation & Apostille Services",
+  "short_name": "Fatima Global",
+  "description": "Independent private documentation consultancy in New Delhi for MEA Hague Apostille, State HRD, Delhi SDM, Embassy Legalization, MOFA, and Certified Translation.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0A192F",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

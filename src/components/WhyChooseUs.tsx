@@ -14,8 +14,10 @@ import {
   Lock,
   MapPin,
   Sparkles,
+  BookOpen,
 } from "lucide-react";
 import { getWhatsAppUrl } from "../config/business";
+import { INITIAL_BLOG_POSTS } from "../data/blog";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { scrollToSectionById } from "../utils/modalHistory";
 
@@ -37,9 +39,9 @@ export function getWhyChooseUsHeading(cityName?: string): {
     // Homepage default
     return {
       badge: "Why Choose Fatima Global Attestation • All-In-One Hub",
-      title: "Ek Hi Platform Par Saari Suvidhaen. Why Thousands Trust Us.",
+      title: "Ek Hi Platform Par Saari Suvidhaen. Why Clients Across India Choose Our Desk.",
       subtitle:
-        "From free WhatsApp scan checks and express SDM attestation to 24/7 live tracking and insured doorstep delivery — experience end-to-end legalization without juggling multiple agencies.",
+        "From pre-submission WhatsApp scan audits and express SDM attestation to 24/7 live tracking and insured doorstep delivery — experience end-to-end legalization without juggling multiple agencies.",
     };
   }
 
@@ -197,7 +199,7 @@ export function getWhyChooseUsHeading(cityName?: string): {
     return {
       badge: `Why Choose Fatima Global Attestation • ${cityName} Desk`,
       title: `Ek Hi Platform Par Saari Suvidhaen. Why Clients in ${cityName} Trust Us.`,
-      subtitle: `From free WhatsApp scan checks and express SDM attestation to 24/7 live tracking and insured doorstep delivery — experience end-to-end legalization without juggling multiple agencies.`,
+      subtitle: `From pre-submission WhatsApp scan audits and express SDM attestation to 24/7 live tracking and insured doorstep delivery — experience end-to-end legalization without juggling multiple agencies.`,
     };
   }
 
@@ -205,7 +207,7 @@ export function getWhyChooseUsHeading(cityName?: string): {
   return {
     badge: `Why Choose Fatima Global Attestation • ${cityName} Desk`,
     title: `All Services on a Single Platform. Why Clients in ${cityName} Trust Us.`,
-    subtitle: `From free WhatsApp scan checks and express SDM attestation to 24/7 live tracking and insured doorstep delivery across ${cityName}.`,
+    subtitle: `From pre-submission WhatsApp scan audits and express SDM attestation to 24/7 live tracking and insured doorstep delivery across ${cityName}.`,
   };
 }
 
@@ -223,9 +225,9 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   const activeSubtitle = subtitle || localizedInfo.subtitle;
   const handleOpenTracking = () => {
     if (onNavigate) {
-      onNavigate("/apostille-tracking");
+      onNavigate("/track-document");
     } else {
-      window.location.href = "/apostille-tracking";
+      window.location.href = "/track-document";
     }
   };
 
@@ -243,12 +245,12 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
 
   const allInOneFeatures = [
     "Hague Apostille (125+ Countries)",
-    "Non-Hague Embassy Attestation (UAE, Saudi, Qatar, Kuwait)",
+    "Non-Hague Embassy Attestation (UAE, Qatar, Kuwait, China)",
     "State HRD, Home Dept (GAD) & Delhi SDM",
     "Commercial Legalization & Chamber of Commerce",
     "Certified Multilingual Translation",
     "Live FGA Tracking Portal (24/7 Updates)",
-    "Physical CP Desk, New Delhi (Walk-In)",
+    "Mayur Vihar Phase 1 Desk, New Delhi (Walk-In)",
     "Insured Pan-India Doorstep Courier",
   ];
 
@@ -271,17 +273,17 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
     },
     {
       id: "physical-desk",
-      badge: "Physical Walk-In",
-      title: "Walk-In Connaught Place Office",
-      desc: "Direct walk-in documentation desk at Barakhamba Road, Connaught Place, New Delhi—minutes from MEA counters and diplomatic embassies. Not a virtual broker.",
+      badge: "Mayur Vihar Office",
+      title: "Mayur Vihar Phase 1 Desk",
+      desc: "Dedicated New Delhi documentation office at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091. Courier submissions accepted.",
       icon: <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-teal-700 group-hover:text-white transition-colors" />,
       isTracking: false,
     },
     {
       id: "scan-check",
       badge: "Zero Risk",
-      title: "Free Pre-Submission Scan Check",
-      desc: "Share a clear photo on WhatsApp first. We verify university seals, registrar signatures, and destination country rules for free before you send original documents.",
+      title: "Pre-Submission Scan Audit",
+      desc: "Share a clear photo on WhatsApp first. We verify university seals, registrar signatures, and destination country rules upfront before you send original documents.",
       icon: <FileSearch className="w-4 h-4 sm:w-5 sm:h-5 text-teal-700 group-hover:text-white transition-colors" />,
       isTracking: false,
     },
@@ -289,7 +291,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
       id: "video-proof",
       badge: "100% Transparency",
       title: "Unboxing Video Proof",
-      desc: "We record a short video opening your sealed courier packet at our New Delhi desk and share it with you on WhatsApp before starting any work. Zero loss record.",
+      desc: "We record a short video opening your sealed courier packet at our New Delhi desk and share it with you on WhatsApp before starting any work.",
       icon: <Video className="w-4 h-4 sm:w-5 sm:h-5 text-teal-700 group-hover:text-white transition-colors" />,
       isTracking: false,
     },
@@ -320,7 +322,9 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   ];
 
   return (
-    <section className={`py-6 sm:py-12 bg-slate-50 border-b border-slate-200 overflow-x-hidden ${className}`}>
+    <section
+      className={`py-6 sm:py-12 bg-slate-50 border-b border-slate-200 overflow-x-hidden ${className}`}
+    >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -349,92 +353,95 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
                   One Unified Platform — No Multiple Agents Needed
                 </h3>
                 <p className="text-[10.5px] sm:text-xs text-slate-300">
-                  Every legal verification step is managed directly from our New Delhi Connaught Place desk.
+                  Every legal verification step is managed directly from our Mayur Vihar Phase 1, New Delhi office.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 self-start md:self-auto">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-200 text-[10.5px] sm:text-xs font-semibold border border-teal-400/20">
                 <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
-                <span>Over 5,000+ Documents Secured</span>
+                <span>Dedicated New Delhi Documentation Desk</span>
               </span>
             </div>
           </div>
 
           {/* Quick Service Checklist Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3">
+          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 list-none m-0 p-0">
             {allInOneFeatures.map((feat, idx) => (
-              <div
+              <li
                 key={idx}
                 className="flex items-center gap-1.5 text-[10px] min-[380px]:text-[11px] sm:text-xs text-slate-200"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
                 <span className="leading-snug break-normal hyphens-none">{feat}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {/* 8 Feature Value Cards Grid (2x2 on mobile, 4x2 on desktop) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5 list-none m-0 p-0">
           {valueCards.map((card) => {
             const isInteractive = card.isTracking;
             return (
-              <div
-                key={card.id}
-                onClick={isInteractive ? handleOpenTracking : undefined}
-                role={isInteractive ? "button" : undefined}
-                tabIndex={isInteractive ? 0 : undefined}
-                onKeyDown={
-                  isInteractive
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleOpenTracking();
+              <li key={card.id} className="flex min-w-0">
+                <div
+                  onClick={isInteractive ? handleOpenTracking : undefined}
+                  role={isInteractive ? "button" : undefined}
+                  tabIndex={isInteractive ? 0 : undefined}
+                  aria-label={isInteractive ? `${card.title} — Open Live FGA Status Tracking Portal` : undefined}
+                  onKeyDown={
+                    isInteractive
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleOpenTracking();
+                          }
                         }
-                      }
-                    : undefined
-                }
-                className={`p-3 min-[380px]:p-3.5 sm:p-5 rounded-xl border bg-white shadow-2xs transition-all flex flex-col justify-between group ${
-                  isInteractive
-                    ? "border-teal-400/90 hover:border-teal-600 hover:shadow-md cursor-pointer ring-1 ring-teal-500/20 hover:ring-teal-500/40 active:scale-[0.99] relative bg-gradient-to-b from-white to-teal-50/20"
-                    : "border-slate-200/90 hover:border-teal-400/70 hover:shadow-xs"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
-                    <div
-                      className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-                        isInteractive
-                          ? "bg-teal-100 text-teal-800 group-hover:bg-teal-700 group-hover:text-white"
-                          : "bg-teal-50 border border-teal-100 group-hover:bg-teal-700 group-hover:text-white"
-                      }`}
-                    >
-                      {card.icon}
+                      : undefined
+                  }
+                  className={`w-full p-3 min-[380px]:p-3.5 sm:p-5 rounded-xl border bg-white shadow-2xs transition-all flex flex-col justify-between group ${
+                    isInteractive
+                      ? "border-teal-400/90 hover:border-teal-600 hover:shadow-md cursor-pointer ring-1 ring-teal-500/20 hover:ring-teal-500/40 active:scale-[0.99] relative bg-gradient-to-b from-white to-teal-50/20"
+                      : "border-slate-200/90 hover:border-teal-400/70 hover:shadow-xs"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
+                      <div
+                        aria-hidden="true"
+                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                          isInteractive
+                            ? "bg-teal-100 text-teal-800 group-hover:bg-teal-700 group-hover:text-white"
+                            : "bg-teal-50 border border-teal-100 group-hover:bg-teal-700 group-hover:text-white"
+                        }`}
+                      >
+                        {card.icon}
+                      </div>
+                      <span className="text-[9px] min-[380px]:text-[10px] sm:text-[11px] font-bold text-teal-800 bg-teal-50/90 px-1.5 sm:px-2 py-0.5 rounded-full border border-teal-200/60 leading-none">
+                        {card.badge}
+                      </span>
                     </div>
-                    <span className="text-[9px] min-[380px]:text-[10px] sm:text-[11px] font-bold text-teal-800 bg-teal-50/90 px-1.5 sm:px-2 py-0.5 rounded-full border border-teal-200/60 leading-none">
-                      {card.badge}
-                    </span>
+
+                    <h3 className="text-xs min-[380px]:text-[13px] sm:text-base font-bold text-[#0B2545] font-display group-hover:text-teal-900 transition-colors leading-snug break-normal hyphens-none mb-1 sm:mb-1.5">
+                      {card.title}
+                    </h3>
+                    <p className="text-[10px] min-[380px]:text-[11.5px] sm:text-xs text-slate-600 leading-relaxed break-normal hyphens-none">
+                      {card.desc}
+                    </p>
                   </div>
 
-                  <h3 className="text-xs min-[380px]:text-[13px] sm:text-base font-bold text-[#0B2545] font-display group-hover:text-teal-900 transition-colors leading-snug break-normal hyphens-none mb-1 sm:mb-1.5">
-                    {card.title}
-                  </h3>
-                  <p className="text-[10px] min-[380px]:text-[11.5px] sm:text-xs text-slate-600 leading-relaxed break-normal hyphens-none">
-                    {card.desc}
-                  </p>
+                  {isInteractive && (
+                    <div className="mt-2.5 sm:mt-3 pt-2 border-t border-teal-100 flex items-center justify-between text-[10px] min-[380px]:text-[11px] sm:text-xs font-bold text-teal-800 group-hover:text-teal-950 transition-colors">
+                      <span>Open Live Portal</span>
+                      <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  )}
                 </div>
-
-                {isInteractive && (
-                  <div className="mt-2.5 sm:mt-3 pt-2 border-t border-teal-100 flex items-center justify-between text-[10px] min-[380px]:text-[11px] sm:text-xs font-bold text-teal-800 group-hover:text-teal-950 transition-colors">
-                    <span>Open Live Portal</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
         {/* Bottom Trust Action Strip */}
         <div className="mt-4 sm:mt-7 p-3.5 sm:p-5 rounded-xl bg-white border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3.5">
@@ -444,10 +451,10 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-[#0B2545] leading-snug break-normal hyphens-none">
-                Zero Document Loss Guarantee • Physical Connaught Place Desk
+                Strict Physical Document Safety Protocol • Mayur Vihar Phase 1, New Delhi Office
               </p>
               <p className="text-[11px] sm:text-xs text-slate-600 leading-snug break-normal hyphens-none mt-0.5">
-                Visit Barakhamba Road, New Delhi or dispatch via BlueDart / DTDC / DHL with live status tracking.
+                Located at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, or dispatch via BlueDart / DTDC / DHL.
               </p>
             </div>
           </div>
@@ -460,7 +467,21 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold shadow-2xs transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Free Scan Check on WhatsApp</span>
+              <span>WhatsApp Scan Pre-Check</span>
+            </a>
+
+            <a
+              href="/why-choose-us"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate("/why-choose-us");
+                }
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A192F] hover:bg-[#112240] text-white text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <span>Advisory vs. Authorized Counters</span>
+              <ArrowRight className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             </a>
 
             <button
@@ -472,6 +493,78 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Homepage Knowledge Centre Spotlight: Story-Based Field Guides & Official Rule Walkthroughs */}
+        {!cityName && (
+          <div className="mt-6 sm:mt-8 pt-6 border-t border-slate-200/80 space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div className="space-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  <BookOpen className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                  <span>Real Documentation Walkthroughs • Knowledge Centre</span>
+                </span>
+                <h3 className="text-base sm:text-xl font-extrabold text-[#0B2545] font-display tracking-tight">
+                  Latest Field Guides &amp; Case Walkthroughs
+                </h3>
+              </div>
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate("/blog");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-teal-700 hover:text-[#0B2545] transition-colors"
+              >
+                <span>Browse All {INITIAL_BLOG_POSTS.length} Knowledge Centre Guides</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 list-none m-0 p-0">
+              {["post-8", "post-9", "post-10"]
+                .map((id) => INITIAL_BLOG_POSTS.find((p) => p.id === id))
+                .filter((p): p is (typeof INITIAL_BLOG_POSTS)[number] => Boolean(p))
+                .map((article) => {
+                  const href = `/blog/${article.slug}`;
+                  return (
+                    <li key={article.id} className="flex min-w-0">
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          if (onNavigate) {
+                            e.preventDefault();
+                            onNavigate(href);
+                          }
+                        }}
+                        className="group w-full p-4 sm:p-5 rounded-xl bg-white border border-slate-200/90 hover:border-teal-600 shadow-2xs hover:shadow-md hover:shadow-slate-900/10 hover:-translate-y-1 transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 will-change-transform flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[10.5px]">
+                            <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200/70 font-bold uppercase tracking-wider">
+                              {article.category}
+                            </span>
+                            <span className="text-slate-500 font-medium">{article.readTime}</span>
+                          </div>
+                          <h4 className="text-sm font-bold text-[#0B2545] group-hover:text-teal-800 transition-colors leading-snug line-clamp-2">
+                            {article.title}
+                          </h4>
+                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                            {article.excerpt}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 group-hover:text-[#0B2545] transition-colors">
+                          <span>Read Official Guide</span>
+                          <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
+        )}
 
       </div>
     </section>

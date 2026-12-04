@@ -14,6 +14,27 @@ interface State {
   error: Error | null;
 }
 
+const CHUNK_RELOAD_STORAGE_KEY = "fga_chunk_reload_at";
+
+function isDynamicImportError(error: Error | null): boolean {
+  if (!error) return false;
+  const msg = `${error.name || ""} ${error.message || ""}`.toLowerCase();
+  return (
+    msg.includes("failed to fetch dynamically imported module") ||
+    msg.includes("importing a module script failed") ||
+    msg.includes("error loading dynamically imported module") ||
+    msg.includes("loading chunk") ||
+    msg.includes("loading css chunk") ||
+    msg.includes("invalid hook call") ||
+    (msg.includes("cannot read properties of null") &&
+      (msg.includes("usestate") ||
+        msg.includes("useeffect") ||
+        msg.includes("useref") ||
+        msg.includes("usecontext") ||
+        msg.includes("usememo")))
+  );
+}
+
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
@@ -25,12 +46,32 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    if (isDynamicImportError(error) && typeof window !== "undefined") {
+      try {
+        const lastReload = Number(
+          window.sessionStorage.getItem(CHUNK_RELOAD_STORAGE_KEY) || "0"
+        );
+        const now = Date.now();
+        if (!lastReload || now - lastReload > 15_000) {
+          window.sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(now));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // Ignore sessionStorage restrictions in sandboxed iframes
+      }
+    }
+
     if (process.env.NODE_ENV !== "production") {
       console.error("[ErrorBoundary caught an unhandled error]:", error, errorInfo);
     }
   }
 
   private handleReset = () => {
+    if (isDynamicImportError(this.state.error) && typeof window !== "undefined") {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, error: null });
   };
 

@@ -6,6 +6,8 @@
  * documents, step-by-step authentication processes, and country-specific FAQs.
  */
 
+import { CONSULTANT_Q5_SDM_VS_HRD } from "./consultantFaqs.ts";
+
 export type CountryContinent =
   | "Middle East & GCC"
   | "Europe"
@@ -26,6 +28,20 @@ export interface CountryFaqItem {
   answer: string;
 }
 
+export interface CountryExpertTipNote {
+  title: string;
+  detail: string;
+}
+
+export interface CountryExpertTip {
+  badgeLabel: string;
+  heading: string;
+  keyTakeaway: string;
+  consultantInsight: string;
+  authorityReference?: string;
+  notes?: CountryExpertTipNote[];
+}
+
 export interface CountryEnrichmentProfile {
   canonicalSlug: string;
   priorityOrder?: number;
@@ -40,6 +56,7 @@ export interface CountryEnrichmentProfile {
   featuredCardRouteLabel: string;
   featuredCardDescription: string;
   targetKeywords: string[];
+  expertTip?: CountryExpertTip;
   legalGuidance: string;
   supportingDocuments: string[];
   stepByStepProcess: CountryProcessStep[];
@@ -185,7 +202,7 @@ export const COUNTRY_CONTINENT_BY_ISO: Record<string, CountryContinent> = {
 
 export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfile> = {
   "united-arab-emirates": {
-    canonicalSlug: "uae",
+    canonicalSlug: "uae-mofa-attestation",
     priorityOrder: 1,
     isPriority12: true,
     continent: "Middle East & GCC",
@@ -207,6 +224,15 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "commercial document attestation for uae",
       "uae embassy attestation india",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • UAE Attestation Chain",
+      heading: "UAE Requires Full Embassy & MOFA Chain (Not MEA Apostille) + Arabic Legal Translation",
+      keyTakeaway:
+        "For UAE, an MEA Apostille sticker is NOT sufficient and will be rejected. The mandatory 4-stage legal chain is: State HRD/SDM → MEA Normal Attestation → UAE Embassy (New Delhi) → UAE MOFA. For UAE family visa sponsorship, Marriage and Birth Certificates also require official Arabic legal translation.",
+      consultantInsight:
+        "Don't panic about the order: Indian authorities, the UAE Embassy, and UAE MOFA attest your English/original certificate first—then a UAE MOJ-certified legal translator prepares the Arabic translation for ICP/GDRFA family residency or UAE courts. Remember: State HRD (not just SDM) is mandatory if you plan to apply for UAE MOE Equivalency or a UAE Golden Visa.",
+      authorityReference: "MOHRE • ICP • GDRFA Dubai • UAE MOFA",
+    },
     legalGuidance:
       "Personal and Corporate Powers of Attorney (POA), affidavits, court decrees, single status declarations, and succession/heirship documents intended for UAE courts, Dubai Land Department, or banks must be notarized, verified via SDM/State Home or Chamber of Commerce, attested by MEA India, legalized by the UAE Embassy in New Delhi, and stamped by UAE MOFA (often requiring certified Arabic translation).",
     supportingDocuments: [
@@ -229,7 +255,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
         title: "Ministry of External Affairs (MEA) Normal Attestation",
         authority: "Ministry of External Affairs, Government of India",
         description:
-          "Once preliminary state/SDM/Chamber authentication is complete, the Ministry of External Affairs (MEA) affixes its official Normal Attestation stamp and signature on the document (note: UAE is a non-Hague destination, so Normal Attestation applies instead of an Apostille).",
+          "Once preliminary state/SDM/Chamber authentication is complete, the Ministry of External Affairs (MEA) affixes its official Normal Attestation stamp (₹0 statutory government fee; authorized MEA outsourcing center fee ~₹84–₹90/doc applies — UAE is a non-Hague destination, so Normal Attestation applies instead of an Apostille).",
       },
       {
         stepNumber: 3,
@@ -243,7 +269,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
         title: "UAE Ministry of Foreign Affairs (MOFA) Attestation",
         authority: "UAE Ministry of Foreign Affairs (MOFA)",
         description:
-          "As the final legal step required by UAE employers, MOHRE, ICP immigration, and free zones, the document receives the UAE MOFA attestation stamp for full validity across Dubai, Abu Dhabi, Sharjah, and all Emirates.",
+          "As the final legal step required by UAE employers, MOHRE, ICP immigration, and free zones, the document receives the UAE MOFA attestation stamp (official MOFA fee: AED 150 for Personal/Educational & eDAS Commercial Invoices/Certificates of Origin; AED 2,000 for General Commercial documents).",
       },
     ],
     faqs: [
@@ -253,9 +279,8 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
           "No. The United Arab Emirates is not a member of the 1961 Hague Apostille Convention. Indian documents intended for use in Dubai, Abu Dhabi, or any Emirate must undergo the full embassy attestation route: State HRD/SDM or Chamber verification, MEA Normal Attestation, UAE Embassy legalization in India, and UAE MOFA attestation.",
       },
       {
-        question: "When is State HRD mandatory instead of SDM for UAE degree attestation?",
-        answer:
-          "While many mainland and free-zone employers accept the SDM + MEA + UAE Embassy + MOFA route for standard work permits, State HRD authentication from the state where your university is located is strictly mandatory when applying for UAE Ministry of Education (MOE) Certificate Equivalency, Golden Visa (ICP) skilled professional categories, and certain regulated healthcare or teaching roles.",
+        question: CONSULTANT_Q5_SDM_VS_HRD.question,
+        answer: `${CONSULTANT_Q5_SDM_VS_HRD.answer}\n\n• Note for UAE Skilled Visas: For UAE Ministry of Education (MOE) Certificate Equivalency, Golden Visa (ICP), and regulated healthcare or teaching roles, State HRD authentication from your university's state is mandatory.`,
       },
       {
         question: "Do I need original documents for UAE Embassy and MOFA attestation?",
@@ -263,99 +288,149 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
           "Yes. Indian State HRD/SDM authorities, the Ministry of External Affairs (MEA), the UAE Embassy in New Delhi, and UAE MOFA only place official attestation stamps on original physical certificates (accompanied by a passport copy of the holder).",
       },
       {
-        question: "Which personal documents require UAE attestation for a family residence visa?",
+        question: "Which personal documents require UAE attestation and Arabic translation for a family residence visa?",
         answer:
-          "To sponsor a spouse or children in the UAE, residents must present an attested original Marriage Certificate (for spouse sponsorship) and attested original Birth Certificates (for children) carrying MEA, UAE Embassy, and UAE MOFA stamps.",
+          "To sponsor a spouse or children in the UAE, residents must present an original Marriage Certificate and Birth Certificates authenticated via the full chain: MEA Attestation → UAE Embassy → UAE MOFA. Once UAE MOFA stamping is completed, official Arabic legal translation (MOJ-certified in the UAE where specified) is mandatory for ICP/GDRFA family visa sponsorship, Dubai Courts, and Emirati civil registries.",
       },
     ],
   },
 
   "saudi-arabia": {
-    canonicalSlug: "saudi-arabia",
+    canonicalSlug: "saudi-arabia-attestation",
     priorityOrder: 2,
     isPriority12: true,
     continent: "Middle East & GCC",
-    isApostilleMember: true,
-    seoTitle: "Saudi Arabia Certificate Attestation & Legalization from India",
+    isApostilleMember: false,
+    seoTitle: "Saudi Arabia Certificate Attestation India | HRD & MOFA",
     metaDescription:
-      "Complete Saudi Arabia certificate attestation, MEA Hague Apostille, Wakala & POA legalization, QVP guidance, and Arabic translation services from India.",
-    h1: "Saudi Arabia Certificate Attestation & Legalization from India",
-    heroBadge: "Hague Apostille + Specialized Saudi Consular & Wakala Routes",
+      "Indian MEA Apostille is NOT accepted for Saudi Arabia. Follow the verified 5-step route: State HRD, MEA, Saudi Cultural Attaché, Royal Saudi Embassy & Saudi MOFA.",
+    h1: "Saudi Arabia Certificate Attestation & Embassy Legalization from India",
+    heroBadge: "NO MEA Apostille • 5-Step State HRD → MEA → Cultural Attaché → Saudi Embassy → MOFA",
     featuredCardTitle: "Saudi Arabia",
-    featuredCardRouteLabel: "MEA Hague Apostille & Saudi Consular Routes",
+    featuredCardRouteLabel: "HRD → MEA → Cultural Attaché → Saudi Embassy → MOFA",
     featuredCardDescription:
-      "Degree, marriage & birth certificate Apostille, QVP/SCFHS/SCE guidance, Wakala (POA) & Saudi death claim documentation.",
+      "Full 5-step Saudi Embassy & MOFA legalization (no MEA Apostille), State HRD & Cultural Attaché checks, Wakala POA & Arabic translation.",
     targetKeywords: [
       "saudi attestation in india",
+      "does saudi arabia accept indian mea apostille",
+      "saudi cultural attache attestation india",
       "degree attestation for saudi arabia",
-      "saudi embassy attestation india",
+      "saudi embassy attestation new delhi",
+      "saudi mofa attestation fee",
       "wakala attestation for saudi arabia",
-      "marriage certificate attestation for saudi",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Briefing • Saudi Arabia Rules & Costs",
+      heading: "4 Critical Facts Every Indian Applicant Must Know Before Starting Saudi Attestation",
+      keyTakeaway:
+        "Don't lose weeks or get rejected at the counter: Saudi Arabia does NOT accept Indian MEA Apostille stickers or Delhi SDM shortcuts on educational degrees. Every regular Indian degree follows the strict 5-step chain—State HRD → MEA Normal Attestation → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA.",
+      notes: [
+        {
+          title: "1. Regular Degrees Only (No Distance / Online)",
+          detail:
+            "The Saudi Cultural Attaché strictly verifies that your Indian degree was completed through a regular, full-time program. Online or distance learning degrees are generally rejected at the Cultural Attaché stage.",
+        },
+        {
+          title: "2. State HRD Is Mandatory (SDM Not Accepted)",
+          detail:
+            "Unlike UAE corporate shortcuts where SDM sometimes works, Saudi educational attestation requires genuine State HRD verification from the Indian state where your university is located.",
+        },
+        {
+          title: "3. Transparent Official Saudi MOFA Fee",
+          detail:
+            "The official Saudi MOFA ratification fee is SAR 30 per attestation (approx. ₹650–700). Indian-side State HRD, MEA Normal Attestation, Cultural Attaché, and Saudi Embassy fees apply separately.",
+        },
+        {
+          title: "4. Realistic End-to-End Timeline",
+          detail:
+            "Plan ahead calmly: Indian-side processing (State HRD through Royal Saudi Embassy New Delhi) typically takes 3–5 weeks depending on university verification speed, plus 5–10 working days for Saudi MOFA ratification inside the Kingdom.",
+        },
+      ],
+      consultantInsight:
+        "Before paying any agent or couriering your irreplaceable original degree, WhatsApp us a clear photo of your degree and marksheets. We check your university's regular-mode eligibility, State HRD timeline, and exact cost breakdown upfront—zero guesswork, zero wasted Apostille stamps.",
+      authorityReference: "State HRD • MEA India • Saudi Cultural Attaché • Royal Saudi Embassy • Saudi MOFA",
+    },
     legalGuidance:
-      "Special Powers of Attorney (Wakala), Legal Heirship (Waris) Certificates, Death Claim dossiers, court affidavits, and guardianship documents for Saudi courts, GOSI, and ministries require notarization, certified Arabic translation, SDM/State Home verification, MEA authentication, and—where mandated by Saudi judicial/consular rules—Royal Embassy of Saudi Arabia legalization.",
+      "Special Powers of Attorney (Wakala), Legal Heirship (Warisana) Certificates, Death Claim dossiers, court affidavits, and guardianship documents for Saudi courts, GOSI, and ministries require notarization, certified Arabic translation, State Home Department verification, MEA Normal Attestation, Royal Embassy of Saudi Arabia legalization in New Delhi, and Saudi MOFA ratification.",
     supportingDocuments: [
-      "Original educational, personal, legal (Wakala/Heirship), or commercial document.",
-      "Clear passport copy and Saudi Iqama / Visa copy (if applicable) of the applicant.",
-      "All-semester marksheets and University Bonafide / verification details (where State HRD or Cultural Attaché / QVP verification applies).",
-      "Certified Arabic translation for Wakala, Legal Heirship, court decrees, and Saudi ministry submissions.",
+      "Original educational degree certificate (must be regular/full-time mode) along with all-semester marksheets and university verification / bonafide details for State HRD and Saudi Cultural Attaché.",
+      "Original personal certificates (Birth, Marriage, PCC) or Commercial/Legal documents (Wakala, Legal Heirship, Invoices, COO) in clean, unlaminated condition.",
+      "Clear passport copy (front and back pages) plus Saudi employment offer letter / Visa / Iqama copy (where applicable for Cultural Attaché or Embassy submission).",
+      "Certified Arabic translation for Wakala, Legal Heirship, court decrees, and Saudi ministry or family sponsorship filings.",
     ],
     stepByStepProcess: [
       {
         stepNumber: 1,
-        title: "Document & Route Assessment (Apostille vs. Consular / QVP)",
-        authority: "Issuing State / Regulatory Check",
+        title: "State HRD Verification",
+        authority: "Issuing State Higher Education Department (HRD)",
         description:
-          "We verify whether your document qualifies for the standard MEA Hague Apostille route (in force for Saudi Arabia since December 2022) or requires specialized Saudi Embassy / Cultural Attaché / Chamber legalization (such as Wakala, Death Claim files, or specific commercial shipments).",
+          "Mandatory for educational degrees from the Indian state where your university is located (SDM is not accepted for Saudi educational attestation). Personal documents undergo State Home Department verification; commercial documents require Chamber of Commerce.",
       },
       {
         stepNumber: 2,
-        title: "Preliminary State HRD, SDM, or Chamber Verification",
-        authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
+        title: "MEA Attestation",
+        authority: "Ministry of External Affairs (MEA), New Delhi",
         description:
-          "Educational degrees are verified via State HRD, e-Sanad, or SDM; personal and civil documents undergo Notary and SDM/State Home verification; commercial documents receive Chamber of Commerce endorsement.",
+          "Official MEA Normal Attestation stamp from the Ministry of External Affairs, New Delhi authenticating the State HRD, State Home, or Chamber seal (MEA Normal statutory fee is ₹0 / Gratis; authorized MEA center fee ~₹84–₹90/doc applies — NOT an Apostille sticker).",
       },
       {
         stepNumber: 3,
-        title: "MEA Hague Apostille or MEA Normal Attestation",
-        authority: "Ministry of External Affairs (MEA), Government of India",
+        title: "Saudi Cultural Attaché",
+        authority: "Saudi Cultural Attaché Office, New Delhi",
         description:
-          "The Ministry of External Affairs affixes the official Hague Apostille sticker (for standard civil, academic, and corporate documents) or MEA Normal Attestation stamp (for files destined for Saudi Embassy consular legalization).",
+          "Mandatory for educational documents to verify your degree's authenticity and confirm that it was earned via a regular, full-time course (distance/online degrees are generally rejected by the Cultural Attaché).",
       },
       {
         stepNumber: 4,
-        title: "Arabic Translation / Saudi Embassy Endorsement (Where Applicable)",
-        authority: "Certified Arabic Translator / Royal Embassy of Saudi Arabia, New Delhi",
+        title: "Saudi Embassy Legalization",
+        authority: "Royal Embassy of Saudi Arabia, New Delhi",
         description:
-          "For Wakala, Legal Heirship, Death Claim files, and specific commercial or non-Apostille consular cases, certified Arabic translations are prepared and processed through the designated Saudi consular channel.",
+          "Consular legalization stamp and security endorsement by the Royal Embassy of Saudi Arabia in New Delhi, completing the Indian-side legalization chain (typically 3–5 weeks from State HRD through Embassy).",
+      },
+      {
+        stepNumber: 5,
+        title: "Saudi MOFA Ratification",
+        authority: "Ministry of Foreign Affairs (MOFA), Kingdom of Saudi Arabia",
+        description:
+          "Final stamping by the Ministry of Foreign Affairs in Saudi Arabia (official fee: SAR 30 per attestation, approx. ₹650–700; typically 5–10 working days) making the document legally valid for Saudi employers, Qiwa, SCE/SCFHS, and Iqama.",
       },
     ],
     faqs: [
       {
-        question: "Does Saudi Arabia accept an MEA Hague Apostille from India?",
+        question: "Does Saudi Arabia accept Indian MEA Apostille?",
         answer:
-          "Yes. Saudi Arabia joined the 1961 Hague Apostille Convention effective December 7, 2022. For most standard personal certificates (Birth, Marriage, PCC) and general educational documents, an official MEA Hague Apostille sticker is recognized without routine Saudi Embassy stamping. However, applicants must still comply with Saudi professional verification (such as QVP, SCFHS, or SCE) and specific consular rules for Wakala or death-claim cases.",
+          "No. Even though Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for Apostille. Therefore, an Indian MEA Apostille is not valid for Saudi Arabia—all Indian documents require full traditional Embassy Legalization and Saudi MOFA ratification.",
       },
       {
-        question: "What is QVP (Qualification Verification Program) for Saudi employment visas?",
+        question: "What is the Saudi Cultural Attaché, and why is it required?",
         answer:
-          "Alongside physical degree authentication (HRD/SDM + MEA Apostille), Saudi authorities require many skilled foreign workers to obtain an online Qualification Verification Program (QVP) certificate verifying their academic credentials directly with the issuing university before work visa issuance.",
+          "The Saudi Cultural Attaché verifies the authenticity of your Indian educational degree for Saudi Arabia. They strictly check that your degree was earned through a regular, full-time course—online or distance learning degrees are generally rejected by the Attaché. State HRD verification (not SDM) must be completed before Cultural Attaché submission.",
       },
       {
-        question: "How are Wakala (Power of Attorney) and Death Claim documents attested for Saudi Arabia?",
+        question: "What is the official Saudi MOFA fee?",
         answer:
-          "Saudi Death Claim and compensation files require a coordinated set of documents—including the Legal Heirship Certificate, Special Power of Attorney (Wakala) in favor of a representative in KSA, and family ID proofs—translated into Arabic, authenticated by SDM/State Home and MEA, and processed per Saudi consular and court specifications.",
+          "The official Saudi MOFA fee is SAR 30 per attestation (approx. ₹650–700). Additional Indian-side State HRD/Home Department, MEA Normal Attestation, Saudi Cultural Attaché (for degrees), and Royal Saudi Embassy fees apply for the complete legalization chain.",
       },
       {
-        question: "Is Arabic translation required for Saudi Arabia documents?",
+        question: "How long does the Saudi document attestation take?",
         answer:
-          "While English educational degrees are widely accepted for initial visa processing, Arabic translation is mandatory for Powers of Attorney (Wakala), Legal Heirship Certificates, court affidavits, and documents submitted to Saudi courts or ministries.",
+          "The complete Indian-side process (State HRD through Royal Saudi Embassy New Delhi) usually takes 3–5 weeks depending on your university and state HRD verification timeline. After the document reaches Saudi Arabia, Saudi MOFA ratification takes another 5–10 working days.",
+      },
+      {
+        question: "How are Personal Documents, Wakala (POA), and Death Claim files attested for Saudi Arabia?",
+        answer:
+          "Personal certificates (Birth, Marriage, PCC) follow Notary + State Home Department → MEA Normal Attestation → Royal Embassy of Saudi Arabia → Saudi MOFA. For Saudi Death Claim dossiers (Legal Heirship / Warisana, Sharia Wakala POA, and Guardianship papers), certified Arabic translation is also mandatory before consular legalization.",
+      },
+      {
+        question: "Can I use Delhi SDM instead of State HRD for Saudi Arabia degree attestation?",
+        answer:
+          "No. For Saudi Arabia educational degree attestation, State HRD verification from the university's issuing state is mandatory and Delhi SDM is not accepted. Share your degree scan on WhatsApp first so we verify your university's HRD requirements and regular-course eligibility upfront.",
       },
     ],
   },
 
   qatar: {
-    canonicalSlug: "qatar",
+    canonicalSlug: "qatar-attestation",
     priorityOrder: 3,
     isPriority12: true,
     continent: "Middle East & GCC",
@@ -438,7 +513,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   kuwait: {
-    canonicalSlug: "kuwait",
+    canonicalSlug: "kuwait-attestation",
     priorityOrder: 4,
     isPriority12: true,
     continent: "Middle East & GCC",
@@ -522,92 +597,110 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   germany: {
-    canonicalSlug: "germany",
+    canonicalSlug: "germany-attestation",
     priorityOrder: 5,
     isPriority12: true,
     continent: "Europe",
-    isApostilleMember: true,
-    seoTitle: "Apostille & Document Attestation for Germany from India",
+    isApostilleMember: false,
+    seoTitle: "Germany Attestation & Translation India | APS & Blue Card",
     metaDescription:
-      "MEA Hague Apostille & document attestation for Germany from India. Degree, birth & marriage certificate apostille, German translation, and APS/Blue Card guidance.",
-    h1: "Apostille & Document Attestation for Germany from India",
-    heroBadge: "Hague Apostille Route • APS India & Standesamt Guidance",
+      "Accurate Germany document guidance from India: Article 12 Hague treaty rules, APS India student checks, Standesamt verification, MEA Apostille & Sworn German translation.",
+    h1: "Germany Document Authentication, Apostille & Sworn Translation from India",
+    heroBadge: "Treaty Exception (Art. 12) • APS India, Standesamt & Blue Card Guidance",
     featuredCardTitle: "Germany",
-    featuredCardRouteLabel: "MEA Hague Apostille & APS / German Translation",
+    featuredCardRouteLabel: "APS India • Standesamt Verification • MEA Apostille & German Translation",
     featuredCardDescription:
-      "Degree, birth & marriage certificate Apostille for EU Blue Card, Opportunity Card (Chancenkarte), family reunion, and German universities.",
+      "Honest document preparation, State HRD/SDM & MEA authentication, APS vs. Apostille clarity, Anabin/ZAB guidance & Sworn German translation for Germany.",
     targetKeywords: [
       "apostille for germany from india",
-      "german apostille india",
-      "degree apostille for germany",
-      "birth certificate apostille for germany",
-      "marriage certificate apostille for germany",
+      "germany document verification india",
+      "degree attestation for germany",
+      "aps vs apostille germany india",
+      "birth certificate translation for germany",
+      "marriage certificate verification germany india",
+      "zab statement of comparability documents india",
       "document attestation for germany from india",
     ],
     legalGuidance:
-      "Personal Powers of Attorney (Vollmacht), Single Status / Ehefähigkeitszeugnis affidavits, inheritance disclaimers (Erbausschlagung), and commercial register (Handelsregister) authorizations intended for Germany require notarization, SDM/State Home or Chamber verification, and an official MEA Hague Apostille sticker (plus certified German translation).",
+      "Important Treaty Rule for Powers of Attorney (Vollmacht) & Legal Filings: Because Germany lodged an Article 12 objection to India's accession to the 1961 Hague Apostille Convention, standard Indian Apostilles do not apply automatically between India and Germany, and German Missions suspended routine consular legalization. For a land-registry Power of Attorney (Vollmacht), inheritance disclaimer (Erbausschlagung), or Handelsregister filing, German Notaries (Notare) generally require in-person signature certification (Unterschriftsbeglaubigung) before a German Consular Officer in India—whereas private contracts or employer-requested commercial packets may use notarization + Chamber of Commerce + MEA authentication paired with a Sworn German Translation (Beeidigter Übersetzer). Always confirm your exact wording with your German Notar before notarizing.",
     supportingDocuments: [
-      "Original Degree/Diploma Certificate, Transcripts, Birth Certificate, Marriage Certificate, PCC, or Commercial Document.",
-      "Clear passport copy (front and back) of the document holder.",
-      "Note for German Student Visa Applicants: Academic Evaluation Centre (APS India, New Delhi) certification is mandatory for university admission visas.",
-      "Note for German Civil Registries (Standesamt): Confirm whether your local Standesamt accepts an MEA Hague Apostille or requests bilateral consular document verification.",
+      "Original Degree/Diploma Certificate, Semester Marksheets, Transcripts, Birth Certificate, Marriage Certificate, Divorce Decree, or Power of Attorney.",
+      "Clear passport copy (front and back) plus a WhatsApp Scan Pre-Check first so we catch any spelling mismatches or laminated originals before dispatch.",
+      "For German Student Visas: Mandatory Academic Evaluation Centre (APS India, New Delhi — aps-india.de) certificate (note: APS verifies self-attested copies, NOT an MEA Apostille).",
+      "For EU Blue Card & Chancenkarte: Anabin (H+) university & degree printout or ZAB Statement of Comparability, plus Blocked Account (Sperrkonto) proof (€11,904/yr students · €13,092/yr Chancenkarte).",
+      "For Civil Registries (Standesamt) & Family Reunion: Indian civil records may undergo formal consular verification (Urkundenüberprüfung); Indian Police Clearance Certificates (PCC) must normally be issued within the last 3 to 6 months.",
     ],
     stepByStepProcess: [
       {
         stepNumber: 1,
-        title: "Route & Purpose Check (Apostille vs. APS India / Standesamt)",
-        authority: "Destination Authority & Visa Subclass Assessment",
+        title: "Honest Pre-Check: Do You Actually Need Apostille, HRD, APS, or Consular Verification?",
+        authority: "Senior Consultant Scan Audit (WhatsApp)",
         description:
-          "We confirm whether your document is for an EU Blue Card, Opportunity Card (Chancenkarte), employment permit, corporate filing, university study (APS India), or local German Standesamt marriage/birth registration.",
+          "Before you spend money on stamps you may not need, we review your destination letter (University, ZAB, Approbation board, Employer, or Standesamt). If you only need APS India, we tell you honestly that APS does not require an Apostille.",
       },
       {
         stepNumber: 2,
-        title: "Preliminary State HRD, SDM, or Chamber Verification",
+        title: "Preliminary State HRD, Delhi SDM, or Chamber Authentication (Where Requested)",
         authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
         description:
-          "Educational degrees and marksheets are authenticated via SDM or State HRD; Birth, Marriage, and PCC certificates undergo SDM/State Home verification; corporate documents receive Chamber of Commerce endorsement.",
+          "When your ZAB, medical/engineering Approbation authority, German employer, or legal dossier asks for authenticated originals, degrees undergo State HRD or SDM verification, civil documents undergo SDM/Home Dept verification, and business papers go through Chamber of Commerce.",
       },
       {
         stepNumber: 3,
-        title: "MEA Hague Apostille Sticker Issuance",
+        title: "MEA Authentication / Precautionary Apostille Sticker (If Applicable)",
         authority: "Ministry of External Affairs (MEA), Government of India",
         description:
-          "The Ministry of External Affairs affixes the official computer-generated Hague Apostille sticker with a unique UID and QR code on the reverse of the original document.",
+          "When your German university, employer, or licensing portal explicitly requests MEA verification, the Ministry of External Affairs affixes the official QR-coded stamp on your original certificate (after safe thermal delamination if your degree is laminated).",
       },
       {
         stepNumber: 4,
-        title: "Certified German Translation (Where Required)",
-        authority: "Certified / Sworn German Translator",
+        title: "Sworn German Translation (Beeidigter / Ermächtigter Übersetzer) — Always Done Last",
+        authority: "Authorized / Court-Sworn German Translator",
         description:
-          "Where requested by German Ausländerbehörde (foreigners' office), Standesamt, ZAB, or courts, a certified German translation is prepared after the original document has been apostilled.",
+          "German Standesamt registries, Ausländerbehörde offices, ZAB, and licensing boards require Indian certificates (and any Indian government stamps/seals affixed to them) to be translated accurately into German after Indian verification is completed.",
       },
     ],
     faqs: [
       {
-        question: "Does Germany accept an MEA Hague Apostille on Indian degrees and certificates?",
+        question: "Is MEA Apostille valid for Germany?",
         answer:
-          "Germany is a member of the 1961 Hague Apostille Convention, and an MEA Hague Apostille is widely used for employment visas, EU Blue Cards, Opportunity Cards (Chancenkarte), ZAB Statement of Comparability, and corporate filings. However, student visa applicants must also obtain an APS India certificate, and certain German civil registry offices (Standesamt) may request specific bilateral document verification.",
+          "No, due to official bilateral objections, an Indian MEA Apostille is not valid as an automatic Hague Apostille for Germany. Although both India and Germany signed the 1961 Hague Convention, Germany lodged an official Article 12 objection to India's accession (active since April 21, 2005), AND German Missions in India suspended routine consular legalization of Indian public documents in the year 2000.\n\n• Students (Mandatory Route): You must obtain an APS Certificate (Akademische Prüfstelle — aps-india.de, ₹18,000 fee, 4–8 weeks) before applying for your student visa. An MEA Apostille does NOT replace APS.\n• Marriage, Birth & Standesamt Civil Filings: German registries rely on Sworn German Translation and may initiate formal Amtshilfe verification (Urkundenüberprüfung, 3–6 months) requested ONLY by a German authority.\n• EU Blue Card, ZAB & Regulated Roles: Rely on Anabin H+ status or a ZAB Statement of Comparability (€208, 2–4 weeks Blue Card) alongside Sworn German Translation (Beeidigter Übersetzer).\n\nShare your German university, employer, or Standesamt checklist on WhatsApp first—we tell you clearly what is required so you don't pay for the wrong stamp.",
       },
       {
-        question: "What is the difference between MEA Apostille and APS India for Germany?",
+        question: "Do Indian students need State HRD or MEA Apostille for a German Student Visa, or only APS India?",
         answer:
-          "An MEA Hague Apostille is the Government of India's treaty authentication of a public document's signature and seal. APS India (Academic Evaluation Centre, part of the German Embassy in New Delhi) conducts an academic authenticity check required specifically for Indian students applying for German university study visas.",
+          "Let's save you unnecessary money upfront: for a regular German Student Visa, the APS India certificate (Akademische Prüfstelle) is mandatory, and APS verifies your academic credentials through self-attested copies and DigiLocker/university portals—it does NOT require an MEA Apostille sticker or State HRD stamp.\n\n• Never buy an Apostille thinking it replaces APS.\n• When We Help Students: Only if your specific German university explicitly asks in writing for certified copies (Beglaubigung) or pre-authenticated enrollment documents, or when you need Certified/Sworn German Translation or Birth Certificate preparation for post-arrival registration (Anmeldung / health insurance).",
       },
       {
-        question: "Do I need German translation for Birth and Marriage Certificates?",
+        question: "Do I need State HRD, MEA Apostille, or ZAB for EU Blue Card and Germany Opportunity Card (Chancenkarte)?",
         answer:
-          "Yes. German municipal registration offices (Bürgeramt / Standesamt) and foreigners' authorities (Ausländerbehörde) generally require Birth and Marriage Certificates to be apostilled on the original Indian document and accompanied by a certified German translation.",
+          "It depends on your university's status in Germany's Anabin database and your profession:\n\n• Non-Regulated Tech / Corporate Roles: If both your university and exact degree title show H+ / 'entspricht' in Anabin, check if VFS accepts your original degree + Anabin printout directly.\n• ZAB & Regulated Professions (Doctors, Nurses, Engineers): If your degree needs a ZAB Statement of Comparability, Approbation licensing, or employer HR onboarding, authorities frequently ask for State HRD or SDM + MEA authentication paired with Sworn German Translation.\n\nSend us your degree scan and Anabin/offer details on WhatsApp first—we tell you clearly before you spend.",
       },
       {
-        question: "Should I choose State HRD or SDM before MEA Apostille for Germany?",
+        question: "What is required for German Marriage, Birth Certificate & Family Reunion (Standesamt / Ausländerbehörde)?",
         answer:
-          "Most employment and Blue Card applicants use the SDM + MEA Apostille route unless their specific German university, professional licensing chamber (e.g., Approbation for doctors/nurses), or state authority explicitly requests State HRD authentication.",
+          "For German spouse visas, child visas, or registering a marriage at a German Standesamt, clean original Indian civil documents (Birth, Marriage, Divorce Decree, or Single Status certificate) and Sworn German Translations are critical.\n\n• Urkundenüberprüfung Preparedness: Because of Germany's Article 12 rule, a German Standesamt or Ausländerbehörde may initiate consular verification through the German Mission in India.\n• Indian Police Clearance Certificate (PCC): Must typically be freshly issued within the last 3 to 6 months.\n• How We Protect Your Timeline: We inspect spelling consistency across your Birth/Marriage records and Passport upfront and prepare any needed One-and-the-Same Person Affidavit or SDM/MEA authentication + Sworn German Translation.",
+      },
+      {
+        question: "Should I translate my documents into German before or after State HRD / MEA authentication?",
+        answer:
+          "Always complete your Indian authentication (SDM, State HRD, or MEA) FIRST—and get your Sworn German Translation (Beeidigter Übersetzer) done LAST.\n\n• Why Order Matters: If you translate before attestation, the German translation will omit the Indian government stamps added later, forcing you to pay for translation twice.\n• Translator Credentials: Share your receiving German office's checklist on WhatsApp so we confirm whether a certified Indian translation or a German court-sworn translator (Beeidigter Übersetzer) is specified.",
+      },
+      {
+        question: "How do I execute a Power of Attorney (Vollmacht) in India for use in Germany?",
+        answer:
+          "Because Indian Apostilles are not recognized under treaty law in Germany for land registry (Grundbuch) or commercial register (Handelsregister) filings, a German Notary (Notar) usually requires you to sign the Vollmacht in person before a Consular Officer at the German Embassy or Consulate General in India (Unterschriftsbeglaubigung). Always confirm with your German Notar before notarizing or apostilling a POA.",
+      },
+      {
+        question: "Do I need a Sworn German Translation (Beeidigter Übersetzer) for Birth and Marriage Certificates?",
+        answer:
+          "Yes. German municipal registration offices (Bürgeramt / Standesamt) and foreigners' authorities (Ausländerbehörde) require Indian Birth, Marriage, and Single Status certificates to be accompanied by a certified German translation (and may initiate consular Urkundenüberprüfung where required).",
       },
     ],
   },
 
   italy: {
-    canonicalSlug: "italy",
+    canonicalSlug: "italy-attestation",
     priorityOrder: 6,
     isPriority12: true,
     continent: "Europe",
@@ -628,28 +721,37 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "document translation for italy",
       "attestation for italy student visa",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • Italy DOV & CIMEA",
+      heading: "Italy DOV vs. CIMEA: Strict New Delhi State HRD & CIMEA Timeline Rules",
+      keyTakeaway:
+        "Italy requires either a consular Declaration of Value (DOV — Dichiarazione di Valore in Loco) or a CIMEA Statement of Comparability (€150, ~60 working days standard; +€100 urgent ~30 working days). Your original Indian degree and transcripts must carry an MEA Apostille sticker first, followed by certified Italian translation.",
+      consultantInsight:
+        "For New Delhi Italian Embassy VFS DOV filings, State HRD is strictly mandatory (Delhi SDM is rejected), the consular DOV fee is waived (€0) for verified study visas (VFS service fee applies), and any name mismatch requires a Tehsildar 'One and the Same' certificate (plain affidavits are rejected). Send your Italian university offer letter on WhatsApp first so we match your exact consulate zone cleanly.",
+      authorityReference: "Universitaly • CIMEA (€150) • Italian Embassy / Consulates (VFS)",
+    },
     legalGuidance:
       "Powers of Attorney (Procura), Single Status Affidavits, Family Composition declarations, and legal Sponsorship/Sponsorship affidavits for Italian Comune (municipalities), Questura, or courts require notarization, SDM/State Home verification, MEA Hague Apostille on the original document, and certified Italian translation.",
     supportingDocuments: [
       "Original Degree Certificate, Official Transcripts / All-Semester Marksheets (for Italy Student Visa / DOV / CIMEA).",
       "Original Birth Certificate, Marriage Certificate, Family Relationship / PCC (for Italy Nulla Osta family reunion or work visa).",
-      "Clear passport copy of the applicant (and family sponsor's Permesso di Soggiorno / ID if applicable).",
-      "Confirm territorial jurisdiction (Embassy of Italy in New Delhi vs. Consulates in Mumbai, Kolkata, or Bengaluru) for DOV or consular translation legalization.",
+      "Clear passport copy of the applicant (and Tehsildar 'One and the Same' certificate if there is any name discrepancy for New Delhi VFS DOV).",
+      "Confirm territorial jurisdiction (Embassy of Italy in New Delhi — strict State HRD — vs. Consulates in Mumbai, Kolkata, or Bengaluru) for DOV or consular translation legalization.",
     ],
     stepByStepProcess: [
       {
         stepNumber: 1,
         title: "Preliminary State HRD, SDM, or Chamber Authentication",
-        authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
+        authority: "State HRD (Mandatory for New Delhi DOV) / SDM / State Home Dept",
         description:
-          "Original educational degrees and transcripts undergo State HRD or SDM verification (depending on Italian Consulate jurisdiction and CIMEA vs. DOV rules). Personal documents (Birth, Marriage, PCC) undergo SDM or State Home verification.",
+          "Original educational degrees and transcripts undergo State HRD (strictly mandatory for New Delhi Italian Embassy VFS DOV; SDM is rejected there) or SDM where accepted under your consulate / CIMEA pathway. Personal documents (Birth, Marriage, PCC) undergo SDM or State Home verification.",
       },
       {
         stepNumber: 2,
         title: "MEA Hague Apostille on the Original Document",
         authority: "Ministry of External Affairs (MEA), Government of India",
         description:
-          "The Ministry of External Affairs affixes the official Hague Apostille sticker directly on the original Indian educational, personal, or commercial document.",
+          "The Ministry of External Affairs affixes the official Hague Apostille sticker (₹50 statutory fee + authorized center fee) directly on the original Indian educational, personal, or commercial document.",
       },
       {
         stepNumber: 3,
@@ -660,17 +762,22 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       },
       {
         stepNumber: 4,
-        title: "Translation Apostille / Consular DOV Legalization (As Required)",
-        authority: "MEA / Italian Embassy or Consulate (VFS Italy Channel)",
+        title: "Consular DOV (VFS Italy) or CIMEA Online Evaluation",
+        authority: "Italian Embassy/Consulate (VFS Italy) or CIMEA (cimea.it)",
         description:
-          "Depending on your university admission notice or Italian Comune / Prefettura instructions, the Italian translation is either apostilled or submitted for consular Declaration of Value (Dichiarazione di Valore — DOV) / translation legalization.",
+          "Submit for consular Declaration of Value (DOV — waived (€0) consular fee for verified study visas; VFS fee applies) or online CIMEA Statement of Comparability (€150, ~60 working days standard; +€100 urgent ~30 working days).",
       },
     ],
     faqs: [
       {
+        question: "What are the Italy DOV (Declaration of Value) vs. CIMEA requirements from India?",
+        answer:
+          "For Italian university admissions and student visas, Italy requires either a consular Declaration of Value (DOV — Dichiarazione di Valore in Loco) or a CIMEA Statement of Comparability (€150, ~60 working days standard; +€100 urgent ~30 working days) & Statement of Verification (€150):\n\n• Mandatory Sequence: First, obtain State HRD (strictly mandatory for New Delhi Embassy VFS DOV; SDM is rejected) + MEA Hague Apostille on your original Degree and Transcripts. Second, get a certified Italian translation covering both the degree and the Apostille sticker. Third, submit via VFS Italy for DOV (waived (€0) consular fee for verified study visas; VFS service fee applies) or upload to CIMEA.\n• Name Mismatch Rule: New Delhi VFS Italy requires a Tehsildar 'One and the Same' certificate—plain affidavits are rejected.",
+      },
+      {
         question: "What is the process for Degree Certificate Apostille for an Italy Student Visa?",
         answer:
-          "For Italian university admission and student visas, your original Bachelor's/Master's Degree and official Transcripts must first be authenticated (via State HRD or SDM as specified by your university/consulate) and receive an MEA Hague Apostille sticker. Thereafter, students either obtain a CIMEA Statement of Comparability or apply for a Declaration of Value (DOV) with certified Italian translation through the Italian Embassy/Consulate.",
+          "For Italian university admission and student visas, your original Bachelor's/Master's Degree and official Transcripts must first be authenticated (State HRD is strictly mandatory for New Delhi Italian Embassy VFS DOV) and receive an MEA Hague Apostille sticker. Thereafter, students either obtain a CIMEA Statement of Comparability (€150; ~60 working days standard / ~30 urgent) or apply for a Declaration of Value (DOV) with certified Italian translation through VFS Italy.",
       },
       {
         question: "Do I need to translate my Birth or Marriage Certificate into Italian before or after the Apostille?",
@@ -680,7 +787,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       {
         question: "Is State HRD mandatory for Italy degree apostille, or is SDM accepted?",
         answer:
-          "This depends on whether you are applying for a consular Declaration of Value (DOV) under a specific Italian Consulate's territorial jurisdiction (some consulates specify regional State HRD) or using CIMEA / SDM + MEA Apostille as accepted by your Italian university. Our desk verifies your exact university and consular checklist before processing.",
+          "For New Delhi Italian Embassy VFS DOV applications, State HRD verification is strictly mandatory and Delhi SDM is rejected. For other Italian consulate jurisdictions or CIMEA-only university offers, confirm your exact university and consulate checklist with our desk on WhatsApp before processing.",
       },
       {
         question: "Which documents are required for an Italy Family Reunification (Nulla Osta) visa?",
@@ -691,7 +798,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   israel: {
-    canonicalSlug: "israel",
+    canonicalSlug: "israel-attestation",
     priorityOrder: 7,
     isPriority12: true,
     continent: "Middle East & GCC",
@@ -775,7 +882,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   "united-kingdom": {
-    canonicalSlug: "united-kingdom",
+    canonicalSlug: "uk-attestation",
     priorityOrder: 8,
     isPriority12: true,
     continent: "Europe",
@@ -795,6 +902,15 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "birth certificate apostille for uk",
       "marriage certificate apostille for uk",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • UK ENIC / Ecctis & Hague Apostille",
+      heading: "Know When UK Visas Need ECCTIS (UK ENIC) vs. MEA Hague Apostille",
+      keyTakeaway:
+        "For UK Skilled Worker, High Potential Individual (HPI), or Student visa points where UKVI requires proof of degree equivalence or English-taught instruction, an Ecctis (formerly UK ENIC / UK NARIC) Statement of Comparability or Visas & Nationality check may be required—whereas Marriage Certificates, Birth Certificates, POAs, and background checks require an MEA Hague Apostille.",
+      consultantInsight:
+        "Don't buy an Apostille thinking it replaces Ecctis for UKVI points, and don't skip an MEA Apostille when applying for a UK Spouse visa, child British passport registration, or probate/property paperwork. Tell us your visa route on WhatsApp and we verify what you need cleanly.",
+      authorityReference: "Ecctis (UK ENIC) • UKVI • HM Passport Office",
+    },
     legalGuidance:
       "Personal Powers of Attorney, Probate / Letters of Administration, Legal Heirship documents, affidavits, and UK property/banking authorizations executed in India require notarization, SDM/State Home or Chamber of Commerce verification, and an official MEA Hague Apostille sticker.",
     supportingDocuments: [
@@ -834,6 +950,11 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
     ],
     faqs: [
       {
+        question: "Do I need ECCTIS (UK ENIC) Statement of Comparability or MEA Apostille for UK Skilled Worker and Student visas?",
+        answer:
+          "They serve two distinct roles under UK immigration and legal rules:\n\n• ECCTIS (formerly UK ENIC / UK NARIC): Used by UKVI Skilled Worker, HPI, and Student routes when UK equivalence or proof that your Indian degree was taught in English is required.\n• MEA Hague Apostille: Used to legally authenticate signatures and seals on original Indian Birth Certificates, Marriage Certificates (for UK Dependent/Spouse visas), UK child passport registrations, employment background screening, and Powers of Attorney.\n\nIf you share your UK offer or UKVI checklist on WhatsApp, we clarify immediately whether you need Ecctis, an MEA Apostille, or both.",
+      },
+      {
         question: "Do Indian documents need British High Commission attestation for the UK?",
         answer:
           "No. Because both India and the United Kingdom are members of the 1961 Hague Apostille Convention, Indian public documents authenticated with an official MEA Hague Apostille sticker are legally recognized in the UK without British High Commission legalization.",
@@ -857,7 +978,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   "united-states": {
-    canonicalSlug: "usa",
+    canonicalSlug: "usa-attestation",
     priorityOrder: 9,
     isPriority12: true,
     continent: "North America",
@@ -939,7 +1060,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   canada: {
-    canonicalSlug: "canada",
+    canonicalSlug: "canada-attestation",
     priorityOrder: 10,
     isPriority12: true,
     continent: "North America",
@@ -959,6 +1080,15 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "birth certificate apostille for canada",
       "marriage certificate apostille for canada",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • Canada WES Sealed Envelope vs. Apostille",
+      heading: "Canada PR (WES ECA Sealed Envelope) vs. When You Need an MEA Apostille",
+      keyTakeaway:
+        "For Canada PR (Express Entry), a WES Educational Credential Assessment (ECA) is required, and your Indian university must send transcripts directly to WES in an official sealed envelope (or approved university digital portal). Important clarification: WES itself normally does NOT require an MEA Apostille sticker—whereas since Canada joined the Hague Convention on Jan 11, 2024, an MEA Apostille is used when Canadian employers, provincial licensing bodies, courts, or family/POA filings request authenticated originals.",
+      consultantInsight:
+        "We save Canada PR applicants from unnecessary expense every day: never break or open your university-sealed WES transcript envelope to put an Apostille on it! Keep the WES envelope strictly sealed for WES, and use our MEA Hague Apostille service for your Birth Certificate, Marriage Certificate, PCC, or Canadian Power of Attorney.",
+      authorityReference: "IRCC • WES Canada • Hague Convention (Jan 2024)",
+    },
     legalGuidance:
       "Powers of Attorney for Canadian real estate or banking, probate affidavits, statutory declarations, and corporate documents executed in India are authenticated via Notary, SDM/State Home or Chamber of Commerce verification, and an official MEA Hague Apostille sticker.",
     supportingDocuments: [
@@ -1003,9 +1133,9 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
           "Yes. The 1961 Hague Apostille Convention entered into force for Canada on January 11, 2024. Indian public documents bearing an official MEA Hague Apostille sticker are now recognized in Canada without requiring consular legalization at the High Commission of Canada.",
       },
       {
-        question: "Is an MEA Apostille the same as WES / ECA for Canada Express Entry?",
+        question: "Does WES ECA for Canada PR require a university sealed envelope and an MEA Apostille?",
         answer:
-          "No. An Educational Credential Assessment (ECA via WES, IQAS, ICAS, etc.) evaluates the Canadian equivalency of your degree for IRCC immigration points, whereas an MEA Hague Apostille legally authenticates the signatures and seals on original Indian certificates (such as Birth, Marriage, POA, PCC, or degrees when requested by Canadian provincial authorities, courts, or employers).",
+          "For Canada PR (Express Entry / IRCC), a WES Educational Credential Assessment (ECA) requires your Indian university to send official transcripts directly to WES in a university-sealed, stamped envelope (or approved digital university transmission)—do NOT open a sealed WES envelope.\n\n• Does WES require an MEA Apostille? In standard Indian university cases, WES ECA evaluates the sealed university transcript directly and does NOT require an MEA Apostille on the sealed envelope.\n• When IS MEA Apostille required for Canada? Under the 2024 Hague Apostille rules, MEA Apostille is requested for Canadian Birth/Marriage civil records, RPO Police Clearance Certificates, Powers of Attorney (real estate/banking), and degrees explicitly requested by Canadian provincial regulators or employers.",
       },
       {
         question: "Do I need translation for Indian documents used in Canada?",
@@ -1021,7 +1151,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   australia: {
-    canonicalSlug: "australia",
+    canonicalSlug: "australia-attestation",
     priorityOrder: 11,
     isPriority12: true,
     continent: "Asia-Pacific",
@@ -1041,6 +1171,15 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "birth certificate apostille for australia",
       "document attestation for australia",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • Australia PR & VETASSESS",
+      heading: "Australian PR Skills Assessment (VETASSESS / Home Affairs) & English Translation Rules",
+      keyTakeaway:
+        "For Australian PR (Subclass 189/190/491), a positive skills assessment from VETASSESS, Engineers Australia, ACS, or AHPRA is required—and every regional-language Indian certificate must carry a certified English translation (NAATI or official certified translation per Home Affairs guidelines), alongside an MEA Hague Apostille where requested.",
+      consultantInsight:
+        "Even a single municipal line or stamp in Hindi, Punjabi, Gujarati, Tamil, or Marathi on a Birth or Marriage certificate can trigger a Department of Home Affairs delay if left untranslated. We inspect your documents on WhatsApp upfront and coordinate both certified English translation and MEA Hague Apostille cleanly.",
+      authorityReference: "VETASSESS • Dept of Home Affairs • Engineers Australia • AHPRA",
+    },
     legalGuidance:
       "Personal Powers of Attorney, statutory declarations, property transfer authorizations, probate documents, and commercial agreements executed in India for use in Australia require notarization, SDM/State Home or Chamber of Commerce verification, and an official MEA Hague Apostille sticker.",
     supportingDocuments: [
@@ -1090,9 +1229,9 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
           "Commonly apostilled documents for Australia include Birth Certificates, Marriage Certificates, Single Status Affidavits, Police Clearance Certificates, Powers of Attorney for Australian property/legal matters, corporate documents, and original University Degrees when formal legal authentication is requested.",
       },
       {
-        question: "Do Australian skills assessment bodies (like VETASSESS, Engineers Australia, or AHPRA) require an Apostille?",
+        question: "What does VETASSESS skills assessment for Australian PR require (Apostille vs. certified English translation)?",
         answer:
-          "Many Australian skills assessment portals accept color scans of original documents or certified true copies, while specific legal, court, citizenship, or employer background checks request an MEA Hague Apostille. Always check your assessing authority's current checklist or confirm with our desk.",
+          "For Australian PR, your occupation requires a formal skills assessment from VETASSESS, Engineers Australia, ACS, or AHPRA. While skills portals typically assess color scans of original degrees and transcripts, the Australian Department of Home Affairs strictly mandates certified English translations for all non-English or regional-language entries, and legal/civil/employer checks may request an MEA Hague Apostille sticker. Confirm your checklist with our desk on WhatsApp before spending unnecessarily.",
       },
       {
         question: "What if my Indian Birth or Marriage Certificate is in Hindi or a regional language?",
@@ -1103,7 +1242,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
   },
 
   france: {
-    canonicalSlug: "france",
+    canonicalSlug: "france-attestation",
     priorityOrder: 12,
     isPriority12: true,
     continent: "Europe",
@@ -1123,6 +1262,15 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       "degree apostille for france",
       "french document translation india",
     ],
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • Traducteur Assermenté & Apostille",
+      heading: "France Strictly Requires a 'Traducteur Assermenté' + Correct MEA Apostille Sequence",
+      keyTakeaway:
+        "French Prefectures, Mairies, CAF, and CPAM strictly require French translations by a Traducteur Assermenté (sworn translator registered with a French Court of Appeal / authorized consular panel). Always obtain the MEA Hague Apostille on your original Indian certificate in India FIRST—then if you translate in India before travel, the notarized translation can also carry an MEA Apostille, whereas a translation sealed in France by a Court of Appeal Traducteur Assermenté already carries French judicial authority.",
+      consultantInsight:
+        "Don't pay twice by translating before your Indian certificate gets its MEA Apostille! Get your Birth, Marriage, or Degree Apostilled in New Delhi first so the Apostille sticker itself is reflected in your sworn French translation.",
+      authorityReference: "Cour d'Appel (Traducteur Assermenté) • Préfecture • Campus France",
+    },
     legalGuidance:
       "Powers of Attorney (Procuration), Single Status / Coutume & Célibat affidavits, PACS/marriage civil dossiers, and inheritance documents intended for French Mairie (town halls), Prefectures, or Notaires require notarization, SDM/State Home verification, an official MEA Hague Apostille sticker, and certified French translation.",
     supportingDocuments: [
@@ -1172,9 +1320,9 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
           "France is a member of the 1961 Hague Apostille Convention. Indian public documents intended for France are authenticated with an official MEA Hague Apostille sticker rather than French Embassy legalization.",
       },
       {
-        question: "Should my document be translated into French before or after the MEA Apostille?",
+        question: "Do I need a Traducteur Assermenté for France, and should MEA Apostille be on both original and translation?",
         answer:
-          "Always obtain the MEA Hague Apostille on your original Indian certificate first. The French translation is prepared afterward so that both the original document content and the MEA Apostille stamp/sticker are translated into French.",
+          "French Prefectures, Mairies, and OFII strictly require translations by a Traducteur Assermenté (a sworn translator registered with a French Court of Appeal / authorized list). Always obtain the MEA Hague Apostille on your original Indian certificate FIRST.\n\n• If translated in India before departure: A certified French translation notarized in India can also carry an MEA Apostille sticker so both the original and translation are apostilled.\n• If translated after reaching France: Your apostilled Indian certificate is translated directly by a French Court of Appeal Traducteur Assermenté, whose official court seal requires no Indian MEA stamp.",
       },
       {
         question: "Do Indian students applying to French universities need Campus France as well as an Apostille?",

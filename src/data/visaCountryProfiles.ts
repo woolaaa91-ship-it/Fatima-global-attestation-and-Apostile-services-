@@ -65,7 +65,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     countrySlug: "germany",
     countryName: "Germany",
     isoCode: "DE",
-    isHagueMember: true,
+    isHagueMember: false,
     primaryLanguage: "German",
     translationPath: "/translation/german-translation",
     countryGuidePath: "/countries/germany",
@@ -73,25 +73,25 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentVisaCode: "National D Student Visa · APS India & Sperrkonto",
     workVisaCode: "Opportunity Card (Chancenkarte), EU Blue Card & Skilled Worker Visa",
     studentImportantRule:
-      "Germany is a Hague Convention member. Indian students require a mandatory APS Certificate and Blocked Account (Sperrkonto of €992/month = €11,904/year), plus MEA Apostille on civil/enrollment documents.",
+      "Germany maintains an HCCH Article 12 objection to Indian MEA Apostilles (do NOT pay for an Apostille for students). Indian students require a mandatory APS India Certificate (aps-india.de) and Blocked Account (Sperrkonto of €992/month = €11,904/year).",
     workImportantRule:
-      "Germany requires degree recognition (Anabin/ZAB) and may need MEA Apostille for certain documents.",
+      "Germany does NOT accept Indian MEA Apostilles due to its Article 12 objection. Work & Blue Card applicants rely on Anabin H+ / ZAB Statement of Comparability (€208) and Sworn German Translation (Beeidigter Übersetzer).",
     studentAcademicRule:
-      "Mandatory APS India Certificate, German University Admission Letter (Zulassungsbescheid), and original Degree/Class 12 mark sheets (MEA Apostille requested by universities for matriculation).",
+      "Mandatory APS India Certificate (₹18,000), German University Admission Letter (Zulassungsbescheid), and original Degree/Class 12 mark sheets (no MEA Apostille needed for APS).",
     workAcademicRule:
-      "Degree recognition via Anabin (H+ status) or ZAB Statement of Comparability. MEA Apostille + Certified German translation required for ZAB evaluation and regulated healthcare/engineering licenses.",
+      "Degree recognition via Anabin (H+ status) or ZAB Statement of Comparability (€208), paired with Sworn German Translation (Beeidigter Übersetzer) for regulated healthcare/engineering licenses.",
     studentPersonalRule:
-      "Birth Certificate (mandatory for minors or parental proof) and Marriage Certificate (for spouse visa) with MEA Apostille + Certified German translation.",
+      "Birth Certificate (mandatory for minors or parental proof) and Marriage Certificate (for spouse visa) with Sworn German Translation (German authorities may initiate Amtshilfe verification if needed).",
     workPersonalRule:
-      "Police Clearance Certificate (PCC), Marriage Certificate, and Child Birth Certificates with MEA Apostille + Certified German translation.",
+      "Police Clearance Certificate (PCC), Marriage Certificate, and Child Birth Certificates with Sworn German Translation (Standesamt/Ausländerbehörde may initiate Urkundenüberprüfung if required).",
     studentFinancialRule:
       "German Student Blocked Account (Sperrkonto of €11,904/year) or Formal Obligation (Verpflichtungserklärung), incoming health insurance, and Notarized Parental/Name Affidavits.",
     workFinancialRule:
       "For Opportunity Card: Sperrkonto (€1,091/month = €13,092/year) or Verpflichtungserklärung. For EU Blue Card/Work Visa: Signed German contract & Erklärung zum Beschäftigungsverhältnis.",
-    studentBadgeAcademic: "APS India Mandatory · Apostille for Matriculation",
-    workBadgeAcademic: "Anabin / ZAB Recognition · Apostille May Be Needed",
-    studentBadgePersonal: "Requires MEA Apostille + German Translation",
-    workBadgePersonal: "Requires MEA Apostille + German Translation",
+    studentBadgeAcademic: "APS India Mandatory · No MEA Apostille Needed",
+    workBadgeAcademic: "Anabin / ZAB Recognition · No Indian Apostille",
+    studentBadgePersonal: "Sworn German Translation + Consular Rules",
+    workBadgePersonal: "Sworn German Translation + Amtshilfe Check",
     studentBadgeFinancial: "Sperrkonto (€992/mo) + Notarized Affidavits",
     workBadgeFinancial: "Sperrkonto (€1,091/mo) or German Work Contract",
   },
@@ -211,11 +211,11 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentImportantRule:
       "Canada joined the Hague Apostille Convention on January 11, 2024. Indian public documents requiring authentication for Canadian institutions or IRCC now receive an MEA Apostille sticker instead of consular legalization.",
     workImportantRule:
-      "Canada is a Hague Convention member (since Jan 2024). Indian degrees (for WES/ECA), Police Clearance Certificates (PCC), and Marriage/Birth certificates require MEA Apostille and certified English or French translation.",
+      "Canada joined the Hague Apostille Convention on Jan 11, 2024. Important: WES/IQAS ECA requires university-sealed transcripts sent directly by your university (NOT MEA Apostille), while Birth, Marriage, PCC, POA, and provincial licensing degrees use MEA Apostille + certified English/French translation.",
     studentAcademicRule:
       "Designated Learning Institution (DLI) Letter of Acceptance (LOA), Provincial/Territorial Attestation Letter (PAL/TAL), and original Indian Degree/Class 12 mark sheets (with MEA Apostille if requested).",
     workAcademicRule:
-      "Educational Credential Assessment (ECA via WES/ICAS/IQAS) and original Indian Degree/Diploma legalized with an MEA Apostille sticker for Canadian licensing bodies.",
+      "Educational Credential Assessment (ECA via WES/ICAS/IQAS requires university-sealed transcripts directly from the university—NOT MEA Apostille); obtain MEA Apostille on degrees only when requested by a Canadian employer or provincial licensing body.",
     studentPersonalRule:
       "Valid Passport, Upfront Immigration Medical Exam (IME), Birth Certificate (with MEA Apostille for minor/relationship proof), and certified English/French translation of non-English docs.",
     workPersonalRule:
@@ -225,7 +225,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     workFinancialRule:
       "Positive LMIA (Labour Market Impact Assessment) or LMIA-exempt Offer of Employment number, signed Canadian contract, experience letters, and Name Discrepancy Affidavit.",
     studentBadgeAcademic: "DLI LOA + PAL/TAL · MEA Apostille Supported",
-    workBadgeAcademic: "WES ECA + MEA Apostille on Degree",
+    workBadgeAcademic: "WES ECA (University-Sealed) · Apostille Only If Requested",
     studentBadgePersonal: "Requires MEA Apostille + English/French Translation",
     workBadgePersonal: "PCC & Spouse Docs Need MEA Apostille",
     studentBadgeFinancial: "GIC (CAD $20,635+) + Notarized Sponsorship Affidavit",
@@ -269,34 +269,34 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     countrySlug: "saudi-arabia",
     countryName: "Saudi Arabia",
     isoCode: "SA",
-    isHagueMember: true,
+    isHagueMember: false,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
     countryGuidePath: "/countries/saudi-arabia-attestation",
     submissionChannel: "Tasheer / VFS Global India & Royal Embassy of Saudi Arabia (New Delhi / Mumbai)",
-    studentVisaCode: "Saudi Study Visa (Study in Saudi Platform) · Cultural Attaché & Apostille",
+    studentVisaCode: "Saudi Study Visa (Study in Saudi Platform) · Cultural Attaché & Embassy Route",
     workVisaCode: "Saudi Employment Visa (Qiwa / Enjaz / QVP) & Family Residence (Istiqdam)",
     studentImportantRule:
-      "Saudi Arabia is a Hague Apostille member (since Dec 2022). Indian educational and personal certificates require State HRD/SDM authentication followed by an MEA Hague Apostille sticker and certified Arabic translation.",
+      "Indian MEA Apostille is NOT accepted for Saudi Arabia. Indian educational degrees require State HRD (no SDM) → MEA Normal Attestation → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA, plus certified Arabic translation where requested.",
     workImportantRule:
-      "Saudi Arabia is a Hague Convention member. Employment visa applicants require State HRD/SDM + MEA Apostille on degrees (plus QVP / SCE / SCFHS verification for regulated professions) and GAMCA/Wafid medical clearance.",
+      "Indian MEA Apostille is NOT accepted for Saudi Arabia. Employment visa degrees require the 5-step chain: State HRD (regular full-time degree; SDM rejected) → MEA Normal Attestation → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA (plus QVP / SCE / SCFHS and GAMCA/Wafid medical).",
     studentAcademicRule:
-      "Original High School (Class 12) or Bachelor's Degree & Transcripts authenticated by State HRD/SDM + MEA Apostille + Certified Arabic Translation.",
+      "Original High School (Class 12) or regular full-time Bachelor's Degree & Transcripts authenticated via State HRD → MEA Normal Attestation → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA + Certified Arabic Translation.",
     workAcademicRule:
-      "Original Degree/Diploma authenticated via State HRD/SDM + MEA Hague Apostille (or Saudi Cultural Attaché/Embassy route where specifically mandated), plus QVP (Qualification Verification Program) registration.",
+      "Original regular-mode Degree/Diploma authenticated via State HRD (no SDM) → MEA Normal Attestation → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA, plus QVP (Qualification Verification Program) registration.",
     studentPersonalRule:
-      "Original Birth Certificate and Police Clearance Certificate (PCC) with MEA Apostille + Certified Arabic translation, plus Wafid (GAMCA) medical fitness report.",
+      "Original Birth Certificate and Police Clearance Certificate (PCC) attested via State Home Dept → MEA Normal Attestation → Royal Saudi Embassy → Saudi MOFA + Certified Arabic translation, plus Wafid (GAMCA) medical.",
     workPersonalRule:
-      "Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates (for Istiqdam family residence visa) with MEA Apostille + Certified Arabic translation.",
+      "Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates (for Istiqdam family residence visa) attested via State Home Dept → MEA Normal Attestation → Royal Saudi Embassy → Saudi MOFA.",
     studentFinancialRule:
-      "Official Saudi Ministry of Education Scholarship / Admission Grant, Parental Consent Affidavit (Notarized + Apostille), and bank statements.",
+      "Official Saudi Ministry of Education Scholarship / Admission Grant, Parental Consent Affidavit (Notary + Home Dept + MEA + Saudi Embassy), and bank statements.",
     workFinancialRule:
-      "Saudi Visa Block / Enjaz E-Number, Qiwa Employment Contract, Wafid (GAMCA) Medical Report, and Wakala / Power of Attorney (with Arabic translation).",
-    studentBadgeAcademic: "Requires HRD/SDM + MEA Apostille + Arabic Translation",
-    workBadgeAcademic: "Requires HRD/SDM + MEA Apostille + QVP Check",
-    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille + Arabic",
-    workBadgePersonal: "PCC & Family Docs Need MEA Apostille + Arabic",
-    studentBadgeFinancial: "Affidavits Need Notary + MEA Apostille",
+      "Saudi Visa Block / Enjaz E-Number, Qiwa Employment Contract, Wafid (GAMCA) Medical Report, and Wakala / Power of Attorney (with certified Arabic translation + Saudi Embassy attestation).",
+    studentBadgeAcademic: "Requires State HRD → MEA → Cultural Attaché → Saudi Embassy",
+    workBadgeAcademic: "No Apostille • 5-Step HRD + Saudi Embassy + MOFA",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA + Saudi Embassy + MOFA",
+    workBadgePersonal: "PCC & Family Docs Need MEA + Saudi Embassy + MOFA",
+    studentBadgeFinancial: "Affidavits Need Notary + MEA + Saudi Embassy",
     workBadgeFinancial: "Enjaz / Wakala + Wafid Medical & Arabic Translation",
   },
   {
@@ -1767,33 +1767,33 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     countrySlug: "vietnam",
     countryName: "Vietnam",
     isoCode: "VN",
-    isHagueMember: false,
+    isHagueMember: true,
     primaryLanguage: "Vietnamese",
     translationPath: "/translation/vietnamese-translation",
     countryGuidePath: "/countries/vietnam",
-    submissionChannel: "Embassy of the Socialist Republic of Vietnam in New Delhi & Consulate General in Mumbai",
+    submissionChannel: "Ministry of External Affairs (MEA) India Apostille & Vietnamese Immigration / DOLISA",
     studentVisaCode: "Vietnam DH Student Visa · Vietnamese Immigration Approval Letter",
     workVisaCode: "Vietnam LD1 / LD2 Work Visa & TRC · Department of Labour (DOLISA) Work Permit",
     studentImportantRule:
-      "Vietnam is a Non-Hague country. An Apostille sticker is NOT valid in Vietnam. Indian educational and personal documents require State HRD/SDM → MEA Normal Attestation → Vietnam Embassy Consular Legalization in New Delhi.",
+      "Vietnam is an active Hague Apostille Convention member with India (entered into force September 11, 2026, with no India objection). Indian educational and personal documents require State HRD/SDM → MEA Hague Apostille sticker + certified Vietnamese translation where requested.",
     workImportantRule:
-      "Vietnam is a Non-Hague country. To obtain a Vietnam Work Permit (DOLISA) and Temporary Residence Card (TRC), your Indian University Degree, 3+ Year Work Experience Certificate, and Police Clearance Certificate (PCC) MUST be attested by MEA New Delhi and legalized by the Embassy of Vietnam.",
+      "Vietnam joined the Hague Apostille Convention effective September 11, 2026 (mutually in force with India). For a Vietnam Work Permit (DOLISA) and Temporary Residence Card (TRC), your Indian University Degree, 3+ Year Work Experience Certificate, and Police Clearance Certificate (PCC) follow State HRD/SDM → MEA Hague Apostille + Vietnamese translation.",
     studentAcademicRule:
-      "Vietnamese University Admission Letter and original Indian Degree / Class 12 Certificate attested via State HRD/SDM → MEA Normal Attestation → Embassy of Vietnam.",
+      "Vietnamese University Admission Letter and original Indian Degree / Class 12 Certificate authenticated via State HRD/SDM → MEA Hague Apostille sticker.",
     workAcademicRule:
-      "Original University Degree AND minimum 3-Year Work Experience Certificate attested via State HRD/SDM/Notary → MEA Normal Attestation → Embassy of Vietnam in New Delhi.",
+      "Original University Degree AND minimum 3-Year Work Experience Certificate authenticated via State HRD/SDM/Notary → MEA Hague Apostille sticker (+ certified Vietnamese translation for DOLISA).",
     studentPersonalRule:
-      "Original Birth Certificate and PSK Police Clearance Certificate (PCC) attested via SDM → MEA Normal Attestation → Embassy of Vietnam.",
+      "Original Birth Certificate and PSK Police Clearance Certificate (PCC) authenticated via SDM → MEA Hague Apostille sticker.",
     workPersonalRule:
-      "PSK Police Clearance Certificate (PCC valid for 6 months), Original Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal Attestation → Embassy of Vietnam (for TT Dependent TRC).",
+      "PSK Police Clearance Certificate (PCC valid for 6 months), Original Marriage Certificate, and Birth Certificates authenticated via SDM → MEA Hague Apostille sticker (for TT Dependent TRC).",
     studentFinancialRule:
       "Vietnamese Immigration Visa Approval Letter (Công văn nhập cảnh), Bank Statements, and Sponsorship Undertaking.",
     workFinancialRule:
-      "Vietnam Work Permit / Work Permit Exemption & Immigration Visa Approval Letter (LD1/LD2), Health Checkup Certificate, and Vietnamese Translation.",
-    studentBadgeAcademic: "Requires HRD/SDM → MEA → Vietnam Embassy",
-    workBadgeAcademic: "Degree + Experience Cert → MEA → Vietnam Embassy",
-    studentBadgePersonal: "PCC & Birth Cert Need Vietnam Embassy Stamp",
-    workBadgePersonal: "PCC, Marriage & Birth Need Vietnam Embassy Stamp",
+      "Vietnam Work Permit / Work Permit Exemption & Immigration Visa Approval Letter (LD1/LD2), Health Checkup Certificate, and Certified Vietnamese Translation.",
+    studentBadgeAcademic: "Requires HRD/SDM + MEA Hague Apostille",
+    workBadgeAcademic: "Degree + Experience Cert → MEA Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Hague Apostille",
+    workBadgePersonal: "PCC, Marriage & Birth Need MEA Apostille",
     studentBadgeFinancial: "Vietnam Visa Approval Letter + Financial Proof",
     workBadgeFinancial: "DOLISA Work Permit + LD Visa Approval Letter",
   },

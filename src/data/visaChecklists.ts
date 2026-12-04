@@ -70,8 +70,49 @@ export interface VisaCountryMeta {
   submissionChannel: string;
 }
 
+const PRIORITY_COUNTRY_SLUGS: string[] = [
+  "italy",
+  "germany",
+  "uae",
+  "saudi-arabia",
+  "uk",
+  "usa",
+  "canada",
+  "australia",
+  "israel",
+  "portugal",
+  "spain",
+  "france",
+  "poland",
+  "qatar",
+  "kuwait",
+  "oman",
+  "netherlands",
+  "ireland",
+  "malta",
+  "lithuania",
+  "austria",
+  "switzerland",
+  "new-zealand",
+  "japan",
+  "south-korea",
+  "singapore",
+  "malaysia",
+];
+
+const SORTED_COUNTRY_VISA_SPECS: CountryVisaSpec[] = [...COUNTRY_VISA_SPECS].sort(
+  (a, b) => {
+    const idxA = PRIORITY_COUNTRY_SLUGS.indexOf(a.countrySlug);
+    const idxB = PRIORITY_COUNTRY_SLUGS.indexOf(b.countrySlug);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.countryName.localeCompare(b.countryName);
+  }
+);
+
 export const VISA_CHECKLIST_COUNTRIES: VisaCountryMeta[] =
-  COUNTRY_VISA_SPECS.map((spec) => ({
+  SORTED_COUNTRY_VISA_SPECS.map((spec) => ({
     countrySlug: spec.countrySlug,
     countryName: spec.countryName,
     isoCode: spec.isoCode,
@@ -136,7 +177,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
     isHagueMember: true,
     seoTitle: "Italy Student Visa Checklist | Apostille & Translation",
     metaDescription:
-      "Simplified Italy Student Visa document checklist for Indian applicants. Check VFS guidelines, mandatory State HRD + MEA Apostille rules, DOV/CIMEA, and Italian translation.",
+      "Italy Student Visa document checklist for Indian applicants. Check VFS rules, mandatory State HRD + MEA Apostille, DOV/CIMEA, and Italian translation.",
     h1: "Italy Student Visa Document Checklist",
     subtitle:
       "Simplified guide based on official VFS/Embassy requirements for Indian applicants. Check which documents need MEA Apostille and Translation.",
@@ -269,7 +310,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
         question:
           "What is the difference between Apostille and Embassy Attestation?",
         answer:
-          "An MEA Apostille is a square computer-generated sticker with a QR code issued by the Ministry of External Affairs for countries that belong to the 1961 Hague Convention (like Italy and Germany). Embassy Attestation is a multi-step consular stamping chain required only for Non-Hague countries (like the UAE or Qatar).",
+          "An MEA Apostille is a square computer-generated sticker with a QR code issued by the Ministry of External Affairs for countries where the 1961 Hague Convention is mutually in force with India (like Italy, France, Austria, Spain, and the Netherlands). Embassy Attestation or bilateral verification is required for Non-Hague or treaty-exception countries (such as UAE, Qatar, Mainland China, and Germany).",
       },
       {
         question: "Can you help with translation for this visa?",
@@ -284,7 +325,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       {
         question: "Can I send my documents via courier if I live outside Delhi?",
         answer:
-          "Yes. Applicants across all Indian states can dispatch their documents via insured courier to our Connaught Place, New Delhi desk, and we return the completed HRD, MEA Apostilled, and Italian-translated set to your doorstep.",
+          "Yes. Applicants across all Indian states can dispatch their documents via insured courier to our Mayur Vihar Phase 1, New Delhi office, and we return the completed HRD, MEA Apostilled, and Italian-translated set to your doorstep.",
       },
     ],
     ctaWhatsappMessage: "Hi, I need help with Italy Student Visa documents.",
@@ -302,18 +343,22 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       "Opportunity Card (Chancenkarte), EU Blue Card & Skilled Worker Visa",
     submissionChannel:
       "VFS Global India & Consular Services Portal (German Missions in India)",
-    isHagueMember: true,
-    seoTitle: "Germany Work Visa Checklist | Apostille & Translation",
+    isHagueMember: false,
+    seoTitle: "Germany Work Visa Checklist | Anabin, ZAB, APS & Translation",
     metaDescription:
-      "Simplified Germany Work Visa and Opportunity Card (Chancenkarte) document checklist for Indian applicants. Check Anabin/ZAB, Sperrkonto, MEA Apostille, and German translation.",
+      "Germany Work Visa & Opportunity Card checklist for Indians. Note: Germany rejects Indian MEA Apostille (Art. 12). Check Anabin/ZAB, Sperrkonto & translation.",
     h1: "Germany Work Visa Document Checklist",
     subtitle:
-      "Simplified guide based on official VFS/Embassy requirements for Indian applicants. Check which documents need MEA Apostille and Translation.",
+      "Simplified guide based on official VFS/German Mission requirements for Indian applicants. Important: Due to Germany's HCCH Article 12 objection, Indian MEA Apostilles are NOT accepted in Germany.",
     importantInfoTitle:
-      "Important Legalization Rule for Germany Work Visas & Opportunity Card",
+      "Critical Legal Notice: Germany Does NOT Accept Indian MEA Apostille (HCCH Article 12 Objection)",
     importantInfoText:
-      "Germany requires degree recognition (Anabin/ZAB) and may need MEA Apostille for certain documents.",
+      "Germany has lodged an official objection to India's accession to the Hague Apostille Convention. An MEA Apostille sticker is NOT legally valid for German authorities. Instead, work visas rely on Anabin H+ / ZAB recognition, APS India (where applicable), German Mission verification (Urkundenüberprüfung) for civil records, and certified German translation.",
     importantHighlights: [
+      {
+        label: "Treaty Status",
+        value: "No Indian Apostille (HCCH Art. 12 Objection — Consular / APS Route)",
+      },
       {
         label: "Degree Evaluation",
         value: "Anabin (H+ Institution) or ZAB Statement of Comparability",
@@ -321,10 +366,6 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       {
         label: "Chancenkarte Funds",
         value: "Sperrkonto (€1,091/month = €13,092/year) or Formal Obligation",
-      },
-      {
-        label: "Civil & ZAB Legalization",
-        value: "MEA Hague Apostille + Certified German Translation",
       },
     ],
     requirementCards: [
@@ -334,38 +375,38 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
         documentsText:
           "University Degree Certificate, Semester Transcripts, Vocational Diplomas & Work Experience Letters.",
         badgeText:
-          "Degree recognition via Anabin/ZAB · Apostille may be needed",
-        badgeTone: "teal",
+          "Anabin H+ / ZAB Recognition · APS for Study Routes (No MEA Apostille)",
+        badgeTone: "amber",
         helperPoints: [
-          "Degree recognition via Anabin/ZAB. Apostille may be needed for ZAB application or regulated German licensing (healthcare, engineering, teaching).",
-          "Anabin H+ university printout or official ZAB Statement of Comparability.",
-          "Certified German translation when submitting non-English academic records or licensing files.",
+          "Verify your university and degree on the Anabin database (H+ status) or apply for a ZAB Statement of Comparability.",
+          "Do NOT waste money on an MEA Apostille sticker—German authorities do not recognize Indian Apostilles under Article 12.",
+          "Student and select academic routes require mandatory APS India verification (aps-india.de) and sworn/certified German translation.",
         ],
         weProvideService: true,
         ourServiceSummary:
-          "We provide SDM/HRD + MEA Apostille and Certified German Translation for Indian degrees & transcripts.",
-        ourServiceLinkPath: "/services/degree-certificate-apostille",
-        ourServiceLinkLabel: "View Degree Apostille Guide",
-        whatsappCtaLabel: "Check Degree Apostille for Germany on WhatsApp",
+          "We assist with State HRD / university document preparation, sworn German translation, and pre-verification checks for Germany.",
+        ourServiceLinkPath: "/countries/germany",
+        ourServiceLinkLabel: "Read Full Germany Legalization Guide",
+        whatsappCtaLabel: "Verify Germany Degree Checklist on WhatsApp",
       },
       {
         id: "germany-work-personal",
         categoryTitle: "Personal Documents",
         documentsText:
           "Birth Certificate, Marriage Certificate (for Spouse/Family Reunion), Police Clearance Certificate (PCC).",
-        badgeText: "Requires MEA Apostille + German Translation",
-        badgeTone: "teal",
+        badgeText: "No MEA Apostille · German Embassy Verification / Translation",
+        badgeTone: "amber",
         helperPoints: [
-          "Original Indian Marriage Certificate & Birth Certificates require an MEA Apostille sticker when applying with dependents or family reunion.",
-          "Police Clearance Certificate (PCC) with MEA Apostille for healthcare, childcare, and regulated German employers.",
-          "Certified German translation of apostilled civil certificates.",
+          "Indian Marriage and Birth Certificates are NOT accepted with an MEA Apostille sticker in Germany. German Missions or Standesamt offices may initiate formal document verification (Urkundenüberprüfung).",
+          "Ensure names, dates, and municipal registration details match your passport identically before filing at VFS/Consulate.",
+          "Sworn/certified German translation of Indian civil certificates is required by German Ausländerbehörde and Standesamt offices.",
         ],
         weProvideService: true,
         ourServiceSummary:
-          "We complete MEA Apostille and Certified German Translation for Marriage, Birth, and PCC certificates.",
-        ourServiceLinkPath: "/services/apostille",
-        ourServiceLinkLabel: "View Personal Document Apostille",
-        whatsappCtaLabel: "Get Personal Docs Apostilled & Translated",
+          "We prepare certified German translations, name-consistency affidavits, and pre-verification dossiers for German family/work visas.",
+        ourServiceLinkPath: "/translation/german-translation",
+        ourServiceLinkLabel: "View Certified German Translation",
+        whatsappCtaLabel: "Check Personal Docs for Germany on WhatsApp",
       },
       {
         id: "germany-work-financial",
@@ -373,58 +414,58 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
         documentsText:
           "Blocked Account (Sperrkonto) or Employment Contract, Name Discrepancy Affidavit, Health Insurance.",
         badgeText: "Sperrkonto (€1,091/month) or Verpflichtungserklärung",
-        badgeTone: "amber",
+        badgeTone: "teal",
         helperPoints: [
           "For Opportunity Card (Chancenkarte): Sperrkonto showing €1,091/month (€13,092/year) or a formal Verpflichtungserklärung.",
           "For EU Blue Card / Skilled Worker: Signed German employment contract and Declaration of Employment (Erklärung zum Beschäftigungsverhältnis).",
-          "Name Discrepancy Affidavit (Notarized + SDM/Apostille) if your name differs across passport and degree.",
+          "Name Discrepancy Affidavit (Notarized + attested if requested) when your name differs across passport and academic/civil certificates.",
         ],
         weProvideService: true,
         ourServiceSummary:
-          "Need a Name Mismatch Affidavit or Power of Attorney for Germany? We provide Notary, SDM & MEA Apostille.",
+          "Need a Name Mismatch Affidavit or certified German translation for your VFS Germany file? Our Delhi desk can assist.",
         ourServiceLinkPath: "/services/notary-public",
         ourServiceLinkLabel: "View Notary & Affidavit Services",
-        whatsappCtaLabel: "Get Affidavit Notarized & Apostilled",
+        whatsappCtaLabel: "Check Affidavit & Translation on WhatsApp",
       },
     ],
-    humanTips: buildDefaultHumanTips("Germany", "Work Visa", true, "German"),
+    humanTips: buildDefaultHumanTips("Germany", "Work Visa", false, "German"),
     relatedServiceLinks: [
       {
-        label: "Degree Certificate Apostille",
-        path: "/services/degree-certificate-apostille",
+        label: "Germany Attestation & APS Guide",
+        path: "/countries/germany",
         description:
-          "SDM/HRD + MEA Apostille for Indian engineering, IT, and healthcare degrees.",
+          "Official guide to Germany's HCCH Article 12 objection, APS India, Embassy verification & sworn translation.",
       },
       {
         label: "Certified German Translation",
         path: "/translation/german-translation",
         description:
-          "Certified English-to-German translations for VFS Germany and ZAB/employer submissions.",
+          "Certified English-to-German translations for VFS Germany, Standesamt, and ZAB/employer submissions.",
       },
       {
-        label: "Germany Country Apostille Guide",
-        path: "/countries/germany",
+        label: "State HRD Attestation Guide",
+        path: "/services/state-hrd-home-department-attestation",
         description:
-          "Complete Hague Apostille guide for Indian documents going to Germany.",
+          "University and State HRD document verification across India.",
       },
     ],
     disclaimerText: STANDARD_DISCLAIMER,
     faqs: [
       {
-        question: "Do I need to apostille my degree for this visa?",
+        question: "Is an Indian MEA Apostille valid for a Germany Work Visa or Blue Card?",
         answer:
-          "If your university and degree are already listed as H+ on Anabin, standard VFS uploads may accept your original degree. However, an MEA Apostille is frequently required for ZAB comparability assessments, regulated medical/nursing licenses, or employer onboarding in Germany.",
+          "No. The Federal Republic of Germany has lodged an official HCCH Article 12 objection to India's accession to the Hague Apostille Convention. Therefore, an Indian MEA Apostille sticker is NOT legally valid for German embassies, VFS, or German local authorities.",
       },
       {
         question:
-          "What is the difference between Apostille and Embassy Attestation?",
+          "What is required instead of an MEA Apostille for Germany?",
         answer:
-          "Germany is a member of the Hague Apostille Convention. Therefore, Indian degrees, marriage certificates, and birth certificates are legalized via an MEA Apostille sticker rather than German Embassy consular attestation.",
+          "For degrees, German authorities require Anabin H+ recognition or a ZAB Statement of Comparability (and mandatory APS India verification for student/academic admission routes). For civil records (Birth/Marriage), German Missions or Standesamt offices conduct official document verification (Urkundenüberprüfung) when required, paired with certified German translations.",
       },
       {
-        question: "Can you help with translation for this visa?",
+        question: "Can you help with certified German translation for this visa?",
         answer:
-          "Yes. We provide certified German translations alongside MEA Apostille for your educational, marriage, birth, and PCC documents.",
+          "Yes. We provide certified German translations for Indian educational, marriage, birth, PCC, and affidavit documents formatted cleanly for VFS Germany, ZAB, and German municipal authorities.",
       },
       {
         question: "What is the Blocked Account (Sperrkonto) requirement for the Germany Opportunity Card?",
@@ -434,7 +475,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       {
         question: "Do Marriage and Birth Certificates need MEA Apostille when bringing my spouse to Germany?",
         answer:
-          "Yes. When applying for a dependent spouse or child visa for Germany, original Indian Marriage and Birth Certificates should be legalized with an MEA Hague Apostille sticker and accompanied by a certified German translation.",
+          "No—an Indian MEA Apostille is NOT accepted by Germany due to its Article 12 objection. Instead, submit clean original municipal/registrar Marriage and Birth Certificates (with certified German translation); depending on your case, the German Embassy/Consulate or Standesamt may initiate a formal Urkundenüberprüfung (document verification).",
       },
     ],
     ctaWhatsappMessage: "Hi, I need help with Germany Work Visa documents.",
@@ -455,7 +496,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
     isHagueMember: true,
     seoTitle: "Israel Work Visa Checklist | Apostille & Translation",
     metaDescription:
-      "Simplified Israel B/1 Work Visa document checklist for Indian applicants. Check mandatory RPO PCC Apostille, ₹100 Family Details Affidavit Apostille, and approved medical tests.",
+      "Israel B/1 Work Visa document checklist for Indians. Check mandatory RPO PCC Apostille, ₹100 Family Details Affidavit Apostille, and approved medical tests.",
     h1: "Israel Work Visa Document Checklist",
     subtitle:
       "Simplified guide based on official VFS/Embassy requirements for Indian applicants. Check which documents need MEA Apostille and Translation.",
@@ -621,6 +662,10 @@ function buildSpecChecklist(
   }
 
   const isStudent = visaType === "student-visa";
+  const isGermany = spec.countrySlug === "germany";
+  const isSaudi = spec.countrySlug === "saudi-arabia";
+  const isChina = spec.countrySlug === "china";
+  const isCanada = spec.countrySlug === "canada";
   const visaTypeDisplay = isStudent ? "Student Visa" : "Work Visa";
   const slug = `/visa-checklist/${spec.countrySlug}-${visaType}`;
   const needsTranslation = spec.primaryLanguage !== "English";
@@ -628,7 +673,13 @@ function buildSpecChecklist(
     ? ` + ${spec.primaryLanguage} Translation`
     : " (Certified English Translation if Regional)";
 
-  const legalizationMethod = spec.isHagueMember
+  const shortCountryName = spec.countryName
+    .replace(/\s*\([^)]*\)/g, "")
+    .trim();
+
+  const legalizationMethod = isGermany
+    ? "APS India Verification & Sworn German Translation (No Indian MEA Apostille)"
+    : spec.isHagueMember
     ? "MEA Hague Apostille"
     : `MEA Normal Attestation + ${spec.countryName} Embassy Legalization`;
 
@@ -660,6 +711,70 @@ function buildSpecChecklist(
     ? spec.studentFinancialRule
     : spec.workFinancialRule;
 
+  const titleRouteTag = isGermany
+    ? "APS India & Translation"
+    : spec.specialTreatyNote
+    ? "Embassy Legalization"
+    : spec.isHagueMember
+    ? "MEA Apostille"
+    : "Embassy Attestation";
+
+  const buildChecklistMetaDescription = (): string => {
+    if (isGermany && isStudent) {
+      return "Germany Student Visa checklist for Indian applicants. No MEA Apostille (Art. 12): check mandatory APS India certificate, Sperrkonto & German translation.";
+    }
+    if (isCanada && !isStudent) {
+      return "Canada Work Visa checklist from India. Check university-sealed WES ECA rules vs. MEA Apostille for PCC, birth & marriage docs + English/French translation.";
+    }
+    if (isSaudi) {
+      return `Saudi Arabia ${visaTypeDisplay} checklist from India. No Indian MEA Apostille: check State HRD, MEA Normal, SACM, Saudi Embassy, MOFA & Arabic translation.`;
+    }
+    if (isChina) {
+      return `China ${visaTypeDisplay} document checklist from India. No MEA Apostille: check HRD/SDM, MEA Normal, Chinese Embassy legalization & Mandarin translation rules.`;
+    }
+
+    const docList = isStudent
+      ? "degree, transcripts, birth cert & PCC"
+      : "degree, PCC, marriage & birth certificates";
+
+    let rawDesc: string;
+    if (spec.specialTreatyNote) {
+      rawDesc = `${shortCountryName} ${visaTypeDisplay} checklist from India. Check HRD/SDM, MEA Normal, Embassy legalization${
+        needsTranslation ? ` & ${spec.primaryLanguage} translation` : ""
+      } for ${docList}.`;
+    } else if (spec.isHagueMember) {
+      rawDesc = `${shortCountryName} ${visaTypeDisplay} document checklist from India. Check SDM/HRD, MEA Hague Apostille${
+        needsTranslation ? ` & ${spec.primaryLanguage} translation` : " & VFS filing"
+      } rules for ${docList}.`;
+    } else {
+      rawDesc = `${shortCountryName} ${visaTypeDisplay} document checklist from India. Check State HRD/SDM, MEA Normal, Embassy attestation${
+        needsTranslation ? ` & ${spec.primaryLanguage} translation` : ""
+      } for ${docList}.`;
+    }
+
+    if (rawDesc.length <= 158) {
+      return rawDesc;
+    }
+
+    // Compact fallback preserving crisp 125–158 char CTR hook for long country/language names
+    const shortDocList = isStudent
+      ? "degrees, PCC & birth docs"
+      : "degrees, PCC & civil docs";
+    const compact = spec.isHagueMember
+      ? `${shortCountryName} ${visaTypeDisplay} checklist from India. Check SDM/HRD, MEA Apostille${
+          needsTranslation ? ` & ${spec.primaryLanguage} translation` : ""
+        } for ${shortDocList}.`
+      : `${shortCountryName} ${visaTypeDisplay} checklist from India. Check HRD/SDM, MEA & Embassy attestation${
+          needsTranslation ? ` + ${spec.primaryLanguage} translation` : ""
+        } for ${shortDocList}.`;
+
+    return compact.length <= 158
+      ? compact
+      : `${shortCountryName} ${visaTypeDisplay} checklist from India: check ${
+          spec.isHagueMember ? "MEA Apostille" : "MEA & Embassy attestation"
+        }${needsTranslation ? `, ${spec.primaryLanguage} translation` : ""} & VFS rules.`;
+  };
+
   return {
     slug,
     slugParam: key,
@@ -671,19 +786,30 @@ function buildSpecChecklist(
     visaSubtypeNote: isStudent ? spec.studentVisaCode : spec.workVisaCode,
     submissionChannel: spec.submissionChannel,
     isHagueMember: spec.isHagueMember,
-    seoTitle: `${spec.countryName} ${visaTypeDisplay} Checklist | ${
-      spec.isHagueMember ? "Apostille" : "Attestation"
-    } & Translation`,
-    metaDescription: `Simplified ${spec.countryName} ${visaTypeDisplay} document checklist for Indian applicants. Check VFS/Embassy rules, PCC, educational documents, and ${legalizationMethod}.`,
+    seoTitle: `${
+      spec.countryName.includes("(UAE)") ? "UAE" : shortCountryName
+    } ${visaTypeDisplay} Checklist | ${titleRouteTag}`,
+    metaDescription: buildChecklistMetaDescription(),
     h1: `${spec.countryName} ${visaTypeDisplay} Document Checklist`,
-    subtitle:
-      "Simplified guide based on official VFS/Embassy requirements for Indian applicants. Check which documents need MEA Apostille and Translation.",
+    subtitle: `Official ${
+      isStudent ? spec.studentVisaCode : spec.workVisaCode
+    } document checklist for Indian applicants submitting via ${
+      spec.submissionChannel
+    }, covering ${legalizationMethod}${
+      needsTranslation && !isGermany
+        ? ` and certified ${spec.primaryLanguage} translation`
+        : isGermany
+        ? " and German Mission compliance"
+        : " and regional-to-English certification"
+    }.`,
     importantInfoTitle: `Important Legalization Rule for ${spec.countryName} ${visaTypeDisplay}s`,
     importantInfoText,
     importantHighlights: [
       {
         label: "Legalization Route",
-        value: spec.specialTreatyNote
+        value: isGermany
+          ? "No Indian MEA Apostille (HCCH Art. 12) · APS India & Consular Rules"
+          : spec.specialTreatyNote
           ? "MEA Normal Attestation + Embassy Legalization (No Apostille)"
           : legalizationMethod,
       },
@@ -709,7 +835,9 @@ function buildSpecChecklist(
         badgeTone: "teal",
         helperPoints: [
           academicRuleText,
-          spec.isHagueMember
+          isGermany
+            ? "Do NOT pay for an Indian MEA Apostille sticker—Germany maintains an HCCH Article 12 objection; students use APS India (aps-india.de) while work routes use Anabin/ZAB."
+            : spec.isHagueMember
             ? `Authenticated via issuing State HRD or SDM followed by an official MEA Hague Apostille sticker.`
             : `Authenticated via issuing State HRD or SDM, MEA Normal Attestation, and ${spec.countryName} Embassy/Consulate legalization.`,
           needsTranslation
@@ -717,10 +845,18 @@ function buildSpecChecklist(
             : "Certified English translation required if any mark sheet or certificate is in a regional Indian language.",
         ],
         weProvideService: true,
-        ourServiceSummary: `We handle complete ${legalizationMethod}${translationPhrase} for Indian degrees, diplomas, and mark sheets.`,
-        ourServiceLinkPath: "/services/degree-certificate-apostille",
-        ourServiceLinkLabel: "View Degree Attestation & Apostille Guide",
-        whatsappCtaLabel: `Get Degree Legalized for ${spec.countryName}`,
+        ourServiceSummary: isGermany
+          ? "We assist with Sworn German Translation, Name Discrepancy Affidavits, and pre-verification document checks for Germany student & academic files."
+          : `We handle complete ${legalizationMethod}${translationPhrase} for Indian degrees, diplomas, and mark sheets.`,
+        ourServiceLinkPath: isGermany
+          ? "/countries/germany"
+          : "/services/degree-certificate-apostille",
+        ourServiceLinkLabel: isGermany
+          ? "Read Full Germany APS & Legalization Guide"
+          : "View Degree Attestation & Apostille Guide",
+        whatsappCtaLabel: isGermany
+          ? "Check Germany Student Docs on WhatsApp"
+          : `Get Degree Legalized for ${spec.countryName}`,
       },
       {
         id: `${key}-personal`,
@@ -732,22 +868,32 @@ function buildSpecChecklist(
         badgeTone: "teal",
         helperPoints: [
           personalRuleText,
-          spec.isHagueMember
+          isGermany
+            ? "Indian civil certificates do NOT use an MEA Apostille sticker for Germany; German Missions or Standesamt offices may initiate Urkundenüberprüfung if required."
+            : spec.isHagueMember
             ? `Original civil certificates and RPO/PSK PCC receive an MEA Hague Apostille sticker.`
             : `Original civil certificates and PCC undergo SDM/State Home verification, MEA Attestation, and ${spec.countryName} Embassy legalization.`,
           needsTranslation
-            ? `Certified ${spec.primaryLanguage} translation of apostilled/attested personal documents.`
+            ? `Certified ${spec.primaryLanguage} translation of ${isGermany ? "civil and personal" : "apostilled/attested personal"} documents.`
             : "Ensure passport has at least 2 blank pages and meets minimum validity rules.",
         ],
         weProvideService: true,
-        ourServiceSummary: `We process PCC, Birth & Marriage Certificate ${legalizationMethod} from our Connaught Place, New Delhi desk.`,
-        ourServiceLinkPath: spec.isHagueMember
+        ourServiceSummary: isGermany
+          ? "We prepare certified German translations and pre-verification personal dossiers from our Mayur Vihar Phase 1, New Delhi office."
+          : `We process PCC, Birth & Marriage Certificate ${legalizationMethod} from our Mayur Vihar Phase 1, New Delhi office.`,
+        ourServiceLinkPath: isGermany
+          ? "/translation/german-translation"
+          : spec.isHagueMember
           ? "/services/apostille"
           : "/services/embassy-legalization",
-        ourServiceLinkLabel: spec.isHagueMember
+        ourServiceLinkLabel: isGermany
+          ? "View Certified German Translation"
+          : spec.isHagueMember
           ? "View Personal Document Apostille"
           : "View Embassy Legalization Guide",
-        whatsappCtaLabel: `Book PCC / Civil Docs for ${spec.countryName}`,
+        whatsappCtaLabel: isGermany
+          ? "Book German Translation on WhatsApp"
+          : `Book PCC / Civil Docs for ${spec.countryName}`,
       },
       {
         id: `${key}-financial`,
@@ -760,7 +906,9 @@ function buildSpecChecklist(
         helperPoints: [
           financialRuleText,
           "One-and-the-Same Person / Name Discrepancy Affidavit if your name spelling varies across passport and academic records.",
-          spec.isHagueMember
+          isGermany
+            ? "Supporting stamp-paper affidavits are notarized and paired with certified German translation where requested by VFS Germany."
+            : spec.isHagueMember
             ? "Supporting stamp-paper affidavits are notarized, SDM-authenticated, and legalized with an MEA Apostille sticker."
             : `Supporting affidavits are notarized, SDM-authenticated, and legalized via MEA and the ${spec.countryName} Embassy.`,
         ],
@@ -780,10 +928,14 @@ function buildSpecChecklist(
     ),
     relatedServiceLinks: [
       {
-        label: spec.isHagueMember
+        label: isGermany
+          ? "Germany APS & Treaty Exception Guide"
+          : spec.isHagueMember
           ? "MEA Apostille Services"
           : "Embassy Legalization & MOFA",
-        path: spec.isHagueMember
+        path: isGermany
+          ? "/countries/germany"
+          : spec.isHagueMember
           ? "/services/apostille"
           : "/services/embassy-legalization",
         description: `Complete ${legalizationMethod} workflow for Indian documents.`,
@@ -805,7 +957,13 @@ function buildSpecChecklist(
     faqs: [
       {
         question: `Do I need to apostille my degree for a ${spec.countryName} ${visaTypeDisplay}?`,
-        answer: spec.specialTreatyNote
+        answer: isGermany
+          ? "No. Germany maintains an official HCCH Article 12 objection to Indian MEA Apostilles, so an Indian Apostille sticker is NOT valid for German universities or VFS Germany. Indian students must obtain a mandatory APS India Certificate (aps-india.de) along with sworn German translation where required."
+          : isSaudi
+          ? "No—Indian MEA Apostille stickers are NOT accepted in Saudi Arabia. Your degree must follow the full 5-step embassy legalization chain: Issuing-State HRD (regular full-time degree; SDM rejected) → MEA Normal Attestation → Saudi Cultural Attaché (SACM) → Royal Saudi Embassy New Delhi → Saudi MOFA."
+          : isCanada && !isStudent
+          ? "For WES/IQAS Educational Credential Assessment (ECA), you do NOT need an MEA Apostille on your degree—your Indian university must send sealed electronic or physical transcripts directly to WES/IQAS. However, since Canada joined the Hague Convention on Jan 11, 2024, Indian Birth, Marriage, PCC, POA, and employer-requested documents use a standard MEA Apostille sticker."
+          : spec.specialTreatyNote
           ? `${spec.specialTreatyNote} Your degree must be attested by State HRD/SDM, MEA New Delhi, and legalized by the ${spec.countryName} Embassy.`
           : spec.isHagueMember
           ? `Yes. Since ${spec.countryName} is a member of the 1961 Hague Apostille Convention, Indian educational degrees and personal certificates requiring international authentication must receive an MEA Apostille sticker${
@@ -819,7 +977,7 @@ function buildSpecChecklist(
         question:
           "What is the difference between Apostille and Embassy Attestation?",
         answer:
-          "An MEA Apostille is a QR-coded square sticker issued by the Ministry of External Affairs for Hague Convention member countries (such as Italy, Germany, Israel, UK, USA, Canada, France, Spain, Portugal, Poland, and Saudi Arabia). Embassy Attestation is a multi-step consular stamping process required for Non-Hague countries (such as the UAE, Qatar, Kuwait, China, Malaysia, Thailand, Vietnam, and Egypt).",
+          "An MEA Apostille is a QR-coded square sticker issued by the Ministry of External Affairs for Hague Convention member countries where the treaty is mutually in force with India (such as Italy, Austria, France, Netherlands, Israel, UK, USA, Canada, Spain, Portugal, Poland, and Vietnam from Sept 11, 2026). Embassy Attestation or bilateral verification is required for Non-Hague and Embassy-Required / Article 12 exception countries (such as the UAE, Saudi Arabia, Qatar, Kuwait, Mainland China, Germany, Malaysia, Thailand, and Egypt).",
       },
       {
         question: `Can you help with translation for my ${spec.countryName} ${visaTypeDisplay} documents?`,
@@ -829,14 +987,16 @@ function buildSpecChecklist(
       },
       {
         question: `How many days does document legalization take for a ${spec.countryName} ${visaTypeDisplay}?`,
-        answer: spec.isHagueMember
+        answer: isGermany
+          ? "Certified German translations and notarized affidavits typically take 2 to 4 working days at our New Delhi desk. Official APS India verification timelines are governed directly by APS India (aps-india.de) and depend on university verification queues."
+          : spec.isHagueMember
           ? `SDM + MEA Hague Apostille processing takes 2 to 3 working days at our New Delhi desk. If your ${spec.countryName} visa route specifically requires State HRD pre-authentication on educational degrees, the timeline depends on university verification in the issuing state.`
           : `MEA Normal Attestation and ${spec.countryName} Embassy legalization in New Delhi typically take 5 to 10 working days depending on consular processing schedules.`,
       },
       {
         question: `Can I submit my documents from outside Delhi for ${spec.countryName} visa legalization?`,
         answer:
-          "Yes. Our central processing desk at Connaught Place, New Delhi supports applicants across all Indian states and abroad via secure, trackable courier.",
+          "Yes. Our central processing office at Mayur Vihar Phase 1, New Delhi supports applicants across all Indian states and abroad via secure, trackable courier.",
       },
     ],
     ctaWhatsappMessage: `Hi, I need help with ${spec.countryName} ${visaTypeDisplay} documents.`,
@@ -844,7 +1004,7 @@ function buildSpecChecklist(
 }
 
 export const VISA_CHECKLIST_PAGES: VisaChecklistData[] =
-  COUNTRY_VISA_SPECS.flatMap((spec) => [
+  SORTED_COUNTRY_VISA_SPECS.flatMap((spec) => [
     buildSpecChecklist(spec, "student-visa"),
     buildSpecChecklist(spec, "work-visa"),
   ]);
@@ -897,7 +1057,7 @@ export function getVisaChecklistByPath(
 ): VisaChecklistData | undefined {
   const clean = path.replace(/\/+$/, "").toLowerCase();
   if (clean === "/visa-checklist" || clean === "/visa-checklists") {
-    return VISA_CHECKLIST_PAGES[0];
+    return undefined;
   }
 
   if (
@@ -909,3 +1069,31 @@ export function getVisaChecklistByPath(
 
   return getVisaChecklistBySlug(clean);
 }
+
+/**
+ * Returns `count` (default 4) popular items that rotate 10 times per 24-hour day
+ * (every 144 minutes = 8,640,000 ms) from the priority pool at the start of `items`.
+ */
+export function getRotatingPopularItems<T>(
+  items: T[],
+  count: number = 4,
+  poolLimit: number = 28
+): T[] {
+  if (items.length <= count) {
+    return items;
+  }
+  const poolSize = Math.min(items.length, Math.max(count, poolLimit));
+  const pool = items.slice(0, poolSize);
+
+  // 24 hours / 10 = 2.4 hours = 8,640,000 ms per rotation slot
+  const slot = Math.floor(Date.now() / 8640000);
+  const startIndex = (slot * 3) % pool.length;
+
+  const result: T[] = [];
+  for (let i = 0; i < count; i++) {
+    result.push(pool[(startIndex + i) % pool.length]);
+  }
+  return result;
+}
+
+

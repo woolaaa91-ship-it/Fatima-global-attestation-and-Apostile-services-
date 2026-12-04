@@ -214,12 +214,12 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
     seoTitle:
       "Chinese Translation Services in India | Chinese Document Translation | Fatima Global Attestation",
     metaDescription:
-      "Professional Chinese translation services in India for degrees, PCC, marriage certificates, commercial invoices and legal documents for China visa, apostille and embassy use.",
+      "Professional Chinese translation services in India for degrees, PCC, marriage certificates, commercial invoices and legal documents for Mainland China CVASC embassy legalization.",
     h1: "Chinese Translation Services in India",
     heroBadge: "International Language Translation • China & Taiwan Submissions",
     introParagraphs: [
       "Fatima Global Attestation provides professional Chinese translation services in India for educational, personal, legal, visa, and commercial documents. Whether you require English to Chinese translation or Chinese to English translation for employment permits, university admissions, family visas, or bilateral trade documentation, we deliver structured, accurate translations.",
-      "Following China's accession to the Hague Apostille Convention, Indian documents submitted for use in mainland China generally require MEA Apostille along with accurate Chinese translation of degrees, police clearance certificates, marriage certificates, powers of attorney, and commercial agreements.",
+      "Due to HCCH Article 12 objection between India and Mainland China, Indian MEA Apostille is NOT accepted in Mainland China. Documents require MEA Normal Attestation + CVASC / Chinese Embassy Legalization along with accurate Chinese translation (only Hong Kong & Macao SAR accept Indian MEA Apostille).",
     ],
     targetKeywords: [
       "Chinese translation services in India",
@@ -233,7 +233,7 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
       "China Z-visa (work permit), X-visa (student admission), family reunion, WFOE company registration, and import-export documentation.",
     commonDestinations: ["China", "Taiwan", "Hong Kong SAR", "Singapore"],
     apostilleAttestationNote:
-      "Mainland China accepts MEA Hague Apostille on Indian documents. Where required by Chinese employers, universities, or municipal authorities, we coordinate both MEA Apostille and Chinese document translation.",
+      "Due to HCCH Article 12 objection between India and Mainland China, Indian MEA Apostille is NOT accepted. Documents require MEA Normal Attestation + CVASC / Chinese Embassy Legalization alongside Chinese document translation (Hong Kong & Macao SAR accept Indian MEA Apostille separately).",
   },
   {
     id: "portuguese-translation",
@@ -313,7 +313,7 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
     seoTitle:
       "Russian Translation Services in India | Russian Document Translation | Fatima Global Attestation",
     metaDescription:
-      "Professional Russian translation services in India for educational, personal, legal, visa and commercial documents. Coordinate Russian document translation and MEA apostille.",
+      "Certified Russian translation in India for educational, personal, legal & commercial records. Coordinate translation with MEA apostille.",
     h1: "Russian Translation Services in India",
     heroBadge: "International Language Translation • Russia & CIS Countries",
     introParagraphs: [
@@ -346,7 +346,7 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
     seoTitle:
       "Korean Translation Services in India | Korean Document Translation | Fatima Global Attestation",
     metaDescription:
-      "Professional Korean translation services in India for educational, personal, legal, visa and commercial documents. Coordinate Korean translation and MEA apostille.",
+      "Certified Korean translation services in India for educational, personal, legal & commercial documents. Coordinate translation with MEA apostille.",
     h1: "Korean Translation Services in India",
     heroBadge: "International Language Translation • South Korea Submissions",
     introParagraphs: [
@@ -379,12 +379,12 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
     seoTitle:
       "Vietnamese Translation Services in India | Vietnamese Document Translation | Fatima Global Attestation",
     metaDescription:
-      "Professional Vietnamese translation services in India for degree certificates, PCC, experience letters, marriage certificates and commercial documents with embassy attestation.",
+      "Professional Vietnamese translation services in India for degree certificates, PCC, experience letters, marriage certificates and commercial documents with MEA Hague Apostille.",
     h1: "Vietnamese Translation Services in India",
-    heroBadge: "International Language Translation • Vietnam Work Permit & Embassy",
+    heroBadge: "International Language Translation • Vietnam Work Permit & MEA Apostille",
     introParagraphs: [
       "Fatima Global Attestation provides professional Vietnamese translation services in India for professionals, teachers, engineers, families, and exporters submitting documents to Vietnam. We coordinate English to Vietnamese translation and Vietnamese to English translation for educational, personal, legal, visa, and commercial records.",
-      "Indian professionals applying for a Vietnam Work Permit or Temporary Residence Card (TRC) regularly need degree certificates, work experience letters, Police Clearance Certificates (PCC), and marriage/birth certificates translated and legalized. Because Vietnam is a non-Hague country, we also coordinate SDM/HRD authentication, MEA Normal Attestation, and Vietnam Embassy legalization in New Delhi.",
+      "Indian professionals applying for a Vietnam Work Permit or Temporary Residence Card (TRC) regularly need degree certificates, work experience letters, Police Clearance Certificates (PCC), and marriage/birth certificates translated and apostilled. Vietnam officially joined the Hague Apostille Convention on September 11, 2026. Indian documents now require MEA Apostille, not embassy legalization.",
     ],
     targetKeywords: [
       "Vietnamese translation services in India",
@@ -392,13 +392,13 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
       "Vietnamese to English translation",
       "English to Vietnamese translation",
       "document translation for Vietnam work permit",
-      "document translation for embassy attestation",
+      "document translation for MEA apostille",
     ],
     primaryUseCases:
       "Vietnam Work Permit, Temporary Residence Card (TRC), family dependent visas, and bilateral export/import commercial invoices.",
     commonDestinations: ["Vietnam", "India"],
     apostilleAttestationNote:
-      "Vietnam is not a member of the Hague Apostille Convention. Indian documents for Vietnam require State HRD/SDM authentication, MEA Normal Attestation, and Embassy of Vietnam legalization in New Delhi, alongside Vietnamese document translation where required.",
+      "Vietnam officially joined the Hague Apostille Convention on September 11, 2026. Indian documents now require MEA Apostille, not embassy legalization, alongside Vietnamese document translation where required by your Vietnamese employer or DOLISA office.",
   },
   {
     id: "arabic-translation",
@@ -440,7 +440,7 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
       "Egypt",
     ],
     apostilleAttestationNote:
-      "Depending on the destination (such as Saudi Arabia or Oman under the Hague Convention, or UAE, Qatar, Kuwait, and Egypt via Normal MEA + Embassy Legalization + MOFA), we coordinate the complete attestation chain alongside your Arabic document translation.",
+      "Depending on the destination — Saudi Arabia requires full embassy legalization (MEA Normal + SACM + Embassy + MOFA), UAE, Qatar, Kuwait, and Egypt require Normal MEA + Embassy Legalization + MOFA, while Oman and Bahrain accept MEA Hague Apostille — we coordinate the complete attestation chain alongside your Arabic document translation.",
     customFaqs: [
       {
         question:
@@ -1158,9 +1158,9 @@ function buildLanguagePageData(seed: RawLanguageSeed): LanguageTranslationPageDa
     .replace(" for birth certificates, marriage certificates, affidavits, degrees, legal and commercial documents", " for birth, marriage, affidavits, degrees & legal records")
     .replace(" for birth certificates, marriage certificates, degrees, legal and commercial documents", " for birth, marriage, degrees & legal records")
     .replace(" for birth, marriage, PCC, degree, legal and commercial documents. Spanish document translation for visa, apostille and embassy use.", " for birth, marriage, PCC, degree & legal records. Spanish translation with MEA apostille.")
-    .replace(" for degrees, PCC, marriage certificates, commercial invoices and legal documents for China visa, apostille and embassy use.", " for degrees, PCC, marriage & corporate papers. Chinese translation with MEA apostille.")
-    .replace(" for degree certificates, transcripts, marriage & birth certificates, legal and commercial documents for Germany and Austria.", " for degrees, transcripts, marriage & birth records. German translation with MEA apostille.")
-    .replace(" for degree certificates, PCC, experience letters, marriage certificates and commercial documents with embassy attestation.", " for degrees, PCC, marriage & corporate papers. Vietnamese translation with embassy attestation.")
+    .replace(" for degrees, PCC, marriage certificates, commercial invoices and legal documents for Mainland China CVASC embassy legalization.", " for degrees, PCC, marriage & corporate papers. Chinese translation with MEA Normal & CVASC legalization.")
+    .replace(" for degree certificates, transcripts, marriage & birth certificates, legal and commercial documents for Germany and Austria.", " for degrees, transcripts, marriage & birth records. German sworn translation & Austria MEA apostille.")
+    .replace(" for degree certificates, PCC, experience letters, marriage certificates and commercial documents with MEA Hague Apostille.", " for degrees, PCC, marriage & corporate papers. Vietnamese translation with MEA Hague Apostille.")
     .replace(" for marriage, birth, degree, Wakala, death claim, legal and commercial documents for Saudi Arabia, UAE, Qatar & Kuwait.", " for marriage, birth, degree, Wakala & commercial records for Saudi Arabia, UAE, Qatar & Kuwait.")
     .replace(" for degree certificates, transcripts, birth & marriage certificates, affidavits and commercial documents for Italy visas.", " for degrees, transcripts, birth & marriage records. Italian translation with MEA apostille.")
     .replace(" for birth certificates, marriage certificates, degrees, PCC, legal and commercial documents for France, Canada & Belgium.", " for birth, marriage, degrees & PCC. French translation with MEA apostille.")

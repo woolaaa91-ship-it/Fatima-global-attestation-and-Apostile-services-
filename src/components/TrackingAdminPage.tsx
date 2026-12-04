@@ -1456,7 +1456,11 @@ export const TrackingAdminPage: React.FC<TrackingAdminPageProps> = ({
                         <div className="sm:col-span-4 flex flex-col items-center">
                           <img
                             src={activeQrBundle.qrDataUrl}
-                            alt={`Receipt QR Code for ${activeQrBundle.trackingId}`}
+                            alt={`Fatima Global Order Tracking - Printable Receipt QR Code for Tracking ID ${activeQrBundle.trackingId}`}
+                            width={144}
+                            height={144}
+                            loading="lazy"
+                            decoding="async"
                             className="w-36 h-36 border border-slate-200 rounded-lg p-1 bg-white"
                           />
                           <span className="font-mono text-[11px] font-bold text-[#0B2545] mt-1.5">
@@ -2072,6 +2076,23 @@ export const TrackingAdminPage: React.FC<TrackingAdminPageProps> = ({
                     <span>{isDownloadingBackup ? "Exporting..." : "Download JSON Backup"}</span>
                   </button>
                 </div>
+
+                <details className="pt-3 border-t border-slate-200 text-xs text-slate-700 group">
+                  <summary className="cursor-pointer font-bold text-[#0B2545] hover:text-teal-800 list-none flex items-center justify-between gap-2 select-none">
+                    <span>
+                      Client Tracking Policy FAQ: How can I track my document? Do I have to call repeatedly for updates?
+                    </span>
+                    <span className="text-[11px] font-semibold text-teal-700 group-open:hidden shrink-0">
+                      Expand
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-500 hidden group-open:inline shrink-0">
+                      Hide
+                    </span>
+                  </summary>
+                  <div className="mt-2 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed whitespace-pre-line">
+                    {"No—you never have to worry or call repeatedly to ask where your file has reached.\n\n• Instant FGA Tracking ID: The moment your document arrives at our New Delhi desk, we generate your unique FGA Tracking ID (for example, FGA-2026-1234) and share it with you on WhatsApp.\n• Live Stage-by-Stage Tracking: You can check real-time progress right on our website (/track-document) across every milestone—Received, SDM / State HRD Pre-Auth, MEA Apostille, Embassy / MOFA, and Courier Dispatch with AWB details.\n• Dedicated WhatsApp Desk: Our WhatsApp line is always open if you ever want a quick personal update or copy of your stamped document."}
+                  </div>
+                </details>
               </div>
             </div>
           </div>
@@ -2144,7 +2165,11 @@ export const TrackingAdminPage: React.FC<TrackingAdminPageProps> = ({
               <div className="col-span-5 flex flex-col items-center text-center border-l border-slate-200 pl-4">
                 <img
                   src={activeQrBundle.qrDataUrl}
-                  alt={`QR Code for ${selectedOrder.trackingId}`}
+                  alt={`Fatima Global Order Tracking - Digital Verification QR Code for Order ${selectedOrder.trackingId}`}
+                  width={144}
+                  height={144}
+                  loading="lazy"
+                  decoding="async"
                   className="w-36 h-36"
                 />
                 <span className="text-[10px] font-semibold text-slate-700 mt-1">

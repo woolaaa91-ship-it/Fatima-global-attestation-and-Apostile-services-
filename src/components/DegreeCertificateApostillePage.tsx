@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   ChevronRight,
   CheckCircle2,
@@ -25,19 +25,68 @@ import {
   Lock,
   ExternalLink,
   GraduationCap,
+  Search,
+  ChevronDown,
 } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import {
-  useImagePopupHistory,
   scrollToSectionById,
+  scrollToRouteResult,
 } from "../utils/modalHistory";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { DocumentWhatsAppCTA } from "./DocumentWhatsAppCTA";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { QuoteForm } from "./QuoteForm";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { LaminationBeforeAfterCard } from "./LaminationRemovalGuidePage";
+import {
+  CONSULTANT_Q4_LAMINATION,
+  CONSULTANT_Q5_SDM_VS_HRD,
+  CONSULTANT_Q7_SPELLING_MISTAKE,
+  CONSULTANT_Q10_ESANAD_ONLINE,
+} from "../data/consultantFaqs";
+import { INITIAL_KNOWLEDGE_RECORDS } from "../data/knowledgeBase";
+import {
+  getAllRouteFinderCountryOptions,
+  resolveDestinationRoute,
+} from "../utils/routeFinderResolver";
+import {
+  filterUniversitySuggestions,
+  filterCountrySuggestions,
+  validateCustomUniversityOrState,
+  validateCustomCountryInput,
+} from "../utils/routeInputValidation";
+import { getStateHrdAuthorityProfile } from "./CityLandingPage";
+import { useOverlayBackHandler } from "../utils/overlayBackStack";
+import { openGlobalPriorityCallModal } from "../utils/priorityCallBus";
+import { buildContextWhatsAppCtaLabel } from "../utils/whatsappCta";
+import {
+  formatDocumentRef,
+  isPluralDocumentLabel,
+} from "../utils/documentPhrase";
+import {
+  SmartDestinationSelector,
+  useSmartDestinationState,
+} from "./SmartDestinationSelector";
+import {
+  SmartDocumentSelector,
+  useSmartDocumentState,
+  SMART_OTHER_DOC_VALUE,
+  type SmartSelectableOption,
+} from "./SmartDocumentSelector";
+import {
+  scrollElementAboveKeyboard,
+  useMobileComboboxPositioning,
+} from "../utils/mobileKeyboardScroll";
+import {
+  MobileSearchSheet,
+  markMobileSheetJustClosed,
+  useIsMobileViewport,
+  wasMobileSheetJustClosed,
+} from "./MobileSearchSheet";
 
 interface DegreeCertificateApostillePageProps {
   onNavigate?: (path: string) => void;
@@ -150,30 +199,246 @@ const DEGREE_DOCUMENT_OPTIONS: DegreeDocumentOption[] = [
   },
 ];
 
-const UNIVERSITY_STATE_OPTIONS = [
-  "Delhi NCR Universities (DU, JNU, IPU, Jamia, IIT Delhi, IGNOU)",
-  "Maharashtra Universities (Mumbai, Pune SPPU, Nagpur, SNDT)",
-  "Karnataka Universities (VTU, Bangalore Univ, Manipal, Mysore)",
-  "Telangana & AP Universities (JNTU, Osmania, Andhra Univ)",
-  "Tamil Nadu Universities (Anna Univ, Madras Univ, SRM, VIT)",
-  "Kerala Universities (KTU, Kerala Univ, Calicut, MG Univ)",
-  "Uttar Pradesh & Bihar (AKTU, BHU, AMU, Lucknow, Patna Univ)",
-  "Punjab, Haryana & Chandigarh (PU, PTU, GNDU, Kurukshetra)",
-  "Gujarat & Rajasthan (GTU, Gujarat Univ, Rajasthan Univ)",
-  "West Bengal, MP & Other State / Central Universities",
+const DEGREE_SELECTABLE_OPTIONS: SmartSelectableOption[] = [
+  {
+    label: "Bachelor's Degree (B.Tech / B.E. / B.Sc / B.Com / B.A.)",
+    value: "Bachelor's Degree (B.Tech / B.E. / B.Sc / B.Com / B.A.)",
+    shortTag: "Bachelor's Degree",
+    group: "University Degrees & Diplomas",
+    badge: "Degree",
+    badgeTone: "indigo",
+    keywords: ["bachelor", "btech", "b.tech", "be", "bsc", "bcom", "ba", "bca", "bba", "graduation", "degree"],
+  },
+  {
+    label: "Master's Degree (MBA / M.Tech / M.Sc / MCA / M.A.)",
+    value: "Master's Degree (MBA / M.Tech / M.Sc / MCA / M.A.)",
+    shortTag: "Master's Degree",
+    group: "University Degrees & Diplomas",
+    badge: "Postgrad",
+    badgeTone: "indigo",
+    keywords: ["master", "mba", "mtech", "m.tech", "msc", "mca", "ma", "pg", "postgraduate", "degree"],
+  },
+  {
+    label: "MBBS / Nursing / Pharmacy / Medical Degree",
+    value: "MBBS / Nursing / Pharmacy / Medical Degree",
+    shortTag: "Medical / Nursing Degree",
+    group: "University Degrees & Diplomas",
+    badge: "Medical",
+    badgeTone: "emerald",
+    keywords: ["mbbs", "md", "bds", "nursing", "gnm", "bpharm", "pharmacy", "doctor", "medical", "dataflow"],
+  },
+  {
+    label: "Engineering / Polytechnic Diploma Certificate",
+    value: "Engineering / Polytechnic Diploma Certificate",
+    shortTag: "Diploma Certificate",
+    group: "University Degrees & Diplomas",
+    badge: "Diploma",
+    badgeTone: "teal",
+    keywords: ["diploma", "polytechnic", "iti", "technical", "engineering", "msbte"],
+  },
+  {
+    label: "PhD / Doctorate / Post-Graduate Diploma",
+    value: "PhD / Doctorate / Post-Graduate Diploma",
+    shortTag: "PhD / Doctorate",
+    group: "University Degrees & Diplomas",
+    badge: "Doctorate",
+    badgeTone: "indigo",
+    keywords: ["phd", "doctorate", "pgdm", "pg diploma"],
+  },
+  {
+    label: "Consolidated Marksheet / Official University Transcript",
+    value: "Consolidated Marksheet / Official University Transcript",
+    shortTag: "Marksheet / Transcript",
+    group: "Marksheets, Transcripts & Academic Records",
+    badge: "Marksheet",
+    badgeTone: "amber",
+    keywords: ["marksheet", "mark sheet", "transcript", "semester", "consolidated", "grade card", "wes"],
+  },
+  {
+    label: "Provisional Degree / Migration / MOI Certificate",
+    value: "Provisional Degree / Migration / MOI Certificate",
+    shortTag: "Provisional / MOI",
+    group: "Marksheets, Transcripts & Academic Records",
+    badge: "Fast Track",
+    badgeTone: "teal",
+    keywords: ["provisional", "migration", "moi", "medium of instruction", "recent graduate"],
+  },
+  {
+    label: "Class 10th / 12th Board Certificate (CBSE / ICSE / State Board)",
+    value: "Class 10th / 12th Board Certificate (CBSE / ICSE / State Board)",
+    shortTag: "10th / 12th Board Cert",
+    group: "School & Supporting Academic Certificates",
+    badge: "School Board",
+    badgeTone: "slate",
+    keywords: ["10th", "12th", "ssc", "hsc", "cbse", "icse", "board", "school", "matric", "high school"],
+  },
+  {
+    label: "Bonafide Certificate / School Leaving / Transfer Certificate (TC)",
+    value: "Bonafide Certificate / School Leaving / Transfer Certificate (TC)",
+    shortTag: "Bonafide / Transfer Cert",
+    group: "School & Supporting Academic Certificates",
+    badge: "Academic",
+    badgeTone: "slate",
+    keywords: ["bonafide", "transfer", "tc", "lc", "leaving", "character", "qatar"],
+  },
+  {
+    label: "Degree + Final Marksheets + Bonafide (Complete Set)",
+    value: "Degree + Final Marksheets + Bonafide (Complete Set)",
+    shortTag: "Complete Educational Set",
+    group: "School & Supporting Academic Certificates",
+    badge: "Bundle",
+    badgeTone: "emerald",
+    keywords: ["complete", "bundle", "set", "multiple", "all", "qatar"],
+  },
 ];
 
-const DEGREE_HAGUE_DESTINATIONS = [
-  "Germany (Student Visa / EU Blue Card / APS)",
-  "Italy (Study Visa / DOV / CIMEA)",
-  "United Kingdom (UK Study / Skilled Worker)",
-  "United States (USA Higher Ed / H-1B / WES)",
-  "France (Campus France / Work Permit)",
-  "Australia (Skilled Migration / Student Visa)",
-  "Netherlands (Highly Skilled Migrant / Study)",
-  "Poland / Spain / Other EU Nations",
-  "Saudi Arabia (Hague Member Employment)",
-  "Oman (Hague Member Employment)",
+interface UniversityStateOption {
+  value: string;
+  label: string;
+  group: "major" | "other_states" | "central_boards";
+}
+
+const OTHER_OPTION_VALUE = "__OTHER__";
+
+const UNIVERSITY_STATE_OPTIONS: UniversityStateOption[] = [
+  // Dedicated Major University States (15 highest-volume hubs)
+  {
+    value: "Delhi NCR",
+    label: "Delhi NCR (DU, JNU, IPU, Jamia, IIT Delhi)",
+    group: "major",
+  },
+  {
+    value: "Maharashtra",
+    label: "Maharashtra (Mumbai, Pune SPPU, Nagpur, SNDT)",
+    group: "major",
+  },
+  {
+    value: "Karnataka",
+    label: "Karnataka (VTU, Bangalore Univ, Manipal, Mysore)",
+    group: "major",
+  },
+  {
+    value: "Tamil Nadu",
+    label: "Tamil Nadu (Anna Univ, Madras Univ, SRM, VIT)",
+    group: "major",
+  },
+  {
+    value: "Telangana",
+    label: "Telangana (JNTU-H, Osmania, Kakatiya)",
+    group: "major",
+  },
+  {
+    value: "Andhra Pradesh",
+    label: "Andhra Pradesh (JNTU-K, Andhra Univ, SVU)",
+    group: "major",
+  },
+  {
+    value: "Kerala",
+    label: "Kerala (KTU, Kerala Univ, Calicut, MG Univ)",
+    group: "major",
+  },
+  {
+    value: "Uttar Pradesh",
+    label: "Uttar Pradesh (AKTU, BHU, AMU, Lucknow Univ)",
+    group: "major",
+  },
+  {
+    value: "Bihar",
+    label: "Bihar (Patna Univ, Magadh, LNMU, AKU)",
+    group: "major",
+  },
+  {
+    value: "Punjab",
+    label: "Punjab (PTU, GNDU, Punjabi Univ, LPU)",
+    group: "major",
+  },
+  {
+    value: "Haryana",
+    label: "Haryana (MDU Rohtak, Kurukshetra, GJU)",
+    group: "major",
+  },
+  {
+    value: "Gujarat",
+    label: "Gujarat (GTU, Gujarat Univ, MSU Baroda)",
+    group: "major",
+  },
+  {
+    value: "Rajasthan",
+    label: "Rajasthan (RTU, Rajasthan Univ, BITS Pilani)",
+    group: "major",
+  },
+  {
+    value: "West Bengal",
+    label: "West Bengal (MAKAUT, Calcutta, Jadavpur)",
+    group: "major",
+  },
+  {
+    value: "Madhya Pradesh",
+    label: "Madhya Pradesh (RGPV, DAVV Indore, Barkatullah)",
+    group: "major",
+  },
+
+  // Dedicated All Other Indian States & Union Territories (Remaining 21 — All 36 Covered)
+  { value: "Andaman & Nicobar Islands", label: "Andaman & Nicobar Islands", group: "other_states" },
+  { value: "Arunachal Pradesh", label: "Arunachal Pradesh", group: "other_states" },
+  { value: "Assam", label: "Assam (Gauhati, Dibrugarh, Tezpur Univ)", group: "other_states" },
+  { value: "Chandigarh", label: "Chandigarh (Panjab Univ, PEC)", group: "other_states" },
+  { value: "Chhattisgarh", label: "Chhattisgarh (CSVTU, PRSU Raipur)", group: "other_states" },
+  {
+    value: "Dadra & Nagar Haveli and Daman & Diu",
+    label: "Dadra & Nagar Haveli and Daman & Diu",
+    group: "other_states",
+  },
+  { value: "Goa", label: "Goa (Goa University)", group: "other_states" },
+  { value: "Himachal Pradesh", label: "Himachal Pradesh (HPU Shimla, HPTU)", group: "other_states" },
+  { value: "Jammu & Kashmir", label: "Jammu & Kashmir (Kashmir Univ, Jammu Univ)", group: "other_states" },
+  { value: "Jharkhand", label: "Jharkhand (Ranchi Univ, JUT, BIT Mesra)", group: "other_states" },
+  { value: "Ladakh", label: "Ladakh (University of Ladakh)", group: "other_states" },
+  { value: "Lakshadweep", label: "Lakshadweep", group: "other_states" },
+  { value: "Manipur", label: "Manipur (Manipur University)", group: "other_states" },
+  { value: "Meghalaya", label: "Meghalaya (NEHU Shillong)", group: "other_states" },
+  { value: "Mizoram", label: "Mizoram (Mizoram University)", group: "other_states" },
+  { value: "Nagaland", label: "Nagaland (Nagaland University)", group: "other_states" },
+  { value: "Odisha", label: "Odisha (BPUT, Utkal Univ, KIIT, SOA)", group: "other_states" },
+  { value: "Puducherry", label: "Puducherry (Pondicherry University)", group: "other_states" },
+  { value: "Sikkim", label: "Sikkim (Sikkim Univ, SMU)", group: "other_states" },
+  { value: "Tripura", label: "Tripura (Tripura University)", group: "other_states" },
+  { value: "Uttarakhand", label: "Uttarakhand (UTU, HNBGU, Graphic Era, UPES)", group: "other_states" },
+
+  // Dedicated Central / National Boards & Autonomous Institutes
+  { value: "CBSE Board (New Delhi)", label: "CBSE (Central Board of Secondary Education)", group: "central_boards" },
+  { value: "ICSE / ISC (CISCE Board)", label: "ICSE / ISC (CISCE Council)", group: "central_boards" },
+  { value: "IGNOU (Central Open University)", label: "IGNOU (Indira Gandhi National Open Univ)", group: "central_boards" },
+  { value: "NIOS (National Open Schooling)", label: "NIOS (National Institute of Open Schooling)", group: "central_boards" },
+  { value: "Central Autonomous Institute (IIT / NIT / IIM / AIIMS)", label: "IIT / NIT / IIM / AIIMS / Central Univ", group: "central_boards" },
+  { value: "UGC-DEB Distance / Open University", label: "Distance / Open University (UGC-DEB)", group: "central_boards" },
+];
+
+const POPULAR_DEGREE_COUNTRY_SLUGS_ORDER = [
+  "Italy",
+  "Germany",
+  "United Kingdom (UK)",
+  "United States (USA)",
+  "United Arab Emirates (UAE)",
+  "Saudi Arabia",
+  "Qatar",
+  "Kuwait",
+  "Oman",
+  "France",
+  "Austria",
+  "Netherlands",
+  "Portugal",
+  "Spain",
+  "Poland",
+  "Ireland",
+  "Australia",
+  "New Zealand",
+  "Canada",
+  "Israel",
+  "China",
+  "Bahrain",
+  "Japan",
+  "Egypt",
 ];
 
 interface InteractiveEduDocCard {
@@ -520,6 +785,39 @@ const INTERACTIVE_EDU_DOCUMENT_CARDS: InteractiveEduDocCard[] = [
       </svg>
     ),
   },
+  {
+    id: "edu-other-documents",
+    title: "Other Educational / Academic Document",
+    subtitle: "Bonafide, Medium of Instruction (MOI), Syllabus, Migration or TC.",
+    routeBadge: "State HRD / SDM → MEA Apostille",
+    routeFinderDocLabel: "Other Educational / Academic Certificate",
+    bgTintClass: "bg-[#F6EFE2]",
+    illustration: (
+      <svg
+        viewBox="0 0 64 64"
+        className="w-12 h-12 sm:w-14 sm:h-14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect
+          x="14"
+          y="12"
+          width="36"
+          height="40"
+          rx="4"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="2"
+        />
+        <path
+          d="M32 22V42M22 32H42"
+          stroke="#0F766E"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
 ];
 
 interface DegreeSpecimenItem {
@@ -645,14 +943,14 @@ const DEGREE_OFFICIAL_PORTALS = [
 ];
 
 const POPULAR_STUDY_ABROAD_COUNTRIES = [
-  { name: "Germany (APS / Study)", slug: "/countries/germany" },
-  { name: "Italy (DOV / CIMEA)", slug: "/countries/italy" },
-  { name: "United Kingdom (UK)", slug: "/countries/uk" },
-  { name: "United States (USA)", slug: "/countries/usa" },
-  { name: "France", slug: "/countries/france" },
-  { name: "Australia", slug: "/countries/australia" },
-  { name: "Saudi Arabia", slug: "/countries/saudi-arabia" },
-  { name: "Oman", slug: "/countries/oman" },
+  { name: "Germany (APS / Study)", slug: "/countries/germany-attestation" },
+  { name: "Italy (DOV / CIMEA)", slug: "/countries/italy-attestation" },
+  { name: "United Kingdom (UK)", slug: "/countries/uk-attestation" },
+  { name: "United States (USA)", slug: "/countries/usa-attestation" },
+  { name: "France", slug: "/countries/france-attestation" },
+  { name: "Australia", slug: "/countries/australia-attestation" },
+  { name: "Saudi Arabia (HRD + Cultural Attaché)", slug: "/countries/saudi-arabia-attestation" },
+  { name: "Oman", slug: "/countries/oman-attestation" },
 ];
 
 const RELATED_EDUCATIONAL_GUIDES = [
@@ -684,16 +982,10 @@ export const DEGREE_APOSTILLE_FAQS: FAQItem[] = [
     answer:
       "No. The UAE is not a member of the Hague Apostille Convention. An MEA Apostille is not accepted. You will need the full Embassy attestation route (State HRD → MEA → UAE Embassy → UAE MOFA).",
   },
-  {
-    question: "Is State HRD verification mandatory for a degree apostille?",
-    answer:
-      "It depends on the receiving authority. For many foreign universities and employers, the Delhi SDM route is accepted. However, if the destination specifically demands state verification, you must go through the State HRD department.",
-  },
-  {
-    question: "Can I apostille a degree certificate through e-Sanad?",
-    answer:
-      "Only if your university or board has integrated with the e-Sanad portal and your document is available in their digital repository. Most state universities are still not fully integrated.",
-  },
+  CONSULTANT_Q4_LAMINATION,
+  CONSULTANT_Q5_SDM_VS_HRD,
+  CONSULTANT_Q7_SPELLING_MISTAKE,
+  CONSULTANT_Q10_ESANAD_ONLINE,
   {
     question: "How long does the apostille process take?",
     answer:
@@ -722,6 +1014,24 @@ export const DEGREE_APOSTILLE_FAQS: FAQItem[] = [
     answer:
       "It depends strictly on your destination country and the receiving authority.\n\n• For MEA Apostille (Hague countries like UK, USA) and Gulf Embassy attestations (UAE, Saudi Arabia), original documents are generally required.\n• For certain countries or specific visa processes, notarized color copies might be accepted.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific destination.",
   },
+  {
+    question:
+      "What is the cost of Degree Certificate Attestation and Apostille in India?",
+    answer:
+      "The statutory Ministry of External Affairs (MEA) government fee for an Apostille sticker is ₹50 per document (plus the ~₹18 official agency counter fee). Your total coordination cost depends on the authentication route required by your destination country—whether it is the fast-track 2–3 working day Delhi SDM + MEA Apostille route, State HRD authentication from the issuing state, or full Foreign Embassy & MOFA legalization (such as for the UAE, Qatar, or Kuwait). Share a scan of your degree and destination country on WhatsApp for an exact, all-inclusive written quote with zero hidden charges.",
+  },
+  {
+    question:
+      "Is Degree Certificate Attestation mandatory for a UAE employment visa or European study/work visa?",
+    answer:
+      "Yes. When you move to the UAE, Qatar, or Kuwait for employment or higher education, the destination government strictly requires your original Indian degree certificate to be attested by the Ministry of External Affairs (MEA), the respective Embassy in New Delhi, and the foreign Ministry of Foreign Affairs (MOFA). Similarly, for European, UK, USA, or Australian universities and work permits, an official MEA Hague Apostille sticker on your original degree is mandatory to prove that your qualification was genuinely issued by a recognized Indian university.",
+  },
+  {
+    question:
+      "Does Degree Certificate Attestation or MEA Apostille have an expiry date?",
+    answer:
+      "No. Unlike Police Clearance Certificates (PCC) or medical certificates which are time-bound, a Degree Certificate is a permanent academic record. Once your original degree certificate is apostilled by the MEA or attested by a foreign embassy, the authentication remains valid permanently with no expiry date.",
+  },
 ];
 
 export const DEGREE_APOSTILLE_FAQ_SCHEMA = {
@@ -741,23 +1051,63 @@ export const DegreeCertificateApostillePage: React.FC<
   DegreeCertificateApostillePageProps
 > = ({ onNavigate }) => {
   // Interactive Degree Route Finder State
-  const [selectedDocLabel, setSelectedDocLabel] = useState<string>(
-    DEGREE_DOCUMENT_OPTIONS[0].label
+  const allCountryOptions = useMemo(() => getAllRouteFinderCountryOptions(), []);
+  const { popularDegreeCountries, otherDegreeCountries } = useMemo(() => {
+    const popularSet = new Set(POPULAR_DEGREE_COUNTRY_SLUGS_ORDER);
+    const popular = POPULAR_DEGREE_COUNTRY_SLUGS_ORDER.map((lbl) =>
+      allCountryOptions.find((c) => c.label === lbl)
+    ).filter((c): c is NonNullable<typeof c> => Boolean(c));
+    const others = allCountryOptions
+      .filter((c) => !popularSet.has(c.label))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    return { popularDegreeCountries: popular, otherDegreeCountries: others };
+  }, [allCountryOptions]);
+
+  // Step 1: Searchable Educational Document state (starts UNSELECTED)
+  const eduDocState = useSmartDocumentState({
+    initialValue: "",
+    customKind: "document",
+  });
+
+  // Step 2: Unified Searchable University / State / Board state (starts UNSELECTED)
+  const [selectedUnivState, setSelectedUnivState] = useState<string>("");
+  const [customUnivState, setCustomUnivState] = useState<string>("");
+  const [stateSearchText, setStateSearchText] = useState<string>("");
+  // Dedicated mobile search query so Step 2 sheet opens clean & X clears ONLY search query
+  const [mobileStateQuery, setMobileStateQuery] = useState<string>("");
+  const [isStateMenuOpen, setIsStateMenuOpen] = useState<boolean>(false);
+  const isMobileViewport = useIsMobileViewport();
+  const stateComboboxRef = useRef<HTMLDivElement | null>(null);
+  const stateInputRef = useRef<HTMLInputElement | null>(null);
+  const {
+    dropdownMaxHeight: stateDropdownMaxHeight,
+    realignToTop: realignStateComboboxToTop,
+  } = useMobileComboboxPositioning(
+    isStateMenuOpen && !isMobileViewport,
+    stateComboboxRef,
+    stateInputRef
   );
-  const [selectedUnivState, setSelectedUnivState] = useState<string>(
-    UNIVERSITY_STATE_OPTIONS[0]
-  );
-  const [selectedCountry, setSelectedCountry] = useState<string>(
-    DEGREE_HAGUE_DESTINATIONS[0]
-  );
+
+  const dismissStateKeyboardOnMobile = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      stateInputRef.current?.blur();
+    }
+  };
+
+  const [routeValidationError, setRouteValidationError] = useState<string>("");
+
   const [checkedRoute, setCheckedRoute] = useState<{
     docLabel: string;
     univState: string;
+    hrdLookupKey: string;
+    isUnlistedCustomUniv: boolean;
     country: string;
   }>({
-    docLabel: DEGREE_DOCUMENT_OPTIONS[0].label,
-    univState: UNIVERSITY_STATE_OPTIONS[0],
-    country: DEGREE_HAGUE_DESTINATIONS[0],
+    docLabel: "",
+    univState: "",
+    hrdLookupKey: "",
+    isUnlistedCustomUniv: false,
+    country: "",
   });
   const [isCheckingRoute, setIsCheckingRoute] = useState<boolean>(false);
   const [routeFlash, setRouteFlash] = useState<boolean>(false);
@@ -768,6 +1118,128 @@ export const DegreeCertificateApostillePage: React.FC<
     guideToStep: guideFinderStep,
     markInteracted: markFinderInteracted,
   } = useSequentialBoxShine(4);
+
+  const closeDesktopStateMenu = useCallback(() => {
+    setIsStateMenuOpen(false);
+  }, []);
+
+  // Register desktop Step 2 dropdown in global Back/Escape stack
+  useOverlayBackHandler(
+    isStateMenuOpen && !isMobileViewport,
+    closeDesktopStateMenu,
+    { id: "degree-state-dropdown", level: "dropdown" }
+  );
+
+  // Close University / State dropdown on outside click (desktop inline popover only)
+  useEffect(() => {
+    if (!isStateMenuOpen || isMobileViewport) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        stateComboboxRef.current &&
+        !stateComboboxRef.current.contains(e.target as Node)
+      ) {
+        setIsStateMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isStateMenuOpen, isMobileViewport]);
+
+  const currentDocObj = useMemo<DegreeDocumentOption>(() => {
+    const preset = DEGREE_DOCUMENT_OPTIONS.find(
+      (d) => d.label === eduDocState.effectiveLabel
+    );
+    if (preset) return preset;
+    if (eduDocState.effectiveLabel) {
+      return {
+        label: eduDocState.effectiveLabel,
+        shortName: eduDocState.effectiveLabel,
+        recommendedChain: "Notary + Delhi SDM or State HRD → MEA Apostille",
+        timelineNote: "2–3 Working Days (SDM) | 6–10 Working Days (State HRD)",
+      };
+    }
+    return DEGREE_DOCUMENT_OPTIONS[0];
+  }, [eduDocState.effectiveLabel]);
+
+  const destState = useSmartDestinationState({
+    initialCountry: "",
+    docCategory: "educational",
+    docType: eduDocState.effectiveLabel || undefined,
+  });
+
+  // Strict live validation for typed custom University / State / Board
+  const isStateOtherSelected = selectedUnivState === OTHER_OPTION_VALUE;
+  const isStateUnselected = !selectedUnivState.trim() && !customUnivState.trim();
+
+  const customStateValidation = useMemo(() => {
+    if (!isStateOtherSelected) return null;
+    return validateCustomUniversityOrState(customUnivState);
+  }, [isStateOtherSelected, customUnivState]);
+
+  const isStateInvalid = Boolean(
+    isStateOtherSelected &&
+      customStateValidation &&
+      customStateValidation.status === "invalid"
+  );
+  const isStateEmptyOther = Boolean(
+    isStateOtherSelected &&
+      (!customStateValidation || customStateValidation.status === "empty")
+  );
+  const isStateBlocked = isStateUnselected || isStateInvalid || isStateEmptyOther;
+
+  const isStateValid = Boolean(
+    (selectedUnivState && selectedUnivState !== OTHER_OPTION_VALUE) ||
+      (isStateOtherSelected &&
+        customStateValidation &&
+        (customStateValidation.status === "matched_known" ||
+          customStateValidation.status === "valid_custom_unlisted"))
+  );
+
+  const activeStateSearchText =
+    isMobileViewport && isStateMenuOpen ? mobileStateQuery : stateSearchText;
+
+  // Instant search across all 36 States/Boards + 130+ Indian Universities
+  const isStateQueryFiltering = useMemo(() => {
+    const q = activeStateSearchText.trim();
+    if (!q) return false;
+    if (isMobileViewport && isStateMenuOpen) return true;
+    const activePreset = UNIVERSITY_STATE_OPTIONS.find(
+      (o) => o.value === selectedUnivState
+    );
+    if (
+      activePreset &&
+      (q === activePreset.label || q === activePreset.value)
+    ) {
+      return false;
+    }
+    return true;
+  }, [activeStateSearchText, selectedUnivState, isMobileViewport, isStateMenuOpen]);
+
+  const filteredStatePresetMatches = useMemo(() => {
+    if (!isStateQueryFiltering) return [];
+    const q = activeStateSearchText.trim().toLowerCase();
+    return UNIVERSITY_STATE_OPTIONS.filter(
+      (s) =>
+        s.label.toLowerCase().includes(q) || s.value.toLowerCase().includes(q)
+    );
+  }, [isStateQueryFiltering, activeStateSearchText]);
+
+  const filteredUniversityMatches = useMemo(() => {
+    if (!isStateQueryFiltering) return [];
+    return filterUniversitySuggestions(activeStateSearchText, 12);
+  }, [isStateQueryFiltering, activeStateSearchText]);
+
+  const isRouteSubmitDisabled =
+    isCheckingRoute ||
+    eduDocState.isBlocked ||
+    isStateBlocked ||
+    destState.isBlocked;
+
+  const effectiveSelectedState = isStateOtherSelected
+    ? customStateValidation?.cleanedValue || customUnivState.trim()
+    : selectedUnivState.trim();
+
+  const effectiveSelectedCountry = destState.effectiveCountryName;
 
   // Interactive Multi-Document Educational Selection State (with inline "Ask now" bar below active card)
   const [selectedEduIds, setSelectedEduIds] = useState<string[]>([
@@ -786,15 +1258,6 @@ export const DegreeCertificateApostillePage: React.FC<
 
   useEffect(() => {
     applyRouteSEO("/services/degree-certificate-apostille");
-    document.title =
-      "Degree Certificate Apostille in India | State HRD & MEA Process";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Need to apostille your degree certificate for a Hague country? Learn the State HRD vs SDM routes, MEA fees (₹50), and e-Sanad eligibility for Indian universities."
-      );
-    }
   }, []);
 
   const handleLinkClick = (
@@ -808,21 +1271,82 @@ export const DegreeCertificateApostillePage: React.FC<
   };
 
   const handleCheckDegreeRoute = () => {
+    // Hard validation guard — never allow empty or gibberish inputs to generate a route
+    if (eduDocState.isBlocked || !eduDocState.effectiveLabel) {
+      setRouteValidationError(
+        eduDocState.validation?.errorMessage ||
+          "Please search or select your educational document first."
+      );
+      return;
+    }
+
+    if (isStateBlocked || !effectiveSelectedState) {
+      setRouteValidationError(
+        customStateValidation?.errorMessage ||
+          "Please search or select a valid Indian State, University, or Board."
+      );
+      stateInputRef.current?.focus();
+      scrollElementAboveKeyboard(stateComboboxRef.current, {
+        extraTopPadding: 10,
+        alignTopOnMobile: true,
+        minSpaceBelowPx: 300,
+      });
+      return;
+    }
+
+    if (destState.isBlocked || !destState.effectiveCountryName) {
+      setRouteValidationError(
+        destState.validation?.errorMessage ||
+          "Please search or select a valid destination country first."
+      );
+      return;
+    }
+
+    setRouteValidationError("");
+    setIsStateMenuOpen(false);
+
+    // Dismiss mobile soft keyboard cleanly so user immediately sees the Result Card
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+
+    const isUnlistedCustomUniv = Boolean(
+      isStateOtherSelected &&
+        customStateValidation?.status === "valid_custom_unlisted"
+    );
+    const nextDocLabel = eduDocState.effectiveLabel;
+    const nextStateLabel = effectiveSelectedState;
+    const nextHrdLookupKey =
+      isStateOtherSelected && customStateValidation?.matchedEntry
+        ? customStateValidation.matchedEntry.stateKey
+        : nextStateLabel;
+    const nextCountry = destState.effectiveCountryName;
+
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
     setIsCheckingRoute(true);
     setTimeout(() => {
       setCheckedRoute({
-        docLabel: selectedDocLabel,
-        univState: selectedUnivState,
-        country: selectedCountry,
+        docLabel: nextDocLabel,
+        univState: nextStateLabel,
+        hrdLookupKey: nextHrdLookupKey,
+        isUnlistedCustomUniv,
+        country: nextCountry,
       });
       setIsCheckingRoute(false);
       setRouteFlash(true);
-      if (routeResultRef.current) {
-        routeResultRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
         });
-      }
+      });
       setTimeout(() => {
         setRouteFlash(false);
       }, 900);
@@ -849,17 +1373,18 @@ export const DegreeCertificateApostillePage: React.FC<
     docLabel: string
   ) => {
     e.stopPropagation();
-    setSelectedDocLabel(docLabel);
-    setCheckedRoute({
-      docLabel,
-      univState: selectedUnivState,
-      country: selectedCountry,
-    });
-    setRouteFlash(true);
+    eduDocState.setCustomValue("");
+    eduDocState.setSelectedValue(docLabel);
+    setRouteValidationError("");
+    markFinderInteracted();
     scrollToSectionById("degree-route-finder", "smooth");
-    setTimeout(() => {
-      setRouteFlash(false);
-    }, 1000);
+    if (isStateBlocked) {
+      guideFinderStep(2);
+    } else if (destState.isBlocked) {
+      guideFinderStep(3);
+    } else {
+      guideFinderStep(4);
+    }
   };
 
   const handleOpenSpecimen = (specimen: DegreeSpecimenItem) => {
@@ -888,31 +1413,230 @@ export const DegreeCertificateApostillePage: React.FC<
     });
   };
 
-  useImagePopupHistory(
-    Boolean(selectedSpecimen),
-    handleCloseSpecimen,
-    "degree-apostille-specimen-popup"
+  // Register specimen lightbox with global Android Back & Escape stack (level: modal)
+  useOverlayBackHandler(Boolean(selectedSpecimen), handleCloseSpecimen, {
+    id: "degree-specimen-lightbox",
+    level: "modal",
+  });
+
+  // Scroll lock while specimen lightbox is open
+  useEffect(() => {
+    if (!selectedSpecimen || typeof window === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedSpecimen]);
+
+  const hasCheckedCountry = Boolean(
+    checkedRoute.docLabel.trim() &&
+      checkedRoute.univState.trim() &&
+      checkedRoute.country.trim()
   );
 
   const hasPendingRouteChange =
-    selectedDocLabel !== checkedRoute.docLabel ||
-    selectedUnivState !== checkedRoute.univState ||
-    selectedCountry !== checkedRoute.country;
+    hasCheckedCountry &&
+    !isRouteSubmitDisabled &&
+    (eduDocState.effectiveLabel !== checkedRoute.docLabel ||
+      (effectiveSelectedState || "") !== checkedRoute.univState ||
+      (effectiveSelectedCountry || "") !== checkedRoute.country);
 
-  const checkedDocObj =
-    DEGREE_DOCUMENT_OPTIONS.find((d) => d.label === checkedRoute.docLabel) ||
-    DEGREE_DOCUMENT_OPTIONS[0];
+  const checkedDocObj: DegreeDocumentOption = (() => {
+    const match = DEGREE_DOCUMENT_OPTIONS.find(
+      (d) => d.label === checkedRoute.docLabel
+    );
+    if (match) return match;
+    if (checkedRoute.docLabel) {
+      return {
+        label: checkedRoute.docLabel,
+        shortName: checkedRoute.docLabel,
+        recommendedChain: "Notary + Delhi SDM or State HRD → MEA Apostille",
+        timelineNote: "2–3 Working Days (SDM) | 6–10 Working Days (State HRD)",
+      };
+    }
+    return DEGREE_DOCUMENT_OPTIONS[0];
+  })();
 
-  const routeFinderWhatsAppMessage = `Hello ${BUSINESS_CONFIG.shortName}, I checked the Degree Apostille Route for:\n• Document: ${checkedDocObj.shortName}\n• University State: ${checkedRoute.univState}\n• Destination: ${checkedRoute.country}\n\nPlease confirm whether Delhi SDM, State HRD, or e-Sanad is best and share the timeline & fees.`;
+  const resolvedCheckedCountry = useMemo(
+    () =>
+      resolveDestinationRoute({
+        rawCountry: checkedRoute.country,
+        docCategory: "educational",
+        docType: checkedDocObj.shortName,
+        knowledgeRecords: INITIAL_KNOWLEDGE_RECORDS,
+      }),
+    [checkedRoute.country, checkedDocObj.shortName]
+  );
+
+  const checkedStateProfile = useMemo(
+    () => getStateHrdAuthorityProfile(checkedRoute.hrdLookupKey),
+    [checkedRoute.hrdLookupKey]
+  );
+
+  const isCentralBoardSelected = useMemo(() => {
+    const s = checkedRoute.hrdLookupKey.toLowerCase();
+    return (
+      s.includes("cbse") ||
+      s.includes("icse") ||
+      s.includes("ignou") ||
+      s.includes("nios") ||
+      s.includes("central autonomous") ||
+      s.includes("distance / open")
+    );
+  }, [checkedRoute.hrdLookupKey]);
+
+  const checkedRouteDisplay = useMemo(() => {
+    const countryName =
+      resolvedCheckedCountry.recognizedCountryName || checkedRoute.country;
+    const isMarksheet = checkedDocObj.shortName
+      .toLowerCase()
+      .includes("marksheet");
+    const isDiploma = checkedDocObj.shortName
+      .toLowerCase()
+      .includes("diploma");
+
+    // Requirement 4: Valid-looking unlisted custom university/state → honest WhatsApp scan confirmation card (never fabricate a generic route)
+    if (checkedRoute.isUnlistedCustomUniv) {
+      const treatyHint = resolvedCheckedCountry.isGermany
+        ? "Note for Germany: Indian MEA Apostille is not accepted (APS India / Anabin H+ applies)."
+        : resolvedCheckedCountry.isSaudi
+        ? "Note for Saudi Arabia: Issuing-State HRD + SACM + Royal Saudi Embassy legalization is mandatory (no MEA Apostille or Delhi SDM)."
+        : resolvedCheckedCountry.isChina
+        ? "Note for Mainland China: MEA Normal Attestation + Chinese Embassy Legalization applies (no MEA Apostille)."
+        : resolvedCheckedCountry.isHagueConventionApplicable === false
+        ? `Note for ${countryName}: Non-Hague Embassy Legalization applies after Indian pre-verification.`
+        : `Destination treaty: ${countryName} accepts official MEA Hague Apostille after university/SDM pre-verification.`;
+
+      return {
+        tone: "slate" as const,
+        isCustomUniversityFallback: true,
+        badgeLabel: `CUSTOM UNIVERSITY CHECK • ${checkedRoute.univState} → ${countryName}`,
+        chainText: `We process documents for ${checkedRoute.univState}. Please send a scan on WhatsApp to confirm the exact HRD/SDM route for this specific university.`,
+        detailNote: treatyHint,
+        timelineText: "Confirmed within 10 mins after reviewing your degree scan",
+        feeText: "Free Document Scan Pre-Check (New Delhi Desk)",
+        ctaLabel: "Send Scan on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI want to confirm the exact HRD vs. Delhi SDM route for ${formatDocumentRef(checkedDocObj.shortName)} from "${checkedRoute.univState}" for ${countryName}.\n\nI am sharing a scan/photo of my certificate so you can confirm the exact process and charges.\n\nThank you.`,
+      };
+    }
+
+    if (resolvedCheckedCountry.isGermany) {
+      return {
+        tone: "amber" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `NO INDIAN MEA APOSTILLE • GERMANY SPECIAL RULE`,
+        chainText:
+          "APS India Certificate (Students) or Anabin H+ / ZAB Statement (EU Blue Card / Work) — Do NOT apply Indian MEA Apostille",
+        detailNote:
+          "Germany holds an HCCH Article 12 objection against India and does NOT accept Indian MEA Apostille stickers. We guide you on APS India, State HRD / university verification, and BDÜ sworn German translation.",
+        timelineText:
+          "APS India: ~4–8 Weeks | Sworn German Translation: 2–4 Days",
+        feeText: "No ₹50 MEA Apostille required for Germany",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need Germany verification guidance for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease confirm APS India / Anabin H+ / German translation requirements and charges.\n\nThank you.`,
+      };
+    }
+
+    if (resolvedCheckedCountry.isSaudi) {
+      return {
+        tone: "amber" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `MANDATORY STATE HRD • NO MEA APOSTILLE / NO DELHI SDM`,
+        chainText: `Issuing-State HRD (${checkedStateProfile.nodalCity}) → MEA Normal Attestation → Saudi Cultural Attaché (SACM) → Royal Saudi Embassy → Saudi MOFA`,
+        detailNote:
+          "Important: Saudi Arabia rejects Indian MEA Apostille stickers AND rejects Delhi SDM for regular full-time degrees. Issuing-State HRD + Saudi Cultural Attaché + Embassy legalization is mandatory.",
+        timelineText: `State HRD (${checkedStateProfile.hrdTimeline}) + MEA & Saudi Embassy (~5–7 Working Days)`,
+        feeText: "Official MEA Fee: ₹0 (Normal Attestation; Embassy & SACM fees apply)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need Saudi Arabia Embassy Attestation for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease share the mandatory State HRD + SACM + Saudi Embassy process, timeline, and charges.\n\nThank you.`,
+      };
+    }
+
+    if (resolvedCheckedCountry.isChina) {
+      return {
+        tone: "amber" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `NO INDIAN MEA APOSTILLE • MAINLAND CHINA EMBASSY ROUTE`,
+        chainText: `Issuing-State HRD or Delhi SDM → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization (New Delhi)`,
+        detailNote:
+          "India & Mainland China have an HCCH Article 12 objection — Indian MEA Apostille stickers are NOT valid in Mainland China (only Hong Kong & Macao SAR accept Apostille).",
+        timelineText: "Delhi SDM + MEA + Chinese Embassy: ~6–10 Working Days",
+        feeText: "Official MEA Fee: ₹0 (Normal Attestation; Chinese Embassy fee applies)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need China Embassy Legalization for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease share the State HRD/SDM + MEA Normal + Chinese Embassy process and charges.\n\nThank you.`,
+      };
+    }
+
+    if (resolvedCheckedCountry.isHagueConventionApplicable === false) {
+      return {
+        tone: "sky" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `NON-HAGUE EMBASSY ATTESTATION • ${checkedDocObj.shortName} • ${countryName}`,
+        chainText: `Notary + ${
+          isDiploma ? "State Technical Board / " : ""
+        }Issuing-State HRD or Delhi SDM → MEA Normal Attestation → ${countryName} Embassy (+ Destination MOFA)`,
+        detailNote: `${countryName} is NOT a Hague Apostille member with India. Do NOT apply an Apostille sticker — your degree requires MEA Normal Attestation followed by ${countryName} Embassy legalization.`,
+        timelineText: `Delhi SDM + MEA + Embassy: ~5–8 Working Days | State HRD (${checkedStateProfile.hrdTimeline})`,
+        feeText: "Official MEA Fee: ₹0 (Normal Attestation; Embassy fee varies)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need ${countryName} Embassy Attestation for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease share the HRD/SDM + MEA Normal + ${countryName} Embassy process, timeline, and charges.\n\nThank you.`,
+      };
+    }
+
+    if (resolvedCheckedCountry.isHagueConventionApplicable === true) {
+      const boardPrefix = isCentralBoardSelected
+        ? "e-Sanad (if in NAD/DigiLocker) OR Delhi SDM (2–3 Days)"
+        : isDiploma
+        ? "State Technical Board / Delhi SDM (2–3 Days)"
+        : `Delhi SDM (2–3 Days) OR Issuing-State HRD (${checkedStateProfile.nodalCity})`;
+
+      return {
+        tone: "emerald" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `HAGUE APOSTILLE ROUTE • ${checkedDocObj.shortName} • ${countryName}`,
+        chainText: `Notary + ${boardPrefix} → ${
+          isMarksheet
+            ? "Separate ₹50 MEA Hague Apostille QR Sticker"
+            : "MEA Hague Apostille QR Sticker"
+        }`,
+        detailNote: isCentralBoardSelected
+          ? `Central/National board certificates (${checkedRoute.univState}) hosted on DigiLocker/NAD may qualify for online e-Sanad; otherwise our 2–3 working day Delhi SDM → MEA Apostille route is directly valid in ${countryName} without Embassy stamping.`
+          : `Valid directly in ${countryName} with NO Embassy stamping. Choose Fast-Track Delhi SDM (2–3 Working Days) or ${checkedStateProfile.hrdAuthorityName} (${checkedStateProfile.hrdTimeline}) if your university/employer specifically mandates State HRD.`,
+        timelineText: isCentralBoardSelected
+          ? "2–3 Working Days (Delhi SDM) | e-Sanad varies by board"
+          : `2–3 Working Days (Delhi SDM) | ${checkedStateProfile.hrdTimeline} (State HRD)`,
+        feeText: "Official MEA Fee: ₹50/document (Apostille QR Sticker)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need ${checkedDocObj.shortName} Apostille (${checkedRoute.univState}) for ${countryName}.\n\nPlease confirm whether Delhi SDM (2–3 days) or State HRD is best for my case, plus required documents and charges.\n\nThank you.`,
+      };
+    }
+
+    // Fallback safeguard (unreachable when country validation blocks unknown countries)
+    return {
+      tone: "slate" as const,
+      isCustomUniversityFallback: true,
+      badgeLabel: `MANUAL VERIFICATION • ${checkedDocObj.shortName} • ${countryName}`,
+      chainText: `Please send a scan on WhatsApp so our New Delhi desk can verify the exact authentication route for ${countryName}.`,
+      detailNote: `Confirmed transparently before you courier your original certificate.`,
+      timelineText: "Confirmed within 10 mins on WhatsApp",
+      feeText: "Free Document Pre-Check",
+      ctaLabel: "Ask on WhatsApp",
+      whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need authentication guidance for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}) for ${countryName}.\n\nThank you.`,
+    };
+  }, [
+    resolvedCheckedCountry,
+    checkedRoute.country,
+    checkedRoute.univState,
+    checkedRoute.isUnlistedCustomUniv,
+    checkedDocObj.shortName,
+    checkedStateProfile,
+    isCentralBoardSelected,
+  ]);
 
   const selectedEduTitles = INTERACTIVE_EDU_DOCUMENT_CARDS.filter((c) =>
     selectedEduIds.includes(c.id)
   ).map((c) => c.title);
-
-  const multiEduWhatsAppMessage =
-    selectedEduTitles.length > 0
-      ? `Hello ${BUSINESS_CONFIG.shortName}, I need Degree / Educational Apostille assistance for:\n• ${selectedEduTitles.join("\n• ")}\n\nPlease share the State HRD vs Delhi SDM route, timeline, and fee breakdown.`
-      : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with Degree Certificate Apostille in India. Please guide me on the process and fees.`;
 
   const renderEduSelectionActionBar = () => (
     <div className="mt-2.5 rounded-2xl bg-[#0A192F] text-white px-3.5 sm:px-5 py-3 shadow-lg border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200">
@@ -956,16 +1680,17 @@ export const DegreeCertificateApostillePage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiEduWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          scrollToSectionById("degree-whatsapp-cta", "smooth");
+        }}
+        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors shrink-0 cursor-pointer"
       >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+        <span>Continue Below</span>
+        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+      </button>
     </div>
   );
 
@@ -1018,16 +1743,20 @@ export const DegreeCertificateApostillePage: React.FC<
             Guidance and assistance for authenticating your university degrees, diplomas, and mark sheets for overseas employment, higher education, or visa purposes. We help you navigate the State HRD, MEA, and e-Sanad processes.
           </p>
 
+          {/* Shared Homepage Live Activity Badge */}
+          <div className="pt-1">
+            <LiveActivityBadge variant="dark" />
+          </div>
+
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href={getWhatsAppUrl("Hi, I need help with Degree Certificate Apostille")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors"
+            <button
+              type="button"
+              onClick={() => scrollToSectionById("degree-route-finder", "smooth")}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors cursor-pointer"
             >
-              <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Chat with us for Educational Documents</span>
-            </a>
+              <Compass className="w-4 h-4 text-teal-200 shrink-0" />
+              <span>Check Degree Apostille Route</span>
+            </button>
 
             <a
               href={`tel:${BUSINESS_CONFIG.telPhone}`}
@@ -1055,13 +1784,84 @@ export const DegreeCertificateApostillePage: React.FC<
               <strong className="font-extrabold text-[#991B1B]">
                 Important:
               </strong>{" "}
-              An MEA Apostille is only valid for Hague Convention countries
-              (e.g., UK, USA, Germany, Australia). It is NOT accepted for Gulf
-              countries like UAE, Saudi Arabia, Qatar, or Kuwait. For Gulf
-              countries, full Embassy and MOFA attestation is required.
+              An MEA Apostille is only valid for Hague Convention partner
+              countries accepting Indian Apostilles (e.g., UK, USA, Italy,
+              Canada, Australia). It is NOT accepted for Gulf countries like
+              UAE, Saudi Arabia, Qatar, or Kuwait (or Germany, which maintains
+              an Article 12 objection and requires APS India for students). For
+              Gulf countries, full Embassy and MOFA attestation is required.
             </p>
           </div>
         </div>
+
+        {/* Visual Anchor: HRD vs. SDM Confusion Callout */}
+        <section
+          aria-labelledby="hrd-sdm-confusion-heading"
+          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-center">
+            <div className="md:col-span-5">
+              <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#0A192F] shadow-xs">
+                <img
+                  src="/assets/services/state-hrd-vs-delhi-sdm-degree-attestation.webp"
+                  alt="Fatima Global Degree Certificate Apostille - Visual comparison between State HRD university attestation and Delhi SDM fast-track pre-authentication"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-video object-cover object-center block"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-7 space-y-3">
+              <p className="text-xs font-semibold text-[#0F766E] tracking-wide">
+                State HRD vs. Delhi SDM Clarity
+              </p>
+              <h2
+                id="hrd-sdm-confusion-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight text-balance"
+              >
+                Confused Whether Your Degree Needs State HRD or Delhi SDM?
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Choosing the wrong pre-authentication wastes weeks and triggers
+                embassy rejections.{" "}
+                <strong className="text-[#0A192F]">State HRD</strong> is
+                mandatory for Saudi Arabia degrees, Italy New Delhi VFS DOV,
+                Austria, and UAE MOE Equivalency—while{" "}
+                <strong className="text-[#0A192F]">
+                  Delhi SDM + MEA Apostille (2–3 working days)
+                </strong>{" "}
+                is accepted for most other Hague work and study filings. Use our
+                route checker below or share your degree scan for a 15-minute pre-submission
+                confirmation.
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    scrollToSectionById("degree-route-finder", "smooth")
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                >
+                  <Compass className="w-4 h-4 text-teal-300 shrink-0" />
+                  <span>Check HRD vs. SDM Route Below</span>
+                </button>
+                <a
+                  href={getWhatsAppUrl(
+                    "Hello Fatima Global Attestation, I want to confirm whether my Indian degree certificate requires State HRD or Delhi SDM before MEA Apostille/Attestation."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-emerald-50/70 border border-slate-300 text-[#0A192F] text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>Degree Scan Pre-Check</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 2. Content Block 1: The Route Depends on Your University (Use a Card) */}
         <ContentCard title="The Route Depends on Your University">
@@ -1105,60 +1905,54 @@ export const DegreeCertificateApostillePage: React.FC<
                 Interactive University &amp; Degree Route Check
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold text-white font-display">
-                Check State HRD vs. Delhi SDM Route for Your Degree
+                Check the Correct HRD / SDM Route for Your Degree
               </h2>
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 rounded-full self-start sm:self-center">
               <Globe className="w-3.5 h-3.5 text-amber-300" />
-              <span>Indian Universities • Hague Convention</span>
+              <span>All 36 States &amp; Boards • 125+ Countries</span>
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            {/* Dropdown 1: Educational Certificate Type */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="degree-rf-doc"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 1 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  1. Educational Document
-                </label>
-                {activeFinderShineStep === 1 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select document</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 1 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="degree-rf-doc"
-                  value={selectedDocLabel}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedDocLabel(e.target.value);
-                    guideFinderStep(2);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {DEGREE_DOCUMENT_OPTIONS.map((doc) => (
-                    <option key={doc.label} value={doc.label}>
-                      {doc.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            {/* Dropdown 1: Searchable Educational Document Combobox (Unselected by Default) */}
+            <div className="sm:col-span-4">
+              <SmartDocumentSelector
+                id="degree-rf-doc"
+                label="1. Educational Document"
+                mode="custom-list"
+                theme="dark"
+                customOptions={DEGREE_SELECTABLE_OPTIONS}
+                includeMultipleOption={false}
+                placeholder="Search or select degree (e.g., B.Tech, MBA, Marksheet)..."
+                otherOptionLabel="Other Educational Document (Specify)"
+                customPlaceholder="Type valid academic certificate (e.g., Transcript, B.Pharm)..."
+                shineActive={activeFinderShineStep === 1}
+                shineHintText="Select document"
+                selectedValue={eduDocState.selectedValue}
+                customValue={eduDocState.customValue}
+                onSelectValue={(val) => {
+                  eduDocState.setSelectedValue(val);
+                  setRouteValidationError("");
+                  if (val && val !== SMART_OTHER_DOC_VALUE) {
+                    guideFinderStep(isStateBlocked ? 2 : destState.isBlocked ? 3 : 4);
+                  }
+                }}
+                onCustomValueChange={(val) => {
+                  eduDocState.setCustomValue(val);
+                  setRouteValidationError("");
+                }}
+                onFocus={markFinderInteracted}
+                validation={eduDocState.validation}
+              />
             </div>
 
-            {/* Dropdown 2: University State / Board */}
-            <div className="sm:col-span-4 space-y-1">
+            {/* Dropdown 2: Unified Searchable University / State / Board Combobox (All 36 States + 130+ Universities, Unselected by Default) */}
+            <div
+              ref={stateComboboxRef}
+              className="sm:col-span-4 space-y-1.5 relative"
+              data-keyboard-scroll-target="true"
+            >
               <div className="flex items-center justify-between gap-1.5">
                 <label
                   htmlFor="degree-rf-state"
@@ -1166,96 +1960,616 @@ export const DegreeCertificateApostillePage: React.FC<
                     activeFinderShineStep === 2 ? "text-amber-300" : "text-teal-200"
                   }`}
                 >
-                  2. University State / Board
+                  2. University State / Board (36+ States)
                 </label>
                 {activeFinderShineStep === 2 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
                     <span>Select state</span>
                   </span>
                 )}
               </div>
+
               <div
                 className={`relative rounded-xl transition-all duration-300 ${
                   activeFinderShineStep === 2 ? "fga-finder-box-shine" : ""
                 }`}
               >
-                <select
+                <Search
+                  className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                    isStateInvalid
+                      ? "text-red-500"
+                      : isStateValid
+                      ? "text-emerald-600"
+                      : "text-slate-400"
+                  }`}
+                  aria-hidden="true"
+                />
+                <input
+                  ref={stateInputRef}
                   id="degree-rf-state"
-                  value={selectedUnivState}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedUnivState(e.target.value);
-                    guideFinderStep(3);
+                  type="text"
+                  role="combobox"
+                  readOnly={isMobileViewport}
+                  inputMode={isMobileViewport ? "none" : "search"}
+                  enterKeyHint="search"
+                  data-keyboard-scroll-handled="true"
+                  aria-expanded={isStateMenuOpen}
+                  aria-autocomplete="list"
+                  aria-invalid={isStateInvalid}
+                  autoComplete="off"
+                  value={
+                    isMobileViewport
+                      ? isStateOtherSelected
+                        ? customUnivState
+                        : UNIVERSITY_STATE_OPTIONS.find(
+                            (o) => o.value === selectedUnivState
+                          )?.label || selectedUnivState
+                      : stateSearchText
+                  }
+                  onFocus={() => {
+                    if (isMobileViewport) {
+                      stateInputRef.current?.blur();
+                      return;
+                    }
+                    markFinderInteracted();
+                    if (isStateMenuOpen) {
+                      realignStateComboboxToTop();
+                    } else {
+                      setIsStateMenuOpen(true);
+                    }
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {UNIVERSITY_STATE_OPTIONS.map((stateItem) => (
-                    <option key={stateItem} value={stateItem}>
-                      {stateItem}
-                    </option>
-                  ))}
-                </select>
+                  onClick={(e) => {
+                    if (isMobileViewport) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      stateInputRef.current?.blur();
+                      if (wasMobileSheetJustClosed()) return;
+                      markFinderInteracted();
+                      setMobileStateQuery("");
+                      setIsStateMenuOpen(true);
+                      return;
+                    }
+                    if (isStateMenuOpen) {
+                      realignStateComboboxToTop();
+                    } else {
+                      markFinderInteracted();
+                      setIsStateMenuOpen(true);
+                    }
+                  }}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setStateSearchText(val);
+                    setIsStateMenuOpen(true);
+                    setRouteValidationError("");
+
+                    const trimmed = val.trim();
+                    if (!trimmed) {
+                      setSelectedUnivState("");
+                      setCustomUnivState("");
+                      return;
+                    }
+
+                    const exactPreset = UNIVERSITY_STATE_OPTIONS.find(
+                      (s) =>
+                        s.value.toLowerCase() === trimmed.toLowerCase() ||
+                        s.label.toLowerCase() === trimmed.toLowerCase()
+                    );
+                    if (exactPreset) {
+                      setSelectedUnivState(exactPreset.value);
+                      setCustomUnivState("");
+                      return;
+                    }
+
+                    setSelectedUnivState(OTHER_OPTION_VALUE);
+                    setCustomUnivState(val);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setIsStateMenuOpen(false);
+                    } else if (e.key === "Enter" && isStateMenuOpen) {
+                      if (isStateQueryFiltering) {
+                        if (filteredStatePresetMatches.length > 0) {
+                          e.preventDefault();
+                          const pick = filteredStatePresetMatches[0];
+                          setSelectedUnivState(pick.value);
+                          setCustomUnivState("");
+                          setStateSearchText(pick.label);
+                          setIsStateMenuOpen(false);
+                          setRouteValidationError("");
+                          guideFinderStep(destState.isBlocked ? 3 : 4);
+                        } else if (filteredUniversityMatches.length > 0) {
+                          e.preventDefault();
+                          const pick = filteredUniversityMatches[0];
+                          setSelectedUnivState(OTHER_OPTION_VALUE);
+                          setCustomUnivState(pick.label);
+                          setStateSearchText(pick.label);
+                          setIsStateMenuOpen(false);
+                          setRouteValidationError("");
+                          guideFinderStep(destState.isBlocked ? 3 : 4);
+                        }
+                      }
+                    }
+                  }}
+                  placeholder="Search state, board or univ (e.g., Delhi, VTU, CBSE)..."
+                  className={`w-full pl-8 pr-14 py-2.5 rounded-xl bg-white text-[#0A192F] text-xs sm:text-sm font-bold placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:ring-2 transition-colors border ${
+                    isMobileViewport ? "cursor-pointer" : ""
+                  } ${
+                    isStateInvalid
+                      ? "border-red-500 focus:ring-red-400/60 bg-red-50/40"
+                      : isStateValid
+                      ? "border-emerald-400 focus:ring-teal-400"
+                      : "border-slate-300 focus:ring-teal-400"
+                  }`}
+                />
+
+                <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                  {(stateSearchText || selectedUnivState || customUnivState) && (
+                    <button
+                      type="button"
+                      aria-label="Clear university state"
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!isMobileViewport && isStateMenuOpen && isStateQueryFiltering) {
+                          setStateSearchText("");
+                          stateInputRef.current?.focus();
+                          return;
+                        }
+                        setStateSearchText("");
+                        setMobileStateQuery("");
+                        setSelectedUnivState("");
+                        setCustomUnivState("");
+                        setRouteValidationError("");
+                        if (!isMobileViewport) {
+                          setIsStateMenuOpen(true);
+                          stateInputRef.current?.focus();
+                        }
+                      }}
+                      className="p-1.5 rounded-md text-slate-400 hover:text-[#0A192F] hover:bg-slate-100 cursor-pointer transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={
+                      isStateMenuOpen
+                        ? "Close university state list"
+                        : "Open university state list"
+                    }
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      markFinderInteracted();
+                      if (isMobileViewport) {
+                        if (isStateMenuOpen) {
+                          markMobileSheetJustClosed();
+                          setMobileStateQuery("");
+                          setIsStateMenuOpen(false);
+                        } else {
+                          if (wasMobileSheetJustClosed()) return;
+                          setMobileStateQuery("");
+                          setIsStateMenuOpen(true);
+                        }
+                        return;
+                      }
+                      setIsStateMenuOpen((prev) => !prev);
+                      if (!isStateMenuOpen) stateInputRef.current?.focus();
+                    }}
+                    className="p-1.5 rounded-md text-slate-500 hover:text-[#0A192F] hover:bg-slate-100 cursor-pointer transition-colors"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        isStateMenuOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+
+                {(() => {
+                  const stateOptionsList = isStateQueryFiltering ? (
+                    <>
+                      {filteredUniversityMatches.length > 0 && (
+                        <>
+                          <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E] sticky top-0 z-10">
+                            Recognized Universities &amp; States ({filteredUniversityMatches.length})
+                          </div>
+                          {filteredUniversityMatches.map((item) => (
+                            <button
+                              key={`${item.label}-${item.stateKey}`}
+                              type="button"
+                              role="option"
+                              aria-selected={customUnivState === item.label}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                markMobileSheetJustClosed();
+                                setSelectedUnivState(OTHER_OPTION_VALUE);
+                                setCustomUnivState(item.label);
+                                setStateSearchText(item.label);
+                                setIsStateMenuOpen(false);
+                                setRouteValidationError("");
+                                dismissStateKeyboardOnMobile();
+                                guideFinderStep(destState.isBlocked ? 3 : 4);
+                              }}
+                              className="w-full px-3 py-2 text-left hover:bg-teal-50 flex items-center justify-between gap-2 cursor-pointer transition-colors touch-manipulation"
+                            >
+                              <span className="text-xs font-bold text-[#0A192F] leading-snug">
+                                {item.label}
+                              </span>
+                              <span className="text-[10px] font-bold text-[#0F766E] bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded shrink-0">
+                                {item.stateKey}
+                              </span>
+                            </button>
+                          ))}
+                        </>
+                      )}
+
+                      {filteredStatePresetMatches.length > 0 && (
+                        <>
+                          <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 sticky top-0 z-10">
+                            Matching Indian States &amp; Boards ({filteredStatePresetMatches.length})
+                          </div>
+                          {filteredStatePresetMatches.map((stateItem) => (
+                            <button
+                              key={stateItem.value}
+                              type="button"
+                              role="option"
+                              aria-selected={selectedUnivState === stateItem.value}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                markMobileSheetJustClosed();
+                                setSelectedUnivState(stateItem.value);
+                                setCustomUnivState("");
+                                setStateSearchText(stateItem.label);
+                                setIsStateMenuOpen(false);
+                                setRouteValidationError("");
+                                dismissStateKeyboardOnMobile();
+                                guideFinderStep(destState.isBlocked ? 3 : 4);
+                              }}
+                              className="w-full px-3 py-2 text-left hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer transition-colors touch-manipulation"
+                            >
+                              <span className="text-xs font-bold text-[#0A192F] truncate">
+                                {stateItem.label}
+                              </span>
+                              <span className="text-[10px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded shrink-0">
+                                {stateItem.group === "central_boards"
+                                  ? "Board"
+                                  : "State HRD"}
+                              </span>
+                            </button>
+                          ))}
+                        </>
+                      )}
+
+                      {filteredUniversityMatches.length === 0 &&
+                        filteredStatePresetMatches.length === 0 && (
+                          <div className="p-3 space-y-2">
+                            <p className="text-xs text-slate-600">
+                              University not in preset list:{" "}
+                              <strong className="text-[#0A192F]">
+                                &ldquo;{activeStateSearchText.trim()}&rdquo;
+                              </strong>
+                            </p>
+                            {activeStateSearchText.trim().length >= 4 && (
+                              <button
+                                type="button"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                }}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  markMobileSheetJustClosed();
+                                  const trimmedVal = activeStateSearchText.trim();
+                                  setSelectedUnivState(OTHER_OPTION_VALUE);
+                                  setCustomUnivState(trimmedVal);
+                                  setStateSearchText(trimmedVal);
+                                  setMobileStateQuery("");
+                                  setIsStateMenuOpen(false);
+                                  setRouteValidationError("");
+                                  dismissStateKeyboardOnMobile();
+                                  guideFinderStep(destState.isBlocked ? 3 : 4);
+                                }}
+                                className="w-full px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-left text-xs font-extrabold text-[#0F766E] cursor-pointer touch-manipulation"
+                              >
+                                Use custom university: &ldquo;{activeStateSearchText.trim()}&rdquo; →
+                              </button>
+                            )}
+                          </div>
+                        )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E] sticky top-0 z-10">
+                        Dedicated Major University States (15)
+                      </div>
+                      {UNIVERSITY_STATE_OPTIONS.filter(
+                        (s) => s.group === "major"
+                      ).map((stateItem) => (
+                        <button
+                          key={stateItem.value}
+                          type="button"
+                          role="option"
+                          aria-selected={selectedUnivState === stateItem.value}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            markMobileSheetJustClosed();
+                            setSelectedUnivState(stateItem.value);
+                            setCustomUnivState("");
+                            setStateSearchText(stateItem.label);
+                            setIsStateMenuOpen(false);
+                            setRouteValidationError("");
+                            dismissStateKeyboardOnMobile();
+                            guideFinderStep(destState.isBlocked ? 3 : 4);
+                          }}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors touch-manipulation ${
+                            selectedUnivState === stateItem.value
+                              ? "bg-teal-50"
+                              : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="text-xs font-bold text-[#0A192F] truncate">
+                            {stateItem.label}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-[#0F766E] border border-teal-200/80 shrink-0">
+                            HRD Hub
+                          </span>
+                        </button>
+                      ))}
+
+                      <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 sticky top-0 z-10">
+                        Central &amp; National Boards / Institutes (6)
+                      </div>
+                      {UNIVERSITY_STATE_OPTIONS.filter(
+                        (s) => s.group === "central_boards"
+                      ).map((stateItem) => (
+                        <button
+                          key={stateItem.value}
+                          type="button"
+                          role="option"
+                          aria-selected={selectedUnivState === stateItem.value}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            markMobileSheetJustClosed();
+                            setSelectedUnivState(stateItem.value);
+                            setCustomUnivState("");
+                            setStateSearchText(stateItem.label);
+                            setIsStateMenuOpen(false);
+                            setRouteValidationError("");
+                            dismissStateKeyboardOnMobile();
+                            guideFinderStep(destState.isBlocked ? 3 : 4);
+                          }}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors touch-manipulation ${
+                            selectedUnivState === stateItem.value
+                              ? "bg-teal-50"
+                              : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="text-xs font-bold text-[#0A192F] truncate">
+                            {stateItem.label}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200/80 shrink-0">
+                            Central
+                          </span>
+                        </button>
+                      ))}
+
+                      <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 sticky top-0 z-10">
+                        All Other Indian States &amp; UTs (21)
+                      </div>
+                      {UNIVERSITY_STATE_OPTIONS.filter(
+                        (s) => s.group === "other_states"
+                      ).map((stateItem) => (
+                        <button
+                          key={stateItem.value}
+                          type="button"
+                          role="option"
+                          aria-selected={selectedUnivState === stateItem.value}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            markMobileSheetJustClosed();
+                            setSelectedUnivState(stateItem.value);
+                            setCustomUnivState("");
+                            setStateSearchText(stateItem.label);
+                            setIsStateMenuOpen(false);
+                            setRouteValidationError("");
+                            dismissStateKeyboardOnMobile();
+                            guideFinderStep(destState.isBlocked ? 3 : 4);
+                          }}
+                          className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors touch-manipulation ${
+                            selectedUnivState === stateItem.value
+                              ? "bg-teal-50"
+                              : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="text-xs font-bold text-[#0A192F] truncate">
+                            {stateItem.label}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80 shrink-0">
+                            State HRD
+                          </span>
+                        </button>
+                      ))}
+                    </>
+                  );
+
+                  const currentStateLabel = isStateOtherSelected
+                    ? customUnivState
+                    : UNIVERSITY_STATE_OPTIONS.find(
+                        (o) => o.value === selectedUnivState
+                      )?.label || selectedUnivState;
+
+                  return (
+                    <>
+                      {/* Desktop Inline Searchable Listbox */}
+                      {isStateMenuOpen && !isMobileViewport && (
+                        <div
+                          role="listbox"
+                          aria-label="Indian States, Boards & Universities"
+                          style={
+                            stateDropdownMaxHeight
+                              ? { maxHeight: `${stateDropdownMaxHeight}px` }
+                              : undefined
+                          }
+                          className="absolute left-0 right-0 z-50 mt-1.5 max-h-64 overflow-y-auto overscroll-contain rounded-xl bg-white border border-slate-200 shadow-2xl divide-y divide-slate-100 text-left"
+                        >
+                          {stateOptionsList}
+                        </div>
+                      )}
+
+                      {/* Mobile Full-Viewport Keyboard-Safe Search Sheet */}
+                      <MobileSearchSheet
+                        isOpen={isStateMenuOpen && isMobileViewport}
+                        onClose={() => {
+                          markMobileSheetJustClosed();
+                          setMobileStateQuery("");
+                          setIsStateMenuOpen(false);
+                          setStateSearchText(currentStateLabel);
+                        }}
+                        title="2. University State / Board"
+                        currentSelectionLabel={currentStateLabel || undefined}
+                        searchValue={mobileStateQuery}
+                        onSearchChange={(val) => setMobileStateQuery(val)}
+                        onClearSearch={() => setMobileStateQuery("")}
+                        placeholder="Search state, board or univ (e.g., UP, AKTU, Delhi, VTU, CBSE)..."
+                        searchAriaLabel="Search Indian States, Boards & Universities"
+                        theme="light"
+                      >
+                        {stateOptionsList}
+                      </MobileSearchSheet>
+                    </>
+                  );
+                })()}
               </div>
+
+              {/* Validation Feedback for Typed University / State */}
+              {isStateInvalid && !isStateMenuOpen && (
+                <div
+                  role="alert"
+                  className="rounded-lg bg-rose-500/20 border border-rose-400/70 px-2.5 py-1.5 text-[11px] font-semibold text-rose-100 flex items-start gap-1.5"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-300 shrink-0 mt-0.5" />
+                  <span>{customStateValidation?.errorMessage}</span>
+                </div>
+              )}
+              {isStateOtherSelected &&
+                customStateValidation?.status === "matched_known" && (
+                  <p className="text-[11px] font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                    <span className="truncate">
+                      Recognized: {customStateValidation.cleanedValue}
+                      {customStateValidation.matchedEntry?.stateKey &&
+                      customStateValidation.matchedEntry.stateKey !==
+                        customStateValidation.cleanedValue
+                        ? ` (${customStateValidation.matchedEntry.stateKey} HRD)`
+                        : ""}
+                    </span>
+                  </p>
+                )}
+              {isStateOtherSelected &&
+                customStateValidation?.status === "valid_custom_unlisted" && (
+                  <p className="text-[11px] font-bold text-sky-100 bg-sky-500/20 border border-sky-400/50 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                    <span className="truncate">
+                      Custom university ready — tap Check Degree Route to confirm.
+                    </span>
+                  </p>
+                )}
             </div>
 
-            {/* Dropdown 3: Destination Country */}
-            <div className="sm:col-span-4 space-y-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <label
-                  htmlFor="degree-rf-country"
-                  className={`block text-xs font-bold transition-colors ${
-                    activeFinderShineStep === 3 ? "text-amber-300" : "text-teal-200"
-                  }`}
-                >
-                  3. Destination Country
-                </label>
-                {activeFinderShineStep === 3 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
-                    <span>Select country</span>
-                  </span>
-                )}
-              </div>
-              <div
-                className={`relative rounded-xl transition-all duration-300 ${
-                  activeFinderShineStep === 3 ? "fga-finder-box-shine" : ""
-                }`}
-              >
-                <select
-                  id="degree-rf-country"
-                  value={selectedCountry}
-                  onFocus={markFinderInteracted}
-                  onChange={(e) => {
-                    setSelectedCountry(e.target.value);
-                    guideFinderStep(4);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white text-[#0A192F] border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
-                >
-                  {DEGREE_HAGUE_DESTINATIONS.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Dropdown 3: Searchable Destination Country (125+ Countries) */}
+            <div className="sm:col-span-4" data-keyboard-scroll-target="true">
+              <SmartDestinationSelector
+                id="degree-rf-country"
+                label="3. Destination Country (125+)"
+                mode="hague-first"
+                shineActive={activeFinderShineStep === 3}
+                shineHintText="Select country"
+                selectedCountry={destState.selectedCountry}
+                customCountry={destState.customCountry}
+                onSelectCountry={(val) => {
+                  destState.setSelectedCountry(val);
+                  setRouteValidationError("");
+                  if (val) {
+                    guideFinderStep(
+                      eduDocState.isBlocked ? 1 : isStateBlocked ? 2 : 4
+                    );
+                  }
+                }}
+                onCustomCountryChange={(val) => {
+                  destState.setCustomCountry(val);
+                  setRouteValidationError("");
+                }}
+                onFocus={markFinderInteracted}
+                validation={destState.validation}
+                contextLabel="Degree Certificate Apostille / Attestation"
+              />
             </div>
           </div>
 
-          <div className="pt-1">
+          {routeValidationError && (
+            <div
+              role="alert"
+              className="rounded-lg bg-rose-500/20 border border-rose-400/70 px-3.5 py-2 text-xs font-semibold text-rose-100 flex items-center gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
+              <span>{routeValidationError}</span>
+            </div>
+          )}
+
+          <div className="pt-1 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => {
                 guideFinderStep(0);
                 handleCheckDegreeRoute();
               }}
-              disabled={isCheckingRoute}
-              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
-                hasPendingRouteChange
-                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/70"
-                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F]"
+              disabled={isRouteSubmitDisabled}
+              className={`w-full sm:w-auto py-2.5 px-5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-all duration-200 inline-flex items-center justify-center gap-1.5 ${
+                isRouteSubmitDisabled
+                  ? "bg-slate-600/80 text-slate-300 border border-slate-500/60 cursor-not-allowed opacity-75"
+                  : hasPendingRouteChange || !hasCheckedCountry
+                  ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                  : "bg-[#14B8A6] hover:bg-teal-400 text-[#0A192F] cursor-pointer active:scale-[0.98]"
               } ${
-                activeFinderShineStep === 4 ? "fga-finder-box-shine ring-2 ring-amber-300" : ""
+                !isRouteSubmitDisabled && activeFinderShineStep === 4
+                  ? "fga-finder-box-shine ring-2 ring-amber-300"
+                  : ""
               }`}
             >
               {isCheckingRoute ? (
@@ -1265,9 +2579,33 @@ export const DegreeCertificateApostillePage: React.FC<
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[#0A192F] shrink-0" />
+                  {!isRouteSubmitDisabled &&
+                  (hasPendingRouteChange || !hasCheckedCountry) ? (
+                    <span
+                      className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CheckCircle2
+                      className={`w-4 h-4 shrink-0 ${
+                        isRouteSubmitDisabled ? "text-slate-400" : "text-[#0A192F]"
+                      }`}
+                    />
+                  )}
                   <span>
-                    {hasPendingRouteChange
+                    {eduDocState.isUnselected
+                      ? "Select Educational Document"
+                      : eduDocState.isBlocked
+                      ? "Enter Valid Document"
+                      : isStateUnselected
+                      ? "Select University State / Board"
+                      : isStateBlocked
+                      ? "Enter Valid State / University"
+                      : destState.isUnselected
+                      ? "Select Destination Country"
+                      : destState.isBlocked
+                      ? "Enter Valid Country"
+                      : hasPendingRouteChange
                       ? "Check Updated Degree Route"
                       : "Check Degree Route"}
                   </span>
@@ -1276,70 +2614,174 @@ export const DegreeCertificateApostillePage: React.FC<
             </button>
           </div>
 
-          {hasPendingRouteChange && (
+          {hasPendingRouteChange && !routeValidationError && !isRouteSubmitDisabled && (
             <div className="rounded-lg bg-amber-400/15 border border-amber-300/40 px-3.5 py-2 text-xs text-amber-200">
               Selection updated. Tap{" "}
               <strong className="text-amber-300">
                 &ldquo;Check Updated Degree Route&rdquo;
               </strong>{" "}
-              above to view the authentication chain for{" "}
-              <strong className="text-white">{selectedDocLabel}</strong>.
+              above to view the verified chain for{" "}
+              <strong className="text-white">
+                {effectiveSelectedCountry || "your destination"}
+              </strong>{" "}
+              ({effectiveSelectedState || "selected state"}).
             </div>
           )}
 
-          {/* Result Card */}
+          {/* Prompt State vs. Result Card */}
+          {!hasCheckedCountry ? (
+            <div
+              ref={routeResultRef}
+              className={`rounded-xl border border-dashed px-4 py-3.5 flex items-start gap-3 transition-colors ${
+                !isRouteSubmitDisabled
+                  ? "border-amber-300/60 bg-amber-400/10"
+                  : "border-teal-400/40 bg-white/5"
+              }`}
+            >
+              <Globe
+                className={`w-4.5 h-4.5 shrink-0 mt-0.5 ${
+                  !isRouteSubmitDisabled ? "text-amber-300" : "text-teal-300"
+                }`}
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-white">
+                  {!isRouteSubmitDisabled
+                    ? `All 3 details selected! Tap the highlighted “Check Degree Route” button above for ${eduDocState.effectiveLabel} (${effectiveSelectedState}) → ${effectiveSelectedCountry}`
+                    : "Search or select your Educational Document, University State/Board & Destination Country above"}
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                  Covers all 36 Indian States, Central Boards (CBSE/ICSE/IGNOU), 130+ universities, and 125+ countries to confirm State HRD vs. 2–3 day Delhi SDM vs. APS/Embassy rules.
+                </p>
+              </div>
+            </div>
+          ) : (
           <div
+            key={`deg-route-${checkedRouteDisplay.chainText}-${effectiveSelectedCountry}-${effectiveSelectedState}`}
             ref={routeResultRef}
-            className={`rounded-xl border px-4 py-3.5 transition-all duration-300 ${
+            className={`fga-result-reveal rounded-xl border px-4 py-3.5 transition-all duration-300 ${
               routeFlash
                 ? "bg-emerald-900/95 border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                : checkedRouteDisplay.tone === "amber"
+                ? "bg-amber-950/70 border-amber-400/60"
+                : checkedRouteDisplay.tone === "sky"
+                ? "bg-slate-900/90 border-sky-400/45"
+                : checkedRouteDisplay.tone === "slate"
+                ? "bg-slate-900/90 border-teal-400/50"
                 : "bg-emerald-950/85 border-emerald-400/40"
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
-                    <span>
-                      {checkedDocObj.shortName} • {checkedRoute.country}
-                    </span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider ${
+                      checkedRouteDisplay.tone === "amber"
+                        ? "bg-amber-400/20 border-amber-300/60 text-amber-200"
+                        : checkedRouteDisplay.tone === "sky"
+                        ? "bg-sky-400/20 border-sky-300/50 text-sky-200"
+                        : checkedRouteDisplay.tone === "slate"
+                        ? "bg-teal-400/20 border-teal-300/50 text-teal-200"
+                        : "bg-emerald-500/25 border-emerald-400/40 text-emerald-200"
+                    }`}
+                  >
+                    {checkedRouteDisplay.tone === "amber" ? (
+                      <AlertTriangle className="w-3 h-3 text-amber-300 shrink-0" />
+                    ) : (
+                      <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                    )}
+                    <span>{checkedRouteDisplay.badgeLabel}</span>
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5">
-                  Chain:{" "}
-                  <span className="text-amber-300">
-                    {checkedDocObj.recommendedChain}
-                  </span>
+                {checkedRouteDisplay.isCustomUniversityFallback ? (
+                  <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5 leading-relaxed">
+                    {checkedRouteDisplay.chainText}
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm font-extrabold text-white pt-0.5 leading-snug">
+                    Chain:{" "}
+                    <span className="text-amber-300">
+                      {checkedRouteDisplay.chainText}
+                    </span>
+                  </p>
+                )}
+
+                <p className="text-[11px] sm:text-xs text-slate-200/95 leading-relaxed">
+                  {checkedRouteDisplay.detailNote}
                 </p>
 
-                <p className="text-[11px] sm:text-xs text-teal-200">
-                  University Region:{" "}
+                <p className="text-[11px] sm:text-xs text-teal-200 pt-0.5">
+                  University State / Board:{" "}
                   <strong className="text-white">
                     {checkedRoute.univState}
                   </strong>{" "}
                   • Est. Time:{" "}
                   <strong className="text-amber-200">
-                    {checkedDocObj.timelineNote}
+                    {checkedRouteDisplay.timelineText}
                   </strong>{" "}
-                  (Official MEA Fee: ₹50/document)
+                  <span className="text-teal-100/80">
+                    ({checkedRouteDisplay.feeText})
+                  </span>
                 </p>
               </div>
 
-              <div className="shrink-0">
+              <div className="shrink-0 flex flex-col sm:items-end gap-2 w-full sm:w-auto">
                 <a
-                  href={getWhatsAppUrl(routeFinderWhatsAppMessage)}
+                  href={getWhatsAppUrl(checkedRouteDisplay.whatsappText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold transition-colors max-w-full text-center whitespace-normal sm:whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Ask on WhatsApp</span>
+                  <span>
+                    {buildContextWhatsAppCtaLabel({
+                      country: checkedRoute.country,
+                      fallback: checkedRouteDisplay.ctaLabel,
+                    })}
+                  </span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openGlobalPriorityCallModal({
+                      defaultDocument: checkedDocObj.shortName,
+                      defaultNote: `${formatDocumentRef(checkedDocObj.shortName, {
+                        capitalize: true,
+                      })} (${checkedRoute.univState}) ${
+                        isPluralDocumentLabel(checkedDocObj.shortName)
+                          ? "are"
+                          : "is"
+                      } for ${checkedRoute.country}. Please guide HRD vs SDM.`,
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0A192F] text-xs font-extrabold transition-colors max-w-full text-center whitespace-normal sm:whitespace-nowrap shadow-xs cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#0A192F] shrink-0" />
+                  <span>Book Priority Call</span>
+                </button>
+                {resolvedCheckedCountry.recommendedGuideSlug && (
+                  <a
+                    href={resolvedCheckedCountry.recommendedGuideSlug}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        resolvedCheckedCountry.recommendedGuideSlug!
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-teal-100 transition-colors max-w-full text-center whitespace-normal sm:whitespace-nowrap"
+                  >
+                    <span>
+                      {resolvedCheckedCountry.recommendedGuideLabel ||
+                        "Open Country Guide"}
+                    </span>
+                    <ArrowRight className="w-3 h-3 shrink-0" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
+          )}
         </section>
 
         {/* NEW EDUCATIONAL ADDITION 2: EDUCATIONAL DOCUMENT-WISE SELECTOR WITH INLINE "ASK NOW" BAR */}
@@ -1576,6 +3018,12 @@ export const DegreeCertificateApostillePage: React.FC<
           </ul>
         </ContentCard>
 
+        {/* 4.5 Dedicated Lamination Removal & Document Preparation Proof Card */}
+        <LaminationBeforeAfterCard
+          onNavigate={onNavigate}
+          variant="compact"
+        />
+
         {/* NEW EDUCATIONAL ADDITION 4: 4-STEP DEGREE APOSTILLE WORKFLOW */}
         <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5 shadow-2xs">
           <div className="space-y-1">
@@ -1646,9 +3094,12 @@ export const DegreeCertificateApostillePage: React.FC<
                 >
                   <img
                     src={sample.image}
-                    alt={`${sample.title} (${sample.privacyLabel})`}
+                    alt={`Fatima Global Degree Certificate Apostille - ${sample.title} (${sample.privacyLabel} preview)`}
+                    width={800}
+                    height={1067}
                     className="w-full h-full object-contain rounded border border-slate-200/70 bg-white group-hover:scale-[1.02] transition-transform duration-300"
                     loading="lazy"
+                    decoding="async"
                   />
 
                   <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#0B2545]/90 text-[10px] font-semibold text-teal-300 shadow-2xs pointer-events-none">
@@ -1688,16 +3139,6 @@ export const DegreeCertificateApostillePage: React.FC<
                       <ZoomIn className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                       <span>Inspect Stamp &amp; Sticker</span>
                     </button>
-
-                    <a
-                      href={getWhatsAppUrl(sample.whatsappMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#0F766E] text-xs font-bold transition-colors"
-                    >
-                      <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-                      <span>Enquire</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -1751,11 +3192,11 @@ export const DegreeCertificateApostillePage: React.FC<
               <div className="p-3 rounded-xl bg-white/8 border border-white/15 space-y-1">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
                   <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>Connaught Place, New Delhi</span>
+                  <span>Mayur Vihar Phase 1, New Delhi</span>
                 </div>
                 <p className="text-[11px] text-slate-200 leading-snug">
-                  Direct submission coordination from Barakhamba Road, New Delhi
-                  110001 — close to MEA CPV Division &amp; RACs.
+                  Direct submission coordination from Mayur Vihar Phase 1, New
+                  Delhi – 110091 — close to MEA CPV Division &amp; RACs.
                 </p>
               </div>
 
@@ -1782,11 +3223,11 @@ export const DegreeCertificateApostillePage: React.FC<
           items={DEGREE_APOSTILLE_FAQS}
         />
 
-        {/* NEW EDUCATIONAL ADDITION 7: OFFICIAL PORTALS, INTERNAL LINKS & QUOTE FORM */}
+        {/* NEW EDUCATIONAL ADDITION 7: OFFICIAL PORTALS & INTERNAL LINKS */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-5">
             {/* Official Government & University Portals */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xs">
+            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xs h-full">
               <h2 className="text-base sm:text-lg font-bold text-[#0A192F] font-display">
                 Official MEA &amp; e-Sanad Educational Verification Portals
               </h2>
@@ -1808,9 +3249,11 @@ export const DegreeCertificateApostillePage: React.FC<
                 ))}
               </ul>
             </section>
+          </div>
 
+          <div className="lg:col-span-7">
             {/* Popular Study & Work Abroad Hague Destinations + Related Guides */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-2xs">
+            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-2xs h-full">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm sm:text-base font-bold text-[#0A192F] font-display">
@@ -1866,14 +3309,6 @@ export const DegreeCertificateApostillePage: React.FC<
               </div>
             </section>
           </div>
-
-          <div className="lg:col-span-5">
-            <QuoteForm
-              initialServiceSlug="/educational-document-attestation"
-              title="Request Degree Apostille Quote"
-              subtitle="Share your university state and destination country. Our New Delhi desk will confirm whether Delhi SDM, State HRD, or e-Sanad applies."
-            />
-          </div>
         </div>
 
         {/* PAN INDIA STATE HRD DIRECTORY (Internal SEO Links for "HRD Service in Lucknow", etc.) */}
@@ -1895,77 +3330,77 @@ export const DegreeCertificateApostillePage: React.FC<
               {
                 label: "HRD Service in Lucknow (UP HRD)",
                 sub: "AKTU, Lucknow Univ, BHU, AMU, CCSU",
-                slug: "/locations/apostille-agent-lucknow",
+                slug: "/locations/lucknow",
               },
               {
                 label: "Uttar Pradesh State HRD Desk",
                 sub: "Vidhan Bhawan Secretariat & SDM Route",
-                slug: "/locations/apostille-agent-uttar-pradesh",
+                slug: "/locations/uttar-pradesh",
               },
               {
                 label: "HRD Service in Patna (Bihar HRD)",
                 sub: "Vikash Bhawan • Patna, Magadh, LNMU",
-                slug: "/locations/apostille-agent-patna",
+                slug: "/locations/patna",
               },
               {
                 label: "HRD Service in Mumbai (Mantralaya)",
                 sub: "Mumbai Univ, SPPU Pune, Nagpur Univ",
-                slug: "/locations/apostille-agent-mumbai",
+                slug: "/locations/mumbai",
               },
               {
                 label: "Kerala NORKA-Roots HRD Attestation",
                 sub: "Kochi, Trivandrum, Kozhikode • KTU, MG Univ",
-                slug: "/locations/apostille-agent-kerala",
+                slug: "/locations/kerala",
               },
               {
                 label: "HRD Service in Hyderabad (Telangana GAD)",
                 sub: "Osmania Univ, JNTUH, Kakatiya Univ",
-                slug: "/locations/apostille-agent-hyderabad",
+                slug: "/locations/hyderabad",
               },
               {
                 label: "HRD Service in Chennai (Tamil Nadu)",
                 sub: "Fort St. George Secretariat • Anna Univ, Madras Univ",
-                slug: "/locations/apostille-agent-chennai",
+                slug: "/locations/chennai",
               },
               {
                 label: "HRD Service in Bangalore (Karnataka)",
                 sub: "VTU Belagavi, Bangalore Univ, RGUHS",
-                slug: "/locations/apostille-agent-bangalore",
+                slug: "/locations/bangalore",
               },
               {
                 label: "HRD Service in Chandigarh & Punjab",
                 sub: "Panjab Univ, PTU, GNDU Amritsar, LPU",
-                slug: "/locations/apostille-agent-chandigarh",
+                slug: "/locations/chandigarh",
               },
               {
                 label: "HRD Service in Kolkata (Bikash Bhavan)",
                 sub: "Calcutta Univ, Jadavpur Univ, MAKAUT",
-                slug: "/locations/apostille-agent-kolkata",
+                slug: "/locations/kolkata",
               },
               {
                 label: "HRD Service in Jaipur (Rajasthan HRD)",
                 sub: "Rajasthan Univ, RTU Kota, RUHS",
-                slug: "/locations/apostille-agent-jaipur",
+                slug: "/locations/jaipur",
               },
               {
                 label: "HRD Service in Ahmedabad & Gujarat",
                 sub: "Gandhinagar HRD • GTU, Gujarat Univ",
-                slug: "/locations/apostille-agent-ahmedabad",
+                slug: "/locations/ahmedabad",
               },
               {
                 label: "HRD Service in Bhopal (MP HRD)",
                 sub: "Vallabh Bhawan • RGPV, DAVV Indore",
-                slug: "/locations/apostille-agent-bhopal",
+                slug: "/locations/madhya-pradesh",
               },
               {
                 label: "HRD Service in Srinagar & Kashmir",
                 sub: "J&K Civil Secretariat • Kashmir Univ, Jammu Univ",
-                slug: "/locations/apostille-agent-kashmir",
+                slug: "/locations/kashmir",
               },
               {
                 label: "HRD Service in Delhi NCR (DU / IP / JMI)",
                 sub: "Delhi Higher Education Directorate & SDM",
-                slug: "/locations/apostille-agent-delhi",
+                slug: "/locations/delhi",
               },
             ].map((item) => (
               <a
@@ -1983,27 +3418,14 @@ export const DegreeCertificateApostillePage: React.FC<
           </div>
         </section>
 
-        {/* 7. Call to Action (CTA) */}
-        <section className="bg-[#0A192F] text-white rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm border border-slate-800">
-          <h2 className="text-xl sm:text-2xl font-bold text-white font-display">
-            Unsure Which Route Applies to Your University Degree?
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Share your university name and destination country on WhatsApp for a
-            quick check of whether Delhi SDM, State HRD, or e-Sanad applies.
-          </p>
-          <div className="pt-1">
-            <a
-              href={getWhatsAppUrl("Hi, I need help with Degree Certificate Apostille")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm sm:text-base font-extrabold shadow-md transition-colors"
-            >
-              <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
-              <span>Check My Degree Route on WhatsApp</span>
-            </a>
-          </div>
-        </section>
+        {/* 7. Clean Single Document WhatsApp CTA */}
+        <div id="degree-whatsapp-cta" className="scroll-mt-24">
+          <DocumentWhatsAppCTA
+            documentName="Degree Certificate"
+            documentCategory="educational"
+            slug="/services/degree-certificate-apostille"
+          />
+        </div>
       </main>
 
       {/* SPECIMEN ZOOM 2X LIGHTBOX MODAL */}
@@ -2065,7 +3487,11 @@ export const DegreeCertificateApostillePage: React.FC<
                   >
                     <img
                       src={selectedSpecimen.image}
-                      alt={`${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      alt={`Fatima Global Degree Certificate Apostille - Full-resolution inspection of ${selectedSpecimen.title} (${selectedSpecimen.privacyLabel})`}
+                      width={800}
+                      height={1067}
+                      loading="lazy"
+                      decoding="async"
                       className={`block rounded-lg border border-slate-200 bg-white shadow-2xs transition-all duration-200 ${
                         isZoomed
                           ? "w-[200%] max-w-none h-auto"
@@ -2112,15 +3538,6 @@ export const DegreeCertificateApostillePage: React.FC<
                     </ul>
                   </div>
 
-                  <a
-                    href={getWhatsAppUrl(selectedSpecimen.whatsappMessage)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-xl shadow-xs transition-colors"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 text-white" />
-                    <span>Ask About This Degree Route on WhatsApp</span>
-                  </a>
                 </div>
               </div>
             </div>

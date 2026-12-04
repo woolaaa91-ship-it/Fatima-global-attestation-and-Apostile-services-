@@ -19,6 +19,18 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "next/link": [
+        "./src/navigation/Link.tsx"
+      ],
+      "next/navigation": [
+        "./src/navigation/useRouter.ts"
+      ],
+      "next/dynamic": [
+        "./src/navigation/dynamic.tsx"
+      ],
+      "next/image": [
+        "./src/navigation/Image.tsx"
       ]
     },
     "allowImportingTsExtensions": true,

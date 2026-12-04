@@ -22,22 +22,28 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <img
         src="/assets/aistudio/emblem_transparent.png"
-        alt="Fatima Global Attestation Emblem"
+        alt="Fatima Global Attestation - Official Brand Emblem Mark"
+        width={44}
+        height={44}
         className={`object-contain select-none ${inverted ? "brightness-0 invert" : ""} ${className}`}
-        loading="eager"
+        loading={inverted ? "lazy" : "eager"}
+        decoding={inverted ? "async" : "sync"}
       />
     );
   }
 
-  // Full Corporate Lockup with Subtitle Bar
+  // Full Corporate Lockup with Subtitle Bar (Used in below-the-fold Footer)
   if (variant === "full") {
     return (
       <div className={`inline-flex flex-col select-none max-w-full ${className}`}>
         <img
           src={inverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
-          alt="Fatima Global Attestation & Apostille Services"
+          alt="Fatima Global Attestation & Apostille Services - New Delhi Navigation Brand Logo"
+          width={260}
+          height={44}
           className="h-9 sm:h-10 md:h-11 w-auto max-w-[220px] sm:max-w-[310px] object-contain"
-          loading="eager"
+          loading="lazy"
+          decoding="async"
         />
         <div className={`mt-2 pt-1 border-t ${inverted ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-600"} flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] sm:text-[10px] font-semibold tracking-wider uppercase`}>
           <span>APOSTILLE</span>
@@ -52,13 +58,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     );
   }
 
-  // Compact Header / Navbar Lockup (Default)
+  // Compact Header / Navbar Lockup (Default Above-the-Fold Priority)
   return (
     <img
       src={inverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
-      alt="Fatima Global Attestation"
+      alt="Fatima Global Attestation - Compact Header & Footer Wordmark Logo"
+      width={240}
+      height={44}
       className={`h-7 sm:h-10 md:h-11 w-auto max-w-[168px] sm:max-w-[290px] md:max-w-[320px] object-contain select-none ${className}`}
-      loading="eager"
+      loading={inverted ? "lazy" : "eager"}
+      fetchPriority={inverted ? "auto" : "high"}
+      decoding={inverted ? "async" : "sync"}
     />
   );
 };

@@ -1,18 +1,34 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ChevronRight,
   Phone,
-  ExternalLink,
   GraduationCap,
   FileText,
   Briefcase,
+  Check,
+  ArrowRight,
 } from "lucide-react";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
+import { LiveActivityBadge } from "./LiveActivityBadge";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { applyRouteSEO } from "../utils/seo";
+import { TECHNICAL_SERVICE_COUNTRY_FAQS } from "../data/consultantFaqs";
+import { getCountryBySlug } from "../data/countryDirectory";
+import { getCountryMasterProfile } from "../data/countryMasterProfiles";
+import {
+  CountryMasterWarningCard,
+  CountryQuickFactTable,
+  CountryVisaPurposeLinks,
+  CountryRecentActivityCard,
+  CountryAuthorityGrid,
+  CountryFeesTimelineCard,
+  CountryOnlineVerificationBox,
+  CountryStoryAndGlobalCta,
+} from "./CountryMasterSections";
 
 interface UaeMofaAttestationPageProps {
   onNavigate?: (path: string) => void;
@@ -23,45 +39,76 @@ const UAE_PROCESS_STEPS = [
     step: 1,
     title: "Indian State Verification (HRD/SDM)",
     description:
-      "For educational documents, State HRD attestation is often required. For personal documents like birth/marriage certificates, SDM/Home Department attestation is needed. (Commercial docs need Chamber of Commerce).",
+      "For educational documents, State HRD attestation is mandatory for UAE MOE Equivalency / Golden Visa (Delhi SDM works for select corporate visas). Personal documents require SDM/Home Department attestation; commercial documents require Chamber of Commerce.",
   },
   {
     step: 2,
-    title: "MEA Attestation",
+    title: "MEA Normal Attestation (New Delhi)",
     description:
-      "The document is submitted to the Ministry of External Affairs (MEA) in India for official stamping.",
+      "The document is submitted to the Ministry of External Affairs (MEA) in India for Normal Attestation (₹0 statutory government fee; authorized MEA outsourcing center fee ~₹84–₹90/doc applies — UAE does not accept Hague Apostille).",
   },
   {
     step: 3,
-    title: "UAE Embassy Attestation",
+    title: "UAE Embassy Attestation (New Delhi)",
     description:
-      "The Indian document is then stamped by the UAE Embassy in New Delhi.",
+      "The MEA-attested document is attested by the UAE Embassy in New Delhi via VFS Global (official Mission fee: AED 150 for Personal/Educational; AED 2,000 for General Commercial; AED 150 via eDAS for Commercial Export Invoices/COO). Applicants can also opt for the UAE 'Two-in-One' combined Embassy + MOFA digital attestation in India.",
   },
   {
     step: 4,
-    title: "UAE MOFA Attestation",
+    title: "UAE MOFA Attestation (Inside UAE or Two-in-One)",
     description:
-      "The final validation is done digitally/by the Ministry of Foreign Affairs and International Cooperation (MOFA) within the UAE.",
+      "Final validation by the UAE Ministry of Foreign Affairs (MOFA) (official MOFA fee: AED 150 for Personal/Educational & General Commercial when combined in Two-in-One — total AED 300 Personal/Edu, AED 2,150 General Commercial; standalone UAE MOFA Commercial fee AED 2,000 if not bundled), verifiable online at verify.mofa.gov.ae.",
   },
 ];
 
 const DOCUMENT_CATEGORIES = [
   {
+    badge: "ACADEMIC",
     title: "Educational Documents",
+    route: "State HRD / SDM → MEA → UAE Embassy → UAE MOFA",
     description:
       "Degrees, Diplomas, Mark Sheets (Requires HRD + MEA + UAE Embassy + MOFA)",
+    coveredDocuments: [
+      "Degrees, Certificates and Diplomas",
+      "Academic Transcripts and Mark Sheets",
+      "School Leaving Certificates (SSC / HSC)",
+      "Professional Qualification Certificates",
+      "Migration and Provisional Certificates",
+      "Other UAE Educational Certificates",
+    ],
     icon: GraduationCap,
   },
   {
+    badge: "PERSONAL",
     title: "Personal Documents",
+    route: "Notary + SDM / State Home Dept → MEA → UAE Embassy → UAE MOFA",
     description:
-      "Birth, Marriage, PCC (Requires SDM + MEA + UAE Embassy + MOFA)",
+      "Birth, Marriage, PCC, Affidavits, NOC (Requires SDM + MEA + UAE Embassy + MOFA)",
+    coveredDocuments: [
+      "Birth and Marriage Certificates",
+      "Death Certificates",
+      "Affidavits and Statutory Declarations",
+      "Experience Letters and Salary Certificates",
+      "Police Clearance Certificates (PCC)",
+      "No Objection Certificates (NOC)",
+      "Other UAE Personal / Civil Documents",
+    ],
     icon: FileText,
   },
   {
+    badge: "COMMERCIAL",
     title: "Commercial Documents",
+    route: "Chamber of Commerce → MEA → UAE Embassy → UAE MOFA",
     description:
-      "Invoices, POA, Incorporation (Requires Chamber + MEA + UAE Embassy + MOFA)",
+      "Invoices, POA, Incorporation, COO (Requires Chamber + MEA + UAE Embassy + MOFA)",
+    coveredDocuments: [
+      "Power of Attorney (PoA)",
+      "Certificate of Origin and Commercial Invoices",
+      "Company Incorporation Documents",
+      "Export and Trade Certificates",
+      "Memorandum and Articles of Association",
+      "Other UAE Commercial / Business Documents",
+    ],
     icon: Briefcase,
   },
 ];
@@ -80,7 +127,7 @@ export const UAE_MOFA_FAQS: FAQItem[] = [
   {
     question: "Is an MEA Apostille enough for UAE?",
     answer:
-      "While UAE is a Hague member, many employers and government departments still strictly require the full Embassy and MOFA attestation chain. It is highly recommended to get the full MOFA attestation for work and family visas.",
+      "No. The UAE is NOT a member of the 1961 Hague Apostille Convention, so an Indian MEA Apostille sticker is NOT legally valid in the United Arab Emirates. Every Indian educational, personal, or commercial document must complete the full Non-Hague chain: State HRD/SDM or Chamber → MEA Normal Attestation → UAE Embassy (New Delhi) → UAE MOFA attestation.",
   },
   {
     question: "How long does the full UAE MOFA process take?",
@@ -92,6 +139,7 @@ export const UAE_MOFA_FAQS: FAQItem[] = [
     answer:
       "It depends strictly on your destination country and the receiving authority.\n\n• For MEA Apostille (Hague countries like UK, USA) and Gulf Embassy attestations (UAE, Saudi Arabia), original documents are generally required.\n• For certain countries or specific visa processes, notarized color copies might be accepted.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific destination.",
   },
+  ...TECHNICAL_SERVICE_COUNTRY_FAQS,
 ];
 
 export const UAE_MOFA_FAQ_SCHEMA = {
@@ -114,16 +162,32 @@ const UAE_WHATSAPP_URL = getWhatsAppUrl(
 export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
   onNavigate,
 }) => {
+  const [selectedUaeDocs, setSelectedUaeDocs] = useState<string[]>([
+    "Degrees, Certificates and Diplomas",
+  ]);
+  const [activeUaeAnchorDoc, setActiveUaeAnchorDoc] = useState<string>(
+    "Degrees, Certificates and Diplomas"
+  );
+
+  const handleToggleUaeDoc = (docItem: string) => {
+    setSelectedUaeDocs((prev) => {
+      const exists = prev.includes(docItem);
+      const next = exists ? prev.filter((d) => d !== docItem) : [...prev, docItem];
+      if (!exists) {
+        setActiveUaeAnchorDoc(docItem);
+      } else if (next.length > 0) {
+        setActiveUaeAnchorDoc(next[next.length - 1]);
+      } else {
+        setActiveUaeAnchorDoc(docItem);
+      }
+      return next;
+    });
+  };
+  const uaeCountry = getCountryBySlug("united-arab-emirates")!;
+  const masterProfile = getCountryMasterProfile(uaeCountry);
+
   useEffect(() => {
-    document.title =
-      "UAE MOFA Attestation from India | Embassy & Ministry Services";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Understand UAE MOFA attestation from India. Learn the steps: Indian authentication, UAE Embassy attestation, and UAE Ministry of Foreign Affairs (MOFA) stamp."
-      );
-    }
+    applyRouteSEO("/countries/uae-mofa-attestation");
   }, []);
 
   const handleLinkClick = (
@@ -142,26 +206,29 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
       <div className="bg-white border-b border-slate-200 py-3">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
-            className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
+            className="flex flex-nowrap items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap min-w-0"
             aria-label="Breadcrumb"
           >
             <a
               href="/"
               onClick={(e) => handleLinkClick(e, "/")}
-              className="hover:text-[#0A192F] transition-colors"
+              className="hover:text-[#0A192F] transition-colors shrink-0"
             >
               Home
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <a
-              href="/#services"
-              onClick={(e) => handleLinkClick(e, "/#services")}
-              className="hover:text-[#0A192F] transition-colors"
+              href="/countries"
+              onClick={(e) => handleLinkClick(e, "/countries")}
+              className="hover:text-[#0A192F] transition-colors shrink-0"
             >
               Countries
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-[#0A192F] font-semibold">
+            <span
+              aria-current="page"
+              className="text-[#0A192F] font-semibold shrink-0"
+            >
               UAE MOFA Attestation
             </span>
           </nav>
@@ -191,6 +258,15 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
             Complete assistance for authenticating Indian documents for use in the United Arab Emirates. We coordinate the mandatory chain: Indian State Verification, MEA, UAE Embassy, and the final UAE Ministry of Foreign Affairs (MOFA) stamping.
           </p>
 
+          <div>
+            <LiveActivityBadge
+              variant="dark"
+              serviceType="country"
+              countryName="United Arab Emirates (UAE)"
+              isApostilleMember={false}
+            />
+          </div>
+
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
               href={UAE_WHATSAPP_URL}
@@ -199,7 +275,7 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold shadow-xs transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-              <span>Enquire about UAE Attestation on WhatsApp</span>
+              <span>Request Document Pre-Check for UAE Visa</span>
             </a>
 
             <a
@@ -215,6 +291,26 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
 
       {/* Main Content Container */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 text-left">
+        {/* Master Country Warning Card for UAE (Arabic translation + Non-Hague chain) */}
+        <CountryMasterWarningCard profile={masterProfile} />
+
+        {/* Verified Quick Fact Table for UAE */}
+        <CountryQuickFactTable
+          countryName="United Arab Emirates (UAE)"
+          countryShortName="UAE"
+          profile={masterProfile}
+        />
+
+        {/* Visa-Specific Quick Links for UAE */}
+        <CountryVisaPurposeLinks
+          countryShortName="UAE"
+          profile={masterProfile}
+          onNavigate={onNavigate}
+        />
+
+        {/* Recent Activity from Delhi Desk */}
+        <CountryRecentActivityCard profile={masterProfile} />
+
         {/* 6. Disclaimer Box (Important) */}
         <DisclaimerBox text="Fatima Global Attestation is a private assistance agency. We are not a government department, embassy, or MOFA. We assist with document coordination, submission, and logistics. Final attestation is subject to the respective authorities' approval." />
 
@@ -258,61 +354,173 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
           </div>
         </ContentCard>
 
-        {/* 4. Content Block 3: Document Categories (3 Cards Grid) */}
-        <ContentCard title="Document Categories">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        {/* Why Documents Get Rejected + UAE Embassy & Authority Details */}
+        <CountryAuthorityGrid countryShortName="UAE" profile={masterProfile} />
+
+        {/* Official UAE MOFA / Embassy Fees & Realistic Timelines */}
+        <CountryFeesTimelineCard countryShortName="UAE" profile={masterProfile} />
+
+        {/* 4. Content Block 3: Interactive Document Categories & Covered Documents (3 Cards Grid) */}
+        <ContentCard title="Document Categories & Covered Documents (Tap to Select)">
+          <p className="text-xs sm:text-sm text-slate-600 mb-3">
+            Select the documents you need attested for the UAE — the <strong className="text-[#0A192F]">Ask now</strong> bar appears right under the document you select for your combined UAE Embassy + MOFA quote:
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1 items-start">
             {DOCUMENT_CATEGORIES.map((category, idx) => {
               const IconComponent = category.icon;
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between space-y-2.5 text-left"
+                  className="relative p-4 sm:p-5 pt-7 rounded-2xl bg-[#F3F4F6] border border-slate-200 flex flex-col justify-between space-y-3 text-left"
                 >
-                  <div className="space-y-2">
-                    <div className="w-9 h-9 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center">
-                      <IconComponent className="w-5 h-5" />
-                    </div>
-                    <h3 className="text-base font-bold text-[#0A192F] font-display leading-snug">
-                      {category.title}
-                    </h3>
+                  <div className="absolute -top-3 left-4">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-white border border-[#0F766E] text-[#0F766E] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
+                      {category.badge}
+                    </span>
                   </div>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                    {category.description}
-                  </p>
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div>
+                        <h3 className="text-base font-extrabold text-[#0A192F] font-display leading-snug">
+                          {category.title}
+                        </h3>
+                        <p className="text-[11px] font-bold text-[#0F766E] mt-0.5">
+                          {category.route}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0">
+                        <IconComponent className="w-4 h-4" />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                      <span className="text-[11px] font-extrabold text-[#0A192F] flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                        <span>Covered Documents:</span>
+                      </span>
+
+                      <ul className="space-y-1.5">
+                        {category.coveredDocuments.map((docItem) => {
+                          const isDocSelected = selectedUaeDocs.includes(docItem);
+                          const isAnchorForBar = activeUaeAnchorDoc === docItem;
+                          return (
+                            <li key={docItem} className="flex flex-col">
+                              <div
+                                role="checkbox"
+                                aria-checked={isDocSelected}
+                                tabIndex={0}
+                                onClick={() => handleToggleUaeDoc(docItem)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    handleToggleUaeDoc(docItem);
+                                  }
+                                }}
+                                className={`rounded-xl px-3 py-2 border transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-2 text-xs ${
+                                  isDocSelected
+                                    ? "bg-white border-[#0F766E] ring-1 ring-[#0F766E]/25 text-[#0A192F] font-bold shadow-2xs"
+                                    : "bg-white/90 hover:bg-white border-slate-200/90 text-slate-700 font-medium"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`w-4 h-4 rounded flex items-center justify-center shrink-0 transition-colors ${
+                                      isDocSelected
+                                        ? "bg-[#0F766E] text-white border border-[#0F766E]"
+                                        : "bg-slate-50 border border-slate-300 text-transparent"
+                                    }`}
+                                  >
+                                    <Check className="w-3 h-3 stroke-[3]" />
+                                  </span>
+                                  <span className="leading-snug">{docItem}</span>
+                                </div>
+                                <ArrowRight className="w-3 h-3 text-[#0F766E] shrink-0" />
+                              </div>
+
+                              {isAnchorForBar && (
+                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedUaeDocs(
+                                          selectedUaeDocs.length > 0 ? [] : [docItem]
+                                        );
+                                      }}
+                                      aria-label={
+                                        selectedUaeDocs.length > 0
+                                          ? "Clear selected documents"
+                                          : "Select active document"
+                                      }
+                                      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 cursor-pointer"
+                                    >
+                                      <span
+                                        className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                                          selectedUaeDocs.length > 0
+                                            ? "bg-white text-[#0A192F]"
+                                            : "bg-white/15 border border-white/40 text-transparent"
+                                        }`}
+                                      >
+                                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                      </span>
+                                    </button>
+                                    <div className="min-w-0">
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
+                                        {selectedUaeDocs.length === 0
+                                          ? "Tap the documents you have"
+                                          : `${selectedUaeDocs.length} ${
+                                              selectedUaeDocs.length === 1
+                                                ? "document"
+                                                : "documents"
+                                            } selected`}
+                                      </span>
+                                      {selectedUaeDocs.length > 0 && (
+                                        <span className="text-[10px] text-teal-300 block truncate mt-0.5">
+                                          {selectedUaeDocs.join(", ")}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={
+                                      selectedUaeDocs.length > 0
+                                        ? getWhatsAppUrl(
+                                            `Hello ${BUSINESS_CONFIG.shortName}, I need UAE Embassy + UAE MOFA Attestation for:\n• ${selectedUaeDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
+                                          )
+                                        : UAE_WHATSAPP_URL
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                  >
+                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                    <span>Ask now</span>
+                                  </a>
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
         </ContentCard>
 
-        {/* 5. Official Verification Link (Highlight Box) */}
-        <section className="bg-white rounded-xl border-2 border-[#0F766E]/30 p-5 sm:p-7 shadow-2xs space-y-3 text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] block">
-                Official UAE Government Resource
-              </span>
-              <h2 className="text-lg sm:text-xl font-bold text-[#0A192F] font-display">
-                Verify Your UAE MOFA Attestation
-              </h2>
-              <p className="text-base text-slate-700 leading-relaxed">
-                Once the process is complete, you can verify the authenticity of the UAE MOFA stamp online.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <a
-                href="https://www.mofa.gov.ae/en/services/attestation"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0A192F] hover:bg-slate-800 text-white text-sm font-bold transition-colors"
-              >
-                <span>UAE MOFA Verification Portal</span>
-                <ExternalLink className="w-4 h-4 text-teal-300 shrink-0" />
-              </a>
-            </div>
-          </div>
-        </section>
+        {/* 5. Official Verification Box (UAE MOFA verify.mofa.gov.ae + e-Sanad + MEA) */}
+        <CountryOnlineVerificationBox
+          countryShortName="UAE"
+          profile={masterProfile}
+          onNavigate={onNavigate}
+        />
 
         {/* 7. FAQs Section (Using Reusable FAQAccordion) */}
         <FAQAccordion
@@ -320,35 +528,13 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
           items={UAE_MOFA_FAQS}
         />
 
-        {/* 8. Bottom Call to Action (CTA) */}
-        <section className="bg-[#0A192F] text-white rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm">
-          <h2 className="text-xl sm:text-2xl font-bold text-white font-display">
-            Need Help with UAE Embassy &amp; MOFA Attestation?
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Share your document type (Degree, Birth, Marriage, or Commercial) on WhatsApp to confirm the exact State HRD/SDM, MEA, UAE Embassy, and MOFA requirements.
-          </p>
-          <div className="pt-1">
-            <a
-              href={UAE_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-base font-bold shadow-md transition-colors"
-            >
-              <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
-              <span>Enquire about UAE Attestation on WhatsApp</span>
-            </a>
-          </div>
-        </section>
+        {/* 8. Human-Touching Story Quote + Peace of Mind Promise + Global Sales CTA */}
+        <CountryStoryAndGlobalCta
+          countryName="United Arab Emirates (UAE)"
+          countryShortName="UAE"
+          profile={masterProfile}
+        />
       </main>
-
-      {/* JSON-LD FAQ Schema Markup */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(UAE_MOFA_FAQ_SCHEMA),
-        }}
-      />
     </div>
   );
 };

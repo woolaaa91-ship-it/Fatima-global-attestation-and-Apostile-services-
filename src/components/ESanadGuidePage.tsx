@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   ChevronRight,
   ChevronDown,
@@ -28,7 +28,10 @@ import {
 import { ContentCard } from "./PageLayout";
 import { FAQAccordion } from "./FAQAccordion";
 import { QuoteForm, QuotePrefillDetails } from "./QuoteForm";
-import { useImagePopupHistory } from "../utils/modalHistory";
+import {
+  useImagePopupHistory,
+  scrollToRouteResult,
+} from "../utils/modalHistory";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 
@@ -39,14 +42,16 @@ const TwoByTwoGrid: React.FC<{
     {items.map((item, idx) => (
       <div
         key={idx}
-        className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-1.5"
+        className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-2"
       >
-        <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
-          {item.title}
-        </h3>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {item.description}
-        </p>
+        <div className="space-y-1.5">
+          <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
+            {item.title}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            {item.description}
+          </p>
+        </div>
       </div>
     ))}
   </div>
@@ -75,7 +80,7 @@ const ESANAD_DOCUMENT_CATEGORIES: ESanadDocCategoryItem[] = [
     description:
       "Check the authenticity and live status of an already-issued MEA Apostille or e-Apostille sticker on esanad.nic.in/checkStatus.",
     routeSummary: "Locate 'no.' Document ID on Sticker → Enter on esanad.nic.in/checkStatus → Captcha → View Live Record",
-    timeline: "Instant Online Portal Check (or Free WhatsApp Check by Our Team)",
+    timeline: "Instant Online Portal Check (or WhatsApp Verification by Our Team)",
     keyRequirement:
       "Must enter the alphanumeric/numeric Document ID next to 'no.' on the sticker—do NOT enter the bottom 7/8-digit sticker serial number.",
     whatsappText:
@@ -135,8 +140,8 @@ const ESANAD_DOCUMENT_CATEGORIES: ESanadDocCategoryItem[] = [
   },
   {
     id: "non-hague-embassy-route",
-    title: "Non-Hague Embassy Legalization (UAE, Saudi, Qatar, Kuwait)",
-    badge: "Gulf & Non-Hague",
+    title: "Non-Hague & Embassy-Required Legalization (UAE, Saudi, Qatar, Kuwait)",
+    badge: "Gulf & Embassy-Required",
     description:
       "Even if a document is verified on e-Sanad or by MEA, Gulf countries require physical Embassy & MOFA legalization stickers.",
     routeSummary: "Notary / SDM / HRD → MEA Attestation → Destination Embassy (New Delhi) → MOFA",
@@ -144,7 +149,7 @@ const ESANAD_DOCUMENT_CATEGORIES: ESanadDocCategoryItem[] = [
     keyRequirement:
       "Original certificate + Passport copy (e-Sanad digital PDF alone is not sufficient without Embassy stamp for Gulf visas).",
     whatsappText:
-      "Hi, I need document attestation for a Gulf / Non-Hague country (UAE / Saudi / Qatar / Kuwait) and need help with MEA + Embassy legalization.",
+      "Hi, I need document attestation for a Non-Hague / Embassy-Required country (UAE / Saudi / Qatar / Kuwait) and need help with MEA + Embassy legalization.",
   },
 ];
 
@@ -171,8 +176,8 @@ const REPOSITORY_STATUS_OPTIONS = [
 ];
 
 const DESTINATION_TYPE_OPTIONS = [
-  "Hague Convention Countries (Germany, Italy, USA, UK, Schengen, Australia)",
-  "Non-Hague Countries (UAE, Saudi Arabia, Qatar, Kuwait, China, Vietnam)",
+  "Hague Convention Countries (Italy, France, Netherlands, USA, UK, Schengen, Australia, Vietnam)",
+  "Non-Hague & Embassy-Required Countries (UAE, Qatar, Kuwait, Saudi Arabia, China, Germany)",
 ];
 
 const ESANAD_GUIDE_FAQS = [
@@ -214,7 +219,7 @@ const ESANAD_GUIDE_FAQS = [
   {
     question: "Can I use e-Sanad alone for UAE, Saudi Arabia, Qatar, or Kuwait visas?",
     answer:
-      "Not by itself. UAE, Saudi Arabia, Qatar, and Kuwait are Non-Hague Convention countries. Even if a document receives normal MEA attestation, it still requires physical Embassy Legalization (UAE Embassy, Saudi Culture/Embassy, Qatar Embassy, or Kuwait Embassy in New Delhi) followed by MOFA attestation.",
+      "Not by itself. UAE, Saudi Arabia, Qatar, and Kuwait are Non-Hague & Embassy-Required destinations for Indian documents (Indian MEA Apostille is NOT accepted). Even if a document receives normal MEA attestation, it still requires physical Embassy Legalization (UAE Embassy, Saudi Cultural Attaché/Embassy, Qatar Embassy, or Kuwait Embassy in New Delhi) followed by MOFA attestation.",
   },
   {
     question: "Do I need to send the original document, or can I send a color copy?",
@@ -230,9 +235,9 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
     ESANAD_DOCUMENT_CATEGORIES[0].id
   );
   const [eligibility, setEligibility] = useState<ESanadEligibilitySelection>({
-    docCategory: DOC_CATEGORY_OPTIONS[0],
-    repositoryStatus: REPOSITORY_STATUS_OPTIONS[0],
-    destinationType: DESTINATION_TYPE_OPTIONS[0],
+    docCategory: "",
+    repositoryStatus: "",
+    destinationType: "",
   });
   const [quotePrefill, setQuotePrefill] = useState<QuotePrefillDetails | null>(
     null
@@ -255,18 +260,31 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
     "esanad-step-specimen-popup"
   );
 
+  const selectedCardButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
   const selectedCategory =
     ESANAD_DOCUMENT_CATEGORIES.find((c) => c.id === selectedCategoryId) ||
     ESANAD_DOCUMENT_CATEGORIES[0];
+  const selectedCategoryIndex = Math.max(
+    0,
+    ESANAD_DOCUMENT_CATEGORIES.findIndex((c) => c.id === selectedCategoryId)
+  );
 
   const handleSelectCategory = (id: string) => {
     setSelectedCategoryId(id);
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
       setTimeout(() => {
-        inlineAskNowRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
+        const cardEl = selectedCardButtonRefs.current[id];
+        if (cardEl) {
+          const rect = cardEl.getBoundingClientRect();
+          const targetTop = Math.max(0, window.scrollY + rect.top - 92);
+          window.scrollTo({ top: targetTop, behavior: "smooth" });
+        } else {
+          inlineAskNowRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
       }, 60);
     }
   };
@@ -289,7 +307,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
         badge: "Instant Online Status Verification",
         routeTitle:
           "Locate 'no.' Document ID on Sticker → Verify at esanad.nic.in/checkStatus",
-        estimatedTime: "Instant Online Check (Free Portal Verification)",
+        estimatedTime: "Instant Online Check (Official Portal Verification)",
         feeSummary:
           "₹0 Verification Fee on Official Portal (Do NOT enter bottom sticker serial number)",
         explanation:
@@ -306,7 +324,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
         feeSummary:
           "MEA Normal Attestation + Official Embassy Consular Fees + Agency Coordination",
         explanation:
-          "Gulf and Non-Hague nations (UAE, Saudi Arabia, Qatar, Kuwait, China) do not accept a standalone Apostille or e-Sanad digital PDF. Your physical document must undergo pre-authentication, MEA normal attestation, and physical Embassy stamping in New Delhi.",
+          "Non-Hague & Embassy-Required nations (UAE, Saudi Arabia, Qatar, Kuwait, Mainland China) do not accept a standalone Apostille or e-Sanad digital PDF. Your physical document must undergo pre-authentication, MEA normal attestation, and physical Embassy stamping in New Delhi.",
       };
     }
 
@@ -336,133 +354,156 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
     };
   };
 
+  const [checkedEligibilitySnapshot, setCheckedEligibilitySnapshot] = useState<{
+    docCategory: string;
+    repositoryStatus: string;
+    destinationType: string;
+  } | null>(null);
+  const routeResultRef = useRef<HTMLDivElement | null>(null);
+  const routeFlashTimerRef = useRef<number | null>(null);
+  const [routeFlash, setRouteFlash] = useState(false);
   const outcome = getEligibilityOutcome();
   const {
     containerRef: finderBoxRef,
     activeStep: activeFinderStep,
     guideToStep,
-  } = useSequentialBoxShine(3);
+  } = useSequentialBoxShine(4);
 
-  const handlePrefillQuoteFromFinder = () => {
-    setQuotePrefill({
-      destinationCountry: eligibility.destinationType,
-      documentDetails: `Category: ${eligibility.docCategory} | Status: ${eligibility.repositoryStatus} | Recommended Route: ${outcome.routeTitle} (${outcome.estimatedTime})`,
-      timestamp: Date.now(),
-    });
-    const el = document.getElementById("esanad-quote-section");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  useEffect(() => {
+    return () => {
+      if (routeFlashTimerRef.current !== null) {
+        window.clearTimeout(routeFlashTimerRef.current);
+        routeFlashTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleCheckESanadRoute = () => {
+    if (
+      !eligibility.docCategory ||
+      !eligibility.repositoryStatus ||
+      !eligibility.destinationType
+    ) {
+      return;
+    }
+    guideToStep(0, 0);
+    setCheckedEligibilitySnapshot({ ...eligibility });
+    setRouteFlash(true);
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+    if (typeof window !== "undefined") {
+      if (routeFlashTimerRef.current !== null) {
+        window.clearTimeout(routeFlashTimerRef.current);
+      }
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
+        });
+      });
+      routeFlashTimerRef.current = window.setTimeout(() => {
+        routeFlashTimerRef.current = null;
+        setRouteFlash(false);
+      }, 900);
     }
   };
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
-      {/* Structured Data for SEO (FAQPage + HowTo + GovernmentService Reference) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "HowTo",
-                name: "How to Check Your e-Sanad Status & Verify MEA Apostille Online",
-                description:
-                  "Step-by-step official guide to verifying an MEA Apostille sticker or checking e-Sanad application status on esanad.nic.in/checkStatus using the Document ID ('no.') or Application ID.",
-                totalTime: "PT2M",
-                step: [
-                  {
-                    "@type": "HowToStep",
-                    position: 1,
-                    name: "Find your Document ID",
-                    text: "Locate the Document ID next to 'no' on the MEA Apostille sticker. Do not use the bottom Sticker Serial Number.",
-                    image:
-                      "https://fatimaglobalattestation.com/assets/aistudio/esanad_step1_doc_id.png",
-                  },
-                  {
-                    "@type": "HowToStep",
-                    position: 2,
-                    name: "Enter details on the e-Sanad portal",
-                    text: "Visit https://esanad.nic.in/checkStatus, enter your Application ID or Document ID, type the Captcha, and click Submit.",
-                    image:
-                      "https://fatimaglobalattestation.com/assets/aistudio/esanad_step2_portal.png",
-                  },
-                  {
-                    "@type": "HowToStep",
-                    position: 3,
-                    name: "Check the result shown by the portal",
-                    text: "View your Application ID, Document ID, and live application status displayed by the portal.",
-                    image:
-                      "https://fatimaglobalattestation.com/assets/aistudio/esanad_step3_result.png",
-                  },
-                ],
-              },
-              {
-                "@type": "FAQPage",
-                mainEntity: ESANAD_GUIDE_FAQS.map((faq) => ({
-                  "@type": "Question",
-                  name: faq.question,
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: faq.answer,
-                  },
-                })),
-              },
-            ],
-          }),
-        }}
-      />
-
       {/* Breadcrumb Bar */}
       <div className="bg-[#0B2545] text-slate-300 text-xs pt-3.5 pb-1 px-4">
         <nav
           aria-label="Breadcrumb"
-          className="max-w-5xl mx-auto flex flex-wrap items-center gap-1.5"
+          className="max-w-5xl mx-auto flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap min-w-0"
         >
-          <button
-            type="button"
-            onClick={() => onNavigate("/")}
-            className="hover:text-white transition-colors cursor-pointer"
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("/");
+            }}
+            className="hover:text-white transition-colors shrink-0"
           >
             Home
-          </button>
+          </a>
           <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-          <span className="text-slate-400">Guides</span>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("/blog");
+            }}
+            className="text-slate-300 hover:text-white transition-colors shrink-0"
+          >
+            Guides
+          </a>
           <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-          <span className="text-teal-400 font-semibold">e-Sanad Guide</span>
+          <span
+            aria-current="page"
+            className="text-teal-400 font-semibold shrink-0"
+          >
+            e-Sanad Guide
+          </span>
         </nav>
       </div>
 
-      {/* Hero Section (Preserved 100% Intact) */}
+      {/* Hero Section */}
       <section className="bg-[#0B2545] text-white pt-6 pb-10 sm:pt-8 sm:pb-14 px-4 border-b-4 border-teal-600 relative overflow-hidden">
-        <div className="max-w-5xl mx-auto relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-semibold mb-4">
-            Official Portal Reference • MEA & NIC Digital Attestation
-          </div>
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4 font-display">
-            e-Sanad Guide: Application, Status, and Document IDs
-          </h1>
-          <p className="text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed mb-8">
-            e-Sanad is an initiative by the Ministry of External Affairs (MEA) and NIC to provide contactless, paperless, and faceless document attestation and apostille services in India. Learn how to navigate the online portal.
-          </p>
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-semibold mb-4">
+                Official Portal Reference • MEA &amp; NIC Digital Attestation
+              </div>
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4 font-display">
+                e-Sanad Guide: Application, Status, and Document IDs
+              </h1>
+              <p className="text-slate-200 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed mb-7">
+                e-Sanad is an initiative by the Ministry of External Affairs (MEA) and NIC to provide contactless, paperless, and faceless document attestation and apostille services in India. Learn how to navigate the online portal.
+              </p>
 
-          <div className="flex flex-wrap items-center gap-3.5">
-            <a
-              href={getWhatsAppUrl("Hi, I need help with e-Sanad document processing")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md transition-all"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Need help with e-Sanad?
-            </a>
-            <a
-              href={`tel:${BUSINESS_CONFIG.telPhone}`}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-all"
-            >
-              <Phone className="w-4 h-4 text-teal-300" />
-              Call {BUSINESS_CONFIG.displayPhone}
-            </a>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <a
+                  href={getWhatsAppUrl("Hi, I need help with e-Sanad document processing")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Need help with e-Sanad?
+                </a>
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-all"
+                >
+                  <Phone className="w-4 h-4 text-teal-300" />
+                  Call {BUSINESS_CONFIG.displayPhone}
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <figure className="rounded-2xl overflow-hidden border border-teal-400/30 bg-slate-900/80 shadow-lg">
+                <div className="aspect-video w-full overflow-hidden bg-[#0A192F]">
+                  <img
+                    src="/assets/services/e-sanad-online-document-authentication-india.webp"
+                    alt="Fatima Global e-Sanad Guide - Government of India online document authentication overview covering eligibility, QR verification, and digital steps"
+                    width={1280}
+                    height={720}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    className="w-full h-full object-cover object-center block"
+                  />
+                </div>
+                <figcaption className="px-3.5 py-2.5 text-[11px] text-slate-300 text-center border-t border-slate-800 leading-snug">
+                  Official MEA &amp; NIC digital verification workflow for eligible universities, school boards &amp; civil records.
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
@@ -513,6 +554,119 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
             Fatima Global Attestation is a private assistance agency. We are not the e-Sanad portal, MEA, or a government body. We assist clients in understanding the process and coordinating physical/document verification where required.
           </p>
         </div>
+
+        {/* Visual Anchor: e-Sanad Verification Pending Problem & Fast-Track Physical Bypass */}
+        <section
+          aria-labelledby="esanad-pending-visual-heading"
+          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-center">
+            <div className="md:col-span-4">
+              <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img
+                  src="/assets/illustrations/esanad-verification-pending.webp"
+                  alt="Fatima Global e-Sanad Verification Pending - Indian applicant troubleshooting delayed university portal approval on laptop screen"
+                  width={640}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full aspect-square object-cover block"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-8 space-y-3">
+              <p className="text-xs font-semibold text-[#0F766E] tracking-wide">
+                Most Common e-Sanad Roadblock
+              </p>
+              <h2
+                id="esanad-pending-visual-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight text-balance"
+              >
+                Stuck on &ldquo;e-Sanad Verification Pending&rdquo; for Days or Weeks?
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Online e-Sanad verification only moves automatically when your
+                university or registrar actively responds on the NIC portal. If
+                your issuing authority is not digitally integrated—or your visa
+                deadline cannot wait—we shift your file safely to the physical{" "}
+                <strong className="text-[#0A192F]">
+                  Delhi SDM + MEA Apostille (2–3 working days)
+                </strong>{" "}
+                or{" "}
+                <strong className="text-[#0A192F]">
+                  State HRD + MEA
+                </strong>{" "}
+                channel with zero wasted attempts.
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <a
+                  href={getWhatsAppUrl(
+                    "Hello Fatima Global Attestation, my e-Sanad application is stuck on Verification Pending. Please advise the fastest alternative MEA Apostille or Attestation route."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>Share Pending Status on WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("/verify/apostille-certificate")}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#0A192F] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                >
+                  <span>Verify Issued Apostille ID</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Secondary Compact Callout: e-Sanad "Issuing Authority Not Found" */}
+          <div className="mt-5 pt-5 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div className="md:col-span-4">
+              <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img
+                  src="/assets/illustrations/esanad-issuing-authority-not-found.webp"
+                  alt="Fatima Global e-Sanad Issuing Authority Error - Applicant troubleshooting Issuing Authority Not Found message for non-participating universities"
+                  width={600}
+                  height={381}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto object-cover block"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-8 space-y-2.5">
+              <p className="text-xs sm:text-sm font-bold text-[#0F766E]">
+                Seeing &ldquo;Issuing Authority Not Found&rdquo; on e-Sanad?
+              </p>
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#0A192F] font-display leading-snug">
+                Your University or Board Isn&rsquo;t Linked Digitally Yet — Use the Physical Route
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Many Indian state universities, older municipal registries, and private boards are not yet onboarded to the NIC e-Sanad repository. You do <strong className="text-[#0A192F]">not</strong> need e-Sanad when your issuing authority is missing—physical <strong className="text-[#0A192F]">Notary + Delhi SDM (or State HRD) + MEA Apostille</strong> produces the exact same internationally accepted MEA QR sticker.
+              </p>
+              <p className="text-xs sm:text-sm text-amber-900 bg-amber-50/90 border border-amber-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                <strong className="font-bold">Selected the wrong service in e-Sanad?</strong> Choosing <em>Normal Attestation</em> for a Hague country (Italy, Spain, France) or <em>Apostille</em> for UAE, Qatar, Saudi Arabia, or Germany makes the stamp invalid abroad. Confirm your exact country treaty rule before paying the portal fee.
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate("/guides/documentation-problems-solutions")
+                  }
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] hover:underline cursor-pointer"
+                >
+                  <span>Explore All Attestation Problems &amp; Solutions</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 2. Content Block 1: What is e-Sanad? (Preserved + Expanded with 3 Route Cards) */}
         <ContentCard title="What is e-Sanad? & How the 3 Verification Routes Work">
@@ -655,9 +809,12 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               >
                 <img
                   src="/assets/aistudio/esanad_step1_doc_id.png"
-                  alt="Step 1: Locate Document ID next to no. on Apostille sticker and avoid bottom Sticker Serial Number"
+                  alt="Fatima Global e-Sanad Status Check - Step 1 locating the Document ID next to no. on an MEA Apostille sticker rather than the bottom serial"
+                  width={960}
+                  height={400}
                   className="w-full h-auto max-h-80 object-contain rounded-xl border border-slate-200 bg-white shadow-xs group-hover:scale-[1.02] transition-transform"
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="absolute bottom-5 right-5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B2545]/85 text-white text-[11px] font-semibold backdrop-blur-xs">
                   <ZoomIn className="w-3.5 h-3.5 text-teal-300" />
@@ -704,9 +861,12 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               >
                 <img
                   src="/assets/aistudio/esanad_step2_portal.png"
-                  alt="Step 2: Enter Application ID or Document ID and Captcha on official e-Sanad status page"
+                  alt="Fatima Global e-Sanad Status Check - Step 2 submitting Application ID or Document ID with Captcha on the official esanad.nic.in page"
+                  width={880}
+                  height={400}
                   className="w-full h-auto max-h-80 object-contain rounded-xl border border-slate-200 bg-white shadow-xs group-hover:scale-[1.02] transition-transform"
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="absolute bottom-5 right-5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B2545]/85 text-white text-[11px] font-semibold backdrop-blur-xs">
                   <ZoomIn className="w-3.5 h-3.5 text-teal-300" />
@@ -756,9 +916,12 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               >
                 <img
                   src="/assets/aistudio/esanad_step3_result.png"
-                  alt="Step 3: Check Application Status result on the official e-Sanad portal"
+                  alt="Fatima Global e-Sanad Status Check - Step 3 verifying live MEA Application Status result on the official Government of India portal"
+                  width={720}
+                  height={215}
                   className="w-full h-auto max-h-80 object-contain rounded-xl border border-slate-200 bg-white shadow-xs group-hover:scale-[1.02] transition-transform"
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="absolute bottom-5 right-5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B2545]/85 text-white text-[11px] font-semibold backdrop-blur-xs">
                   <ZoomIn className="w-3.5 h-3.5 text-teal-300" />
@@ -847,10 +1010,19 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                       ...prev,
                       docCategory: e.target.value,
                     }));
-                    guideToStep(2);
+                    guideToStep(
+                      !eligibility.repositoryStatus
+                        ? 2
+                        : !eligibility.destinationType
+                        ? 3
+                        : 4
+                    );
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select document / scenario...
+                  </option>
                   {DOC_CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -877,10 +1049,13 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                       ...prev,
                       repositoryStatus: e.target.value,
                     }));
-                    guideToStep(3);
+                    guideToStep(!eligibility.destinationType ? 3 : 4);
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select repository / sticker status...
+                  </option>
                   {REPOSITORY_STATUS_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -907,10 +1082,13 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                       ...prev,
                       destinationType: e.target.value,
                     }));
-                    guideToStep(0, 0);
+                    guideToStep(4);
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select destination country type...
+                  </option>
                   {DESTINATION_TYPE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -921,111 +1099,246 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
             </div>
           </div>
 
-          {/* Dynamic Result Card */}
-          <div className="bg-white/10 backdrop-blur-xs border border-white/20 rounded-2xl p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
-                {outcome.badge}
-              </span>
-              <span className="text-xs font-bold text-teal-300">
-                Est. Time: {outcome.estimatedTime}
-              </span>
-            </div>
-
-            <h3 className="text-base sm:text-lg font-extrabold text-white mb-2">
-              {outcome.routeTitle}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
-              {outcome.explanation}
-            </p>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/15">
-              <div className="text-xs text-slate-300">
-                <span className="font-bold text-teal-300">Fee Structure:</span>{" "}
-                {outcome.feeSummary}
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handlePrefillQuoteFromFinder}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors cursor-pointer"
-                >
-                  Get Route Estimate
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <a
-                  href={getWhatsAppUrl(
-                    `Hi, I checked the e-Sanad Route Finder:\n• Category: ${eligibility.docCategory}\n• Status: ${eligibility.repositoryStatus}\n• Destination: ${eligibility.destinationType}\nPlease advise on the fastest process.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp This Route
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Interactive e-Sanad & Physical Fallback Selector with Inline "Ask now" Bar */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
-                Select Your Specific e-Sanad Scenario
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] mt-1 font-display">
-                e-Sanad Status Verification & Physical Fallback Assistance
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500">
-              Tap any card below to view requirements and ask our team directly
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {ESANAD_DOCUMENT_CATEGORIES.map((item) => {
-              const isSelected = item.id === selectedCategoryId;
-              return (
-                <React.Fragment key={item.id}>
+          {(() => {
+            const isAllSelected = Boolean(
+              eligibility.docCategory &&
+                eligibility.repositoryStatus &&
+                eligibility.destinationType
+            );
+            const isResultCurrent =
+              isAllSelected &&
+              checkedEligibilitySnapshot !== null &&
+              checkedEligibilitySnapshot.docCategory === eligibility.docCategory &&
+              checkedEligibilitySnapshot.repositoryStatus === eligibility.repositoryStatus &&
+              checkedEligibilitySnapshot.destinationType === eligibility.destinationType;
+            const hasCheckedBefore = checkedEligibilitySnapshot !== null;
+            return (
+              <>
+                <div className="mb-5">
                   <button
                     type="button"
-                    onClick={() => handleSelectCategory(item.id)}
-                    className={`text-left rounded-xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
-                      isSelected
-                        ? "bg-[#0B2545] text-white border-teal-500 shadow-md ring-2 ring-teal-500/30"
-                        : "bg-slate-50/80 hover:bg-white text-slate-800 border-slate-200"
+                    disabled={!isAllSelected}
+                    onClick={handleCheckESanadRoute}
+                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all ${
+                      !isAllSelected
+                        ? "bg-slate-600 text-slate-300 border border-slate-500 cursor-not-allowed opacity-75"
+                        : !isResultCurrent
+                        ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                        : "bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-sm cursor-pointer active:scale-[0.98]"
+                    } ${
+                      isAllSelected && activeFinderStep === 4
+                        ? "fga-dark-box-shine ring-2 ring-amber-300"
+                        : ""
                     }`}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
+                    {isAllSelected && !isResultCurrent && (
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {!eligibility.docCategory
+                        ? "Select Document Category"
+                        : !eligibility.repositoryStatus
+                        ? "Select Digital / Sticker Status"
+                        : !eligibility.destinationType
+                        ? "Select Destination Country Type"
+                        : !isResultCurrent && hasCheckedBefore
+                        ? "Check Updated e-Sanad Route"
+                        : "Check e-Sanad vs. SDM Route"}
+                    </span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                </div>
+
+                {!isResultCurrent ? (
+                  <div className="bg-white/5 border border-dashed border-amber-300/50 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-xs sm:text-sm font-bold text-white">
+                        {isAllSelected
+                          ? hasCheckedBefore
+                            ? 'Selection updated — tap "Check Updated e-Sanad Route" above to view your revised pathway.'
+                            : 'All 3 fields ready — tap "Check e-Sanad vs. SDM Route" above to reveal your exact pathway.'
+                          : 'Select your 3 options above, then tap "Check e-Sanad vs. SDM Route" to see whether e-Sanad works or if 2–3 day SDM is faster.'}
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                        Compares NIC e-Sanad digital repository eligibility against physical Delhi SDM + MEA Apostille / Embassy routing.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    ref={routeResultRef}
+                    className={`bg-white/10 backdrop-blur-xs border rounded-2xl p-4 sm:p-6 transition-all duration-300 ${
+                      routeFlash
+                        ? "border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                        : "border-white/20"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
+                        {outcome.badge}
+                      </span>
+                      <span className="text-xs font-bold text-teal-300">
+                        Est. Time: {outcome.estimatedTime}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base sm:text-lg font-extrabold text-white mb-2">
+                      {outcome.routeTitle}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                      {outcome.explanation}
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/15">
+                      <div className="text-xs text-slate-300">
+                        <span className="font-bold text-teal-300">Fee Structure:</span>{" "}
+                        {outcome.feeSummary}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                          href={getWhatsAppUrl(
+                            `Hi, I checked the e-Sanad Route Finder:\n• Category: ${eligibility.docCategory}\n• Status: ${eligibility.repositoryStatus}\n• Destination: ${eligibility.destinationType}\nPlease advise on the fastest process.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          WhatsApp This Route
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </section>
+
+        {/* 5. Interactive e-Sanad & Physical Fallback Selector (Radio-Card + Fused Mobile Accordion UX) */}
+        <section
+          aria-labelledby="esanad-scenario-heading"
+          className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-7 shadow-xs"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-5 pb-4 border-b border-slate-100">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-extrabold uppercase tracking-wider">
+                <span className="w-4 h-4 rounded-full bg-[#0F766E] text-white inline-flex items-center justify-center text-[10px] font-extrabold shrink-0">
+                  1
+                </span>
+                <span>Choose Your Situation ({ESANAD_DOCUMENT_CATEGORIES.length} Options)</span>
+              </div>
+              <h2
+                id="esanad-scenario-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0B2545] font-display tracking-tight leading-snug"
+              >
+                What Is Your Current e-Sanad Situation?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+                Tap the option that matches your certificate below to instantly see the exact verification route, timeline, and required documents.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800 bg-teal-50/80 border border-teal-200/80 px-3 py-1.5 rounded-lg w-fit shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <span>
+                Option {selectedCategoryIndex + 1} of {ESANAD_DOCUMENT_CATEGORIES.length} active
+              </span>
+            </div>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Choose your e-Sanad scenario"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5"
+          >
+            {ESANAD_DOCUMENT_CATEGORIES.map((item) => {
+              const isSelected = item.id === selectedCategoryId;
+              const ScenarioIcon =
+                item.id === "verify-existing-id"
+                  ? FileSearch
+                  : item.id === "cbse-nad-digital"
+                  ? Laptop
+                  : item.id === "state-univ-degree-fallback"
+                  ? Building2
+                  : item.id === "birth-marriage-esanad"
+                  ? FileText
+                  : item.id === "stuck-esanad-rescue"
+                  ? AlertTriangle
+                  : Globe;
+
+              return (
+                <div
+                  key={item.id}
+                  className={`flex flex-col ${
+                    isSelected
+                      ? "rounded-2xl shadow-md sm:shadow-sm"
+                      : "rounded-xl"
+                  }`}
+                >
+                  <button
+                    ref={(el) => {
+                      selectedCardButtonRefs.current[item.id] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => handleSelectCategory(item.id)}
+                    className={`w-full text-left p-3.5 sm:p-4 border-2 transition-all cursor-pointer flex flex-col justify-between gap-2.5 flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
+                      isSelected
+                        ? "bg-[#0B2545] text-white border-[#0F766E] rounded-t-2xl sm:rounded-2xl"
+                        : "bg-slate-50/70 hover:bg-white text-slate-800 border-slate-200 hover:border-teal-400 hover:shadow-xs rounded-xl"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      {/* Top Row: Icon + Badge + Unmistakable Radio Circle */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? "bg-teal-500/25 text-teal-300 border border-teal-400/30"
+                                : "bg-white text-[#0F766E] border border-slate-200 shadow-2xs"
+                            }`}
+                          >
+                            <ScenarioIcon className="w-3.5 h-3.5" />
+                          </span>
+                          <span
+                            className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md truncate ${
+                              isSelected
+                                ? "bg-teal-500/20 text-teal-200 border border-teal-400/30"
+                                : "bg-teal-50 text-teal-800 border border-teal-200/80"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        </div>
+
+                        {/* Unmistakable Radio Selector Indicator */}
                         <span
-                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                          aria-hidden="true"
+                          className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
                             isSelected
-                              ? "bg-teal-500/20 text-teal-300 border border-teal-400/30"
-                              : "bg-teal-50 text-teal-800 border border-teal-200"
+                              ? "bg-[#14B8A6] text-white ring-2 ring-teal-300/40"
+                              : "bg-white border-2 border-slate-300 group-hover:border-teal-500"
                           }`}
                         >
-                          {item.badge}
-                        </span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            isSelected ? "text-amber-300" : "text-teal-700"
-                          }`}
-                        >
-                          {isSelected ? "Selected" : "Select →"}
+                          {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                         </span>
                       </div>
+
                       <h3
-                        className={`text-sm sm:text-base font-extrabold leading-snug mb-1.5 ${
+                        className={`text-sm sm:text-[15px] font-extrabold leading-snug ${
                           isSelected ? "text-white" : "text-[#0B2545]"
                         }`}
                       >
                         {item.title}
                       </h3>
+
                       <p
                         className={`text-xs leading-relaxed ${
                           isSelected ? "text-slate-200" : "text-slate-600"
@@ -1034,95 +1347,159 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                         {item.description}
                       </p>
                     </div>
+
+                    {/* Clear Bottom Affordance Bar */}
+                    <div
+                      className={`pt-2 border-t flex items-center justify-between gap-2 text-[11px] font-bold ${
+                        isSelected
+                          ? "border-white/15 text-amber-300"
+                          : "border-slate-200/80 text-[#0F766E]"
+                      }`}
+                    >
+                      <span>
+                        {isSelected
+                          ? "Selected — View Plan Below"
+                          : "Tap to view route & timeline"}
+                      </span>
+                      {isSelected ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-amber-300 shrink-0 sm:hidden" />
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5 text-[#0F766E] shrink-0 sm:hidden" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0 hidden sm:block" />
+                        </>
+                      )}
+                    </div>
                   </button>
 
-                  {/* Mobile Inline "Ask now" Panel right below the selected card */}
+                  {/* Mobile Fused Action Plan Drawer (Seamlessly Attached to the Selected Card) */}
                   {isSelected && (
                     <div
                       ref={inlineAskNowRef}
-                      className="sm:hidden col-span-1 bg-teal-50/90 border-2 border-teal-600 rounded-xl p-4 space-y-3 shadow-xs"
+                      className="sm:hidden bg-gradient-to-b from-teal-50 to-white border-2 border-t-0 border-[#0F766E] rounded-b-2xl p-3.5 space-y-3"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
-                          Selected Scenario Details
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                          <span>Your Verified Action Plan</span>
                         </span>
-                        <span className="text-[11px] font-bold text-[#0B2545]">
-                          {selectedCategory.timeline}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100/90 border border-emerald-300 text-[10.5px] font-bold text-emerald-900">
+                          <Clock className="w-3 h-3 text-emerald-700 shrink-0" />
+                          <span>{selectedCategory.timeline}</span>
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-[#0B2545]">
-                        Route: {selectedCategory.routeSummary}
-                      </p>
-                      <p className="text-xs text-slate-700">
-                        <span className="font-bold">Key Rule:</span>{" "}
-                        {selectedCategory.keyRequirement}
-                      </p>
-                      <div className="flex items-center gap-2 pt-1">
+
+                      <div className="rounded-xl bg-white border border-teal-200/90 p-3 space-y-1 shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                          <Stamp className="w-3.5 h-3.5 shrink-0" />
+                          <span>Recommended Route</span>
+                        </span>
+                        <p className="text-xs font-bold text-[#0B2545] leading-relaxed">
+                          {selectedCategory.routeSummary}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-amber-50/80 border border-amber-200/90 p-3 space-y-1">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-900">
+                          <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                          <span>Key Rule / What You Need</span>
+                        </span>
+                        <p className="text-xs text-slate-800 leading-relaxed">
+                          {selectedCategory.keyRequirement}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-0.5">
                         <a
                           href={getWhatsAppUrl(selectedCategory.whatsappText)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#25D366] text-white font-extrabold text-xs shadow-xs"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs shadow-xs transition-colors"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                          Ask now on WhatsApp
+                          <MessageCircle className="w-4 h-4 shrink-0" />
+                          <span>Ask Expert on WhatsApp</span>
                         </a>
                         <a
                           href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                          className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#0B2545] text-white font-bold text-xs"
+                          className="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs transition-colors"
                         >
-                          <Phone className="w-3.5 h-3.5 text-teal-300" />
-                          Call
+                          <Phone className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                          <span>Call</span>
                         </a>
                       </div>
+
+                      <p className="text-[11px] text-center text-slate-500 font-medium">
+                        Tap any other option above to compare routes
+                      </p>
                     </div>
                   )}
-                </React.Fragment>
+                </div>
               );
             })}
           </div>
 
-          {/* Desktop/Tablet Inline "Ask now" Bar below grid */}
-          <div className="hidden sm:flex mt-5 bg-gradient-to-r from-teal-50 via-white to-teal-50/70 border-2 border-teal-600/40 rounded-xl p-4 sm:p-5 items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md bg-[#0B2545] text-teal-300 text-[11px] font-extrabold uppercase tracking-wider">
-                  {selectedCategory.badge}
+          {/* Desktop/Tablet Elevated Live Action Plan Panel */}
+          <div
+            key={`desktop-plan-${selectedCategory.id}`}
+            aria-live="polite"
+            className="hidden sm:block mt-5 bg-gradient-to-r from-teal-50/90 via-white to-slate-50 border-2 border-[#0F766E]/45 rounded-2xl p-5 shadow-xs space-y-3.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-200/70">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#0B2545] text-teal-300 text-[11px] font-extrabold uppercase tracking-wider">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                  <span>Step 2 • Selected Action Plan</span>
                 </span>
                 <h4 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
                   {selectedCategory.title}
                 </h4>
               </div>
-              <p className="text-xs text-slate-700">
-                <span className="font-bold text-[#0B2545]">Verified Route:</span>{" "}
-                {selectedCategory.routeSummary} •{" "}
-                <span className="font-bold text-teal-800">
-                  {selectedCategory.timeline}
-                </span>
-              </p>
-              <p className="text-xs text-slate-600">
-                <span className="font-semibold text-slate-800">Requirement:</span>{" "}
-                {selectedCategory.keyRequirement}
-              </p>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100/90 border border-emerald-300 text-xs font-extrabold text-emerald-900">
+                <Clock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>{selectedCategory.timeline}</span>
+              </span>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              <a
-                href={getWhatsAppUrl(selectedCategory.whatsappText)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Ask now
-              </a>
-              <a
-                href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition-all"
-              >
-                <Phone className="w-4 h-4 text-teal-300" />
-                {BUSINESS_CONFIG.displayPhone}
-              </a>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
+                <div className="rounded-xl bg-white border border-teal-200/80 p-3.5 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                    <Stamp className="w-3.5 h-3.5 shrink-0" />
+                    <span>Verified Route</span>
+                  </span>
+                  <p className="text-xs sm:text-[13px] font-bold text-[#0B2545] leading-relaxed">
+                    {selectedCategory.routeSummary}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-amber-50/75 border border-amber-200/80 p-3.5 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <span>Key Rule / What You Need</span>
+                  </span>
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                    {selectedCategory.keyRequirement}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-row md:flex-col items-stretch gap-2 shrink-0">
+                <a
+                  href={getWhatsAppUrl(selectedCategory.whatsappText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>Ask Expert on WhatsApp</span>
+                </a>
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition-all whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4 text-teal-300 shrink-0" />
+                  <span>{BUSINESS_CONFIG.displayPhone}</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -1294,7 +1671,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                   "Ensure the spelling of your name on the certificate matches your passport. Minor discrepancies can trigger automatic rejection on e-Sanad.",
               },
               {
-                title: "For Non-Hague Gulf Countries (UAE, Saudi, Qatar, Kuwait)",
+                title: "For Non-Hague & Embassy-Required Gulf Countries (UAE, Saudi, Qatar, Kuwait)",
                 detail:
                   "Original certificate + Passport copy + Visa/Offer Letter copy (if required by the specific Gulf Embassy in New Delhi).",
               },
@@ -1304,13 +1681,15 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 className="flex items-start gap-3 bg-slate-50 border border-slate-200/90 rounded-xl p-3.5"
               >
                 <CheckCircle2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0B2545]">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    {item.detail}
-                  </p>
+                <div className="min-w-0 flex-1 flex flex-col justify-between h-full">
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0B2545]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      {item.detail}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -1323,7 +1702,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
             {[
               {
                 step: "01",
-                title: "Free Sticker / Eligibility Audit",
+                title: "Sticker & Eligibility Audit",
                 desc: "Share a photo of your certificate or MEA Apostille sticker on WhatsApp. We verify whether your university is active on e-Sanad or check your 'no.' Document ID status.",
               },
               {
@@ -1344,17 +1723,19 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
             ].map((item) => (
               <div
                 key={item.step}
-                className="bg-slate-50 border border-slate-200 rounded-xl p-4 relative"
+                className="bg-slate-50 border border-slate-200 rounded-xl p-4 relative flex flex-col justify-between gap-2"
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B2545] text-teal-300 font-extrabold text-xs mb-3">
-                  {item.step}
-                </span>
-                <h3 className="text-sm font-extrabold text-[#0B2545] mb-1.5">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {item.desc}
-                </p>
+                <div>
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B2545] text-teal-300 font-extrabold text-xs mb-3">
+                    {item.step}
+                  </span>
+                  <h3 className="text-sm font-extrabold text-[#0B2545] mb-1.5">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -1363,46 +1744,52 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
         {/* 10. Why Choose Fatima Global for e-Sanad & Physical MEA Coordination */}
         <ContentCard title="Why Applicants Consult Fatima Global for e-Sanad & Physical Apostille">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
-                <FileSearch className="w-5 h-5" />
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2">
+              <div>
+                <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
+                  <FileSearch className="w-5 h-5" />
+                </div>
+                <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
+                  Honest Digital vs. Physical Advice
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  If your certificate is eligible for self-service online e-Sanad,
+                  we tell you upfront. If your university PIA does not respond
+                  online, we save you weeks of delay via the physical route.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
-                Honest Digital vs. Physical Advice
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                If your certificate is eligible for self-service online e-Sanad,
-                we tell you upfront. If your university PIA does not respond
-                online, we save you weeks of delay via the physical route.
-              </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
-                <Clock className="w-5 h-5" />
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2">
+              <div>
+                <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
+                  2–3 Day Rescue for Stuck Cases
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Have an upcoming student visa or work permit appointment while
+                  your e-Sanad application is stuck at &ldquo;Submitted&rdquo;? We
+                  execute physical Delhi SDM + MEA Apostille in 2–3 working days.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
-                2–3 Day Rescue for Stuck Cases
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Have an upcoming student visa or work permit appointment while
-                your e-Sanad application is stuck at &ldquo;Submitted&rdquo;? We
-                execute physical Delhi SDM + MEA Apostille in 2–3 working days.
-              </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2">
+              <div>
+                <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center mb-3">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
+                  100% Verifiable &lsquo;no.&rsquo; Document IDs
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Every physical MEA Apostille sticker we coordinate carries an
+                  authentic government Document ID next to &ldquo;no.&rdquo; that
+                  you can verify directly on esanad.nic.in/checkStatus.
+                </p>
               </div>
-              <h3 className="text-sm font-extrabold text-[#0B2545] mb-1">
-                100% Verifiable &lsquo;no.&rsquo; Document IDs
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Every physical MEA Apostille sticker we coordinate carries an
-                authentic government Document ID next to &ldquo;no.&rdquo; that
-                you can verify directly on esanad.nic.in/checkStatus.
-              </p>
             </div>
           </div>
         </ContentCard>
@@ -1558,6 +1945,9 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
       {/* 2x Zoom Lightbox Modal for e-Sanad Step Screenshots */}
       {activeSampleModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeSampleModal.title}
           className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
           onClick={() => {
             setActiveSampleModal(null);
@@ -1581,6 +1971,8 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsZoomed((z) => !z)}
+                  aria-pressed={isZoomed}
+                  aria-label={isZoomed ? "Reset specimen zoom to fit screen" : "Zoom specimen image 2x"}
                   className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-teal-300 transition-colors cursor-pointer"
                 >
                   {isZoomed ? "1x Fit" : "2x Zoom"}
@@ -1594,14 +1986,18 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                   className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>
             </div>
             <div className="p-4 sm:p-6 overflow-auto flex-1 bg-slate-100 flex items-center justify-center">
               <img
                 src={activeSampleModal.src}
-                alt={activeSampleModal.title}
+                alt={`Fatima Global e-Sanad Sample Inspection - Enlarged view of ${activeSampleModal.title}`}
+                width={960}
+                height={400}
+                loading="lazy"
+                decoding="async"
                 onClick={() => setIsZoomed((z) => !z)}
                 className={`rounded-xl border border-slate-200 bg-white shadow-md transition-transform duration-200 cursor-zoom-in ${
                   isZoomed

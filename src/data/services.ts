@@ -41,7 +41,7 @@ export const SERVICES: ServiceItem[] = [
     title: "SDM + Apostille Services",
     shortTitle: "SDM + Apostille",
     badge: "Personal & Educational Documents",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-17-63_96b26121e545231a3c569311a54cda96_e0d5ca42.jpg",
+    image: "/assets/services/sdm-mea-apostille-process-delhi.webp",
     summary:
       "Assistance with Sub-Divisional Magistrate (SDM) authentication followed by Ministry of External Affairs (MEA) Apostille for eligible Indian documents destined for Hague Convention member countries.",
     seoTitle: "SDM + Apostille Services in India | FATIMA GLOBAL ATTESTATION",
@@ -123,7 +123,7 @@ export const SERVICES: ServiceItem[] = [
       {
         question: "Is SDM Apostille accepted in all Hague Convention countries?",
         answer:
-          "While many Hague member nations (such as USA, UK, Australia, France, Germany) commonly accept SDM-based apostilles for personal documents, certain specific consular jurisdictions or employment sectors may request State Home Department verification. We recommend checking with your foreign receiving authority or consulting with us before initiating.",
+          "While many Hague member nations (such as the USA, UK, Australia, France, Netherlands, and Spain) commonly accept SDM-based apostilles for personal and eligible educational documents, certain specific consular jurisdictions (such as Italy for DOV study visas) may request State HRD or Home Department verification, and treaty-exception countries like Germany (which lodged an Article 12 objection to India's Hague accession) follow specialized verification rules (such as APS India or consular verification). We recommend checking with your foreign receiving authority or consulting with us before initiating.",
       },
       {
         question: "Can laminated certificates be processed for SDM Apostille?",
@@ -155,7 +155,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Apostille Services in India",
     shortTitle: "Apostille Only",
     badge: "Hague Convention Authentication",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-17-63_96b26121e545231a3c569311a54cda96_e0d5ca42.jpg",
+    image: "/assets/services/mea-apostille-process-india-flowchart.webp",
     summary:
       "Dedicated apostille facilitation for documents that have already completed preliminary state-level or designated authority verification and require MEA Hague Apostille stickers.",
     seoTitle: "Apostille Services in India | Hague Convention MEA Assistance",
@@ -219,14 +219,14 @@ export const SERVICES: ServiceItem[] = [
       "Applicant contact details and receiving country specification",
     ],
     importantNotes: [
-      "Only countries that are signatories to the 1961 Hague Convention accept Apostilles. For non-Hague nations (e.g. UAE, Saudi Arabia, Kuwait, Qatar), normal MEA Attestation followed by Embassy Legalization is required.",
+      "Only countries where the 1961 Hague Convention is in force with India accept Apostilles. For non-Hague nations (e.g., UAE, Qatar, Kuwait, Mainland China, Egypt), normal MEA Attestation followed by Embassy Legalization is required.",
       "The Ministry of External Affairs does not accept direct submissions from unaccredited individuals; processing is conducted through authorized facilitation channels.",
     ],
     faqs: [
       {
         question: "Which countries accept documents with an Indian Apostille?",
         answer:
-          "Over 120 member countries of the Hague Convention accept apostilles, including the United States, United Kingdom, Australia, New Zealand, Germany, France, Italy, Spain, Japan, South Korea, and South Africa.",
+          "Over 120 contracting parties to the 1961 Hague Convention accept Indian MEA Apostilles—including the United States, United Kingdom, Canada, Australia, New Zealand, France, Italy, Spain, Netherlands, Poland, Portugal, Oman, Bahrain, Saudi Arabia, Japan, South Korea, and South Africa. (Note: Where a treaty objection exists with India—such as Germany or Mainland China—specialized consular or verification rules apply instead of standard treaty recognition.)",
       },
       {
         question: "Does an Apostille have an expiry date?",
@@ -253,7 +253,7 @@ export const SERVICES: ServiceItem[] = [
     title: "e-Sanad (Paper Documents) Assistance",
     shortTitle: "e-Sanad Paper Documents",
     badge: "Digital Verification & Document Checks",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-50-30-60_40deb401b9ffe8e1df2f1cc5ba480b12_87546cd1.jpg",
+    image: "/assets/services/e-sanad-online-document-authentication-india.webp",
     summary:
       "Step-by-step guidance and support for eligible educational and personal paper documents requiring verification through the government e-Sanad online portal integration.",
     seoTitle: "e-Sanad Verification for Paper Documents | FATIMA GLOBAL ATTESTATION",
@@ -351,19 +351,19 @@ export const SERVICES: ServiceItem[] = [
     title: "SDM + MEA Attestation",
     shortTitle: "SDM + MEA Attestation",
     badge: "Non-Hague Country Authentication",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-58-13-56_96b26121e545231a3c569311a54cda96_dd3adbc9.jpg",
+    image: "/assets/services/sdm-mea-attestation-vs-apostille-v2.webp",
     summary:
-      "Comprehensive assistance for SDM verification followed by MEA Normal Attestation for Indian documents destined for non-Hague nations (e.g., UAE, Saudi Arabia, Qatar, Kuwait).",
+      "Comprehensive assistance for SDM verification followed by MEA Normal Attestation for Indian documents destined for Non-Hague & Embassy-Required nations (e.g., UAE, Saudi Arabia, Qatar, Kuwait, Mainland China, Egypt).",
     seoTitle: "SDM + MEA Attestation Services India | FATIMA GLOBAL ATTESTATION",
     metaDescription:
       "Professional SDM and MEA attestation services in India for personal, educational, and commercial documents headed for Gulf and non-Hague countries.",
     intro:
-      "For countries that are NOT members of the Hague Apostille Convention—such as the United Arab Emirates, Kingdom of Saudi Arabia, Qatar, Kuwait, Oman, Bahrain, China, and Egypt—documents cannot be authenticated with an apostille sticker. Instead, they require a two-tier Indian authentication: initial verification by the Sub-Divisional Magistrate (SDM), followed by the official Normal Attestation stamp from the Ministry of External Affairs (MEA), which prepares the document for final Embassy Legalization.",
+      "For Non-Hague & Embassy-Required countries—such as the United Arab Emirates (UAE), Saudi Arabia, Qatar, Kuwait, Mainland China (HCCH Article 12 objection), Egypt, Thailand, and Iraq—documents require a two-tier Indian authentication instead of an apostille sticker: initial verification by the Sub-Divisional Magistrate (SDM) or Issuing-State HRD, followed by the official Normal Attestation stamp from the Ministry of External Affairs (MEA), which prepares the document for final Embassy Legalization. (Note: Oman, Bahrain, and Vietnam [since September 11, 2026] are active Hague Apostille partners accepting Indian MEA Apostille, whereas Saudi Arabia requires MEA Normal Attestation followed by SACM, Royal Saudi Embassy, and Saudi MOFA—Indian MEA Apostille is NOT accepted for Saudi Arabia.)",
     whoNeeds: [
-      "Job seekers securing employment visas in GCC/Gulf nations requiring authenticated educational certificates.",
-      "Couples and families applying for residence visas in the UAE, Saudi Arabia, Kuwait, or Qatar.",
+      "Job seekers securing employment visas in non-Hague GCC/Gulf and Asian nations requiring authenticated educational certificates.",
+      "Couples and families applying for residence visas in the UAE, Qatar, Kuwait, or other consular-legalization jurisdictions.",
       "Individuals sponsoring family members or applying for commercial representation in non-Hague countries.",
-      "Businesses executing contracts, powers of attorney, or branch registrations in the Middle East.",
+      "Businesses executing contracts, powers of attorney, or branch registrations in the Middle East and Asia.",
     ],
     eligibleDocuments: [
       {
@@ -457,7 +457,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Chamber of Commerce + Apostille",
     shortTitle: "Chamber + Apostille",
     badge: "Commercial & Trade Documents",
-    image: "/assets/images/commercial_chamber_docs_1792412027965.jpg",
+    image: "/assets/services/chamber-of-commerce-attestation-india.webp",
     summary:
       "Specialized authentication for commercial invoices, packing lists, board resolutions, and certificates of origin through recognized Chambers of Commerce followed by MEA Apostille.",
     seoTitle: "Chamber of Commerce Apostille India | Commercial Legalization",
@@ -559,14 +559,14 @@ export const SERVICES: ServiceItem[] = [
     title: "Chamber of Commerce + MEA Attestation",
     shortTitle: "Chamber + MEA Attestation",
     badge: "Non-Hague Commercial Attestation",
-    image: "/assets/images/commercial_chamber_docs_1792412027965.jpg",
+    image: "/assets/services/chamber-of-commerce-attestation-india.webp",
     summary:
       "Step-by-step authentication for export papers and corporate agreements through the Chamber of Commerce and MEA, ready for Middle East and non-Hague embassy legalizations.",
     seoTitle: "Chamber of Commerce & MEA Attestation | Business Export Papers",
     metaDescription:
       "Reliable commercial attestation via Indian Chamber of Commerce and Ministry of External Affairs for businesses exporting to Gulf & non-Hague countries.",
     intro:
-      "When Indian enterprises conduct trade or register business operations in non-Hague jurisdictions—such as the UAE, Saudi Arabia, Kuwait, Egypt, or Qatar—commercial invoices, powers of attorney, agency agreements, and certificates of origin require Chamber of Commerce endorsement followed by MEA Normal Attestation. This dual endorsement is mandatory before the destination country's embassy will accept the document for commercial legalization.",
+      "When Indian enterprises conduct trade or register business operations in Non-Hague & Embassy-Required jurisdictions—such as the UAE, Saudi Arabia, Kuwait, Egypt, Mainland China, or Qatar—commercial invoices, powers of attorney, agency agreements, and certificates of origin require Chamber of Commerce endorsement followed by MEA Normal Attestation. This dual endorsement is mandatory before the destination country's embassy will accept the document for commercial legalization.",
     whoNeeds: [
       "Indian exporters shipping goods to the Middle East, GCC, Africa, or Asian non-Hague nations.",
       "Companies appointing commercial distributors, agents, or legal representatives in Gulf countries.",
@@ -660,7 +660,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Document Translation Services — All Languages",
     shortTitle: "Translation Services",
     badge: "Multi-Language Linguistic Services",
-    image: "/assets/aistudio/Screenshot_2026-10-24-04-00-06-68_96b26121e545231a3c569311a54cda96_3ea4e10b.jpg",
+    image: "/assets/services/certified-document-translation-services-india.webp",
     summary:
       "Accurate, professional document translation across Arabic, French, German, Spanish, Italian, Russian, Portuguese, and other world languages for legal, visa, and embassy requirements.",
     seoTitle: "Document Translation Services India | Certified Translations",
@@ -798,16 +798,16 @@ export const SERVICES: ServiceItem[] = [
     title: "Embassy Legalization — All Embassies",
     shortTitle: "Embassy Legalization",
     badge: "Diplomatic Mission Authentication",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-58-13-56_96b26121e545231a3c569311a54cda96_dd3adbc9.jpg",
+    image: "/assets/services/embassy-legalization-process-india.webp",
     summary:
       "Comprehensive assistance for submitting MEA-attested documents to foreign embassies and high commissions located in New Delhi and across India for final diplomatic legalization.",
     seoTitle: "Embassy Legalization Services India | Consular Attestation",
     metaDescription:
       "Expert assistance for embassy legalization in New Delhi for UAE, Saudi Arabia, Qatar, Kuwait, Egypt, China, and all foreign missions.",
     intro:
-      "For countries that do not participate in the Hague Apostille Convention, the final and definitive step of document authentication in India is Embassy Legalization. After preliminary verification (via SDM, HRD, or Chamber of Commerce) and official MEA attestation, the document must be submitted to the consular section of the destination country's embassy or high commission in New Delhi for diplomatic authentication.",
+      "For Non-Hague & Embassy-Required countries—such as the UAE, Saudi Arabia, Qatar, Kuwait, Mainland China (HCCH Article 12 objection), Egypt, Thailand, Iraq, and Taiwan—or for specialized consular transactions required by specific foreign missions, the final step of document authentication in India is Embassy Legalization. After preliminary verification (via SDM, HRD, or Chamber of Commerce) and official MEA Normal Attestation, the document is submitted to the consular section of the destination country's embassy or high commission in New Delhi for diplomatic authentication. (Note: Vietnam joined the Hague Apostille Convention on September 11, 2026 and now accepts Indian MEA Apostille instead of embassy legalization.)",
     whoNeeds: [
-      "Professionals moving for employment to the UAE, Saudi Arabia, Kuwait, Qatar, Oman, Bahrain, China, Taiwan, Egypt, etc.",
+      "Professionals moving for employment to Non-Hague & Embassy-Required destinations such as the UAE, Saudi Arabia, Qatar, Kuwait, Mainland China, Taiwan, Egypt, Thailand, or specialized Gulf consular routes.",
       "Spouses and family members applying for family visa sponsorship or permanent residency abroad.",
       "Exporters and corporations registering commercial agreements, trademark rights, or trade representation.",
       "Students securing admissions at foreign universities that require consular stamps.",
@@ -919,7 +919,7 @@ export const SERVICES: ServiceItem[] = [
     whoNeeds: [
       "Legal heirs and immediate family members preparing documentation for eligible death-related claims involving Saudi Arabia.",
       "Families requiring authentication of Death Certificates, Legal Heir / Surviving Member Certificates, and Family Tree records.",
-      "Claimants needing Power of Attorney (Wakala) preparation, Arabic translation, MEA attestation, and Saudi Embassy / Apostille processing.",
+      "Claimants needing Power of Attorney (Wakala) preparation, Arabic translation, MEA Normal Attestation, Royal Saudi Embassy legalization, and Saudi MOFA processing.",
       "Families seeking procedural clarity on coordinating paperwork required by employers, labour authorities, or consular channels.",
     ],
     eligibleDocuments: [
@@ -945,7 +945,7 @@ export const SERVICES: ServiceItem[] = [
     stepByStepProcess: [
       {
         step: 1,
-        title: "Free Initial Guidance & Document Checklist Review",
+        title: "Initial Guidance & Document Checklist Review",
         description:
           "We review the existing case paperwork (such as death notification, Iqama/passport copies, and Indian family certificates) and explain the general documentation sequence required.",
       },
@@ -1002,7 +1002,7 @@ export const SERVICES: ServiceItem[] = [
       "/embassy-legalization-services",
     ],
     whatsappMessage:
-      "Hello Fatima Global Attestation, I need Free Initial Guidance regarding Saudi Arabia Death Claim Assistance and documentation requirements.",
+      "Hello Fatima Global Attestation, I need Initial Guidance regarding Saudi Arabia Death Claim Assistance and documentation requirements.",
   },
   {
     id: "educational-attestation",
@@ -1010,7 +1010,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Educational Document Attestation & Apostille Services in India",
     shortTitle: "Educational Document Attestation",
     badge: "Degrees, Diplomas & Academic Records",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-38-66_96b26121e545231a3c569311a54cda96_f517e0b0.jpg",
+    image: "/assets/services/state-hrd-vs-delhi-sdm-degree-attestation.webp",
     summary:
       "Complete authentication for Indian university degrees, diplomas, marksheets, and school certificates via State HRD, SDM, e-Sanad, MEA Apostille, and Embassy Legalization.",
     seoTitle:
@@ -1112,15 +1112,15 @@ export const SERVICES: ServiceItem[] = [
     title: "Personal Document Attestation & Apostille Services in India",
     shortTitle: "Personal Document Attestation",
     badge: "Birth, Marriage, PCC & Civil Records",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-17-63_96b26121e545231a3c569311a54cda96_e0d5ca42.jpg",
+    image: "/assets/services/personal-document-attestation-checklist-india-v3.webp",
     summary:
       "Authentication assistance for Birth Certificates, Marriage Certificates, Police Clearance Certificates (PCC), Single Status Affidavits, and Personal Powers of Attorney.",
     seoTitle:
-      "Personal Document Attestation in India | Fatima Global Attestation",
+      "Personal Document Apostille & Attestation India | MEA",
     metaDescription:
-      "Reliable personal document attestation & apostille in India for Birth Certificates, Marriage Certificates, PCC, Single Status Affidavits and Personal POA.",
+      "MEA Apostille & Embassy attestation for Birth, Marriage, PCC, Single Status, Death & POA certificates via Delhi SDM or State Home Dept. Fast pan-India service.",
     intro:
-      "Personal and civil status documents are mandatory when sponsoring a spouse or child for a family residence visa, registering a marriage or birth abroad, applying for permanent residency, or executing a personal Power of Attorney overseas. Fatima Global Attestation provides structured assistance to verify and authenticate Indian personal certificates through Notary, Sub-Divisional Magistrate (SDM) or State Home Department channels, followed by Ministry of External Affairs (MEA) Apostille or Embassy Legalization.",
+      "Personal and civil status documents—such as Birth Certificates, Marriage Certificates, Police Clearance Certificates (PCC), Single Status Affidavits, and Personal Powers of Attorney (POA)—are mandatory when sponsoring a spouse or child for a family residence visa, registering a marriage or birth abroad, applying for permanent residency, or authorizing family property matters overseas. Fatima Global Attestation coordinates end-to-end authentication through Notary, New Delhi Sub-Divisional Magistrate (SDM) or State Home Department / GAD channels, followed by Ministry of External Affairs (MEA) Hague Apostille (or e-Sanad verification) and Foreign Embassy / MOFA legalization.",
     whoNeeds: [
       "Residents in the UAE, Saudi Arabia, Qatar, Kuwait, Oman, or Europe sponsoring their spouse, children, or parents on family/dependent visas.",
       "Applicants submitting Police Clearance Certificates (PCC) and Birth Certificates for European work permits, residency (e.g., Portugal, Germany, Spain, Italy), or immigration.",
@@ -1184,19 +1184,44 @@ export const SERVICES: ServiceItem[] = [
     ],
     faqs: [
       {
-        question: "How do I get my Indian Marriage Certificate attested for a UAE or Gulf family visa?",
+        question: "Do personal documents like Birth, Marriage, or PCC require State HRD attestation?",
         answer:
-          "For a UAE or Gulf family residence visa, your original Indian Marriage Certificate is authenticated sequentially via Notary, SDM (or State Home Department), Ministry of External Affairs (MEA) Normal Attestation, and finally the destination country's Embassy in New Delhi (followed by MOFA in the destination country).",
+          "No. State HRD (Higher Education Department) applies strictly to educational certificates such as Degrees, Diplomas, and Marksheets. Under Ministry of External Affairs (MEA) guidelines, personal and civil documents (Birth, Marriage, Death, Police Clearance Certificates, Single Status Affidavits, and Personal Powers of Attorney) are pre-authenticated by the State Home Department / General Administration Department (GAD) or the Regional Authentication Centre (RAC), or through the New Delhi Sub-Divisional Magistrate (SDM) route before MEA Apostille or Embassy attestation.",
       },
       {
-        question: "Does a Police Clearance Certificate (PCC) apostille expire?",
+        question: "Why can individuals not walk directly into MEA Patiala House, and how do VFS Global, BLS, or authorized agencies work?",
         answer:
-          "While the Apostille sticker itself does not carry an expiration date, immigration authorities in Europe and worldwide typically require a PCC to have been issued within the last 3 to 6 months at the time of visa submission.",
+          "Per official MEA rules, the Ministry of External Affairs no longer accepts documents directly over the counter from individual applicants. Submissions go through MEA-authorized outsourced agencies (MEA-empaneled outsourcing counters and authorized channels). While the government fee for an MEA Hague Apostille sticker is ₹50 per document (and Normal MEA Attestation carries ₹0 statutory government fee), authorized collection centres and foreign embassies charge separate service and consular fees depending on the destination country. Having our Delhi desk handle the pre-authentication (Notary + SDM/Home Dept) alongside MEA/Embassy submission prevents counter rejections.",
       },
       {
-        question: "Do I need to send the original document, or can I send a color copy?",
+        question: "What is the difference between Hague Apostille (Italy, UK, USA, Spain, Canada) vs. UAE, Qatar & Kuwait vs. Germany?",
         answer:
-          "It depends strictly on your destination country and the receiving authority.\n\n• For MEA Apostille (Hague countries like UK, USA) and Gulf Embassy attestations (UAE, Saudi Arabia), original documents are generally required.\n• For certain countries or specific visa processes, notarized color copies might be accepted.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific destination.",
+          "• Hague Apostille Countries (120+ nations including Italy, Spain, France, Netherlands, UK, USA, Canada, Australia, Saudi Arabia, Oman): A single MEA Apostille sticker (verifiable online via MEA e-Sanad e-Register) legalizes your personal document—no separate embassy stamp is needed.\n• Non-Hague Countries (UAE, Qatar, Kuwait): An Apostille sticker is NOT valid. Your certificate requires MEA Normal Attestation followed by the destination country's Embassy stamp in New Delhi and final MOFA attestation abroad.\n• Germany Exception: Under Germany's objection to India's Hague accession, an MEA Apostille alone is not accepted for Indian civil status documents (Birth/Marriage). German authorities require an official Embassy Verification ('Urkundenüberprüfung') triggered by your German Standesamt or visa office.",
+      },
+      {
+        question: "Can handwritten municipal or old Gram Panchayat Birth/Marriage certificates and Nikahnama be apostilled, or do I need a CRS digital certificate?",
+        answer:
+          "If your certificate is faded, handwritten in a regional language, or missing the registrar's full seal, embassies and VFS/BLS counters often hold it. Whenever possible, we recommend obtaining a fresh digital CRS (Civil Registration System) QR-coded extract from your local Municipal Corporation—which also makes online e-Sanad verification smoother. If you only hold an older handwritten certificate or a Nikahnama, send us a clear scan on WhatsApp first; we will check whether a certified translation or SDM + MEA route works cleanly without risking rejection.",
+      },
+      {
+        question: "Does a Police Clearance Certificate (PCC) apostille expire, and whose PCC is accepted—PSK/RPO or local Police?",
+        answer:
+          "The MEA Apostille sticker itself does not have an expiry date, but foreign immigration departments (Portugal, Italy, Spain, Malta, Canada, Australia, and Gulf employers) almost always require a PCC issued within the last 3 to 6 months on the date of visa filing. For most overseas work permits and residency visas, a Regional Passport Office (RPO / PSK) PCC is preferred because MEA can verify the Passport Officer's signature directly and issue the Apostille faster than district police letters.",
+      },
+      {
+        question: "When getting married abroad (Italy, Spain, France, Philippines), what documents are required along with a Single Status Affidavit?",
+        answer:
+          "Civil registries abroad look for clear proof that both partners are legally free to marry. For never-married Indian citizens, a notarized Single Status / Unmarried Affidavit on Indian stamp paper must go through SDM/Home Dept + MEA Apostille (along with an apostilled Birth Certificate). If you were previously married, the Apostille must also cover your final Divorce Decree Absolute or former spouse's Death Certificate. Countries like Italy, Spain, and France also require a sworn translation into the local language after or alongside the Apostille.",
+      },
+      {
+        question: "My original Birth or Marriage certificate is laminated—will delamination damage the paper during MEA or Embassy stamping?",
+        answer:
+          "Both MEA and VFS Global / Embassy counters reject laminated certificates because the official SDM seal, MEA Apostille QR sticker, and Embassy stamps must be affixed directly on the back of the original paper. Please do NOT peel the lamination yourself at home, as DIY peeling often lifts ink and registrar signatures. Our New Delhi desk uses controlled thermal-release corners where safe, or guides you on obtaining a fresh duplicate CRS registrar copy so your lifelong record remains intact.",
+      },
+      {
+        question: "Do I have to mail my original personal certificate, and how do you return it safely?",
+        answer:
+          "Yes, original certificates are mandatory for physical MEA Apostille stickers and UAE/Qatar/Kuwait Embassy stamps (only certain notarized copies or digital e-Sanad CRS records vary by authority—never courier before we check your WhatsApp scan first). Once stamping is complete, we share clear verification photos of the finished Apostille/Embassy stamps and dispatch your originals back via insured, trackable courier (such as BlueDart) with live tracking shared immediately on WhatsApp.",
       },
     ],
     relatedServices: [
@@ -1311,18 +1336,18 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "saudi-attestation",
     slug: "/saudi-arabia-attestation-services",
-    title: "Saudi Arabia Document Attestation & Apostille Services in India",
+    title: "Saudi Arabia Document Attestation & MOFA Legalization Services in India",
     shortTitle: "Saudi Arabia Attestation",
     badge: "KSA Employment, Family & Business Docs",
     image: "/assets/aistudio/Screenshot_2026-10-24-03-59-54-66_96b26121e545231a3c569311a54cda96_d5370a86.jpg",
     summary:
-      "Specialized guidance for Saudi Arabia (KSA) document authentication: MEA Hague Apostille, SDM/HRD verification, Arabic translation, and Saudi Embassy / Cultural procedures.",
+      "Specialized guidance for Saudi Arabia (KSA) document authentication: State HRD/SDM verification, MEA Normal Attestation, Saudi Cultural Attaché (SACM), Royal Saudi Embassy, and Saudi MOFA legalization.",
     seoTitle:
       "Saudi Arabia Attestation in India | Fatima Global Attestation",
     metaDescription:
-      "Saudi Arabia document attestation and MEA Apostille in India. Degree attestation, family visa certificates, Arabic translation & Saudi Embassy legalization.",
+      "Saudi Arabia document attestation & MOFA legalization in India. Degree HRD + SACM + Saudi Embassy attestation, family visa certificates & Arabic translation (MEA Apostille is NOT accepted).",
     intro:
-      "The Kingdom of Saudi Arabia (KSA) acceded to the 1961 Hague Apostille Convention, transforming how many Indian public documents are authenticated for use in Saudi Arabia. Depending on your specific visa category, employer requirements, professional council (such as SCFHS, SCE, or QVP), or consular transaction, your documents may require an MEA Hague Apostille, State HRD/SDM verification, certified Arabic translation, or specific Saudi Embassy / Cultural Attaché processing. Fatima Global Attestation provides clear, up-to-date procedural verification and end-to-end assistance from New Delhi.",
+      "IMPORTANT BILATERAL RULE: Even though Saudi Arabia joined the Hague Convention in December 2022, India and Saudi Arabia do NOT have a bilateral Apostille agreement. Indian MEA Apostille is NOT accepted in Saudi Arabia. Saudi Arabia requires MEA Normal Attestation followed by SACM (Cultural Attaché, for degrees), Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA attestation. For regular full-time Indian degrees, Issuing-State HRD authentication is mandatory (Delhi SDM is rejected for Saudi employment degrees). Fatima Global Attestation provides verified, end-to-end procedural handling from New Delhi.",
     whoNeeds: [
       "Engineers, healthcare professionals, technicians, and executives applying for Saudi Arabia employment visas.",
       "Saudi Iqama holders sponsoring their spouse and children for family residence (Istiqdam) or family visit visas.",
@@ -1352,25 +1377,25 @@ export const SERVICES: ServiceItem[] = [
         step: 1,
         title: "KSA Route & Employer/Portal Requirement Check",
         description:
-          "We review your document scan and confirm whether your case requires MEA Hague Apostille (standard under KSA's Hague accession) or specific HRD / Saudi Embassy / Arabic translation steps.",
+          "We review your document scan and confirm the mandatory Saudi Embassy Legalization route (State HRD for degrees, SDM/Home Dept for personal documents, or Chamber of Commerce for commercial files) plus any SCFHS, SCE, QVP, or Musaned requirements.",
       },
       {
         step: 2,
-        title: "Preliminary Authentication (SDM / State HRD / Chamber)",
+        title: "Preliminary Authentication (State HRD / SDM / Chamber)",
         description:
-          "We coordinate the required preliminary verification through the designated Sub-Divisional Magistrate (SDM), State Education Department (HRD), or Chamber of Commerce.",
+          "We coordinate mandatory Issuing-State HRD verification for academic degrees (Delhi SDM is not accepted for Saudi degrees), State Home/SDM authentication for personal records, or Chamber of Commerce endorsement for commercial papers.",
       },
       {
         step: 3,
-        title: "MEA Apostille or Consular Attestation",
+        title: "MEA Normal Attestation (No MEA Apostille)",
         description:
-          "Submission to the Ministry of External Affairs (MEA) for affixing the official Hague Apostille sticker or consular attestation stamp.",
+          "Submission to the Ministry of External Affairs (MEA) for MEA Normal Attestation (Indian MEA Apostille is NOT accepted by Saudi Arabia).",
       },
       {
         step: 4,
-        title: "Arabic Translation & Consular Support (Where Applicable)",
+        title: "Saudi Cultural Attaché (SACM), Royal Saudi Embassy & Saudi MOFA",
         description:
-          "Where requested by Saudi ministries, courts, or employers, we coordinate accurate English-to-Arabic translation and any applicable consular formalities.",
+          "Completion of Saudi Cultural Attaché (SACM) endorsement where applicable, Royal Saudi Embassy legalization in New Delhi, certified Arabic translation if needed, and Saudi MOFA attestation.",
       },
     ],
     requiredDocuments: [
@@ -1380,33 +1405,33 @@ export const SERVICES: ServiceItem[] = [
       "All semester marksheets (for educational degree verification)",
     ],
     importantNotes: [
-      "Following Saudi Arabia's accession to the Hague Apostille Convention, standard public documents bearing an Indian MEA Apostille generally do not require routine Saudi Embassy legalization; however, certain professional verification programs (e.g., QVP, DataFlow, SCFHS, Saudi Engineering Council) or specific consular cases have distinct verification rules.",
-      "Always verify with your Saudi employer, visa agent, or receiving ministry whether SDM + Apostille or State HRD + Apostille is specified for your academic degree.",
+      "Saudi Arabia requires MEA Normal Attestation followed by SACM (Cultural Attaché), Saudi Embassy, and MOFA. Indian MEA Apostille is NOT accepted.",
+      "For Saudi employment visas, academic degrees must be regular full-time university degrees with mandatory Issuing-State HRD verification — distance/correspondence degrees and Delhi SDM routes are rejected by Saudi Cultural Attaché / Embassy.",
     ],
     faqs: [
       {
         question: "Does Saudi Arabia accept MEA Apostille on Indian documents now?",
         answer:
-          "Yes, Saudi Arabia is a member of the Hague Apostille Convention, and Indian documents authenticated with an official MEA Apostille sticker are widely accepted for Saudi visa and official purposes. However, certain professional licensing portals or specific consular matters may have additional verification requirements, which we clarify before starting.",
+          "No. Although Saudi Arabia joined the 1961 Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral Apostille agreement. Indian MEA Apostille is NOT accepted for Saudi Arabia. All Indian documents require MEA Normal Attestation followed by Saudi Cultural Attaché (SACM, for degrees), Royal Saudi Embassy legalization, and Saudi MOFA attestation.",
       },
       {
         question: "Do I also need Arabic translation for Saudi Arabia documents?",
         answer:
-          "Many Saudi government ministries, courts, and labour authorities require documents (especially Powers of Attorney/Wakala, Legal Heir Certificates, and civil records) to be accompanied by an accurate Arabic translation. We provide both attestation/apostille and Arabic translation support.",
+          "Many Saudi government ministries, courts, and labour authorities require documents (especially Powers of Attorney/Wakala, Legal Heir Certificates, and civil records) to be accompanied by an accurate Arabic translation. We provide both Saudi Embassy legalization and certified Arabic translation support.",
       },
       {
         question: "Do I need to send the original document, or can I send a color copy?",
         answer:
-          "It depends strictly on your destination country and the receiving authority.\n\n• For MEA Apostille (Hague countries like UK, USA) and Gulf Embassy attestations (UAE, Saudi Arabia), original documents are generally required.\n• For certain countries or specific visa processes, notarized color copies might be accepted.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific destination.",
+          "It depends strictly on your destination country and the receiving authority.\n\n• For Saudi Arabia Embassy Legalization & MOFA attestation, original physical unlaminated documents are mandatory.\n• For academic degrees, original all-semester marksheets and passport/offer letter copies are also required for State HRD and SACM verification.\n• Do NOT send physical documents via courier before confirming with our team. Please share a clear scan of your document on WhatsApp first, and we will confirm the exact requirement for your specific case.",
       },
     ],
     relatedServices: [
-      "/apostille-services-india",
+      "/embassy-legalization-services",
       "/saudi-arabia-death-claim-assistance",
       "/embassy-legalization-all-countries",
     ],
     whatsappMessage:
-      "Hello Fatima Global Attestation, I need assistance with Saudi Arabia (KSA) Document Attestation / Apostille. My document is [Document Type] for [Employment/Family Visa/Business]. Please share the current procedure and quote.",
+      "Hello Fatima Global Attestation, I need assistance with Saudi Arabia (KSA) Document Attestation & MOFA Legalization. My document is [Document Type] for [Employment/Family Visa/Business]. Please share the current procedure and quote.",
   },
   {
     id: "embassy-legalization-all-countries",

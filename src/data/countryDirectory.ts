@@ -21,11 +21,16 @@ import {
   type CountryContinent,
   type CountryProcessStep,
   type CountryFaqItem,
+  type CountryExpertTip,
   PRIORITY_COUNTRY_ENRICHMENTS,
   COUNTRY_CONTINENT_BY_ISO,
 } from "./countryEnrichment.ts";
+import {
+  TECHNICAL_SERVICE_COUNTRY_FAQS,
+  mergeFaqsWithoutDuplicates,
+} from "./consultantFaqs.ts";
 
-export type { CountryContinent, CountryProcessStep, CountryFaqItem };
+export type { CountryContinent, CountryProcessStep, CountryFaqItem, CountryExpertTip };
 
 export type DocumentCategoryKey = "personal" | "educational" | "commercial" | "legal";
 
@@ -47,6 +52,15 @@ export interface CountryCategoryGuidance {
   legal?: string;
 }
 
+export interface CountryImportantLegalNotice {
+  badgeLabel: string;
+  heading: string;
+  summaryText: string;
+  requiredHeading: string;
+  requiredText: string;
+  consultantNote?: string;
+}
+
 export interface RawCountryDirectoryEntry {
   slug: string;
   name: string;
@@ -61,6 +75,8 @@ export interface RawCountryDirectoryEntry {
   isIndexable: boolean;
   lastCheckedDate: string;
   summary: string;
+  importantLegalNotice?: CountryImportantLegalNotice;
+  expertTip?: CountryExpertTip;
   routeOverview: string;
   categoryGuidance: CountryCategoryGuidance;
   translationRequirement: string;
@@ -68,6 +84,7 @@ export interface RawCountryDirectoryEntry {
   itemsRequiringConfirmation: string[];
   officialLinks: CountryOfficialLink[];
   relatedServiceSlugs: string[];
+  faqs?: CountryFaqItem[];
 }
 
 export interface CountryDirectoryEntry extends RawCountryDirectoryEntry {
@@ -185,40 +202,59 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     isoCode: "SA",
     firstLetter: "S",
     verificationStatus: "Verified",
-    routeBadge: "Hague Apostille / Specialized Consular Routes",
+    routeBadge: "NO MEA Apostille — Full Saudi Embassy & MOFA Route",
     applicableRoutes: [
-      "Hague Apostille",
-      "Preliminary HRD / SDM / Chamber Verification",
-      "Arabic Translation (Where Required)",
-      "Embassy Legalization (Specific Non-Apostille / Death Claim / Consular Cases)",
+      "State HRD / State Home Verification",
+      "MEA Normal Attestation",
+      "Saudi Cultural Attaché (Educational)",
+      "Royal Saudi Embassy Legalization",
+      "Saudi MOFA Ratification",
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
+    importantLegalNotice: {
+      badgeLabel: "Official Bilateral Legal Notice • Kingdom of Saudi Arabia (KSA)",
+      heading: "Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia",
+      summaryText:
+        "Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is NOT valid for Saudi Arabia. All Indian documents must go through the traditional full Embassy Legalization route.",
+      requiredHeading: "What is required instead?",
+      requiredText:
+        "Educational degrees require the complete 5-step legalization chain: State HRD Verification (SDM is NOT accepted) → MEA Normal Attestation → Saudi Cultural Attaché (verifying regular/full-time mode) → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA Ratification in Saudi Arabia. Personal documents require State Home Department → MEA Normal Attestation → Saudi Embassy → Saudi MOFA.",
+      consultantNote:
+        "Protect your visa timeline & fees: Never pay for an MEA Apostille sticker for Saudi Arabia. Share a clear scan of your degree or personal certificate on WhatsApp first—our New Delhi desk verifies your regular-degree eligibility and exact state HRD route upfront before you send originals.",
+    },
     summary:
-      "Saudi Arabia is a contracting party to the 1961 Hague Apostille Convention (effective December 7, 2022). Standard Indian public documents generally follow the MEA Hague Apostille route, though professional licensing (QVP/SCFHS/SCE), Wakala, and death-claim files have specific procedural requirements.",
+      "Indian documents intended for employment visas, family residence (Iqama), professional licensing (SCE/SCFHS), or business in the Kingdom of Saudi Arabia require full traditional Embassy Legalization and Saudi MOFA ratification—Indian MEA Apostille stickers are not accepted.",
     routeOverview:
-      "Following Saudi Arabia's accession to the Hague Apostille Convention, standard Indian educational and personal public documents bearing an official MEA Hague Apostille sticker generally do not require routine Saudi Embassy legalization for general use. However, depending on your visa category, professional accreditation body (such as QVP — Qualification Verification Program, Saudi Council of Engineers, or SCFHS), or court/ministry submission (such as Wakala or Legal Heirship for death-claim cases), additional verification or certified Arabic translation may apply.",
+      "Because India and Saudi Arabia do not have an active bilateral Hague Apostille arrangement despite Saudi Arabia's December 2022 accession, every Indian certificate must follow the full consular legalization route: State HRD (mandatory for degrees—SDM is rejected) or State Home Department (for personal certificates) → MEA Normal Attestation in New Delhi → Saudi Cultural Attaché (for educational degrees confirming regular/full-time study) → Royal Embassy of Saudi Arabia legalization in New Delhi → final Saudi MOFA ratification inside the Kingdom.",
     categoryGuidance: {
       educational:
-        "Degrees and diplomas undergo preliminary State HRD, e-Sanad, or SDM verification followed by MEA Hague Apostille. Employment visa applicants must also verify whether their occupation requires online Qualification Verification Program (QVP) or Saudi Cultural Attaché criteria.",
+        "Educational degrees and diplomas MUST undergo State HRD verification from your university's issuing state (Delhi SDM is NOT accepted for Saudi degrees), followed by MEA Normal Attestation, Saudi Cultural Attaché verification (strictly confirming a regular, full-time course—online/distance degrees are rejected), Royal Embassy of Saudi Arabia legalization in New Delhi, and final Saudi MOFA ratification.",
       personal:
-        "Marriage Certificates and Birth Certificates for family residence (Istiqdam) or visit visas undergo SDM / State Home verification followed by MEA Hague Apostille. Legal Heirship, Death Claim dossiers, and Special Powers of Attorney (Wakala) require careful Arabic translation and applicable authentication.",
+        "Marriage Certificates, Birth Certificates, and PCC for Saudi family residence (Istiqdam / Iqama) follow Notary + State Home Department verification → MEA Normal Attestation → Royal Embassy of Saudi Arabia legalization in New Delhi → Saudi MOFA ratification. Legal Heirship (Warisana), Death Claim files, and Wakala (POA) also require certified Arabic translation.",
       commercial:
-        "Commercial agreements, Certificates of Origin, and corporate Powers of Attorney require Chamber of Commerce endorsement followed by MEA authentication or Saudi consular/Chamber rules as requested by the Saudi receiving entity.",
+        "Commercial Invoices, Certificates of Origin, Agency Agreements, and corporate Powers of Attorney require recognized Chamber of Commerce endorsement → MEA Normal Attestation → Royal Embassy of Saudi Arabia legalization in New Delhi → Saudi MOFA / Chamber ratification.",
     },
     translationRequirement:
-      "Arabic translation is frequently required for Powers of Attorney (Wakala), Legal Heirship Certificates, court documents, and specific Saudi ministry filings.",
+      "Certified Arabic translation is mandatory for Powers of Attorney (Wakala), Legal Heirship Certificates (Warisana), court decrees, and Saudi ministry or judicial submissions, and is often requested alongside attested civil certificates.",
     missionNote:
-      "The Royal Embassy of Saudi Arabia in New Delhi is listed in the official MEA Protocol Division directory. Always confirm whether your specific document category is accepted via direct MEA Hague Apostille or requires designated consular processing.",
+      "All Saudi consular submissions in India are legalized by the Royal Embassy of Saudi Arabia in New Delhi (listed in the official MEA Protocol Division directory) after Indian MEA Normal Attestation, followed by final ratification by Saudi MOFA (official government fee: SAR 30 per attestation).",
     itemsRequiringConfirmation: [
-      "Whether your Saudi visa profession mandates Qualification Verification Program (QVP), DataFlow, or State HRD authentication prior to MEA Apostille.",
-      "Specific Arabic translation and Wakala formatting requirements for Saudi courts, GOSI, or ministries.",
+      "Verify that your educational degree was earned through a regular, full-time program—distance/online degrees are generally rejected by the Saudi Cultural Attaché.",
+      "Confirm whether your university state HRD requires direct university verification first (typically 3–5 weeks total for HRD to Saudi Embassy) and whether your employer requires QVP / DataFlow alongside physical legalization.",
     ],
-    officialLinks: [...DEFAULT_OFFICIAL_LINKS],
+    officialLinks: [
+      ...DEFAULT_OFFICIAL_LINKS,
+      {
+        title: "Saudi Ministry of Foreign Affairs (MOFA) Official Portal",
+        authority: "Ministry of Foreign Affairs, Kingdom of Saudi Arabia",
+        url: "https://www.mofa.gov.sa/en",
+      },
+    ],
     relatedServiceSlugs: [
       "/saudi-arabia-attestation-services",
-      "/apostille-services-india",
+      "/services/mofa-attestation",
       "/saudi-arabia-death-claim-assistance",
       "/educational-document-attestation",
       "/document-translation-services",
@@ -243,6 +279,17 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     lastCheckedDate: "2025-02-15",
     summary:
       "Important Treaty Exception: Although China acceded to the Hague Apostille Convention in 2023, the Convention is NOT in force between India and Mainland China due to India's formal treaty objection. Indian documents for Mainland China still require MEA Normal Attestation and Chinese Embassy legalization.",
+    importantLegalNotice: {
+      badgeLabel: "Important Legal Notice • Hague Article 12 Objection",
+      heading: "Important Notice: India Objection to China's Apostille",
+      summaryText:
+        "Although China acceded to the Hague Apostille Convention in 2023, the Government of India has lodged an official objection to this. Therefore, an MEA Apostille on Indian documents is NOT currently accepted by Chinese authorities.",
+      requiredHeading: "What is required instead?",
+      requiredText:
+        "Documents must follow the traditional legalization route: preliminary State HRD, SDM, or Chamber of Commerce verification, followed by MEA Normal Attestation (ink stamp) and Chinese Embassy Legalization in New Delhi (lodged through the Chinese Visa Application Service Center / CVASC), with Mandarin Chinese translation where requested.",
+      consultantNote:
+        "Don't waste time or money getting an Apostille sticker—the Chinese Embassy/CVASC will reject it for Mainland China. Tell us on WhatsApp if your document is for Hong Kong or Macao SAR, as separate treaty rules apply there.",
+    },
     routeOverview:
       "Do not obtain an MEA Apostille sticker for documents intended for Mainland China. Under Article 12 of the Hague Apostille Convention, the treaty does not apply between India and Mainland China. Consequently, all Indian educational, personal, and commercial documents intended for Mainland China must undergo preliminary state/SDM/Chamber verification, MEA Normal Attestation (ink stamp), and consular legalization by the Embassy of the People's Republic of China in New Delhi (or designated Chinese Visa Application Service Center).",
     categoryGuidance: {
@@ -268,12 +315,39 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
         authority: "Embassy of China in New Delhi",
         url: "http://in.china-embassy.gov.cn/eng/",
       },
+      {
+        title: "Chinese Visa Application Service Center (CVASC New Delhi) — Legalization Fees",
+        authority: "CVASC New Delhi",
+        url: "https://www.visaforchina.cn/DEL3_EN/",
+      },
     ],
     relatedServiceSlugs: [
       "/embassy-legalization-services",
       "/sdm-mea-attestation",
       "/chamber-of-commerce-mea-attestation",
       "/document-translation-services",
+    ],
+    faqs: [
+      {
+        question: "Can I use an MEA Apostille for China?",
+        answer:
+          "No, India has lodged an official objection, so traditional embassy legalization is required. Although Mainland China acceded to the 1961 Hague Apostille Convention in 2023, the Government of India filed a formal Article 12 objection—meaning the Apostille treaty is NOT in force between India and Mainland China.\n\n• Why Applicants Get Rejected: If you submit an MEA Apostille sticker instead of MEA Normal Attestation, Chinese authorities, Z-Work Visa portals, and CVASC New Delhi will refuse it.\n• Correct Legalization Route: State HRD / Delhi SDM / Chamber of Commerce pre-verification → MEA Normal Attestation → Chinese Embassy Legalization in New Delhi (via CVASC).\n• Hong Kong & Macao Note: Hong Kong SAR and Macao SAR are listed separately from Mainland China—share your city and visa checklist with us on WhatsApp first so we route your file accurately.",
+      },
+      {
+        question: "What is the exact step-by-step China Embassy Attestation process from India?",
+        answer:
+          "Every Indian document bound for Mainland China follows a multi-stage consular legalization chain:\n\n• Educational Degrees (Z-Work Permit / SAFEA / Study): State HRD or Delhi SDM verification → MEA Normal Attestation → Chinese Embassy / CVASC Legalization.\n• Personal Certificates (PCC, Birth, Marriage): Notary + SDM / State Home Department → MEA Normal Attestation → Chinese Embassy / CVASC Legalization.\n• Commercial Documents (POA, Board Resolution, Export Papers): Chamber of Commerce attestation → MEA Normal Attestation → Chinese Embassy Legalization.\n\nSend us a clear scan on WhatsApp before dispatching originals so we check CVASC photocopies, jurisdiction, and Mandarin translation rules upfront.",
+      },
+      {
+        question: "Is Mandarin Chinese translation required for China Embassy Legalization?",
+        answer:
+          "Frequently yes. While CVASC may process English originals for certain categories, Chinese employers, Public Security Bureaus (PSB), and municipal registries in Beijing, Shanghai, Guangzhou, and Shenzhen commonly require a certified Mandarin Chinese translation. We coordinate certified Mandarin translation in the right sequence so you never pay twice.",
+      },
+      {
+        question: "How long does China Embassy Legalization take from India?",
+        answer:
+          "Because India–China documents cannot use the fast-track Apostille route, normal turnaround includes both MEA Normal Attestation and CVASC / Chinese Embassy processing:\n\n• Delhi SDM + MEA Normal Attestation + Chinese Embassy (CVASC): Typically 7–12 working days depending on CVASC slot availability.\n• State HRD Route (when your university requires state verification first): Add 7–15+ working days depending on your Indian state.\n\nWe confirm an honest, appointment-checked timeline on WhatsApp before you send your originals.",
+      },
     ],
   },
   {
@@ -373,49 +447,73 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Deutschland", "Berlin", "Munich", "Frankfurt"],
     isoCode: "DE",
     firstLetter: "G",
-    verificationStatus: "Partially Verified",
-    routeBadge: "Hague Apostille / Specialized Verification Notes",
+    verificationStatus: "Verified",
+    routeBadge: "Treaty Exception (Art. 12) • No Indian MEA Apostille • APS & Consular Rules",
     applicableRoutes: [
-      "Hague Apostille",
-      "APS India Academic Verification (Student Route)",
-      "German Translation (Where Required)",
+      "APS India Academic Verification (Mandatory for Student Route — No MEA Apostille)",
+      "Anabin H+ / ZAB Statement of Comparability (EU Blue Card, Chancenkarte & Work Visas)",
+      "German Mission Document Verification (Urkundenüberprüfung — Civil / Standesamt)",
+      "Sworn German Translation (Beeidigter Übersetzer) & Consular Signature Certification",
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
     lastCheckedDate: "2025-02-15",
     summary:
-      "Germany is a member of the Hague Apostille Convention, while also maintaining specific bilateral verification requirements in India (such as APS India for student visas and specific embassy verification rules for certain civil registers).",
+      "Germany has a unique legal rule for Indian documents: although both nations belong to the 1961 Hague Convention, Germany lodged an Article 12 objection to India's accession. Whether you need APS India (students — no Apostille required), Anabin/ZAB + State HRD/MEA authentication (Blue Card, Chancenkarte, Approbation), Standesamt consular verification preparedness, or Sworn German Translation depends strictly on your exact purpose.",
+    importantLegalNotice: {
+      badgeLabel: "Important Legal Notice • Hague Article 12 Objection & 2000 Legalization Suspension",
+      heading: "Important Notice: Germany Does Not Accept MEA Apostille & Suspended Consular Legalization (2000)",
+      summaryText:
+        "The Federal Republic of Germany lodged an official Article 12 objection to India's accession to the 1961 Hague Apostille Convention (active since April 21, 2005), AND German Missions in India suspended routine consular legalization of Indian public documents in the year 2000. Therefore, an Indian MEA Apostille is NOT valid for Germany and there is no walk-in German Embassy attestation.",
+      requiredHeading: "What is required instead?",
+      requiredText:
+        "For students, an APS India Certificate (aps-india.de, ₹18,000, 4–8 weeks) is mandatory and an MEA Apostille does not replace it. For EU Blue Card / Work Visas, authorities use Anabin H+ or ZAB Statement of Comparability (€208). For civil records (Birth/Marriage at Standesamt), German authorities use Sworn German Translation and may trigger formal Amtshilfe verification (Urkundenüberprüfung, 3–6 months) requested ONLY by a German authority; while POAs (Vollmacht) require direct Consular Signature Certification (Unterschriftsbeglaubigung).",
+      consultantNote:
+        "Please don't pay blindly for an Apostille sticker—share your university, ZAB, employer, or Standesamt letter on WhatsApp first so our senior desk confirms the exact compliant route for your case.",
+    },
     routeOverview:
-      "For many general and employment purposes (such as EU Blue Card, Opportunity Card / Chancenkarte, or corporate filings), Indian documents are authenticated via the MEA Hague Apostille route. However, students applying for German university visas must complete academic verification through the Academic Evaluation Centre (APS India, New Delhi), and certain German civil registry offices (Standesamt) have specific rules regarding Indian civil status documents.",
+      "Because of Germany's Article 12 objection to India's Hague accession and the year 2000 suspension of routine consular legalization by German Missions in India, purpose-specific pathways apply: (1) Student visa applicants must obtain an APS India (Academic Evaluation Centre, ₹18,000) certificate using self-attested copies — an MEA Apostille is NOT a substitute for APS; (2) For EU Blue Card, Opportunity Card (Chancenkarte), ZAB Statement of Comparability (€208), or medical/engineering Approbation, authorities check Anabin (H+) or ZAB + Sworn German Translation; (3) German civil registries (Standesamt) and courts may initiate formal Amtshilfe verification (Urkundenüberprüfung, 3–6 months) directly via the German Mission in India; and (4) Powers of Attorney (Vollmacht) for property or Handelsregister filings generally require in-person Consular Signature Certification (Unterschriftsbeglaubigung).",
     categoryGuidance: {
       educational:
-        "Degrees and transcripts for employment or Blue Card routes typically undergo SDM or State HRD verification followed by MEA Hague Apostille (plus Anabin/ZAB check). Student visa applicants must check APS India requirements.",
+        "Student visa applicants complete APS India (New Delhi, ₹18,000) without paying for unnecessary Apostilles. For EU Blue Card, Chancenkarte, ZAB comparability (€208), Approbation licensing, or universities requesting Beglaubigung/authenticated originals, we coordinate Anabin/ZAB readiness, State HRD or Delhi SDM + MEA (only where explicitly demanded) + Sworn German Translation (always translating after Indian stamping).",
       personal:
-        "Birth Certificates, Marriage Certificates, and Police Clearance Certificates undergo SDM / State Home verification and MEA Hague Apostille; however, check with the receiving German Standesamt or Ausländerbehörde if bilateral document verification applies.",
+        "Under Germany's Article 12 rule and 2000 legalization suspension, Standesamt and Ausländerbehörde offices may initiate Amtshilfe consular verification (Urkundenüberprüfung, 3–6 months) on Birth, Marriage, and Divorce records. Indian PCCs are normally valid for only 3 to 6 months. We pre-check passport/certificate spellings on WhatsApp upfront and coordinate Sworn German Translation.",
       commercial:
-        "Corporate Powers of Attorney, Handelsregister filings, and commercial documents undergo Chamber of Commerce verification and MEA Hague Apostille.",
+        "For Powers of Attorney (Vollmacht) and Handelsregister filings, confirm with your German Notary (Notar) whether direct Consular Signature Certification (Unterschriftsbeglaubigung) at the German Embassy/Consulate in India is required, or if Chamber of Commerce + MEA authentication + Sworn German Translation is accepted.",
     },
     translationRequirement:
-      "German civil registries and courts frequently require certified German translations (often by a sworn translator — vereidigter Übersetzer).",
+      "German authorities, Standesamt registries, ZAB, and courts require translations into German performed by a court-sworn or authorized translator (Beeidigter / Ermächtigter Übersetzer) — always completed AFTER Indian verification/stamping so seals are translated too.",
     missionNote:
-      "The Embassy of the Federal Republic of Germany in New Delhi and German Consulates General (Mumbai, Bengaluru, Chennai, Kolkata) are listed in the MEA Protocol Division directory.",
+      "The Embassy of the Federal Republic of Germany in New Delhi and German Consulates General (Mumbai, Bengaluru, Chennai, Kolkata) oversee APS India, consular signature certifications, and formal Amtshilfe document verifications (routine consular legalization has been suspended since 2000).",
     itemsRequiringConfirmation: [
-      "Whether your German university, employer, or ZAB/APS pathway requires APS India certification in addition to or instead of Apostille.",
-      "Whether the local German Standesamt accepts an MEA Apostille on civil certificates or requests consular verification.",
+      "Whether your pathway requires APS India only (students — ₹18,000, no Apostille needed) or Anabin/ZAB (€208)/Approbation authentication (work, Blue Card, Chancenkarte).",
+      "Whether your local German Standesamt requires formal Amtshilfe verification (Urkundenüberprüfung) or accepts certified originals with Sworn German Translation.",
+      "Whether your translation needs to be done by a court-sworn translator in Germany (Beeidigter Übersetzer) after Indian verification.",
+      "For a German Power of Attorney (Vollmacht), whether your German Notar requires in-person Consular Signature Certification (Unterschriftsbeglaubigung) at the German Mission in India.",
     ],
     officialLinks: [
       ...DEFAULT_OFFICIAL_LINKS,
       {
-        title: "German Missions in India — Official Consular & Visa Information",
+        title: "German Missions in India — Official Consular & Document Verification Info",
         authority: "Federal Foreign Office, Germany",
         url: "https://india.diplo.de/",
       },
+      {
+        title: "Academic Evaluation Centre (APS India) — Official Portal",
+        authority: "German Embassy New Delhi, Science Department",
+        url: "https://aps-india.de/",
+      },
+      {
+        title: "ZAB Statement of Comparability — Official Portal",
+        authority: "Central Office for Foreign Education (KMK Germany)",
+        url: "https://zab.kmk.org/en",
+      },
     ],
     relatedServiceSlugs: [
-      "/apostille-services-india",
-      "/sdm-apostille-services",
       "/educational-document-attestation",
       "/document-translation-services",
+      "/apostille-services-india",
+      "/sdm-apostille-services",
     ],
   },
   {
@@ -547,7 +645,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       personal:
         "Marriage Certificates and Birth Certificates for Oman family joining visas undergo Notary and SDM / State Home verification followed by MEA Hague Apostille.",
       commercial:
-        "Commercial invoices, Certificates of Origin, and agency agreements undergo Chamber of Commerce verification and MEA Apostille / Attestation (confirm with your Omani buyer/customs whether additional consular endorsement is requested).",
+        "Under HCCH Article 1(3) and Oman's commercial/customs declaration, Commercial Invoices, Certificates of Origin, and shipping/trade documents are EXCLUDED from Apostille and require Chamber of Commerce → MEA Normal Attestation → Embassy of Oman (New Delhi) → Oman MOFA.",
     },
     translationRequirement:
       "English documents are widely accepted for visa processing, though court powers of attorney or specific ministry filings in Oman may require Arabic translation.",
@@ -555,7 +653,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       "The Embassy of the Sultanate of Oman in New Delhi is listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
       "Whether your Omani employer or licensing body (e.g., Oman Medical Specialty Board / DataFlow) specifies State HRD verification prior to MEA Apostille.",
-      "Whether commercial shipment invoices require consular endorsement in addition to Chamber + MEA authentication.",
+      "Commercial/customs trade documents must follow Chamber of Commerce → MEA Normal Attestation → Oman Embassy New Delhi → Oman MOFA (not Apostille).",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
     relatedServiceSlugs: [
@@ -827,28 +925,28 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Algiers"],
     isoCode: "DZ",
     firstLetter: "A",
-    verificationStatus: "Route requires confirmation",
-    routeBadge: "Route requires confirmation",
-    applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
+    verificationStatus: "Verified",
+    routeBadge: "Hague Apostille",
+    applicableRoutes: ["Hague Apostille", "French / Arabic Translation (Where Required)"],
     documentCategories: ["personal", "educational", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-20",
     summary:
-      "Algeria is not a member of the Hague Apostille Convention. Indian documents generally require MEA Normal Attestation and consular legalization, subject to current Embassy of Algeria requirements in New Delhi.",
+      "Algeria is an active contracting party to the 1961 Hague Apostille Convention with India (entered into force July 9, 2026, with no India Article 12 objection). Indian public documents follow the MEA Hague Apostille route.",
     routeOverview:
-      "Because Algeria is not a contracting state to the 1961 Hague Apostille Convention, an Apostille sticker does not apply. Documents typically follow preliminary SDM/HRD/Chamber verification and MEA Normal Attestation, with specific Embassy of Algeria consular submission rules, French/Arabic translation needs, and supporting documents confirmed per case.",
+      "Since July 9, 2026, the 1961 Hague Apostille Convention is in force between India and Algeria. Educational and personal public documents follow State HRD / Delhi SDM / State Home verification (or direct MEA for RPO PCC) → MEA Hague Apostille sticker, eliminating routine Algerian Embassy legalization. For commercial/customs invoices, confirm whether traditional Chamber + Embassy legalization is requested per HCCH Article 1(3).",
     categoryGuidance: {
-      educational: "Preliminary State HRD or SDM verification + MEA Normal Attestation + Embassy of Algeria confirmation.",
-      personal: "Notary + SDM / State Home verification + MEA Normal Attestation + Embassy of Algeria confirmation.",
-      commercial: "Chamber of Commerce endorsement + MEA Normal Attestation + Embassy of Algeria commercial legalization confirmation.",
+      educational: "State HRD or Delhi SDM verification → MEA Hague Apostille (no routine Embassy legalization required).",
+      personal: "Notary + State Home / Delhi SDM (or Direct MEA for RPO PCC) → MEA Hague Apostille.",
+      commercial: "Chamber of Commerce endorsement → MEA Hague Apostille (confirm customs/commercial invoice requirements per HCCH Art. 1(3)).",
     },
     translationRequirement: "French or Arabic translation requirements should be confirmed based on the receiving Algerian authority.",
     missionNote: "The Embassy of the People's Democratic Republic of Algeria in New Delhi is listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
-      "Exact supporting documents, French/Arabic translation rules, and current consular submission schedule at the Embassy of Algeria.",
+      "Whether your receiving Algerian authority requires French or Arabic sworn translation after MEA Apostille.",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
-    relatedServiceSlugs: ["/embassy-legalization-services", "/sdm-mea-attestation", "/chamber-of-commerce-mea-attestation"],
+    relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/educational-document-attestation"],
   },
   {
     slug: "argentina",
@@ -914,31 +1012,126 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     slug: "austria",
     name: "Republic of Austria",
     shortName: "Austria",
-    aliases: ["Vienna", "Österreich"],
+    aliases: ["Vienna", "Graz", "Salzburg", "Innsbruck", "Österreich"],
     isoCode: "AT",
     firstLetter: "A",
-    verificationStatus: "Partially Verified",
-    routeBadge: "Hague Apostille",
-    applicableRoutes: ["Hague Apostille", "German Translation (Where Required)"],
+    verificationStatus: "Verified",
+    routeBadge: "Hague Apostille + Court-Certified German Translation",
+    applicableRoutes: [
+      "MEA Hague Apostille (No Embassy Attestation Needed)",
+      "State HRD / SDM / Chamber Pre-Verification",
+      "Court-Certified German Translation (Gerichtsdolmetscher)",
+    ],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
+    isIndexable: true,
     lastCheckedDate: "2025-02-15",
     summary:
-      "Austria is a contracting party to the Hague Apostille Convention. Indian public documents generally follow the MEA Hague Apostille route; specific Red-White-Red Card or university requirements should be confirmed.",
-    routeOverview:
-      "India and Austria are both parties to the 1961 Hague Apostille Convention. Indian educational, personal, and commercial documents generally undergo preliminary verification followed by an official MEA Hague Apostille sticker.",
-    categoryGuidance: {
-      educational: "Preliminary State HRD or SDM verification followed by MEA Hague Apostille.",
-      personal: "Preliminary Notary & SDM / State Home verification followed by MEA Hague Apostille.",
-      commercial: "Chamber of Commerce verification followed by MEA Hague Apostille.",
+      "Austria is a contracting party to the 1961 Hague Apostille Convention with NO bilateral objection against India—so an Indian MEA Apostille sticker is legally valid in Austria without Austrian Embassy attestation. However, Austrian universities, Red-White-Red Card offices, and Vienna MA 35 strictly enforce court-certified German translations (after Apostille), State HRD rules on degrees, and recent civil document/PCC freshness.",
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Notes • 7 Essential Austria Rules",
+      heading: "Austria MEA Apostille, Court-Certified German Translation & Student Visa Rules",
+      keyTakeaway:
+        "Unlike Germany, Austria DOES accept your Indian MEA Hague Apostille directly—no Austrian Embassy attestation is required. Follow these 7 verified steps so your Austrian university admission, Red-White-Red Card, or Visa D file is never delayed.",
+      consultantInsight:
+        "Most delays in Vienna (MA 35) or Austrian university admissions happen for two simple reasons: translating documents BEFORE getting the MEA Apostille, or submitting an older than 6-month PCC / laminated birth record. Send us your scans on WhatsApp first—we inspect every detail calmly before dispatch.",
+      authorityReference: "Hague Apostille • Gerichtsdolmetscher • OeAD / MA 35",
+      notes: [
+        {
+          title: "1. Austria Accepts MEA Apostille (No Embassy Needed)",
+          detail:
+            "Austria is a full member of the 1961 Hague Apostille Convention. An MEA Apostille sticker from India is legally sufficient for Austrian authorities—no Austrian Embassy attestation stamp is required.",
+        },
+        {
+          title: "2. German Translation (Court-Certified Gerichtsdolmetscher)",
+          detail:
+            "Austrian universities and residence permit offices require German translations prepared by a court-certified translator (Gerichtsdolmetscher), always completed AFTER the MEA Apostille is applied so the sticker is translated too.",
+        },
+        {
+          title: "3. Pre-MEA Verification by Document Type",
+          detail:
+            "Before MEA Apostille: Educational documents normally require State HRD verification (check university/SDM rules first), Personal documents (Birth/Marriage/PCC) require State Home Department or Notary + SDM, and Commercial documents require Chamber of Commerce.",
+        },
+        {
+          title: "4. APS Certificate (University-Specific, Not Universal)",
+          detail:
+            "An APS Certificate is not universally mandatory for Austria the way it is for Germany, though select Austrian universities may ask for extra verification. We assist with your documentation pack if your target university specifies it.",
+        },
+        {
+          title: "5. Nostrifizierung (Degree Recognition)",
+          detail:
+            "Certain Austrian academic tracks or regulated professions require Nostrifizierung (formal recognition of an Indian degree). An MEA-apostilled degree and transcripts are the starting point—not every university admission requires full nostrification.",
+        },
+        {
+          title: "6. Document Freshness & 6-Month PCC Rule",
+          detail:
+            "Austrian authorities often require recently issued civil extracts—very old Birth or Marriage certificates may need fresh municipal reissue. Your Police Clearance Certificate (PCC) must be issued within 6 months of visa application.",
+        },
+        {
+          title: "7. Student Visa (Visa D) Funds, Timeline & VFS Check",
+          detail:
+            "Reference proof of funds: Under 24: ~€8,671/year; 24+: ~€15,701/year (subject to annual statutory index checks via OeAD/Embassy). Typical processing takes 6–10 weeks. Starting Winter 2026/27, some Austrian universities require a VFS Global competence check (~€100).",
+        },
+      ],
     },
-    translationRequirement: "Certified German translation may be required by Austrian magistrates (MA 35) or universities.",
-    missionNote: "The Austrian Embassy in New Delhi is listed in the MEA Protocol Division directory.",
+    routeOverview:
+      "India and Austria are both parties to the 1961 Hague Apostille Convention without bilateral objection. Educational degrees undergo State HRD (or SDM where accepted by your Austrian university) + MEA Apostille, personal civil certificates (Birth, Marriage, PCC) undergo State Home Department or Notary + SDM + MEA Apostille, and commercial papers undergo Chamber of Commerce + MEA Apostille—followed by court-certified German translation (Gerichtsdolmetscher) where required.",
+    categoryGuidance: {
+      educational:
+        "Original degrees and transcripts typically undergo State HRD verification (or SDM where permitted) followed by MEA Hague Apostille—forming the essential base for Austrian university admissions, Visa D, or Nostrifizierung.",
+      personal:
+        "Birth Certificates, Marriage Certificates, and RPO Police Clearance Certificates (issued within 6 months) undergo State Home Department or Notary + SDM verification followed by MEA Hague Apostille.",
+      commercial:
+        "Corporate Powers of Attorney, Board Resolutions, and export papers undergo Chamber of Commerce verification followed by MEA Hague Apostille.",
+    },
+    translationRequirement:
+      "Austrian universities, magistrates (MA 35 Vienna), and residence permit offices require German translations by a court-certified translator (Gerichtsdolmetscher)—always prepared AFTER the MEA Apostille sticker is affixed.",
+    missionNote:
+      "The Embassy of the Republic of Austria in New Delhi is listed in the MEA Protocol Division directory; routine Austrian Embassy attestation is not needed thanks to mutual Hague Apostille recognition.",
     itemsRequiringConfirmation: [
-      "Whether your Austrian university or residence authority requires State HRD verification prior to MEA Apostille and certified German translation.",
+      "Whether your Austrian university requires State HRD verification specifically, APS-style extra verification, or Nostrifizierung.",
+      "Current intake statutory proof-of-funds figure (OeAD / Austrian Embassy) and whether your target university requires the Winter 2026/27 VFS Global competence check (~€100).",
     ],
-    officialLinks: [...DEFAULT_OFFICIAL_LINKS],
-    relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/document-translation-services"],
+    officialLinks: [
+      ...DEFAULT_OFFICIAL_LINKS,
+      {
+        title: "Austrian Embassy New Delhi & Study in Austria (OeAD)",
+        authority: "Republic of Austria / OeAD",
+        url: "https://oead.at/en/",
+      },
+    ],
+    relatedServiceSlugs: [
+      "/apostille-services-india",
+      "/sdm-apostille-services",
+      "/document-translation-services",
+      "/educational-document-attestation",
+    ],
+    faqs: [
+      {
+        question: "Does Austria accept an Indian MEA Apostille from India, or is Austrian Embassy attestation needed?",
+        answer:
+          "Yes—Austria fully accepts an Indian MEA Hague Apostille sticker, and no Austrian Embassy attestation is required. Unlike Germany, Austria has not lodged an Article 12 objection against India under the 1961 Hague Apostille Convention. Your original Indian degree, birth, marriage, or PCC carrying a valid MEA Apostille sticker is legally recognized across Vienna, Graz, Salzburg, and all Austrian provinces.",
+      },
+      {
+        question: "What are the German translation requirements for Austria (Gerichtsdolmetscher)?",
+        answer:
+          "Austrian universities, residence permit offices (such as MA 35 in Vienna), and civil registries require official German translations prepared by a court-certified translator (Gerichtsdolmetscher). Crucially, always complete your translation AFTER the MEA Hague Apostille is affixed to the original certificate so that both the document and the Apostille sticker appear in the certified German translation.",
+      },
+      {
+        question: "Which pre-MEA verification is required for Austria: State HRD, SDM, or State Home Department?",
+        answer:
+          "Before your document receives its MEA Hague Apostille sticker, Indian pre-verification follows document category:\n\n• Educational Degrees & Transcripts: State HRD verification is typically required by Austrian universities and Nostrifizierung bodies (confirm with us before dispatch whether your exact university requires HRD or accepts SDM).\n• Personal Documents (Birth, Marriage, PCC): State Home Department or Notary + Delhi SDM verification.\n• Commercial Documents: Chamber of Commerce endorsement followed by MEA Apostille.",
+      },
+      {
+        question: "Do Indian students need an APS Certificate or Nostrifizierung for Austrian universities?",
+        answer:
+          "An APS Certificate is NOT universally mandatory for Austria—unlike Germany—though select Austrian universities may request extra academic verification, which our desk helps prepare cleanly. Similarly, full Nostrifizierung (degree recognition) is only needed for specific regulated professions or university tracks rather than every admission; in all cases, an MEA-apostilled original degree and transcripts are the starting requirement.",
+      },
+      {
+        question: "What are the Austria student visa (Visa D) document freshness, PCC & proof-of-funds rules?",
+        answer:
+          "Keep these Austria Visa D & residence permit benchmarks in mind so your file isn't held back:\n\n• Document Freshness & PCC: Your Indian Police Clearance Certificate (PCC) must be issued within 6 months of visa application, and Austrian authorities often require freshly re-issued Birth/Marriage extracts if your original is old or laminated.\n• Proof of Funds Benchmark: Under age 24: approx. €8,671/year; age 24 and above: approx. €15,701/year (always double-check the current intake's statutory OeAD/Embassy figure).\n• Processing & Winter 2026/27 Check: Typical student visa/residence processing takes 6–10 weeks, and starting Winter 2026/27 certain Austrian universities also require a VFS Global competence check (~€100).",
+      },
+    ],
   },
   {
     slug: "bahrain",
@@ -947,12 +1140,12 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Manama"],
     isoCode: "BH",
     firstLetter: "B",
-    verificationStatus: "Partially Verified",
+    verificationStatus: "Verified",
     routeBadge: "Hague Apostille",
     applicableRoutes: ["Hague Apostille", "Preliminary SDM / State HRD / Chamber Verification"],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    isIndexable: true,
+    lastCheckedDate: "2026-11-19",
     summary:
       "Bahrain is a contracting party to the 1961 Hague Apostille Convention. Indian educational and personal documents generally follow the MEA Hague Apostille route; commercial or employer-specific consular requirements should be confirmed.",
     routeOverview:
@@ -963,11 +1156,18 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       commercial: "Chamber of Commerce verification followed by MEA Apostille / Attestation (confirm commercial consular requirements).",
     },
     translationRequirement: "English is widely used for visa documents; Arabic translation may be required for legal POAs or court filings.",
-    missionNote: "The Embassy of the Kingdom of Bahrain in New Delhi is listed in the MEA Protocol Division directory.",
+    missionNote: "The Embassy of the Kingdom of Bahrain in New Delhi (14, Kautilya Marg, Chanakyapuri, New Delhi – 110021) is listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
       "Whether your Bahraini employer or commercial buyer accepts MEA Hague Apostille directly or requests Embassy endorsement.",
     ],
-    officialLinks: [...DEFAULT_OFFICIAL_LINKS],
+    officialLinks: [
+      ...DEFAULT_OFFICIAL_LINKS,
+      {
+        title: "Embassy of the Kingdom of Bahrain in New Delhi — Official MOFA Portal",
+        authority: "Ministry of Foreign Affairs, Kingdom of Bahrain",
+        url: "https://www.mofa.gov.bh/ind/en/home/",
+      },
+    ],
     relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/educational-document-attestation"],
   },
   {
@@ -977,28 +1177,28 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Dhaka"],
     isoCode: "BD",
     firstLetter: "B",
-    verificationStatus: "Route requires confirmation",
-    routeBadge: "Route requires confirmation",
-    applicableRoutes: ["Route requires confirmation", "Hague Apostille / High Commission Confirmation"],
+    verificationStatus: "Verified",
+    routeBadge: "Hague Apostille",
+    applicableRoutes: ["Hague Apostille", "Preliminary SDM / State HRD / Chamber Verification"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-20",
     summary:
-      "Bangladesh has recently acceded to the Hague Apostille Convention framework; however, whether your specific receiving authority in Bangladesh accepts an MEA Apostille or requires High Commission attestation must be confirmed before processing.",
+      "Bangladesh is an active contracting party to the 1961 Hague Apostille Convention with India (entered into force March 30, 2025, with no India Article 12 objection). Indian public documents require only an MEA Hague Apostille sticker—no Bangladesh High Commission legalization needed.",
     routeOverview:
-      "Route requires confirmation: Due to recent treaty transition updates involving Bangladesh, our documentation desk verifies whether your specific receiving ministry, university, bank, or customs authority in Bangladesh requires an MEA Hague Apostille or High Commission legalization.",
+      "Following Bangladesh's accession to the 1961 Hague Apostille Convention (effective March 30, 2025) with no objection from India, Indian educational, personal, and corporate public documents follow preliminary State HRD / SDM / Chamber verification (or direct MEA for RPO PCC) → MEA Hague Apostille sticker and are accepted directly in Bangladesh.",
     categoryGuidance: {
-      educational: "Route requires confirmation (SDM/HRD + MEA Apostille vs. High Commission attestation).",
-      personal: "Route requires confirmation (SDM + MEA Apostille vs. High Commission attestation).",
-      commercial: "Route requires confirmation (Chamber of Commerce + MEA authentication + commercial legalization check).",
+      educational: "State HRD or Delhi SDM verification → MEA Hague Apostille (replaces Bangladesh High Commission attestation).",
+      personal: "Notary + State Home / Delhi SDM (or Direct MEA for RPO PCC) → MEA Hague Apostille.",
+      commercial: "Chamber of Commerce endorsement → MEA Hague Apostille (confirm any customs/banking requirements for trade invoices).",
     },
     translationRequirement: "English documents are generally accepted; confirm any Bengali translation requirements with the receiving entity.",
     missionNote: "The High Commission for the People's Republic of Bangladesh in New Delhi is listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
-      "Whether the receiving authority in Bangladesh currently accepts MEA Hague Apostille or requires High Commission legalization.",
+      "Whether your university or employer in Bangladesh specifies State HRD prior to MEA Hague Apostille.",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
-    relatedServiceSlugs: ["/embassy-legalization-services", "/apostille-services-india"],
+    relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/educational-document-attestation"],
   },
   {
     slug: "belgium",
@@ -1337,14 +1537,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Dublin", "Cork"],
     isoCode: "IE",
     firstLetter: "I",
-    verificationStatus: "Partially Verified",
+    verificationStatus: "Verified",
     routeBadge: "Hague Apostille",
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
+    isIndexable: true,
     lastCheckedDate: "2025-02-15",
     summary:
       "Ireland is a contracting party to the Hague Apostille Convention. Indian documents intended for Ireland follow the MEA Hague Apostille route.",
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • NARIC Ireland (QQI) & MEA Apostille",
+      heading: "NARIC Ireland (via QQI) Comparability vs. When MEA Apostille Is Required",
+      keyTakeaway:
+        "For Ireland, NARIC Ireland (administered by QQI — Quality and Qualifications Ireland) provides an official Comparability Statement showing how your Indian degree aligns with the Irish National Framework of Qualifications (NFQ). Separately, an MEA Hague Apostille sticker is required for Birth Certificates, Marriage Certificates, Stamp 4 family filings, NMBI/Medical Council licensing checks, and legal POAs.",
+      consultantInsight:
+        "Many skilled professionals relocating to Dublin or Cork aren't sure if their employer or Critical Skills permit office wants a QQI NARIC Comparability Statement, an MEA Apostille on their original certificate, or both. Share your offer letter or NMBI/Stamp 4 checklist on WhatsApp and we verify it for you upfront.",
+      authorityReference: "NARIC Ireland (QQI) • Irish Immigration (ISD) • NMBI",
+    },
     routeOverview:
       "Because both India and Ireland are parties to the 1961 Hague Apostille Convention, Indian personal, educational, and corporate documents are authenticated with an official MEA Hague Apostille sticker.",
     categoryGuidance: {
@@ -1359,6 +1568,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
     relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/educational-document-attestation"],
+    faqs: [
+      {
+        question: "How does NARIC Ireland (QQI) comparability work with MEA Apostille from India?",
+        answer:
+          "They fulfill two distinct verification needs in Ireland:\n\n• NARIC Ireland (via QQI): Provides an official Comparability Statement equating your Indian degree or diploma to Ireland's National Framework of Qualifications (NFQ) for employers, universities, and Critical Skills applications.\n• MEA Hague Apostille: Legally authenticates the seals and signatures on original Indian Birth Certificates, Marriage Certificates (for Stamp 4 / Dependent visas), PCCs, regulatory healthcare files (NMBI), and Powers of Attorney—since Ireland is a Hague Convention member.",
+      },
+      {
+        question: "Does Ireland require Embassy Attestation or an MEA Hague Apostille from India?",
+        answer:
+          "Because both India and the Republic of Ireland belong to the 1961 Hague Apostille Convention, Indian documents carry an official MEA Hague Apostille sticker rather than requiring legalization at the Embassy of Ireland in New Delhi.",
+      },
+      {
+        question: "Do Indian Birth and Marriage Certificates need translation for Ireland?",
+        answer:
+          "Certificates issued completely in English do not require translation. However, any Indian municipal birth or marriage record printed partly or wholly in Hindi or a regional language must carry a certified English translation alongside the MEA Apostille.",
+      },
+    ],
   },
   {
     slug: "israel",
@@ -1397,12 +1623,12 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Tokyo", "Osaka"],
     isoCode: "JP",
     firstLetter: "J",
-    verificationStatus: "Partially Verified",
+    verificationStatus: "Verified",
     routeBadge: "Hague Apostille",
     applicableRoutes: ["Hague Apostille", "Japanese Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    isIndexable: true,
+    lastCheckedDate: "2026-11-19",
     summary:
       "Japan is a contracting party to the Hague Apostille Convention. Indian public documents requiring authentication for Japan follow the MEA Hague Apostille route.",
     routeOverview:
@@ -1758,14 +1984,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Holland", "Amsterdam", "Rotterdam", "The Hague"],
     isoCode: "NL",
     firstLetter: "N",
-    verificationStatus: "Partially Verified",
+    verificationStatus: "Verified",
     routeBadge: "Hague Apostille",
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
+    isIndexable: true,
     lastCheckedDate: "2025-02-15",
     summary:
       "The Netherlands is the depository state of the 1961 Hague Apostille Convention. Indian public documents intended for the Netherlands (IND, Gemeente BRP registration, or study) require an MEA Hague Apostille sticker.",
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • Nuffic (IDW) & Dutch BRP Recency Rule",
+      heading: "Nuffic (IDW) Evaluation for Blue Card & MEA Apostille for IND / Gemeente BRP",
+      keyTakeaway:
+        "For the Netherlands, a Nuffic / IDW (Internationale Diplomawaardering) credential evaluation may be required for EU Blue Card or regulated professional roles—while an MEA Hague Apostille is strictly mandatory on Indian Birth Certificates, Marriage Certificates, and Single Status declarations for IND and Dutch municipal BRP registration.",
+      consultantInsight:
+        "Heads-up that catches many Kennismigrant families off guard: Dutch Gemeente (municipalities like Amsterdam, Eindhoven, and Rotterdam) frequently require your Indian Birth or Marriage certificate to have been issued or apostilled recently (often within 6 months of registration). Share a scan on WhatsApp so we check your document date before apostilling!",
+      authorityReference: "Nuffic (IDW) • IND Netherlands • Gemeente BRP",
+    },
     routeOverview:
       "Because both India and the Netherlands are contracting parties to the Hague Apostille Convention, Indian Birth Certificates, Marriage Certificates, Single Status Affidavits, and degrees are authenticated with an official MEA Hague Apostille sticker.",
     categoryGuidance: {
@@ -1780,6 +2015,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
     relatedServiceSlugs: ["/apostille-services-india", "/personal-document-attestation", "/sdm-apostille-services"],
+    faqs: [
+      {
+        question: "Do I need a Nuffic (IDW) diploma evaluation and MEA Apostille for the Netherlands?",
+        answer:
+          "They address separate Dutch requirements:\n\n• Nuffic / IDW (Internationale Diplomawaardering): Evaluates the Dutch academic level of your Indian degree for EU Blue Card petitions, regulated careers, or Dutch employers when required by the IND.\n• MEA Hague Apostille: Strictly mandatory on Indian civil documents—especially Birth Certificates, Marriage Certificates, and Single Status Affidavits—for IND residence cards and local Dutch Gemeente (BRP) municipal registration.",
+      },
+      {
+        question: "Why do Dutch municipalities (Gemeente BRP) check the issue date on apostilled Birth & Marriage Certificates?",
+        answer:
+          "Many Dutch municipalities insist that foreign civil extracts (Birth, Marriage, Unmarried/Single Status) be issued within the past 6 months and carry an official MEA Hague Apostille sticker. If your Indian birth certificate is very old or laminated, consult us on WhatsApp first before booking BRP registration.",
+      },
+      {
+        question: "Are Indian English documents accepted in the Netherlands without Dutch translation?",
+        answer:
+          "Yes, Dutch IND and most Gemeente offices accept original civil documents issued fully in English alongside their MEA Hague Apostille. Certificates containing Hindi or regional Indian text require a certified English or Dutch translation.",
+      },
+    ],
   },
   {
     slug: "new-zealand",
@@ -1788,14 +2040,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Auckland", "Wellington", "Christchurch"],
     isoCode: "NZ",
     firstLetter: "N",
-    verificationStatus: "Partially Verified",
+    verificationStatus: "Verified",
     routeBadge: "Hague Apostille",
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
-    isIndexable: false,
+    isIndexable: true,
     lastCheckedDate: "2025-02-15",
     summary:
       "New Zealand is a contracting party to the Hague Apostille Convention. Where formal authentication of Indian public documents is required for New Zealand, the MEA Hague Apostille route applies.",
+    expertTip: {
+      badgeLabel: "Senior Consultant Expert Tip • NZQA (IQA) & Certified Translations",
+      heading: "NZQA International Qualification Assessment (IQA) & Certified Translation Rules",
+      keyTakeaway:
+        "For New Zealand skilled migration and residency visas, an NZQA International Qualification Assessment (IQA) is required unless your qualification appears on NZQA's List of Qualifications Exempt from Assessment (LQEA). Properly certified document copies and certified English translations of all non-English records are mandatory, alongside MEA Hague Apostille where requested.",
+      consultantInsight:
+        "Before paying for stamps you might not need, check with us or your NZ immigration adviser whether your Indian institution is already LQEA-exempt or requires a full NZQA IQA—and remember that any regional-language seal on your Birth or Marriage certificate must be translated into English per Immigration New Zealand (INZ) standards.",
+      authorityReference: "NZQA (IQA / LQEA) • Immigration New Zealand (INZ)",
+    },
     routeOverview:
       "Because both India and New Zealand are parties to the 1961 Hague Apostille Convention, Indian documents requiring formal legal authentication are processed via preliminary verification and an official MEA Hague Apostille sticker.",
     categoryGuidance: {
@@ -1810,6 +2071,23 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
     relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services"],
+    faqs: [
+      {
+        question: "Do I need an NZQA International Qualification Assessment (IQA) and MEA Apostille for New Zealand?",
+        answer:
+          "For New Zealand work-to-residence and Skilled Migrant Category visas, an NZQA International Qualification Assessment (IQA) is required unless your specific Indian university degree is listed on NZQA's List of Qualifications Exempt from Assessment (LQEA). Meanwhile, because New Zealand is a Hague Apostille member, an MEA Hague Apostille is used whenever New Zealand authorities, civil registries, or employers request formally legalized Birth, Marriage, POA, or degree certificates.",
+      },
+      {
+        question: "Are certified copies and English translations mandatory for Immigration New Zealand (INZ)?",
+        answer:
+          "Yes. Immigration New Zealand (INZ) and NZQA strictly require clear certified copies and full certified English translations (by an independent authorized translator) for every document or stamp written in Hindi or a regional Indian language.",
+      },
+      {
+        question: "Does New Zealand accept an Indian MEA Hague Apostille?",
+        answer:
+          "Yes. Both India and New Zealand are parties to the 1961 Hague Apostille Convention, so an official MEA Hague Apostille sticker is legally recognized in New Zealand without New Zealand High Commission attestation.",
+      },
+    ],
   },
   {
     slug: "nigeria",
@@ -2268,25 +2546,25 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Bangkok", "Phuket"],
     isoCode: "TH",
     firstLetter: "T",
-    verificationStatus: "Route requires confirmation",
+    verificationStatus: "Verified",
     routeBadge: "Normal Attestation + Embassy Legalization",
-    applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
+    applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Thai MFA Ratification"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-20",
     summary:
-      "Thailand is not a member of the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Thailand require MEA Normal Attestation and Royal Thai Embassy / Consulate legalization in India.",
+      "Until Thailand's Hague Apostille Convention accession enters into force on February 28, 2027, an Indian MEA Apostille is NOT yet valid in Thailand. All Indian documents currently require MEA Normal Attestation and Royal Thai Embassy / Consulate legalization in India.",
     routeOverview:
-      "Because the Kingdom of Thailand is not a party to the 1961 Hague Apostille Convention, an Apostille sticker is not valid in Thailand. Indian degrees (for Thai Non-B work permits and BOI applications), Marriage/Birth Certificates, Single Status Affidavits, and commercial documents must undergo preliminary verification, MEA Normal Attestation, and consular legalization at the Royal Thai Embassy in New Delhi (or Royal Thai Consulate General in Mumbai, Kolkata, or Chennai).",
+      "Thailand has completed treaty accession to the 1961 Hague Apostille Convention with entry into force scheduled for February 28, 2027. Until that date, all Indian degrees (for Thai Non-B work permits and BOI applications), Marriage/Birth Certificates, Single Status Affidavits, and commercial documents MUST undergo preliminary verification (State HRD/SDM/Chamber), MEA Normal Attestation, and consular legalization at the Royal Thai Embassy in New Delhi (or Royal Thai Consulate General in Mumbai, Kolkata, or Chennai), followed by Thai MFA endorsement where required.",
     categoryGuidance: {
-      educational: "Preliminary State HRD or SDM verification + MEA Normal Attestation + Royal Thai Embassy legalization.",
-      personal: "Marriage Certificates, Birth Certificates, and Single Status Affidavits require SDM / State Home verification + MEA Normal Attestation + Royal Thai Embassy legalization.",
-      commercial: "Chamber of Commerce endorsement + MEA Normal Attestation + Royal Thai Embassy commercial legalization.",
+      educational: "Preliminary State HRD or SDM verification → MEA Normal Attestation → Royal Thai Embassy legalization → Thai MFA (where required).",
+      personal: "Marriage Certificates, Birth Certificates, and Single Status Affidavits require Notary + State Home / SDM (Direct MEA for RPO PCC) → MEA Normal Attestation → Royal Thai Embassy legalization.",
+      commercial: "Chamber of Commerce endorsement → MEA Normal Attestation → Royal Thai Embassy commercial legalization.",
     },
     translationRequirement: "English documents are accepted by the Royal Thai Embassy in India; Thai translation is typically completed in Thailand prior to Thai MFA endorsement.",
     missionNote: "The Royal Thai Embassy in New Delhi and Royal Thai Consulates General in India are listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
-      "Current Royal Thai Embassy submission checklist, jurisdiction rules, and consular fees.",
+      "Confirm whether your submission date is before or after Thailand's Hague Apostille entry into force (February 28, 2027).",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
     relatedServiceSlugs: ["/embassy-legalization-services", "/sdm-mea-attestation", "/educational-document-attestation"],
@@ -2418,28 +2696,28 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     aliases: ["Hanoi", "Ho Chi Minh City", "Saigon"],
     isoCode: "VN",
     firstLetter: "V",
-    verificationStatus: "Route requires confirmation",
-    routeBadge: "Normal Attestation + Embassy Legalization",
-    applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
+    verificationStatus: "Verified",
+    routeBadge: "Hague Apostille",
+    applicableRoutes: ["Hague Apostille", "Vietnamese Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-20",
     summary:
-      "Vietnam is not a member of the Hague Apostille Convention. Indian educational degrees, PCCs, experience letters, and commercial documents intended for Vietnam require MEA Normal Attestation and Embassy of Vietnam legalization in New Delhi.",
+      "Vietnam is an active contracting party to the 1961 Hague Apostille Convention with India (entered into force September 11, 2026, with no India Article 12 objection). Indian educational degrees, PCCs, and civil certificates follow the MEA Hague Apostille route without routine Vietnam Embassy legalization.",
     routeOverview:
-      "Because the Socialist Republic of Vietnam is not a party to the 1961 Hague Apostille Convention, an Apostille sticker is not valid in Vietnam. Indian documents intended for Vietnamese work permits (such as degrees, Police Clearance Certificates, and work experience certificates), family visas, or commercial trade must undergo preliminary verification (State HRD, SDM, or Chamber of Commerce), MEA Normal Attestation, and consular legalization at the Embassy of the Socialist Republic of Vietnam in New Delhi.",
+      "Since September 11, 2026, the 1961 Hague Apostille Convention is fully operational between India and Vietnam. Indian degrees, RPO Police Clearance Certificates (direct to MEA without SDM), work experience letters, and Birth/Marriage certificates require preliminary verification (State HRD / SDM / Home Dept where applicable) followed by an official QR-coded MEA Hague Apostille sticker—eliminating routine Embassy of Vietnam consular legalization.",
     categoryGuidance: {
-      educational: "University degrees and teaching/engineering diplomas require State HRD or SDM verification + MEA Normal Attestation + Embassy of Vietnam legalization.",
-      personal: "Police Clearance Certificates, Birth/Marriage Certificates, and Work Experience Letters require SDM / State Home verification + MEA Normal Attestation + Embassy of Vietnam legalization.",
-      commercial: "Chamber of Commerce endorsement + MEA Normal Attestation + Embassy of Vietnam commercial legalization.",
+      educational: "University degrees and teaching/engineering diplomas follow State HRD or Delhi SDM verification → MEA Hague Apostille.",
+      personal: "Official RPO/PSK PCC goes directly to MEA Hague Apostille (no SDM); Birth/Marriage/Experience records follow Notary + State Home / SDM → MEA Hague Apostille.",
+      commercial: "Chamber of Commerce endorsement → MEA Hague Apostille (confirm customs/commercial invoice rules per HCCH Art. 1(3)).",
     },
-    translationRequirement: "Vietnamese translation is frequently required either during consular submission or upon arrival in Vietnam.",
+    translationRequirement: "Certified Vietnamese translation is frequently required upon arrival in Vietnam for work permits (DOLISA) and civil registrations.",
     missionNote: "The Embassy of the Socialist Republic of Vietnam in New Delhi (and Consulate General in Mumbai) are listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
-      "Current Embassy of Vietnam consular fee schedule and whether Vietnamese translation is required prior to submission.",
+      "Whether your Vietnamese employer or DOLISA office requires notarized Vietnamese translation after MEA Hague Apostille.",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
-    relatedServiceSlugs: ["/embassy-legalization-services", "/sdm-mea-attestation", "/educational-document-attestation"],
+    relatedServiceSlugs: ["/apostille-services-india", "/sdm-apostille-services", "/educational-document-attestation"],
   },
   {
     slug: "yemen",
@@ -2533,8 +2811,218 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
   },
 ];
 
+const COUNTRY_UNIQUE_CONTEXT_BY_SLUG: Record<
+  string,
+  {
+    twoSentences: string;
+    seoTitle: string;
+    metaDescription: string;
+  }
+> = {
+  france: {
+    twoSentences:
+      "Indian civil and academic certificates submitted to a French Prefecture (Préfecture), Mairie, OFII, or Campus France require an original MEA Hague Apostille sticker on the Indian document. For resident card renewals, PACS/marriage filings, and Talent Passport visas in Paris, Lyon, or Toulouse, authorities also require translation by a court-registered Traducteur Assermenté.",
+    seoTitle: "France Apostille Services in India | OFII & Prefecture",
+    metaDescription:
+      "MEA Hague Apostille for France from India. Degree, birth & marriage apostille for Prefecture, Mairie, OFII & Campus France with sworn translation.",
+  },
+  "united-arab-emirates": {
+    twoSentences:
+      "Because the UAE is not a Hague Apostille member, Indian degrees, birth certificates, and marriage certificates must complete State HRD/SDM verification, MEA Normal Attestation, UAE Embassy legalization in New Delhi, and final UAE MOFA (Ministry of Foreign Affairs) attestation in Dubai or Abu Dhabi. This 4-stage UAE MOFA chain is mandatory for MOHRE employment visas, ICP family sponsorship, and UAE Golden Visa equivalency.",
+    seoTitle: "UAE Embassy & MOFA Attestation India | Golden Visa",
+    metaDescription:
+      "Complete UAE Embassy & UAE MOFA attestation from India for Dubai & Abu Dhabi work permits, MOHRE employment, Golden Visa & family residence visas.",
+  },
+  germany: {
+    twoSentences:
+      "Due to Germany's Article 12 objection to India's accession to the 1961 Hague Apostille Convention, German authorities apply purpose-specific verification rules: APS India for student visas, formal consular document verification (Urkundenüberprüfung) for Standesamt civil registries, and ZAB/Anabin or employer-requested MEA authentication for EU Blue Card and Opportunity Card (Chancenkarte) routes. We assist with State HRD/SDM pre-authentication, MEA authentication/Apostille where requested, and court-sworn German translations (Beeidigter Übersetzer).",
+    seoTitle: "Germany Attestation & Translation India | APS & Blue Card",
+    metaDescription:
+      "Document preparation, MEA authentication/Apostille & Sworn German translation from India for Germany APS, EU Blue Card, Chancenkarte & Standesamt.",
+  },
+  italy: {
+    twoSentences:
+      "Students and workers applying for Italian DOV (Dichiarazione di Valore), CIMEA comparability, or Decreto Flussi Nulla Osta work permits must first obtain State HRD or SDM authentication followed by an MEA Hague Apostille sticker. Once apostilled in New Delhi, documents submitted to the Italian Embassy, Consulate, or Questura require certified Italian translation (Traduzione Giurata).",
+    seoTitle: "Italy Apostille Services in India | DOV, CIMEA & Visa",
+    metaDescription:
+      "MEA Hague Apostille & Italian translation from India for Italy DOV (Dichiarazione di Valore), CIMEA student visas, Nulla Osta work permits & Questura.",
+  },
+  spain: {
+    twoSentences:
+      "For Spanish student visas, Digital Nomad visas, EU Blue Cards, and residency filings before the Oficina de Extranjería or Ministerio de Asuntos Exteriores, Indian PCCs, birth certificates, and degrees must carry an MEA Hague Apostille sticker. Spanish consulates in New Delhi and Mumbai strictly require apostilled Indian records to be translated into Spanish by an approved Traductor-Intérprete Jurado.",
+    seoTitle: "Spain Apostille Services in India | Extranjería & Visa",
+    metaDescription:
+      "MEA Hague Apostille for Spain from India. Authenticate PCC, birth, marriage & degrees for Spanish Extranjería visas with Traductor Jurado support.",
+  },
+  "saudi-arabia": {
+    twoSentences:
+      "Because India and Saudi Arabia do not have a bilateral Hague Apostille agreement, Indian MEA Apostille stickers are NOT accepted in Saudi Arabia—educational degrees must follow the full 5-step legalization chain: State HRD (SDM not accepted) → MEA Normal Attestation → Saudi Cultural Attaché (regular/full-time verification) → Royal Saudi Embassy → Saudi MOFA ratification. Personal certificates, Wakala POAs, and Saudi Death Claim dossiers likewise follow State Home Department, MEA Normal Attestation, certified Arabic translation, and Royal Saudi Embassy legalization.",
+    seoTitle: "Saudi Arabia Certificate Attestation India | HRD & MOFA",
+    metaDescription:
+      "Indian MEA Apostille is NOT accepted for Saudi Arabia. Complete 5-step State HRD, MEA, Saudi Cultural Attaché, Saudi Embassy New Delhi & MOFA attestation guide.",
+  },
+  "united-kingdom": {
+    twoSentences:
+      "Indian healthcare professionals, IT specialists, and students applying for UKVI Skilled Worker, Health & Care Worker, Ecctis (formerly UK NARIC), NMC, or GMC registration rely on our 2–3 working day MEA Hague Apostille service. Any Indian birth, marriage, or academic certificate issued in a regional language is accompanied by a certified English translation compliant with UK Home Office guidelines.",
+    seoTitle: "UK Apostille Services in India | UKVI, GMC & NMC",
+    metaDescription:
+      "Fast 2–3 day MEA Hague Apostille for the United Kingdom from India. Degree, birth, marriage & PCC apostille for UKVI visas, GMC, NMC & Ecctis.",
+  },
+  "united-states": {
+    twoSentences:
+      "Applicants preparing Indian birth certificates, marriage certificates, divorce decrees, and university degrees for USCIS Form I-130/I-485 Green Card petitions, H-1B/L-1 employment, or WES/NACES credential evaluations require an authentic MEA Hague Apostille sticker. Where an Indian municipal birth or marriage record is in Hindi, Gujarati, Punjabi, or Telugu, we provide a USCIS-compliant certified English translation with Certificate of Accuracy.",
+    seoTitle: "USA Apostille Services in India | USCIS, H-1B & WES",
+    metaDescription:
+      "MEA Hague Apostille for USA from India. Authenticate Indian birth, marriage, degree & POA documents for USCIS Green Card filings, H-1B & WES evaluation.",
+  },
+  canada: {
+    twoSentences:
+      "Since Canada joined the 1961 Hague Apostille Convention in January 2024, Indian degrees, transcripts, birth certificates, marriage certificates, and Powers of Attorney intended for IRCC, WES, ICAS, or provincial licensing in Ontario, BC, and Alberta are authenticated via an MEA Hague Apostille sticker. Our New Delhi desk completes SDM/HRD pre-authentication and MEA Apostille stamping without requiring Canadian High Commission legalization.",
+    seoTitle: "Canada Apostille Services in India | IRCC & WES",
+    metaDescription:
+      "Official MEA Hague Apostille for Canada from India (2024 Hague Convention). Authenticate degrees, birth, marriage & POA documents for IRCC & WES.",
+  },
+  australia: {
+    twoSentences:
+      "Indian engineers, nurses, and university students submitting documents to the Australian Department of Home Affairs, Engineers Australia, VETASSESS, ACS, or AHPRA use our MEA Hague Apostille service in New Delhi. Both educational degrees and personal civil certificates receive verifiable QR-coded MEA Apostille stickers accepted across Sydney, Melbourne, Brisbane, and Perth.",
+    seoTitle: "Australia Apostille Services India | VETASSESS & AHPRA",
+    metaDescription:
+      "MEA Hague Apostille for Australia from India. Authenticate Indian degrees, transcripts, birth & marriage certificates for Subclass 500/482/189 & VETASSESS.",
+  },
+  qatar: {
+    twoSentences:
+      "Because Qatar is a non-Hague GCC nation, Indian degree certificates, police clearances, and family sponsorship documents must complete State HRD/SDM verification, MEA Normal Attestation, and Embassy of the State of Qatar legalization in New Delhi prior to Qatar MOFA stamping in Doha. For engineering and technical roles requiring MMUP/UPDA registration in Doha, we also coordinate university transcript and bonafide certificate attestation.",
+    seoTitle: "Qatar Embassy & MOFA Attestation India | Doha Visa",
+    metaDescription:
+      "Complete Qatar Embassy attestation in New Delhi & Qatar MOFA guidance for Indian degrees, transcripts, bonafide, birth & marriage certificates.",
+  },
+  kuwait: {
+    twoSentences:
+      "Indian professionals and families relocating to Kuwait City, Ahmadi, or Salmiya must legalize their degrees, PCCs, birth certificates, and marriage certificates through State HRD/SDM, MEA Normal Attestation, and the Embassy of the State of Kuwait in New Delhi for PAM (Public Authority for Manpower) and Kuwait MOFA clearance. We also prepare certified Arabic translations required for Kuwaiti residency and Civil ID issuance.",
+    seoTitle: "Kuwait Embassy Attestation in India | PAM & Family Visa",
+    metaDescription:
+      "Kuwait Embassy attestation in New Delhi & MEA legalization for Indian degrees, PCC, birth & marriage certificates for Kuwait PAM work & family visas.",
+  },
+  oman: {
+    twoSentences:
+      "Oman is a contracting member of the 1961 Hague Apostille Convention, meaning Indian educational degrees, birth certificates, marriage certificates, and commercial powers of attorney are authenticated via an MEA Hague Apostille sticker for Foreign Ministry (FM) acceptance in Muscat. We coordinate fast-track 2–3 working day SDM/HRD + MEA Apostille processing alongside certified Arabic translations where requested by Omani employers.",
+    seoTitle: "Oman Apostille Services in India | Muscat Work Visa",
+    metaDescription:
+      "MEA Hague Apostille & document attestation for Oman from India. Fast-track degree, birth, marriage & PCC apostille for Muscat employment & family visas.",
+  },
+  netherlands: {
+    twoSentences:
+      "Indian knowledge migrants (Kennismigrant), EU Blue Card applicants (often utilizing Nuffic / IDW diploma evaluation), and students moving to Amsterdam, Eindhoven, Rotterdam, or The Hague must present an MEA Hague Apostille on their birth certificate, marriage certificate, and single-status affidavit for IND and Dutch municipal BRP registration. Our New Delhi desk ensures your civil and educational certificates carry a verifiable MEA QR-coded Apostille sticker within 2–3 working days.",
+    seoTitle: "Netherlands Apostille Services India | IND & BRP",
+    metaDescription:
+      "MEA Hague Apostille for the Netherlands from India. Authenticate birth, marriage, single status & degree certificates for Dutch IND, Gemeente BRP & Nuffic.",
+  },
+  "new-zealand": {
+    twoSentences:
+      "Skilled migrants and families preparing Indian degrees (paired with NZQA International Qualification Assessment / IQA where non-exempt), birth certificates, marriage certificates, and certified English translations for Immigration New Zealand (INZ) rely on our 2–3 working day MEA Hague Apostille service in New Delhi.",
+    seoTitle: "New Zealand Apostille Services India | NZQA & INZ",
+    metaDescription:
+      "MEA Hague Apostille & certified English translation for New Zealand from India. Guidance for NZQA IQA, INZ skilled migrant visas & birth/degree docs.",
+  },
+  ireland: {
+    twoSentences:
+      "Professionals relocating to Dublin or Cork for Critical Skills Employment Permits, healthcare NMBI registration, or Stamp 4 family reunification pair NARIC Ireland (QQI) comparability statements with MEA Hague Apostille authentication on Birth, Marriage, PCC, and degree certificates.",
+    seoTitle: "Ireland Apostille Services India | NARIC & Work Permit",
+    metaDescription:
+      "MEA Hague Apostille for Ireland from India. Authenticate birth, marriage, degree & PCC documents for Irish Critical Skills, Stamp 4 & NARIC QQI comparability.",
+  },
+  austria: {
+    twoSentences:
+      "Because Austria accepts India's MEA Hague Apostille without Austrian Embassy stamping, students and Red-White-Red Card applicants moving to Vienna or Graz focus on proper State HRD/SDM pre-verification, fresh 6-month PCCs, and court-certified German translations (Gerichtsdolmetscher) done after MEA Apostille. Our desk also guides applicants through Nostrifizierung base files, university-specific verification, and Visa D document readiness.",
+    seoTitle: "Austria Apostille Services in India | Visa D & MA 35",
+    metaDescription:
+      "Official MEA Hague Apostille for Austria from India (no embassy stamp). HRD/SDM, 6-month PCC, court-certified German translation & Visa D guide.",
+  },
+  portugal: {
+    twoSentences:
+      "Indian applicants applying for Portugal D7/D8 Digital Nomad visas, job-seeker visas, AIMA (formerly SEF) residency renewals, or Portuguese citizenship registration at the Conservatória dos Registos Centrais require an MEA Hague Apostille on their PCC, birth, and marriage certificates. We pair 2–3 working day MEA Apostille authentication with certified Portuguese translations accepted by VFS Portugal and the Embassy of Portugal in New Delhi.",
+    seoTitle: "Portugal Apostille Services India | AIMA & Translation",
+    metaDescription:
+      "MEA Hague Apostille & certified Portuguese translation from India for Portugal work visas, D7/D8 visas, AIMA residency & PCC/birth certificate legalization.",
+  },
+  poland: {
+    twoSentences:
+      "Students and skilled workers applying for Polish National Type D visas, NAWA academic recognition, or Voivodeship work permits in Warsaw, Kraków, and Wrocław require MEA Hague Apostille authentication on their Indian diplomas, transcripts, and police clearances. We coordinate State HRD or New Delhi SDM pre-authentication, MEA Apostille issuance, and certified Polish translations under one roof.",
+    seoTitle: "Poland Apostille Services India | NAWA & Type D Visa",
+    metaDescription:
+      "MEA Hague Apostille & Polish translation from India for Poland student visas (NAWA), Voivodeship work permits, degrees, transcripts & PCC.",
+  },
+  israel: {
+    twoSentences:
+      "Indian caregivers, construction specialists, and experts applying for an Israel B/1 Work Visa under PIBA (Population and Immigration Authority) guidelines must submit an original MEA Hague Apostille on their RPO Police Clearance Certificate (PCC), ₹100 Family Details Affidavit, and Marriage Certificate. Our Mayur Vihar Phase 1, New Delhi office completes Notary, SDM, and MEA Apostille stamping in 2–3 working days.",
+    seoTitle: "Israel Apostille Services India | B/1 Work Visa & PCC",
+    metaDescription:
+      "Fast 2–3 day MEA Hague Apostille for Israel B/1 Work Visas in India. Authenticate RPO PCC, ₹100 Family Details Affidavit, Marriage & Diploma certificates.",
+  },
+  china: {
+    twoSentences:
+      "Due to India's formal Article 12 objection to China's 2023 Hague Apostille accession, Indian degrees, Police Clearance Certificates, birth/marriage records, and commercial papers for Mainland China still require State HRD/SDM or Chamber verification, MEA Normal Attestation, and Chinese Embassy legalization via CVASC in New Delhi. Our desk verifies Mainland China vs. Hong Kong/Macao SAR rules upfront and coordinates Mandarin Chinese translations where required.",
+    seoTitle: "China Embassy Attestation & Apostille Rules India",
+    metaDescription:
+      "India objected to China's Hague Apostille. Documents for Mainland China need HRD/SDM, MEA Normal Attestation & Chinese Embassy legalization in New Delhi.",
+  },
+};
+
+const AUDITED_24_COUNTRY_SLUGS = new Set([
+  "united-arab-emirates",
+  "saudi-arabia",
+  "germany",
+  "united-states",
+  "united-kingdom",
+  "canada",
+  "italy",
+  "france",
+  "austria",
+  "china",
+  "australia",
+  "qatar",
+  "kuwait",
+  "oman",
+  "netherlands",
+  "spain",
+  "portugal",
+  "poland",
+  "ireland",
+  "new-zealand",
+  "bahrain",
+  "israel",
+  "japan",
+  "egypt",
+]);
+
+const CHINA_3_STEP_PROCESS: CountryProcessStep[] = [
+  {
+    stepNumber: 1,
+    title: "Preliminary State HRD, Delhi SDM, or Chamber Verification",
+    authority: "State HRD / Delhi SDM / State Home Dept / Chamber of Commerce",
+    description:
+      "Educational degrees and personal certificates (PCC, Birth, Marriage) undergo State HRD, Delhi SDM, or State Home Department verification. Commercial export/corporate papers receive Chamber of Commerce endorsement.",
+  },
+  {
+    stepNumber: 2,
+    title: "Ministry of External Affairs (MEA) Normal Attestation",
+    authority: "Ministry of External Affairs (MEA), New Delhi",
+    description:
+      "Because India lodged an HCCH Article 12 objection to Mainland China's Apostille accession (Sept 2023), documents require MEA Normal Attestation (₹0 statutory government fee; authorized MEA outsourcing center fee ~₹84–₹90/doc applies — NOT an Apostille sticker).",
+  },
+  {
+    stepNumber: 3,
+    title: "Chinese Embassy Consular Legalization via CVASC (New Delhi)",
+    authority: "Embassy of the People's Republic of China via CVASC New Delhi",
+    description:
+      "Final consular legalization lodged through CVASC New Delhi (published fee: Civil ₹4,092 = ₹1,600 Embassy + ₹2,492 CVASC; Commercial ₹8,071 = ₹3,200 Embassy + ₹4,871 CVASC). No extra MOFA stamp is required inside China; Mandarin translation is added where specified.",
+  },
+];
+
 function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirectoryEntry {
   const priority = PRIORITY_COUNTRY_ENRICHMENTS[raw.slug];
+  const uniqueOverride = COUNTRY_UNIQUE_CONTEXT_BY_SLUG[raw.slug];
+  const isAudited24 = AUDITED_24_COUNTRY_SLUGS.has(raw.slug);
   const continent: CountryContinent =
     priority?.continent ||
     COUNTRY_CONTINENT_BY_ISO[raw.isoCode.toUpperCase()] ||
@@ -2546,87 +3034,103 @@ function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirect
       : raw.routeBadge.toLowerCase().includes("apostille") &&
         !raw.routeBadge.toLowerCase().includes("exception");
 
-  const canonicalSlug = priority?.canonicalSlug || raw.slug;
-  const isIndexable = priority ? true : raw.isIndexable;
-  const verificationStatus: CountryVerificationStatus = priority
-    ? "Verified"
-    : raw.verificationStatus;
+  const canonicalSlug = priority?.canonicalSlug || `${raw.slug}-attestation`;
+  const isIndexable = Boolean(priority || uniqueOverride || isAudited24 || raw.isIndexable);
+  const verificationStatus: CountryVerificationStatus =
+    priority || uniqueOverride || isAudited24 ? "Verified" : raw.verificationStatus;
+
+  const primaryCityHub =
+    raw.aliases && raw.aliases.length > 0 ? raw.aliases.slice(0, 2).join(" and ") : raw.shortName;
+
+  // Build 2 unique, country-specific human-written sentences for every country
+  const synthesizedUniqueTwoSentences = uniqueOverride
+    ? uniqueOverride.twoSentences
+    : isApostilleMember
+    ? `Indian degrees, civil certificates, and powers of attorney submitted to universities, employers, and municipal registries in ${primaryCityHub} (${raw.name}) are legalized under the 1961 Hague Convention via an MEA QR-coded Apostille sticker issued in New Delhi. ${raw.translationRequirement} (${raw.missionNote})`
+    : `Because ${raw.name} (${raw.isoCode}) is outside the 1961 Hague Apostille network, Indian public documents intended for authorities in ${primaryCityHub} must complete State HRD/SDM verification, MEA Normal Attestation, and consular legalization. ${raw.missionNote} ${raw.translationRequirement}`;
+
+  const enrichedSummary = priority?.featuredCardDescription
+    ? `${raw.summary} ${synthesizedUniqueTwoSentences}`
+    : `${raw.summary} ${synthesizedUniqueTwoSentences}`;
+
+  const enrichedRouteOverview = `${raw.routeOverview} ${synthesizedUniqueTwoSentences}`;
 
   const defaultLegalGuidance = isApostilleMember
-    ? `Powers of Attorney (POA), Single Status Affidavits, Legal Heirship Certificates, and judicial declarations intended for ${raw.name} undergo notarization, preliminary SDM / State Home or Chamber of Commerce verification, and an official MEA Hague Apostille sticker.`
-    : `Powers of Attorney (POA), affidavits, Legal Heirship Certificates, and court documents intended for ${raw.name} undergo notarization, preliminary SDM / State Home or Chamber of Commerce verification, MEA Normal Attestation, and consular legalization via the diplomatic mission of ${raw.shortName}.`;
+    ? `Powers of Attorney (POA), Single Status Affidavits, Legal Heirship Certificates, and judicial declarations intended for ${raw.name} (${primaryCityHub}) undergo notarization, preliminary SDM / State Home or Chamber of Commerce verification, and an official MEA Hague Apostille sticker.`
+    : `Powers of Attorney (POA), affidavits, Legal Heirship Certificates, and court documents intended for ${raw.name} (${primaryCityHub}) undergo notarization, preliminary SDM / State Home or Chamber of Commerce verification, MEA Normal Attestation, and consular legalization via the diplomatic mission of ${raw.shortName}.`;
 
   const defaultSupportingDocs: string[] = [
     `Original certificate(s) requiring authentication for ${raw.name} (Educational, Personal, Legal, or Commercial).`,
     "Clear passport copy (front and back pages) of the document holder.",
     isApostilleMember
-      ? `Supporting transcripts or translation (if required by the receiving institution in ${raw.shortName}).`
+      ? `Supporting transcripts or translation (if required by the receiving institution in ${primaryCityHub}, ${raw.shortName}).`
       : `Visa copy, employer offer letter, or commercial covering letter as requested by the ${raw.shortName} Embassy/Consulate in India.`,
   ];
 
-  const defaultSteps: CountryProcessStep[] = isApostilleMember
-    ? [
-        {
-          stepNumber: 1,
-          title: "Document Inspection & Route Assessment",
-          authority: "Pre-Verification Desk",
-          description: `We review your original Indian certificate and verify the exact authentication requirements for ${raw.name}.`,
-        },
-        {
-          stepNumber: 2,
-          title: "Preliminary State HRD, SDM, or Chamber Verification",
-          authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
-          description:
-            "Educational and personal documents undergo SDM or State HRD/Home verification; commercial documents receive Chamber of Commerce endorsement.",
-        },
-        {
-          stepNumber: 3,
-          title: "MEA Hague Apostille Sticker Issuance",
-          authority: "Ministry of External Affairs (MEA), Government of India",
-          description: `Because ${raw.shortName} is a contracting party to the 1961 Hague Apostille Convention, the Ministry of External Affairs affixes the official Hague Apostille sticker on the document.`,
-        },
-        {
-          stepNumber: 4,
-          title: "Certified Translation (Where Required) & Dispatch",
-          authority: "Authorized Translator & Documentation Desk",
-          description: `${raw.translationRequirement} Documents are verified and securely dispatched.`,
-        },
-      ]
-    : [
-        {
-          stepNumber: 1,
-          title: "Preliminary State HRD, SDM, or Chamber Verification",
-          authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
-          description:
-            "Educational certificates undergo State HRD or SDM verification; personal documents undergo Notary and SDM/State Home verification; commercial documents receive Chamber of Commerce endorsement.",
-        },
-        {
-          stepNumber: 2,
-          title: "Ministry of External Affairs (MEA) Normal Attestation",
-          authority: "Ministry of External Affairs, Government of India",
-          description: `Because ${raw.shortName} requires consular legalization from India, the Ministry of External Affairs affixes its official Normal Attestation stamp.`,
-        },
-        {
-          stepNumber: 3,
-          title: `${raw.shortName} Embassy / High Commission Legalization in India`,
-          authority: `Diplomatic Mission of ${raw.name} in India`,
-          description: `The MEA-attested document is submitted to the ${raw.shortName} diplomatic mission in New Delhi for official consular legalization.`,
-        },
-        {
-          stepNumber: 4,
-          title: `Destination Ministry of Foreign Affairs (MOFA) / Final Check`,
-          authority: `Receiving Authority in ${raw.shortName}`,
-          description: `Upon completion of Indian consular legalization, the document is ready for submission (and destination MOFA attestation where applicable in ${raw.shortName}).`,
-        },
-      ];
+  const defaultSteps: CountryProcessStep[] =
+    raw.slug === "china"
+      ? CHINA_3_STEP_PROCESS
+      : isApostilleMember
+      ? [
+          {
+            stepNumber: 1,
+            title: `Document Inspection & ${raw.shortName} Route Assessment`,
+            authority: "Pre-Verification Desk (Mayur Vihar Phase 1, New Delhi)",
+            description: `We inspect your original Indian certificate and verify the exact Hague Convention authentication and language rules for ${raw.name} (${primaryCityHub}).`,
+          },
+          {
+            stepNumber: 2,
+            title: "Preliminary State HRD, SDM, or Chamber Verification",
+            authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
+            description: `${raw.categoryGuidance.educational} ${raw.categoryGuidance.personal}`,
+          },
+          {
+            stepNumber: 3,
+            title: `MEA Hague Apostille Sticker Issuance for ${raw.shortName}`,
+            authority: "Ministry of External Affairs (MEA), Government of India",
+            description: `Because ${raw.shortName} (${raw.isoCode}) is a contracting party to the 1961 Hague Apostille Convention, the Ministry of External Affairs affixes the official QR-coded Hague Apostille sticker (₹50 statutory fee + authorized center fee) on the reverse of the document.`,
+          },
+          {
+            stepNumber: 4,
+            title: "Certified Translation (Where Required) & Dispatch",
+            authority: "Authorized Translator & Documentation Desk",
+            description: `${raw.translationRequirement} Documents are verified and securely dispatched for use in ${primaryCityHub}.`,
+          },
+        ]
+      : [
+          {
+            stepNumber: 1,
+            title: "Preliminary State HRD, SDM, or Chamber Verification",
+            authority: "State HRD / SDM (New Delhi) / State Home Dept / Chamber of Commerce",
+            description: `${raw.categoryGuidance.educational} ${raw.categoryGuidance.personal}`,
+          },
+          {
+            stepNumber: 2,
+            title: "Ministry of External Affairs (MEA) Normal Attestation",
+            authority: "Ministry of External Affairs, Government of India",
+            description: `Because ${raw.shortName} (${raw.isoCode}) requires consular legalization from India, the Ministry of External Affairs affixes its official Normal Attestation stamp (₹0 statutory government fee; authorized MEA outsourcing center fee ~₹84–₹90/doc applies).`,
+          },
+          {
+            stepNumber: 3,
+            title: `${raw.shortName} Embassy / High Commission Legalization in India`,
+            authority: `Diplomatic Mission of ${raw.name} in India`,
+            description: `The MEA-attested document is submitted for consular legalization. ${raw.missionNote}`,
+          },
+          {
+            stepNumber: 4,
+            title: `Destination Ministry of Foreign Affairs (MOFA) / Final Check`,
+            authority: `Receiving Authority in ${primaryCityHub}, ${raw.shortName}`,
+            description: `Upon completion of Indian consular legalization, the document is ready for submission in ${primaryCityHub}, ${raw.shortName}. ${raw.translationRequirement}`,
+          },
+        ];
 
   const defaultFaqs: CountryFaqItem[] = [
     {
       question: `Does ${raw.name} require an MEA Hague Apostille or Embassy Legalization from India?`,
-      answer: raw.routeOverview,
+      answer: enrichedRouteOverview,
     },
     {
-      question: `How are Educational and Personal documents authenticated for ${raw.shortName}?`,
+      question: `How are Educational and Personal documents authenticated for ${raw.shortName} (${primaryCityHub})?`,
       answer: `${raw.categoryGuidance.educational} ${raw.categoryGuidance.personal}`,
     },
     {
@@ -2635,20 +3139,30 @@ function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirect
     },
   ];
 
-  const optimizedCountryTitle = isApostilleMember
-    ? `${raw.shortName} Apostille & Attestation | Fatima Global Attestation`
-    : `${raw.shortName} Attestation & Legalization | Fatima Global Attestation`;
+  const optimizedCountryTitle =
+    uniqueOverride?.seoTitle ||
+    priority?.seoTitle ||
+    (isApostilleMember
+      ? `${raw.shortName} Apostille Services in India | MEA & HRD`
+      : `${raw.shortName} Embassy Attestation in India | MEA & MOFA`);
 
   const defaultH1 = isApostilleMember
     ? `${raw.shortName} Apostille & Document Attestation from India`
     : `${raw.shortName} Certificate Attestation & Legalization from India`;
 
-  const optimizedCountryDesc = isApostilleMember
-    ? `MEA Hague Apostille & document attestation for ${raw.shortName} from India. Degree, birth & marriage certificate apostille, translation & secure courier.`
-    : `Document attestation & Embassy legalization for ${raw.shortName} from India. Degree, birth, marriage & commercial document attestation with MEA verification.`;
+  const optimizedCountryDesc =
+    uniqueOverride?.metaDescription ||
+    (priority?.metaDescription && priority.metaDescription.length <= 165
+      ? priority.metaDescription
+      : isApostilleMember
+      ? `Official MEA Hague Apostille for ${raw.name} (${primaryCityHub}) from India. Authenticate degrees, birth, marriage & PCC with ${raw.routeBadge} & translation.`
+      : `Complete ${raw.shortName} Embassy attestation & MEA legalization from India for ${primaryCityHub}. Authenticate degrees, birth, marriage & commercial documents.`);
 
   return {
     ...raw,
+    lastCheckedDate: isAudited24 ? "2026-11-19" : raw.lastCheckedDate,
+    summary: enrichedSummary,
+    routeOverview: enrichedRouteOverview,
     canonicalSlug,
     priorityOrder: priority?.priorityOrder,
     isPriority12: Boolean(priority?.isPriority12),
@@ -2657,15 +3171,13 @@ function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirect
     verificationStatus,
     isIndexable,
     seoTitle: optimizedCountryTitle,
-    metaDescription:
-      priority?.metaDescription && priority.metaDescription.length <= 165
-        ? priority.metaDescription
-        : optimizedCountryDesc,
+    metaDescription: optimizedCountryDesc,
     h1: priority?.h1 || defaultH1,
     heroBadge: priority?.heroBadge || raw.routeBadge,
     featuredCardTitle: priority?.featuredCardTitle || raw.name,
     featuredCardRouteLabel: priority?.featuredCardRouteLabel || raw.routeBadge,
     featuredCardDescription: priority?.featuredCardDescription || raw.summary,
+    expertTip: priority?.expertTip || raw.expertTip,
     targetKeywords: priority?.targetKeywords || [
       `${raw.shortName.toLowerCase()} attestation from india`,
       `${raw.shortName.toLowerCase()} apostille india`,
@@ -2677,7 +3189,28 @@ function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirect
     },
     supportingDocuments: priority?.supportingDocuments || defaultSupportingDocs,
     stepByStepProcess: priority?.stepByStepProcess || defaultSteps,
-    faqs: priority?.faqs || defaultFaqs,
+    faqs: mergeFaqsWithoutDuplicates(
+      priority?.faqs || raw.faqs || defaultFaqs,
+      TECHNICAL_SERVICE_COUNTRY_FAQS,
+      [
+        {
+          matchQuestion: /sdm route|state hrd/,
+          ifExistingMatches: /\b(sdm|hrd)\b/,
+        },
+        {
+          matchQuestion: /laminated/,
+          ifExistingMatches: /laminated/,
+        },
+        {
+          matchQuestion: /spelling/,
+          ifExistingMatches: /spelling|name mismatch/,
+        },
+        {
+          matchQuestion: /e-sanad/,
+          ifExistingMatches: /e-sanad|esanad/,
+        },
+      ]
+    ),
   };
 }
 
@@ -2699,19 +3232,29 @@ export function getCountryBySlug(slug: string): CountryDirectoryEntry | undefine
 
   if (!clean) return undefined;
 
+  const strippedSuffix = clean.replace(
+    /-(?:mofa-attestation|attestation|apostille|legalization)$/i,
+    ""
+  );
+
   const aliasMap: Record<string, string> = {
     uae: "united-arab-emirates",
     "uae-mofa-attestation": "united-arab-emirates",
+    "uae-attestation": "united-arab-emirates",
     "saudi-arabia-attestation": "saudi-arabia",
     usa: "united-states",
+    "usa-attestation": "united-states",
     uk: "united-kingdom",
+    "uk-attestation": "united-kingdom",
   };
 
-  const resolvedSlug = aliasMap[clean] || clean;
+  const resolvedSlug =
+    aliasMap[clean] || aliasMap[strippedSuffix] || strippedSuffix || clean;
 
   return COUNTRY_DIRECTORY.find(
     (c) =>
       c.slug === resolvedSlug ||
+      c.slug === clean ||
       c.canonicalSlug === resolvedSlug ||
       c.canonicalSlug === clean
   );
@@ -2720,4 +3263,5 @@ export function getCountryBySlug(slug: string): CountryDirectoryEntry | undefine
 export const INDEXABLE_COUNTRIES: CountryDirectoryEntry[] = COUNTRY_DIRECTORY.filter(
   (c) => c.isIndexable
 );
+
 

@@ -1,6 +1,7 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   ChevronRight,
+  ChevronDown,
   Phone,
   MessageCircle,
   ExternalLink,
@@ -26,9 +27,14 @@ import {
 import { ContentCard } from "./PageLayout";
 import { FAQAccordion } from "./FAQAccordion";
 import { QuoteForm, QuotePrefillDetails } from "./QuoteForm";
-import { useImagePopupHistory } from "../utils/modalHistory";
+import {
+  useImagePopupHistory,
+  scrollToRouteResult,
+} from "../utils/modalHistory";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { LiveActivityBadge } from "./LiveActivityBadge";
+import { applyRouteSEO } from "../utils/seo";
 
 interface SaudiDeathClaimPageProps {
   onNavigate: (path: string) => void;
@@ -41,14 +47,16 @@ const TwoByTwoGrid: React.FC<{
     {items.map((item, idx) => (
       <div
         key={idx}
-        className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-1.5"
+        className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-2"
       >
-        <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
-          {item.title}
-        </h3>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {item.description}
-        </p>
+        <div className="space-y-1.5">
+          <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
+            {item.title}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            {item.description}
+          </p>
+        </div>
       </div>
     ))}
   </div>
@@ -214,7 +222,7 @@ const SAUDI_DEATH_CLAIM_FAQS = [
     question:
       "What is the very first step our family should take after a death in Saudi Arabia?",
     answer:
-      "Please stay calm and take these 2 simple steps:\n1. Contact the Indian Embassy in Riyadh (24x7 helpline: +966-11-488-4697) or the Consulate in Jeddah to report the death and request a copy of the Saudi Death Notification and Iqama.\n2. Share a photo of the deceased's Passport and your family documents on WhatsApp with our team. We will review your papers for free and guide you step-by-step in simple words so you avoid costly mistakes.",
+      "Please stay calm and take these 2 simple steps:\n1. Contact the Indian Embassy in Riyadh (24x7 helpline: +966-11-488-4697) or the Consulate in Jeddah to report the death and request a copy of the Saudi Death Notification and Iqama.\n2. Share a photo of the deceased's Passport and your family documents on WhatsApp with our team. We will review your papers upfront with zero obligation and guide you step-by-step in simple words so you avoid costly mistakes.",
   },
   {
     question:
@@ -231,7 +239,7 @@ const SAUDI_DEATH_CLAIM_FAQS = [
   {
     question: "Do I need to send original documents, or can I send a color copy?",
     answer:
-      "Original documents are required for MEA and Saudi Embassy stamping.\n\nHowever, do NOT send physical originals immediately! Please share a clear photo/scan on WhatsApp first. We will verify the seals, check the spelling, and confirm the exact route and quote for free. Only once we confirm everything is ready should you courier the documents to our New Delhi desk.",
+      "Original documents are required for MEA and Saudi Embassy stamping.\n\nHowever, do NOT send physical originals immediately! Please share a clear photo/scan on WhatsApp first. We will verify the seals, check the spelling, and confirm the exact route and transparent fee breakdown before you proceed. Only once we confirm everything is ready should you courier the documents to our New Delhi desk.",
   },
   {
     question:
@@ -253,7 +261,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     localProcessNote:
       "In UP, obtain the Vaaris Praman Patra (Warisana) from your Tehsil/Collectorate and get it counter-signed by the SDM/DM. Execute the Special Power of Attorney (Wakala) on Non-Judicial e-Stamp paper signed by all adult legal heirs.",
     courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-uttar-pradesh",
+    locationPath: "/locations/uttar-pradesh",
   },
   {
     key: "bihar",
@@ -266,7 +274,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     localProcessNote:
       "In Bihar, ensure the Family List / Legal Heir Certificate (Parivarik Suchi / Warisana) issued by the Circle Officer (CO) is counter-signed by the SDO or District Magistrate (DM) before sending it with your signed Wakala to our New Delhi desk.",
     courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-bihar",
+    locationPath: "/locations/bihar",
   },
   {
     key: "kerala",
@@ -279,7 +287,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     localProcessNote:
       "For Kerala families, ensure all initials in the Legal Heirship Certificate and Wakala are expanded to match the full names on the deceased's Indian Passport and Saudi Iqama.",
     courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-kerala",
+    locationPath: "/locations/kerala",
   },
   {
     key: "telangana",
@@ -292,7 +300,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     localProcessNote:
       "In Telangana, the MeeSeva Family Member Certificate issued by the Tahsildar/MRO along with the signed Wakala is sent via courier to our New Delhi desk for Certified Arabic Translation, MEA, and Royal Embassy of Saudi Arabia stamping.",
     courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-telangana",
+    locationPath: "/locations/telangana",
   },
   {
     key: "tn",
@@ -305,7 +313,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     localProcessNote:
       "In Tamil Nadu, avoid single-letter initials on the Rev-114 Legal Heir Certificate and Wakala—ensure full expanded names matching the Indian Passport are printed or clarified via a Same-Name Affidavit.",
     courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-tamil-nadu",
+    locationPath: "/locations/tamil-nadu",
   },
   {
     key: "rajasthan",
@@ -316,9 +324,9 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     warisanaAuthority:
       "Tehsildar / Sub-Divisional Magistrate (SDM) / District Collectorate (Succession / Surviving Member / Warisana Certificate)",
     localProcessNote:
-      "Families in Shekhawati (Sikar, Jhunjhunu, Churu) and across Rajasthan can courier their SDM/Collector-attested Warisana and signed Wakala directly to our Connaught Place, New Delhi desk.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-rajasthan",
+      "Families in Shekhawati (Sikar, Jhunjhunu, Churu) and across Rajasthan can courier their SDM/Collector-attested Warisana and signed Wakala directly to our Mayur Vihar Phase 1, New Delhi office.",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/rajasthan",
   },
   {
     key: "wb",
@@ -330,8 +338,8 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "District Magistrate (DM) / Sub-Divisional Officer (SDO) / Collectorate Legal Heir Certificate",
     localProcessNote:
       "Note: A simple Panchayat Pradhan letter alone is not accepted by the Saudi Embassy—ensure your Legal Heir Certificate is issued or counter-signed by the SDO/DM office before sending it to our New Delhi desk.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-west-bengal",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/west-bengal",
   },
   {
     key: "mh",
@@ -343,8 +351,8 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tahsildar / Sub-Divisional Officer (SDO) / District Collectorate (Varas Pramanpatra / Legal Heir Certificate)",
     localProcessNote:
       "Once your Tahsildar/Collectorate Legal Heir Certificate and Wakala are ready in Maharashtra, send them via insured courier to our New Delhi desk for Arabic translation, MEA, and Royal Embassy of Saudi Arabia attestation.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-maharashtra",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/maharashtra",
   },
   {
     key: "ka",
@@ -356,8 +364,8 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tahsildar (Nadakacheri / Atalji Janasnehi Kendra Surviving Family Member Certificate) & Deputy Commissioner (DC) Office",
     localProcessNote:
       "Your Nadakacheri Surviving Family Member Certificate and signed Wakala are translated into certified legal Arabic and legalized through MEA and the Saudi Embassy at our New Delhi desk.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-karnataka",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/karnataka",
   },
   {
     key: "punjab",
@@ -368,9 +376,9 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     warisanaAuthority:
       "Tehsildar / Sub-Divisional Magistrate (SDM) / Deputy Commissioner (DC) Office Legal Heir Certificate (via Sewa Kendra)",
     localProcessNote:
-      "Once your Sewa Kendra / SDM / DC Legal Heir Certificate and Wakala are ready in Punjab, courier them to our Connaught Place, New Delhi desk—no need for bereaved family members to travel to Delhi.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-punjab",
+      "Once your Sewa Kendra / SDM / DC Legal Heir Certificate and Wakala are ready in Punjab, courier them to our Mayur Vihar Phase 1, New Delhi office—no need for bereaved family members to travel to Delhi.",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/punjab",
   },
   {
     key: "jk",
@@ -382,8 +390,8 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tehsildar (Revenue Department Legal Heir Certificate) counter-signed by the Deputy Commissioner (DC) / District Magistrate",
     localProcessNote:
       "We assist families across Kashmir and Jammu divisions with complete Arabic translation, SDM/Home authentication, MEA stamping, and Royal Embassy of Saudi Arabia legalization in New Delhi.",
-    courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi CP Desk",
-    locationPath: "/locations/apostille-agent-kashmir",
+    courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/locations/kashmir",
   },
   {
     key: "delhi",
@@ -394,9 +402,22 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
     warisanaAuthority:
       "Sub-Divisional Magistrate (SDM — Delhi Revenue Dept e-District Surviving Member Certificate) / NCR District Collectorate",
     localProcessNote:
-      "Families in Delhi NCR can either visit our walk-in office at Barakhamba Road, Connaught Place, New Delhi with their Surviving Member Certificate & Wakala, or book doorstep courier pickup.",
-    courierTimeline: "7–10 Working Days (Walk-in or Doorstep Pickup at CP Desk)",
-    locationPath: "/locations/apostille-agent-delhi",
+      "Families in Delhi NCR can either visit our office by appointment at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091 with their Surviving Member Certificate & Wakala, or book doorstep courier pickup.",
+    courierTimeline: "7–10 Working Days (By Appointment or Doorstep Pickup in Delhi)",
+    locationPath: "/locations/delhi",
+  },
+  {
+    key: "other",
+    buttonLabel: "Other Indian State / Union Territory (Pan-India)",
+    stateName: "All Other Indian States & UTs",
+    districts:
+      "Jharkhand, Madhya Pradesh, Gujarat, Odisha, Haryana, Assam, Uttarakhand, Chhattisgarh, Andhra Pradesh, Goa & every Indian district",
+    warisanaAuthority:
+      "Tehsildar / Sub-Divisional Magistrate (SDM) / District Collector / Civil Court (Legal Heir or Surviving Family Member Certificate)",
+    localProcessNote:
+      "No matter which Indian state or Union Territory your family lives in, once your Legal Heir Certificate (Warisana) is counter-signed by SDM/DM and all heirs sign the Wakala, send the scan on WhatsApp first for a pre-submission spelling audit before couriering to our New Delhi desk.",
+    courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi Desk",
+    locationPath: "/personal-document-attestation",
   },
 ];
 
@@ -406,15 +427,19 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
     SAUDI_CLAIM_DOC_CATEGORIES[0].id
   );
-  const [selectedStateKey, setSelectedStateKey] = useState<string>("up");
+  const [selectedStateKey, setSelectedStateKey] = useState<string>("");
+
+  useEffect(() => {
+    applyRouteSEO("/services/saudi-arabia-death-claim");
+  }, []);
   const [finderState, setFinderState] = useState<{
     claimCase: string;
     attorneyType: string;
     issuingAuthority: string;
   }>({
-    claimCase: CLAIM_CASE_OPTIONS[0],
-    attorneyType: ATTORNEY_OPTIONS[0],
-    issuingAuthority: ISSUING_AUTHORITY_OPTIONS[0],
+    claimCase: "",
+    attorneyType: "",
+    issuingAuthority: "",
   });
   const [quotePrefill, setQuotePrefill] = useState<QuotePrefillDetails | null>(
     null
@@ -427,12 +452,63 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
 
   const inlineAskNowRef = useRef<HTMLDivElement | null>(null);
+  const selectedCardButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const stateGuideDetailRef = useRef<HTMLDivElement | null>(null);
+  const [checkedFinderSnapshot, setCheckedFinderSnapshot] = useState<{
+    claimCase: string;
+    attorneyType: string;
+    issuingAuthority: string;
+  } | null>(null);
+  const routeResultRef = useRef<HTMLDivElement | null>(null);
+  const routeFlashTimerRef = useRef<number | null>(null);
+  const [routeFlash, setRouteFlash] = useState(false);
   const {
     containerRef: finderBoxRef,
     activeStep: activeFinderStep,
     guideToStep,
-  } = useSequentialBoxShine(3);
+  } = useSequentialBoxShine(4);
+
+  useEffect(() => {
+    return () => {
+      if (routeFlashTimerRef.current !== null) {
+        window.clearTimeout(routeFlashTimerRef.current);
+        routeFlashTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleCheckSaudiClaimRoute = () => {
+    if (
+      !finderState.claimCase ||
+      !finderState.attorneyType ||
+      !finderState.issuingAuthority
+    ) {
+      return;
+    }
+    guideToStep(0, 0);
+    setCheckedFinderSnapshot({ ...finderState });
+    setRouteFlash(true);
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+    if (typeof window !== "undefined") {
+      if (routeFlashTimerRef.current !== null) {
+        window.clearTimeout(routeFlashTimerRef.current);
+      }
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToRouteResult(routeResultRef.current);
+        });
+      });
+      routeFlashTimerRef.current = window.setTimeout(() => {
+        routeFlashTimerRef.current = null;
+        setRouteFlash(false);
+      }, 900);
+    }
+  };
 
   useImagePopupHistory(
     Boolean(activeSampleModal),
@@ -443,19 +519,31 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
     "saudi-death-claim-specimen-popup"
   );
 
+  const selectedCategoryIndex = Math.max(
+    0,
+    SAUDI_CLAIM_DOC_CATEGORIES.findIndex((c) => c.id === selectedCategoryId)
+  );
   const selectedCategory =
-    SAUDI_CLAIM_DOC_CATEGORIES.find((c) => c.id === selectedCategoryId) ||
+    SAUDI_CLAIM_DOC_CATEGORIES[selectedCategoryIndex] ||
     SAUDI_CLAIM_DOC_CATEGORIES[0];
 
   const handleSelectCategory = (id: string) => {
     setSelectedCategoryId(id);
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
       setTimeout(() => {
-        inlineAskNowRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
-      }, 60);
+        const cardBtn = selectedCardButtonRefs.current[id];
+        if (cardBtn) {
+          const rect = cardBtn.getBoundingClientRect();
+          const headerOffset = 88;
+          const targetY = Math.max(0, window.scrollY + rect.top - headerOffset);
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        } else {
+          inlineAskNowRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+      }, 65);
     }
   };
 
@@ -485,9 +573,9 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
         routeTitle:
           "Apply for DM/Collector Legal Heir Certificate → Draft Shariah Wakala → Arabic Translation → SDM/Home + MEA + Saudi Embassy",
         estimatedTime:
-          "Free Initial Checklist Review | 7–10 Working Days once Indian certificates are issued",
+          "Initial Checklist Review | 7–10 Working Days once Indian certificates are issued",
         feeSummary:
-          "Free Initial Checklist Review • Transparent Attestation & Consular Quote Upon Document Issuance",
+          "Initial Checklist Review • Transparent Attestation & Consular Quote Upon Document Issuance",
         explanation:
           "Before MEA and Saudi Embassy attestation can begin, the bereaved family must obtain an official Legal Heir / Surviving Member Certificate from the District Magistrate / Collector (or Court) listing all surviving heirs, and execute a Special Power of Attorney (Wakala). Share the deceased's Passport and Death Report on WhatsApp so we can guide you on the exact format.",
       };
@@ -532,49 +620,6 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
-      {/* JSON-LD Structured Data for SEO (Service + FAQPage + HowTo) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Service",
-                name: "Saudi Arabia Death Claim Documentation Assistance in India",
-                provider: {
-                  "@type": "LocalBusiness",
-                  name: "Fatima Global Attestation",
-                  telephone: BUSINESS_CONFIG.telPhone,
-                  address: {
-                    "@type": "PostalAddress",
-                    addressLocality: "Connaught Place, New Delhi",
-                    addressRegion: "Delhi",
-                    addressCountry: "IN",
-                  },
-                },
-                areaServed: "India",
-                serviceType:
-                  "Saudi Arabia Death Claim Documentation, Legal Heir (Warisana), Wakala POA, Arabic Translation, MEA & Saudi Embassy Legalization",
-                description:
-                  "Specialized documentation assistance for Saudi Arabia death claims, end-of-service benefits, blood money (Diyyah), GOSI insurance, and legal heir & Wakala attestation via MEA and Royal Embassy of Saudi Arabia in New Delhi.",
-              },
-              {
-                "@type": "FAQPage",
-                mainEntity: SAUDI_DEATH_CLAIM_FAQS.map((faq) => ({
-                  "@type": "Question",
-                  name: faq.question,
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: faq.answer,
-                  },
-                })),
-              },
-            ],
-          }),
-        }}
-      />
-
       {/* Breadcrumb Bar */}
       <div className="bg-[#0B2545] text-slate-300 text-xs pt-3.5 pb-1 px-4">
         <nav
@@ -615,8 +660,13 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
           <p className="text-slate-200 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed mb-4">
             When an Indian national passes away while working or residing in the Kingdom of Saudi Arabia, the bereaved family in India must complete a specific chain of legal documentation to claim unpaid salary, end-of-service benefits, GOSI/insurance settlements, bank balances, or court-awarded compensation. We provide careful, step-by-step assistance in preparing, translating, and legalizing the required family documents through Indian authorities and the Royal Embassy of Saudi Arabia in New Delhi.
           </p>
+
+          {/* Service-Specific Live Activity (10–15 Saudi Claims) */}
+          <div className="mb-5">
+            <LiveActivityBadge variant="dark" serviceType="saudi-claim" />
+          </div>
           <p className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed mb-8">
-            Families of Indian nationals who passed away while employed or residing in the Kingdom of Saudi Arabia often need structured documentation support to pursue eligible end-of-service benefits, unpaid dues, GOSI (General Organization for Social Insurance) death benefits, or legal compensation claims. Fatima Global Attestation provides careful, compassionate procedural guidance to help legal heirs prepare, translate, authenticate, and organize the required Indian civil and legal documents for submission to the relevant authorities in India and Saudi Arabia.
+            We handle every family&apos;s file with patience, respect, and strict accuracy—verifying all heir names against the deceased&apos;s Indian Passport and Saudi Iqama for on WhatsApp upfront before you courier any original paper to New Delhi, so bereaved families never have to travel or face preventable Embassy rejections.
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5">
@@ -907,10 +957,19 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                       ...prev,
                       claimCase: e.target.value,
                     }));
-                    guideToStep(2);
+                    guideToStep(
+                      !finderState.attorneyType
+                        ? 2
+                        : !finderState.issuingAuthority
+                        ? 3
+                        : 4
+                    );
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select claim / case category...
+                  </option>
                   {CLAIM_CASE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -937,10 +996,13 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                       ...prev,
                       attorneyType: e.target.value,
                     }));
-                    guideToStep(3);
+                    guideToStep(!finderState.issuingAuthority ? 3 : 4);
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select attorney (Wakil) type...
+                  </option>
                   {ATTORNEY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -967,10 +1029,13 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                       ...prev,
                       issuingAuthority: e.target.value,
                     }));
-                    guideToStep(0, 0);
+                    guideToStep(4);
                   }}
-                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400"
+                  className="w-full rounded-xl bg-white/10 border border-white/25 text-white text-xs sm:text-sm px-3.5 py-3 font-medium focus:outline-none focus:border-teal-400 cursor-pointer"
                 >
+                  <option value="" disabled className="text-slate-500">
+                    Select Legal Heir certificate status...
+                  </option>
                   {ISSUING_AUTHORITY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt} className="text-slate-900">
                       {opt}
@@ -981,112 +1046,257 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             </div>
           </div>
 
-          {/* Dynamic Result Card */}
-          <div className="bg-white/10 backdrop-blur-xs border border-white/20 rounded-2xl p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
-                {outcome.badge}
-              </span>
-              <span className="text-xs font-bold text-teal-300">
-                Est. Time: {outcome.estimatedTime}
-              </span>
-            </div>
-
-            <h3 className="text-base sm:text-lg font-extrabold text-white mb-2">
-              {outcome.routeTitle}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
-              {outcome.explanation}
-            </p>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/15">
-              <div className="text-xs text-slate-300">
-                <span className="font-bold text-teal-300">Cost Components:</span>{" "}
-                {outcome.feeSummary}
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handlePrefillQuoteFromFinder}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors cursor-pointer"
-                >
-                  Request Free Checklist Review
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <a
-                  href={getWhatsAppUrl(
-                    `Hello Fatima Global Attestation, I checked the Saudi Death Claim Dossier Finder:\n• Claim Type: ${finderState.claimCase}\n• Attorney (Wakil): ${finderState.attorneyType}\n• Legal Heir Certificate Status: ${finderState.issuingAuthority}\nPlease guide our family on the required documents and attestation process.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp Our Desk
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. Interactive Claim Document Selector with Inline "Ask now" Bar */}
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
-                Select Specific Death Claim Document
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] mt-1 font-display">
-                Warisana, Shariah Wakala, Walayatnama &amp; Arabic Translation Support
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500">
-              Tap any document card to view its exact Saudi Embassy route and ask
-              our team
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {SAUDI_CLAIM_DOC_CATEGORIES.map((item) => {
-              const isSelected = item.id === selectedCategoryId;
-              return (
-                <React.Fragment key={item.id}>
+          {(() => {
+            const isAllSelected = Boolean(
+              finderState.claimCase &&
+                finderState.attorneyType &&
+                finderState.issuingAuthority
+            );
+            const isResultCurrent =
+              isAllSelected &&
+              checkedFinderSnapshot !== null &&
+              checkedFinderSnapshot.claimCase === finderState.claimCase &&
+              checkedFinderSnapshot.attorneyType === finderState.attorneyType &&
+              checkedFinderSnapshot.issuingAuthority === finderState.issuingAuthority;
+            const hasCheckedBefore = checkedFinderSnapshot !== null;
+            return (
+              <>
+                <div className="mb-5">
                   <button
                     type="button"
-                    onClick={() => handleSelectCategory(item.id)}
-                    className={`text-left rounded-xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
-                      isSelected
-                        ? "bg-[#0B2545] text-white border-teal-500 shadow-md ring-2 ring-teal-500/30"
-                        : "bg-slate-50/80 hover:bg-white text-slate-800 border-slate-200"
+                    disabled={!isAllSelected}
+                    onClick={handleCheckSaudiClaimRoute}
+                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all ${
+                      !isAllSelected
+                        ? "bg-slate-600 text-slate-300 border border-slate-500 cursor-not-allowed opacity-75"
+                        : !isResultCurrent
+                        ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A192F] ring-2 ring-amber-300/90 shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.98]"
+                        : "bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-sm cursor-pointer active:scale-[0.98]"
+                    } ${
+                      isAllSelected && activeFinderStep === 4
+                        ? "fga-dark-box-shine ring-2 ring-amber-300"
+                        : ""
                     }`}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
+                    {isAllSelected && !isResultCurrent && (
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#0A192F] animate-ping shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {!finderState.claimCase
+                        ? "Select Claim / Case Category"
+                        : !finderState.attorneyType
+                        ? "Select Attorney (Wakil)"
+                        : !finderState.issuingAuthority
+                        ? "Select Legal Heir Status"
+                        : !isResultCurrent && hasCheckedBefore
+                        ? "Check Updated Saudi Claim Route"
+                        : "Check Saudi Death Claim Route"}
+                    </span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                </div>
+
+                {!isResultCurrent ? (
+                  <div className="bg-white/5 border border-dashed border-amber-300/50 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-xs sm:text-sm font-bold text-white">
+                        {isAllSelected
+                          ? hasCheckedBefore
+                            ? 'Selection updated — tap "Check Updated Saudi Claim Route" above to view the revised route.'
+                            : 'All 3 fields ready — tap "Check Saudi Death Claim Route" above to reveal your exact dossier sequence.'
+                          : 'Select your 3 case options above, then tap "Check Saudi Death Claim Route" to reveal your exact dossier sequence.'}
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                        Shows the exact Wakala, Legal Heir, State Home Dept / SDM, MEA, Arabic Translation &amp; Saudi Embassy steps with timelines.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    ref={routeResultRef}
+                    className={`bg-white/10 backdrop-blur-xs border rounded-2xl p-4 sm:p-6 transition-all duration-300 ${
+                      routeFlash
+                        ? "border-amber-300 ring-2 ring-amber-300/80 shadow-lg"
+                        : "border-white/20"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
+                        {outcome.badge}
+                      </span>
+                      <span className="text-xs font-bold text-teal-300">
+                        Est. Time: {outcome.estimatedTime}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base sm:text-lg font-extrabold text-white mb-2">
+                      {outcome.routeTitle}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                      {outcome.explanation}
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/15">
+                      <div className="text-xs text-slate-300">
+                        <span className="font-bold text-teal-300">Cost Components:</span>{" "}
+                        {outcome.feeSummary}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handlePrefillQuoteFromFinder}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors cursor-pointer"
+                        >
+                          Request Initial Checklist Review
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                        <a
+                          href={getWhatsAppUrl(
+                            `Hello Fatima Global Attestation, I checked the Saudi Death Claim Dossier Finder:\n• Claim Type: ${finderState.claimCase}\n• Attorney (Wakil): ${finderState.attorneyType}\n• Legal Heir Certificate Status: ${finderState.issuingAuthority}\nPlease guide our family on the required documents and attestation process.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          WhatsApp Our Desk
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </section>
+
+        {/* 4. Interactive Claim Document Selector (Radio-Card + Fused Mobile Accordion UX) */}
+        <section
+          aria-labelledby="saudi-claim-doc-heading"
+          className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-7 shadow-xs"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-5 pb-4 border-b border-slate-100">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-extrabold uppercase tracking-wider">
+                <span className="w-4 h-4 rounded-full bg-[#0F766E] text-white inline-flex items-center justify-center text-[10px] font-extrabold shrink-0">
+                  1
+                </span>
+                <span>
+                  Choose Specific Death Claim Document ({SAUDI_CLAIM_DOC_CATEGORIES.length} Services)
+                </span>
+              </div>
+              <h2
+                id="saudi-claim-doc-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0B2545] font-display tracking-tight leading-snug"
+              >
+                Warisana, Shariah Wakala, Walayatnama &amp; Arabic Translation Support
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+                Tap any document card below to instantly see its exact Saudi Embassy legalization route, realistic timeline, and mandatory family rule.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800 bg-teal-50/80 border border-teal-200/80 px-3 py-1.5 rounded-lg w-fit shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <span>
+                Document {selectedCategoryIndex + 1} of {SAUDI_CLAIM_DOC_CATEGORIES.length} active
+              </span>
+            </div>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Choose specific Saudi death claim document"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5"
+          >
+            {SAUDI_CLAIM_DOC_CATEGORIES.map((item) => {
+              const isSelected = item.id === selectedCategoryId;
+              const DocIcon =
+                item.id === "legal-heir-warisana"
+                  ? Users
+                  : item.id === "special-poa-wakala"
+                  ? FileText
+                  : item.id === "guardianship-walayatnama"
+                  ? HeartHandshake
+                  : item.id === "gosi-esb-dossier"
+                  ? Landmark
+                  : item.id === "diyyah-blood-money-file"
+                  ? Scale
+                  : Languages;
+
+              return (
+                <div
+                  key={item.id}
+                  className={`flex flex-col ${
+                    isSelected
+                      ? "rounded-2xl shadow-md sm:shadow-sm"
+                      : "rounded-xl"
+                  }`}
+                >
+                  <button
+                    ref={(el) => {
+                      selectedCardButtonRefs.current[item.id] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => handleSelectCategory(item.id)}
+                    className={`group w-full text-left p-3.5 sm:p-4 border-2 transition-all cursor-pointer flex flex-col justify-between gap-2.5 flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
+                      isSelected
+                        ? "bg-[#0B2545] text-white border-[#0F766E] rounded-t-2xl sm:rounded-2xl"
+                        : "bg-slate-50/75 hover:bg-white text-slate-800 border-slate-200 hover:border-teal-400 hover:shadow-xs rounded-xl"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      {/* Top Row: Document Icon + Category Tag + Unmistakable Radio Indicator */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? "bg-teal-500/25 text-teal-300 border border-teal-400/30"
+                                : "bg-white text-[#0F766E] border border-slate-200 shadow-2xs"
+                            }`}
+                          >
+                            <DocIcon className="w-3.5 h-3.5" />
+                          </span>
+                          <span
+                            className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md truncate ${
+                              isSelected
+                                ? "bg-teal-500/20 text-teal-200 border border-teal-400/30"
+                                : "bg-teal-50 text-teal-800 border border-teal-200/80"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        </div>
+
+                        {/* Unmistakable Radio Check Circle */}
                         <span
-                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                          aria-hidden="true"
+                          className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
                             isSelected
-                              ? "bg-teal-500/20 text-teal-300 border border-teal-400/30"
-                              : "bg-teal-50 text-teal-800 border border-teal-200"
+                              ? "bg-[#14B8A6] text-white ring-2 ring-teal-300/40"
+                              : "bg-white border-2 border-slate-300 group-hover:border-teal-500"
                           }`}
                         >
-                          {item.badge}
-                        </span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            isSelected ? "text-amber-300" : "text-teal-700"
-                          }`}
-                        >
-                          {isSelected ? "Selected" : "Select →"}
+                          {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                         </span>
                       </div>
+
                       <h3
-                        className={`text-sm sm:text-base font-extrabold leading-snug mb-1.5 ${
+                        className={`text-sm sm:text-[15px] font-extrabold leading-snug ${
                           isSelected ? "text-white" : "text-[#0B2545]"
                         }`}
                       >
                         {item.title}
                       </h3>
+
                       <p
                         className={`text-xs leading-relaxed ${
                           isSelected ? "text-slate-200" : "text-slate-600"
@@ -1095,95 +1305,159 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                         {item.description}
                       </p>
                     </div>
+
+                    {/* Clear Bottom Affordance Strip */}
+                    <div
+                      className={`pt-2 border-t flex items-center justify-between gap-2 text-[11px] font-bold ${
+                        isSelected
+                          ? "border-white/15 text-amber-300"
+                          : "border-slate-200/80 text-[#0F766E]"
+                      }`}
+                    >
+                      <span>
+                        {isSelected
+                          ? "Selected — View Saudi Route Below"
+                          : "Tap to select & view Embassy route"}
+                      </span>
+                      {isSelected ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-amber-300 shrink-0 sm:hidden" />
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5 text-[#0F766E] shrink-0 sm:hidden" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0 hidden sm:block" />
+                        </>
+                      )}
+                    </div>
                   </button>
 
-                  {/* Mobile Inline "Ask now" Panel right below selected card */}
+                  {/* Mobile Seamlessly Fused Action Plan Drawer right under the Selected Card */}
                   {isSelected && (
                     <div
                       ref={inlineAskNowRef}
-                      className="sm:hidden col-span-1 bg-teal-50/90 border-2 border-teal-600 rounded-xl p-4 space-y-3 shadow-xs"
+                      className="sm:hidden bg-gradient-to-b from-teal-50 to-white border-2 border-t-0 border-[#0F766E] rounded-b-2xl p-3.5 space-y-3"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
-                          Selected Document Details
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                          <span>Verified Saudi Route</span>
                         </span>
-                        <span className="text-[11px] font-bold text-[#0B2545]">
-                          {selectedCategory.timeline}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100/90 border border-emerald-300 text-[10.5px] font-bold text-emerald-900">
+                          <Clock className="w-3 h-3 text-emerald-700 shrink-0" />
+                          <span>{selectedCategory.timeline}</span>
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-[#0B2545]">
-                        Route: {selectedCategory.routeSummary}
-                      </p>
-                      <p className="text-xs text-slate-700">
-                        <span className="font-bold">Mandatory Rule:</span>{" "}
-                        {selectedCategory.keyRequirement}
-                      </p>
-                      <div className="flex items-center gap-2 pt-1">
+
+                      <div className="rounded-xl bg-white border border-teal-200/90 p-3 space-y-1 shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                          <Stamp className="w-3.5 h-3.5 shrink-0" />
+                          <span>Embassy Legalization Chain</span>
+                        </span>
+                        <p className="text-xs font-bold text-[#0B2545] leading-relaxed">
+                          {selectedCategory.routeSummary}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-amber-50/85 border border-amber-200/90 p-3 space-y-1">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-900">
+                          <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                          <span>Mandatory Family Rule</span>
+                        </span>
+                        <p className="text-xs text-slate-800 leading-relaxed">
+                          {selectedCategory.keyRequirement}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-0.5">
                         <a
                           href={getWhatsAppUrl(selectedCategory.whatsappText)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#25D366] text-white font-extrabold text-xs shadow-xs"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs shadow-xs transition-colors"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                          Ask now on WhatsApp
+                          <MessageCircle className="w-4 h-4 shrink-0" />
+                          <span>Ask Desk on WhatsApp</span>
                         </a>
                         <a
                           href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                          className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#0B2545] text-white font-bold text-xs"
+                          className="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs transition-colors"
                         >
-                          <Phone className="w-3.5 h-3.5 text-teal-300" />
-                          Call
+                          <Phone className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                          <span>Call</span>
                         </a>
                       </div>
+
+                      <p className="text-[11px] text-center text-slate-500 font-medium">
+                        Tap any other document card above or below to switch
+                      </p>
                     </div>
                   )}
-                </React.Fragment>
+                </div>
               );
             })}
           </div>
 
-          {/* Desktop/Tablet Inline "Ask now" Bar below grid */}
-          <div className="hidden sm:flex mt-5 bg-gradient-to-r from-teal-50 via-white to-teal-50/70 border-2 border-teal-600/40 rounded-xl p-4 sm:p-5 items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md bg-[#0B2545] text-teal-300 text-[11px] font-extrabold uppercase tracking-wider">
-                  {selectedCategory.badge}
+          {/* Desktop/Tablet Elevated Live Action Plan Panel */}
+          <div
+            key={`desktop-claim-plan-${selectedCategory.id}`}
+            aria-live="polite"
+            className="hidden sm:block mt-5 bg-gradient-to-r from-teal-50/90 via-white to-slate-50 border-2 border-[#0F766E]/45 rounded-2xl p-5 shadow-xs space-y-3.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-200/70">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#0B2545] text-teal-300 text-[11px] font-extrabold uppercase tracking-wider">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                  <span>Step 2 • Selected Document Plan</span>
                 </span>
                 <h4 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
                   {selectedCategory.title}
                 </h4>
               </div>
-              <p className="text-xs text-slate-700">
-                <span className="font-bold text-[#0B2545]">Legalization Chain:</span>{" "}
-                {selectedCategory.routeSummary} •{" "}
-                <span className="font-bold text-teal-800">
-                  {selectedCategory.timeline}
-                </span>
-              </p>
-              <p className="text-xs text-slate-600">
-                <span className="font-semibold text-slate-800">Key Rule:</span>{" "}
-                {selectedCategory.keyRequirement}
-              </p>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100/90 border border-emerald-300 text-xs font-extrabold text-emerald-900">
+                <Clock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>{selectedCategory.timeline}</span>
+              </span>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              <a
-                href={getWhatsAppUrl(selectedCategory.whatsappText)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Ask now
-              </a>
-              <a
-                href={`tel:${BUSINESS_CONFIG.telPhone}`}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition-all"
-              >
-                <Phone className="w-4 h-4 text-teal-300" />
-                {BUSINESS_CONFIG.displayPhone}
-              </a>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
+                <div className="rounded-xl bg-white border border-teal-200/80 p-3.5 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                    <Stamp className="w-3.5 h-3.5 shrink-0" />
+                    <span>Saudi Embassy Legalization Chain</span>
+                  </span>
+                  <p className="text-xs sm:text-[13px] font-bold text-[#0B2545] leading-relaxed">
+                    {selectedCategory.routeSummary}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3.5 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <span>Mandatory Family Rule</span>
+                  </span>
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                    {selectedCategory.keyRequirement}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-row md:flex-col items-stretch gap-2 shrink-0">
+                <a
+                  href={getWhatsAppUrl(selectedCategory.whatsappText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>Ask Desk on WhatsApp</span>
+                </a>
+                <a
+                  href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition-all whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4 text-teal-300 shrink-0" />
+                  <span>{BUSINESS_CONFIG.displayPhone}</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -1222,7 +1496,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             {[
               "Legal heirs and immediate family members preparing documentation for eligible death-related claims involving Saudi Arabia.",
               "Families requiring authentication of Death Certificates, Legal Heir / Surviving Member Certificates, and Family Tree records.",
-              "Claimants needing Power of Attorney (Wakala) preparation, Arabic translation, MEA attestation, and Saudi Embassy / Apostille processing.",
+              "Claimants needing Power of Attorney (Wakala) preparation, Arabic translation, MEA Normal Attestation, Royal Saudi Embassy legalization, and Saudi MOFA processing.",
               "Families seeking procedural clarity on coordinating paperwork required by employers, labour authorities, or consular channels.",
             ].map((who, idx) => (
               <div
@@ -1230,50 +1504,56 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 className="flex items-start gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5"
               >
                 <Users className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  {who}
-                </p>
+                <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {who}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545] mb-2.5">
-                Civil &amp; Legal Heirship Documents
-              </h3>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-                {[
-                  "Legal Heir Certificate / Surviving Member Certificate / Succession Certificate",
-                  "Death Certificate & Medical / Police Report Copies",
-                  "Marriage Certificate (for spouse claims) & Birth Certificates (for minor/dependent children)",
-                  "Guardianship Certificate (where minor children are legal beneficiaries)",
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545] mb-2.5">
+                  Civil &amp; Legal Heirship Documents
+                </h3>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                  {[
+                    "Legal Heir Certificate / Surviving Member Certificate / Succession Certificate",
+                    "Death Certificate & Medical / Police Report Copies",
+                    "Marriage Certificate (for spouse claims) & Birth Certificates (for minor/dependent children)",
+                    "Guardianship Certificate (where minor children are legal beneficiaries)",
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545] mb-2.5">
-                Authorization &amp; Claim Filings
-              </h3>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-                {[
-                  "Special Power of Attorney (Wakala) in favour of authorized representative",
-                  "No-Objection Affidavits / Family Consent Declarations",
-                  "Bank Account & KYC Verification Letters of Legal Heirs",
-                  "Certified Arabic Translations of Supporting Claim Documents",
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545] mb-2.5">
+                  Authorization &amp; Claim Filings
+                </h3>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                  {[
+                    "Special Power of Attorney (Wakala) in favour of authorized representative",
+                    "No-Objection Affidavits / Family Consent Declarations",
+                    "Bank Account & KYC Verification Letters of Legal Heirs",
+                    "Certified Arabic Translations of Supporting Claim Documents",
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </ContentCard>
@@ -1363,7 +1643,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             {[
               {
                 step: "Step 1",
-                title: "1. Free Name Check & Document Review",
+                title: "1. Name Alignment & Document Audit",
                 desc: "We check the deceased person's passport and your family's papers to ensure all names match 100% without initials, preventing costly delays and rejections in Saudi courts.",
               },
               {
@@ -1384,7 +1664,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             ].map((item) => (
               <div
                 key={item.step}
-                className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between"
+                className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2"
               >
                 <div>
                   <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#0B2545] text-teal-300 font-extrabold text-xs mb-3">
@@ -1468,7 +1748,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/samples/notary_sdm_attestation_specimen.jpg",
+                    src: "/samples/notary_sdm_attestation_specimen.jpg?v=2",
                     title:
                       "Advocate Notary Public & Delhi SDM Authentication Specimen",
                     subtitle:
@@ -1478,10 +1758,13 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 className="p-4 flex items-center justify-center bg-slate-100/80 cursor-zoom-in relative group"
               >
                 <img
-                  src="/samples/notary_sdm_attestation_specimen.jpg"
-                  alt="Advocate Notary Public and Delhi SDM authentication stamps prior to MEA and Saudi Embassy legalization"
+                  src="/samples/notary_sdm_attestation_specimen.jpg?v=2"
+                  alt="Fatima Global Saudi Legal Heirship Attestation - Advocate Notary Public and Delhi SDM stamps prior to MEA and Saudi Embassy legalization"
+                  width={620}
+                  height={700}
                   className="max-h-72 w-auto object-contain rounded-xl border border-slate-200 bg-white shadow-xs group-hover:scale-[1.02] transition-transform"
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="absolute bottom-6 right-6 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B2545]/85 text-white text-[11px] font-semibold">
                   <ZoomIn className="w-3.5 h-3.5 text-teal-300" />
@@ -1508,7 +1791,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png",
+                    src: "/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png?v=2",
                     title: "Structured English-to-Arabic Legal & Civil Translation Specimen",
                     subtitle:
                       "All Saudi Death Claim documents (Warisana, Wakala, Walayatnama, Marriage/Birth records) require accurate Arabic translation.",
@@ -1517,10 +1800,13 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 className="p-4 flex items-center justify-center bg-slate-100/80 cursor-zoom-in relative group"
               >
                 <img
-                  src="/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png"
-                  alt="Certified Arabic translation specimen for Saudi Arabia embassy and court submission"
+                  src="/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png?v=2"
+                  alt="Fatima Global Saudi Arabic Translation - Certified Arabic translation specimen prepared for Saudi Arabia Embassy and court submission"
+                  width={707}
+                  height={1000}
                   className="max-h-72 w-auto object-contain rounded-xl border border-slate-200 bg-white shadow-xs group-hover:scale-[1.02] transition-transform"
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="absolute bottom-6 right-6 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B2545]/85 text-white text-[11px] font-semibold">
                   <ZoomIn className="w-3.5 h-3.5 text-teal-300" />
@@ -1538,7 +1824,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             visit the Ministry of External Affairs or the Royal Embassy of Saudi
             Arabia. Once your local Legal Heir Certificate (Warisana) and Wakala
             are issued in your home district, you can send them via tracked
-            courier to our Connaught Place, New Delhi desk.{" "}
+            courier to our Mayur Vihar Phase 1, New Delhi office.{" "}
             <strong className="text-[#0B2545]">
               Tap your state below to see where to get your Warisana &amp; how we assist your family:
             </strong>
@@ -1551,9 +1837,15 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 <button
                   key={loc.key}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
-                    setSelectedStateKey(loc.key);
-                    if (typeof window !== "undefined" && window.innerWidth < 768) {
+                    const nextKey = isSelected ? "" : loc.key;
+                    setSelectedStateKey(nextKey);
+                    if (
+                      nextKey &&
+                      typeof window !== "undefined" &&
+                      window.innerWidth < 768
+                    ) {
                       setTimeout(() => {
                         stateGuideDetailRef.current?.scrollIntoView({
                           behavior: "smooth",
@@ -1579,12 +1871,32 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             })}
           </div>
 
-          {/* Interactive Selected State Saudi Death Claim Guide Card */}
+          {/* Interactive Selected State Saudi Death Claim Guide Card (only shows state details after user selects) */}
           {(() => {
-            const activeState =
-              SAUDI_DEATH_CLAIM_STATE_GUIDES.find(
-                (s) => s.key === selectedStateKey
-              ) || SAUDI_DEATH_CLAIM_STATE_GUIDES[0];
+            const activeState = selectedStateKey
+              ? SAUDI_DEATH_CLAIM_STATE_GUIDES.find(
+                  (s) => s.key === selectedStateKey
+                ) || null
+              : null;
+
+            if (!activeState) {
+              return (
+                <div
+                  ref={stateGuideDetailRef}
+                  className="rounded-2xl bg-slate-50 border-2 border-dashed border-teal-500/40 p-4 sm:p-5 space-y-2.5"
+                >
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B2545] text-teal-300 text-[10.5px] font-extrabold uppercase tracking-wider">
+                    Saudi Death Claim Guide • Select Your State
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545] font-display">
+                    Select Your State Above to View Your Local Warisana Office &amp; Courier Steps
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    No state is pre-selected. Tap your home state (or &ldquo;Other Indian State / Union Territory&rdquo;) above to check the exact Tehsildar, Circle Officer, MRO, Taluk Office, or SDM/DM issuing authority and how your documents reach our New Delhi desk safely.
+                  </p>
+                </div>
+              );
+            }
 
             return (
               <div
@@ -1628,7 +1940,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                       </p>
                     </div>
                     <div className="pt-2 border-t border-slate-100 text-[11px] text-emerald-800 font-semibold">
-                      ✓ Send via BlueDart / DTDC / SpeedPost to our Connaught Place, New Delhi desk. We handle Certified Arabic Translation + SDM + MEA + Saudi Embassy Legalization.
+                      ✓ Send via BlueDart / DTDC / SpeedPost to our Mayur Vihar Phase 1, New Delhi office. We handle Certified Arabic Translation + SDM + MEA + Saudi Embassy Legalization.
                     </div>
                   </div>
                 </div>
@@ -1663,7 +1975,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                       }}
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B2545] hover:bg-slate-900 text-white font-bold text-xs transition-all cursor-pointer"
                     >
-                      <span>Get Free {activeState.stateName} Checklist</span>
+                      <span>Get {activeState.stateName} Checklist & Route</span>
                       <ArrowRight className="w-3.5 h-3.5 text-teal-300" />
                     </button>
                   </div>
@@ -1673,7 +1985,9 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                     onClick={() => onNavigate(activeState.locationPath)}
                     className="self-start sm:self-auto text-[11px] font-semibold text-slate-500 hover:text-teal-700 underline underline-offset-2 cursor-pointer"
                   >
-                    View General {activeState.stateName} Attestation Desk →
+                    {activeState.key === "other"
+                      ? "View Personal Document Attestation Guide →"
+                      : `View General ${activeState.stateName} Attestation Desk →`}
                   </button>
                 </div>
               </div>
@@ -1741,8 +2055,18 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
 
         {/* 13. Related Services Internal Links */}
         <ContentCard title="Related Saudi Arabia, Arabic Translation & Legalization Services">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
+              {
+                title: "Legal Heir Certificate (Warisana) Guide",
+                desc: "Dedicated guide for LHC / Virasat / Succession certificate attestation for Saudi claims",
+                path: "/documents/legal-heir-certificate-lhc-apostille",
+              },
+              {
+                title: "Sharia Wakala (POA for Saudi Arabia)",
+                desc: "Power of Attorney drafting, e-Stamp execution, Arabic translation & Embassy stamping",
+                path: "/documents/wakala-power-of-attorney-saudi-arabia",
+              },
               {
                 title: "Saudi Arabia Document Attestation",
                 desc: "General KSA Apostille, work visa & family residence guide",
@@ -1764,11 +2088,14 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 path: "/services/embassy-legalization",
               },
             ].map((link) => (
-              <button
+              <a
                 key={link.path}
-                type="button"
-                onClick={() => onNavigate(link.path)}
-                className="text-left bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-teal-500/40 rounded-xl p-3.5 transition-all cursor-pointer group"
+                href={link.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(link.path);
+                }}
+                className="text-left bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-teal-500/40 rounded-xl p-3.5 transition-all cursor-pointer group block"
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] group-hover:text-teal-800">
@@ -1779,7 +2106,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {link.desc}
                 </p>
-              </button>
+              </a>
             ))}
           </div>
         </ContentCard>
@@ -1793,10 +2120,10 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
           <FAQAccordion items={SAUDI_DEATH_CLAIM_FAQS} />
         </ContentCard>
 
-        {/* 15. Quote / Free Initial Checklist Assessment Form */}
+        {/* 15. Quote / Initial Checklist Assessment Form */}
         <section id="saudi-death-claim-quote" className="scroll-mt-20">
           <QuoteForm
-            title="Request Free Initial Guidance for Saudi Arabia Death Claim Documentation"
+            title="Request Initial Guidance for Saudi Arabia Death Claim Documentation"
             subtitle="Share the case details and available documents below. Our team will review your Legal Heir Certificate and Wakala requirements and provide a clear, transparent attestation checklist."
             initialServiceSlug="/saudi-arabia-death-claim-assistance"
             prefillDetails={quotePrefill}
@@ -1807,6 +2134,9 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
       {/* 2x Zoom Lightbox Modal */}
       {activeSampleModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeSampleModal.title}
           className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
           onClick={() => {
             setActiveSampleModal(null);
@@ -1830,6 +2160,8 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsZoomed((z) => !z)}
+                  aria-pressed={isZoomed}
+                  aria-label={isZoomed ? "Reset specimen zoom to fit screen" : "Zoom specimen image 2x"}
                   className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-teal-300 transition-colors cursor-pointer"
                 >
                   {isZoomed ? "1x Fit" : "2x Zoom"}
@@ -1843,14 +2175,18 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                   className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>
             </div>
             <div className="p-4 sm:p-6 overflow-auto flex-1 bg-slate-100 flex items-center justify-center">
               <img
                 src={activeSampleModal.src}
-                alt={activeSampleModal.title}
+                alt={`Fatima Global Saudi Claim Documentation - Enlarged specimen inspection of ${activeSampleModal.title}`}
+                width={707}
+                height={1000}
+                loading="lazy"
+                decoding="async"
                 onClick={() => setIsZoomed((z) => !z)}
                 className={`rounded-xl border border-slate-200 bg-white shadow-md transition-transform duration-200 cursor-zoom-in ${
                   isZoomed

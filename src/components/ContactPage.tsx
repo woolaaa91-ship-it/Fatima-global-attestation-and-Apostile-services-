@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { SERVICES } from "../data/services";
 import { QuoteForm } from "./QuoteForm";
@@ -10,15 +10,18 @@ import {
   ShieldCheck,
   ChevronRight,
   ArrowRight,
+  CalendarClock,
 } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BrandLogo } from "./BrandLogo";
+import { BookPriorityCallModal } from "./BookPriorityCallModal";
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
+  const [isPriorityCallOpen, setIsPriorityCallOpen] = useState(false);
 
   return (
     <div className="bg-slate-50 min-h-screen w-full max-w-full overflow-x-hidden">
@@ -60,7 +63,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       </header>
 
       {/* Contact Content Grid */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
           
           {/* Left Column: Business Details & Services List */}
@@ -147,9 +150,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                     <p className="text-slate-800 font-medium">
                       {BUSINESS_CONFIG.address}
                     </p>
+                    <p className="text-[11px] font-semibold text-teal-800 mt-1">
+                      {BUSINESS_CONFIG.walkInNote}
+                    </p>
                     <p className="text-[11px] text-slate-500 mt-1">
                       {BUSINESS_CONFIG.serviceCoverage}
                     </p>
+                    <a
+                      href="https://www.google.com/maps/search/?api=1&query=147+Ground+Floor+Pocket+5+DDA+Flats+Mayur+Vihar+Phase+1+New+Delhi+110091"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:text-teal-900 hover:underline mt-1.5"
+                    >
+                      <span>Open Mayur Vihar Phase 1 Office in Google Maps</span>
+                      <ArrowRight className="w-3 h-3 shrink-0" />
+                    </a>
                   </div>
                 </div>
 
@@ -172,17 +187,25 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              {/* Direct WhatsApp Callout */}
-              <div className="pt-2">
+              {/* Direct WhatsApp + Book a Priority Call */}
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <a
                   href={getWhatsAppUrl("Hello Fatima Global Attestation, I would like to get in touch directly regarding document attestation.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 px-4 py-3 text-xs font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-lg shadow-sm transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] rounded-lg shadow-sm transition-colors"
                 >
-                  <WhatsAppIcon className="w-4 h-4 text-white" />
-                  <span>Start WhatsApp Conversation</span>
+                  <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>Start WhatsApp Chat</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setIsPriorityCallOpen(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold text-white bg-[#0B2545] hover:bg-[#061830] border border-[#D49B27]/80 rounded-lg shadow-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D49B27]"
+                >
+                  <CalendarClock className="w-4 h-4 text-[#F2C96B] shrink-0" />
+                  <span>Book a Priority Call</span>
+                </button>
               </div>
             </div>
 
@@ -218,7 +241,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <span>Document Custody &amp; Delhi NCR / Pan-India Coverage</span>
               </div>
               <p className="text-[11px] leading-relaxed text-slate-600">
-                Original documents should only be submitted at our Connaught Place, New Delhi desk or dispatched via tracked courier after our team has reviewed clear digital scans on WhatsApp and confirmed processing eligibility. We assist clients across New Delhi, Noida, Gurugram, Ghaziabad, Faridabad, all Indian states, and NRIs abroad.
+                Original documents should only be submitted at our Mayur Vihar Phase 1, New Delhi office (by appointment) or dispatched via tracked courier after our team has reviewed clear digital scans on WhatsApp and confirmed processing eligibility. We assist clients across New Delhi, Noida, Gurugram, Ghaziabad, Faridabad, all Indian states, and NRIs abroad.
               </p>
             </div>
 
@@ -233,7 +256,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
           </div>
 
         </div>
-      </div>
+      </main>
+
+      <BookPriorityCallModal
+        isOpen={isPriorityCallOpen}
+        onClose={() => setIsPriorityCallOpen(false)}
+      />
     </div>
   );
 };

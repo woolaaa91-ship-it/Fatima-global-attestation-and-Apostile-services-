@@ -6,6 +6,7 @@ import {
   type VisaChecklistData,
 } from "../../../data/visaChecklists";
 import { VisaChecklistPage } from "../../../components/VisaChecklistPage";
+import { triggerAppNavigation } from "../../../navigation/useRouter";
 import { resolveRouteSEO } from "../../../utils/seo";
 
 /**
@@ -63,14 +64,7 @@ export default function VisaChecklistSlugPage({
     getVisaChecklistBySlug(params.slug) || VISA_CHECKLIST_PAGES[0];
 
   const handleNavigate = (nextPath: string) => {
-    if (onNavigate) {
-      onNavigate(nextPath);
-      return;
-    }
-    if (typeof window !== "undefined") {
-      window.history.pushState({}, "", nextPath);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    }
+    triggerAppNavigation(nextPath, onNavigate);
   };
 
   return (
