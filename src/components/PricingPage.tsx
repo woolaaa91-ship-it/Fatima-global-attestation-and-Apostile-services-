@@ -165,8 +165,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             </div>
 
             <a
-              href="/why-choose-us"
-              onClick={(e) => handleInternalLink(e, "/why-choose-us")}
+              href="/about-us#advisory-vs-counters"
+              onClick={(e) =>
+                handleInternalLink(e, "/about-us#advisory-vs-counters")
+              }
               className="inline-flex items-center gap-1 font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors"
             >
               <span>Compare Us vs. Submission Counters</span>

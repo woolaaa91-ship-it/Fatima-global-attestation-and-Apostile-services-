@@ -502,17 +502,14 @@ export function resolveBreadcrumbsForPath(
   }
 
   // 14. Company & Trust Information Pages
-  if (cleanPath === "/why-choose-us") {
+  if (
+    cleanPath === "/about-us" ||
+    cleanPath === "/about" ||
+    cleanPath === "/why-choose-us"
+  ) {
     return [
       { name: "Home", path: "/" },
-      { name: "Why Choose Us", path: "/why-choose-us" },
-    ];
-  }
-
-  if (cleanPath === "/about-us" || cleanPath === "/about") {
-    return [
-      { name: "Home", path: "/" },
-      { name: "About Us", path: "/about-us" },
+      { name: "About Us & Why Choose Us", path: "/about-us" },
     ];
   }
 

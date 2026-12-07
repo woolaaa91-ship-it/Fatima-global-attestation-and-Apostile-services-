@@ -1,0 +1,343 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // GLOBAL SAFETY NET: Default-Deny Catch-All
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // HARDENED GLOBAL PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFgaId(id) {
+      return id is string && id.size() >= 13 && id.size() <= 17 && id.matches('^FGA-[0-9]{4}-([0-9]{8}|[0-9]{4})$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'omfom099@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS (Anti-Update-Gap Helpers)
+    // =========================================================================
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isNonEmptyString(data.email, 5, 254) &&
+        isOptionalString(data, 'displayName', 120) &&
+        (data.role == 'admin' || data.role == 'super_admin') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'seoTitle', 'metaDescription', 'category',
+          'excerpt', 'featuredImage', 'authorName', 'authorRole', 'authorUid',
+          'publishedDate', 'updatedDate', 'readTime', 'tags', 'content',
+          'relatedServiceSlug', 'faqs', 'officialSources', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'seoTitle', 'metaDescription', 'category',
+          'excerpt', 'featuredImage', 'authorName', 'authorRole', 'authorUid',
+          'publishedDate', 'updatedDate', 'readTime', 'tags', 'content',
+          'relatedServiceSlug', 'faqs', 'officialSources', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isNonEmptyString(data.slug, 2, 160) &&
+        data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+        isNonEmptyString(data.title, 3, 200) &&
+        isNonEmptyString(data.seoTitle, 3, 200) &&
+        isNonEmptyString(data.metaDescription, 10, 360) &&
+        isNonEmptyString(data.category, 2, 80) &&
+        isNonEmptyString(data.excerpt, 10, 500) &&
+        isNonEmptyString(data.featuredImage, 1, 500) &&
+        isNonEmptyString(data.authorName, 2, 120) &&
+        isNonEmptyString(data.authorRole, 2, 120) &&
+        isValidId(data.authorUid) &&
+        isNonEmptyString(data.publishedDate, 8, 32) &&
+        isNonEmptyString(data.updatedDate, 8, 32) &&
+        isNonEmptyString(data.readTime, 3, 40) &&
+        data.tags is list && data.tags.size() <= 12 &&
+        (data.tags.size() == 0 || data.tags[0] is string) &&
+        isNonEmptyString(data.content, 20, 60000) &&
+        isNonEmptyString(data.relatedServiceSlug, 1, 160) &&
+        data.faqs is list && data.faqs.size() <= 15 &&
+        (data.faqs.size() == 0 || data.faqs[0] is map) &&
+        data.officialSources is list && data.officialSources.size() <= 10 &&
+        (data.officialSources.size() == 0 || data.officialSources[0] is map) &&
+        (data.status == 'published' || data.status == 'draft') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTrackingOrderAdmin(data) {
+      return data.keys().hasAll([
+          'fgaId', 'customerName', 'customerDob', 'status', 'history',
+          'updatedByUid', 'createdAtIso', 'updatedAtIso', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fgaId', 'customerName', 'customerDob', 'customerPhone', 'status',
+          'delayReason', 'documentNote', 'history', 'updatedByUid',
+          'createdAtIso', 'updatedAtIso', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidFgaId(data.fgaId) &&
+        isNonEmptyString(data.customerName, 1, 100) &&
+        isNonEmptyString(data.customerDob, 4, 24) &&
+        isOptionalString(data, 'customerPhone', 24) &&
+        isNonEmptyString(data.status, 2, 80) &&
+        isOptionalString(data, 'delayReason', 240) &&
+        isOptionalString(data, 'documentNote', 200) &&
+        data.history is list && data.history.size() >= 1 && data.history.size() <= 40 &&
+        data.history[0] is map &&
+        isValidId(data.updatedByUid) &&
+        isNonEmptyString(data.createdAtIso, 10, 40) &&
+        isNonEmptyString(data.updatedAtIso, 10, 40) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTrackingPublic(data) {
+      return data.keys().hasAll([
+          'fgaId', 'maskedCustomerName', 'status', 'history',
+          'updatedByUid', 'createdAtIso', 'updatedAtIso', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fgaId', 'maskedCustomerName', 'status', 'delayReason', 'history',
+          'updatedByUid', 'createdAtIso', 'updatedAtIso', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidFgaId(data.fgaId) &&
+        isNonEmptyString(data.maskedCustomerName, 1, 100) &&
+        isNonEmptyString(data.status, 2, 80) &&
+        isOptionalString(data, 'delayReason', 240) &&
+        data.history is list && data.history.size() >= 1 && data.history.size() <= 40 &&
+        data.history[0] is map &&
+        isValidId(data.updatedByUid) &&
+        isNonEmptyString(data.createdAtIso, 10, 40) &&
+        isNonEmptyString(data.updatedAtIso, 10, 40) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQuoteLead(data) {
+      return data.keys().hasAll([
+          'fullName', 'cityState', 'services', 'destinationCountry', 'purpose',
+          'documentDetails', 'channel', 'sourcePage', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fullName', 'cityState', 'services', 'destinationCountry', 'purpose',
+          'documentDetails', 'channel', 'sourcePage', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.fullName, 2, 100) &&
+        isNonEmptyString(data.cityState, 2, 120) &&
+        isNonEmptyString(data.services, 2, 240) &&
+        isNonEmptyString(data.destinationCountry, 2, 120) &&
+        isNonEmptyString(data.purpose, 2, 120) &&
+        isNonEmptyString(data.documentDetails, 2, 400) &&
+        (data.channel == 'whatsapp' || data.channel == 'email') &&
+        isNonEmptyString(data.sourcePage, 1, 200) &&
+        (data.status == 'new' || data.status == 'contacted' || data.status == 'converted' || data.status == 'closed') &&
+        isOptionalString(data, 'adminNotes', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // COLLECTION 0: Startup Connectivity Probe (Read-Only Single Doc)
+    // =========================================================================
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION 1: Authorized Admins Registry (Strict Admin Only)
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 2: Blog Posts CMS (Public Read Published Only, Admin Writes)
+    // =========================================================================
+    match /blog_posts/{postId} {
+      allow get: if isValidId(postId) && (
+        existing().status == 'published' || isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().id == postId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'seoTitle', 'metaDescription', 'category',
+          'excerpt', 'featuredImage', 'authorName', 'authorRole',
+          'publishedDate', 'updatedDate', 'readTime', 'tags', 'content',
+          'relatedServiceSlug', 'faqs', 'officialSources', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(postId) && isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 3: Tracking Orders Admin PII Vault (Admin Only)
+    // =========================================================================
+    match /tracking_orders/{fgaId} {
+      allow get: if isVerifiedUser() && isValidFgaId(fgaId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidFgaId(fgaId) &&
+        isValidTrackingOrderAdmin(incoming()) &&
+        incoming().fgaId == fgaId &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidFgaId(fgaId) &&
+        isValidTrackingOrderAdmin(incoming()) &&
+        incoming().fgaId == existing().fgaId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdAtIso == existing().createdAtIso &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'customerDob', 'customerPhone', 'status',
+          'delayReason', 'documentNote', 'history', 'updatedByUid',
+          'updatedAtIso', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidFgaId(fgaId) && isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 4: Tracking Public Snapshot (PII-Free, Exact ID Lookup Only)
+    // =========================================================================
+    match /tracking_public/{fgaId} {
+      allow get: if isValidFgaId(fgaId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidFgaId(fgaId) &&
+        isValidTrackingPublic(incoming()) &&
+        incoming().fgaId == fgaId &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        existsAfter(/databases/$(database)/documents/tracking_orders/$(fgaId));
+      allow update: if isVerifiedUser() &&
+        isValidFgaId(fgaId) &&
+        isValidTrackingPublic(incoming()) &&
+        incoming().fgaId == existing().fgaId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdAtIso == existing().createdAtIso &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'maskedCustomerName', 'status', 'delayReason', 'history',
+          'updatedByUid', 'updatedAtIso', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidFgaId(fgaId) && isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 5: Quote Form Leads (Validated Public Intake, Admin-Only Read)
+    // =========================================================================
+    match /quote_leads/{leadId} {
+      allow get: if isVerifiedUser() && isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) &&
+        isValidQuoteLead(incoming()) &&
+        incoming().status == 'new' &&
+        !('adminNotes' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        isValidQuoteLead(incoming()) &&
+        incoming().fullName == existing().fullName &&
+        incoming().cityState == existing().cityState &&
+        incoming().services == existing().services &&
+        incoming().destinationCountry == existing().destinationCountry &&
+        incoming().purpose == existing().purpose &&
+        incoming().documentDetails == existing().documentDetails &&
+        incoming().channel == existing().channel &&
+        incoming().sourcePage == existing().sourcePage &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNotes', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(leadId) && isAdmin();
+    }
+  }
+}

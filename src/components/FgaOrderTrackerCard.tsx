@@ -389,6 +389,15 @@ export const FgaOrderTrackerCard: React.FC<FgaOrderTrackerCardProps> = ({
           </p>
         </form>
 
+        {/* Screen-Reader Polite Status Announcer for Processing & Loaded Order States */}
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {isLoadingOrder
+            ? "Checking your document tracking status. Please wait."
+            : trackedOrder
+            ? `Order ${trackedOrder.fgaId} found. Current status: ${trackedOrder.status}.`
+            : ""}
+        </div>
+
         {/* Not Found Error Message */}
         {orderError && (
           <div

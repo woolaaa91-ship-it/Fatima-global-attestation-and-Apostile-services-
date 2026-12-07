@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   BlogPost,
   BLOG_CATEGORIES,
+  INITIAL_BLOG_POSTS,
   getAllBlogPosts,
   resolvePostThumbnail,
 } from "../data/blog";
+import { fetchPublishedBlogPostsFromFirestore } from "../services/firestoreDataService";
 import { getWhatsAppUrl } from "../config/business";
 import { usePersistedPageState } from "../utils/smartBackNavigation";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -197,7 +199,27 @@ export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
     usePersistedPageState<string>("blog_list_selected_category", "All Articles");
 
   useEffect(() => {
+    let active = true;
     setPosts(getAllBlogPosts());
+    void fetchPublishedBlogPostsFromFirestore()
+      .then((cloudPosts) => {
+        if (!active || cloudPosts.length === 0) return;
+        const cloudSlugs = new Set(cloudPosts.map((p) => p.slug));
+        const merged = [
+          ...cloudPosts.map((p) => ({
+            ...p,
+            featuredImage: resolvePostThumbnail(p),
+          })),
+          ...INITIAL_BLOG_POSTS.filter((p) => !cloudSlugs.has(p.slug)),
+        ];
+        setPosts(merged);
+      })
+      .catch(() => {
+        // Fallback already populated via getAllBlogPosts()
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredPosts = posts.filter((post) => {

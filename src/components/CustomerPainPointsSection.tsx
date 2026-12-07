@@ -786,9 +786,19 @@ export const CustomerPainPointsSection: React.FC<
                         href={getWhatsAppUrl(card.primaryTarget)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm sm:text-base font-bold shadow-xs transition-colors max-w-full text-center whitespace-normal sm:whitespace-nowrap"
+                        className={`inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl text-white text-sm sm:text-base font-bold shadow-xs transition-colors max-w-full text-center whitespace-normal sm:whitespace-nowrap ${
+                          card.id === "deadline-panic"
+                            ? "bg-[#B91C1C] hover:bg-[#991B1B] border border-[#991B1B]/40"
+                            : "bg-[#0A192F] hover:bg-[#0F2A4D]"
+                        }`}
                       >
-                        <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                        <WhatsAppIcon
+                          className={`w-4 h-4 shrink-0 ${
+                            card.id === "deadline-panic"
+                              ? "text-white"
+                              : "text-[#25D366]"
+                          }`}
+                        />
                         <span>{card.primaryLabel}</span>
                         <ArrowRight className="w-4 h-4 shrink-0" />
                       </a>

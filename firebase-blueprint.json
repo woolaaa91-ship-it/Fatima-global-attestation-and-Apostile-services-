@@ -1,0 +1,428 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Fatima Global Attestation administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Verified administrator email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "super_admin"],
+          "description": "Administrator privilege tier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "BlogPostRecord": {
+      "title": "BlogPostRecord",
+      "description": "SEO article or field guide published via the Fatima Global Blog CMS.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "seoTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "metaDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 360
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "featuredImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "updatedDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "readTime": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 12 SEO topic tags."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 60000
+        },
+        "relatedServiceSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "faqs": {
+          "type": "array",
+          "description": "Bounded list of up to 15 FAQ objects."
+        },
+        "officialSources": {
+          "type": "array",
+          "description": "Bounded list of up to 10 official government source citations."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "seoTitle",
+        "metaDescription",
+        "category",
+        "excerpt",
+        "featuredImage",
+        "authorName",
+        "authorRole",
+        "authorUid",
+        "publishedDate",
+        "updatedDate",
+        "readTime",
+        "tags",
+        "content",
+        "relatedServiceSlug",
+        "faqs",
+        "officialSources",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingOrderAdminRecord": {
+      "title": "TrackingOrderAdminRecord",
+      "description": "Full FGA tracking order stored in admin-only collection with customer PII isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "fgaId": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 17,
+          "pattern": "^FGA-[0-9]{4}-([0-9]{8}|[0-9]{4})$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerDob": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "delayReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "documentNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "history": {
+          "type": "array",
+          "description": "Bounded list of up to 40 workflow milestone history entries."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fgaId",
+        "customerName",
+        "customerDob",
+        "status",
+        "history",
+        "updatedByUid",
+        "createdAtIso",
+        "updatedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingPublicView": {
+      "title": "TrackingPublicView",
+      "description": "PII-sanitized public tracking snapshot fetched strictly by exact FGA Tracking ID.",
+      "type": "object",
+      "properties": {
+        "fgaId": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 17,
+          "pattern": "^FGA-[0-9]{4}-([0-9]{8}|[0-9]{4})$"
+        },
+        "maskedCustomerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "delayReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "history": {
+          "type": "array",
+          "description": "Bounded list of up to 40 milestone entries without PII."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fgaId",
+        "maskedCustomerName",
+        "status",
+        "history",
+        "updatedByUid",
+        "createdAtIso",
+        "updatedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuoteLeadRecord": {
+      "title": "QuoteLeadRecord",
+      "description": "Customer quotation enquiry captured before opening WhatsApp or Email for zero lead loss.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "cityState": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "services": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "destinationCountry": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "documentDetails": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp", "email"]
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "converted", "closed"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "cityState",
+        "services",
+        "destinationCountry",
+        "purpose",
+        "documentDetails",
+        "channel",
+        "sourcePage",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role registry managed exclusively by verified administrators."
+    },
+    "/blog_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPostRecord" },
+      "description": "Published and draft blog articles authored via Blog CMS; published posts are publicly readable."
+    },
+    "/tracking_orders/{fgaId}": {
+      "schema": { "$ref": "#/entities/TrackingOrderAdminRecord" },
+      "description": "Admin-only full FGA tracking records containing customer PII (full name, DOB, phone)."
+    },
+    "/tracking_public/{fgaId}": {
+      "schema": { "$ref": "#/entities/TrackingPublicView" },
+      "description": "PII-sanitized public tracking lookup records readable strictly via exact FGA Tracking ID get()."
+    },
+    "/quote_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/QuoteLeadRecord" },
+      "description": "Customer quote enquiries allowing validated public creation and admin-only read/update/delete."
+    }
+  }
+}

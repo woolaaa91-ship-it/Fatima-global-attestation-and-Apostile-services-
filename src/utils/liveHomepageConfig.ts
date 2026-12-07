@@ -568,7 +568,7 @@ export function getCountryVisaLiveAssistanceMessage(options?: {
       bodyText: isWork ? entry.work : entry.student,
       footerText:
         isHague && !isNonHagueOverride
-          ? "State HRD / Delhi SDM · MEA Hague QR Apostille · Sworn Translation · Free WhatsApp Scan Pre-Check"
+          ? "State HRD / Delhi SDM · MEA Hague QR Apostille · Sworn Translation · WhatsApp Scan Pre-Check"
           : slug === "germany"
           ? "APS India / Anabin / ZAB · Standesamt Verification Guidance · Sworn German Translation"
           : "State HRD / Delhi SDM · MEA Normal Attestation · New Delhi Embassy / CVASC Legalization",
@@ -593,8 +593,8 @@ export function getCountryVisaLiveAssistanceMessage(options?: {
       } DESK · NEW DELHI`,
       bodyText,
       footerText: isHague
-        ? "Free WhatsApp Scan Pre-Check · State HRD / SDM · MEA Hague Apostille · Certified Translation"
-        : "Free WhatsApp Scan Pre-Check · State HRD / SDM · MEA Normal Attestation & Embassy Legalization",
+        ? "WhatsApp Scan Pre-Check · State HRD / SDM · MEA Hague Apostille · Certified Translation"
+        : "WhatsApp Scan Pre-Check · State HRD / SDM · MEA Normal Attestation & Embassy Legalization",
     };
   }
 
@@ -603,7 +603,7 @@ export function getCountryVisaLiveAssistanceMessage(options?: {
     bodyText:
       "Our Mayur Vihar Phase 1, New Delhi team personally reviews student and work visa checklists across 64 countries—helping you confirm whether your university or employer requires State HRD, fast-track Delhi SDM, MEA Hague Apostille, Sworn Translation, or Embassy legalization.",
     footerText:
-      "Free WhatsApp Scan Pre-Check · Zero Middlemen · PAN-India Insured Courier",
+      "WhatsApp Scan Pre-Check · Zero Middlemen · PAN-India Insured Courier",
   };
 }
 

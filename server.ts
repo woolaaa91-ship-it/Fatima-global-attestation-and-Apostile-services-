@@ -792,6 +792,28 @@ async function startServer() {
   });
 
   // ==========================================================================
+  // PUBLIC READ-ONLY API 0: GET /api/deployment/readiness (Booleans Only — Zero Secret Exposure)
+  // ==========================================================================
+  app.get("/api/deployment/readiness", (_req, res) => {
+    const adminTokenCfg = getConfiguredAdminToken();
+    const rawTurnstile = (process.env.VITE_TURNSTILE_SITE_KEY || "").trim();
+    const rawGa = (process.env.VITE_GA_MEASUREMENT_ID || "").trim();
+    const rawClarity = (process.env.VITE_CLARITY_PROJECT_ID || "").trim();
+    const rawSiteUrl = (process.env.VITE_SITE_URL || "").trim();
+
+    res.json({
+      nodeEnv: process.env.NODE_ENV || "development",
+      trackingAdminTokenConfigured:
+        adminTokenCfg.configured && adminTokenCfg.source === "env",
+      siteUrlConfigured: /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i.test(rawSiteUrl),
+      ga4Configured: /^G-[A-Z0-9]{6,}$/i.test(rawGa),
+      clarityConfigured: rawClarity.length >= 6,
+      turnstileProductionKeyConfigured:
+        rawTurnstile.length >= 10 && rawTurnstile !== "1x00000000000000000000AA",
+    });
+  });
+
+  // ==========================================================================
   // PUBLIC READ-ONLY API 1: GET /api/knowledge/status
   // ==========================================================================
   app.get("/api/knowledge/status", (_req, res) => {
@@ -1346,104 +1368,422 @@ async function startServer() {
     }>;
   }
 
-  interface ServerFgaAdminSettings {
+  interface StoredFgaAdminSettings {
     email: string;
-    password: string;
+    passwordHash: string | null;
     securityQuestion: string;
-    securityAnswer: string;
+    securityAnswerHash: string | null;
     updatedAt: string;
   }
 
-  const DEFAULT_SERVER_ADMIN_SETTINGS: ServerFgaAdminSettings = {
-    email: "info@fatimaglobalattestation.com",
-    password: "Fatima@2026",
-    securityQuestion: "What is your favorite city?",
-    securityAnswer: "delhi",
-    updatedAt: "2026-01-01T00:00:00.000Z",
+  interface PublicFgaAdminSettings {
+    email: string;
+    securityQuestion: string;
+    updatedAt: string;
+    needsSetup: boolean;
+  }
+
+  const DEFAULT_ADMIN_EMAIL = "info@fatimaglobalattestation.com";
+  const DEFAULT_SECURITY_QUESTION = "What is your favorite city?";
+  const FGA_ADMIN_SESSION_SECRET =
+    (process.env.FGA_ADMIN_SESSION_SECRET || "").trim() ||
+    crypto.randomBytes(32).toString("hex");
+  const FGA_ADMIN_SESSION_TTL_MS = 30 * 60 * 1000;
+  const FGA_ADMIN_RESET_TTL_MS = 10 * 60 * 1000;
+
+  const hashAdminSecret = (raw: string): string => {
+    const salt = crypto.randomBytes(16).toString("hex");
+    const derived = crypto.scryptSync(raw, salt, 64).toString("hex");
+    return `scrypt:${salt}:${derived}`;
   };
 
-  const readFgaAdminSettings = (): ServerFgaAdminSettings => {
+  const verifyAdminSecret = (raw: string, storedHash: string | null): boolean => {
+    if (!storedHash || !raw) return false;
+    const parts = storedHash.split(":");
+    if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+    const [, salt, expectedHex] = parts;
+    if (!salt || !expectedHex) return false;
+    try {
+      const derived = crypto.scryptSync(raw, salt, 64);
+      const expected = Buffer.from(expectedHex, "hex");
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  };
+
+  const timingSafeCompareText = (a: string, b: string): boolean => {
+    const hashA = crypto.createHash("sha256").update(a, "utf8").digest();
+    const hashB = crypto.createHash("sha256").update(b, "utf8").digest();
+    return crypto.timingSafeEqual(hashA, hashB);
+  };
+
+  const signFgaAdminToken = (
+    payload: { email: string; purpose: "session" | "reset"; exp: number }
+  ): string => {
+    const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
+      "base64url"
+    );
+    const sig = crypto
+      .createHmac("sha256", FGA_ADMIN_SESSION_SECRET)
+      .update(encoded)
+      .digest("base64url");
+    return `${encoded}.${sig}`;
+  };
+
+  const verifySignedFgaAdminToken = (
+    rawToken: string | undefined,
+    expectedPurpose: "session" | "reset"
+  ): { email: string } | null => {
+    if (!rawToken || typeof rawToken !== "string") return null;
+    const parts = rawToken.trim().split(".");
+    if (parts.length !== 2) return null;
+    const [encoded, sig] = parts;
+    if (!encoded || !sig) return null;
+    const expectedSig = crypto
+      .createHmac("sha256", FGA_ADMIN_SESSION_SECRET)
+      .update(encoded)
+      .digest("base64url");
+    const sigBuf = Buffer.from(sig, "utf8");
+    const expectedBuf = Buffer.from(expectedSig, "utf8");
+    if (sigBuf.length !== expectedBuf.length) return null;
+    if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
+    try {
+      const parsed = JSON.parse(
+        Buffer.from(encoded, "base64url").toString("utf8")
+      );
+      if (
+        !parsed ||
+        parsed.purpose !== expectedPurpose ||
+        typeof parsed.exp !== "number" ||
+        parsed.exp <= Date.now() ||
+        typeof parsed.email !== "string"
+      ) {
+        return null;
+      }
+      return { email: parsed.email };
+    } catch {
+      return null;
+    }
+  };
+
+  const readStoredFgaAdminSettings = (): StoredFgaAdminSettings => {
+    const empty: StoredFgaAdminSettings = {
+      email: DEFAULT_ADMIN_EMAIL,
+      passwordHash: null,
+      securityQuestion: DEFAULT_SECURITY_QUESTION,
+      securityAnswerHash: null,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
     try {
       if (!fs.existsSync(FGA_ADMIN_SETTINGS_FILE)) {
-        return DEFAULT_SERVER_ADMIN_SETTINGS;
+        return empty;
       }
       const raw = fs.readFileSync(FGA_ADMIN_SETTINGS_FILE, "utf-8");
       const parsed = JSON.parse(raw);
       return {
-        email: DEFAULT_SERVER_ADMIN_SETTINGS.email,
-        password:
-          typeof parsed?.password === "string" &&
-          parsed.password.trim().length > 0
-            ? parsed.password.trim()
-            : DEFAULT_SERVER_ADMIN_SETTINGS.password,
+        email: DEFAULT_ADMIN_EMAIL,
+        passwordHash:
+          typeof parsed?.passwordHash === "string" &&
+          parsed.passwordHash.startsWith("scrypt:")
+            ? parsed.passwordHash
+            : null,
         securityQuestion:
           typeof parsed?.securityQuestion === "string" &&
           parsed.securityQuestion.trim().length > 0
             ? parsed.securityQuestion.trim()
-            : DEFAULT_SERVER_ADMIN_SETTINGS.securityQuestion,
-        securityAnswer:
-          typeof parsed?.securityAnswer === "string" &&
-          parsed.securityAnswer.trim().length > 0
-            ? parsed.securityAnswer.trim().toLowerCase()
-            : DEFAULT_SERVER_ADMIN_SETTINGS.securityAnswer,
-        updatedAt: parsed?.updatedAt || DEFAULT_SERVER_ADMIN_SETTINGS.updatedAt,
+            : DEFAULT_SECURITY_QUESTION,
+        securityAnswerHash:
+          typeof parsed?.securityAnswerHash === "string" &&
+          parsed.securityAnswerHash.startsWith("scrypt:")
+            ? parsed.securityAnswerHash
+            : null,
+        updatedAt: parsed?.updatedAt || empty.updatedAt,
       };
     } catch {
-      return DEFAULT_SERVER_ADMIN_SETTINGS;
+      return empty;
     }
   };
 
-  const writeFgaAdminSettings = (settings: ServerFgaAdminSettings): void => {
+  const writeStoredFgaAdminSettings = (settings: StoredFgaAdminSettings): void => {
     try {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
       atomicWriteFileSync(
         FGA_ADMIN_SETTINGS_FILE,
-        JSON.stringify(settings, null, 2)
+        JSON.stringify(settings, null, 2),
+        0o600
       );
     } catch {}
   };
 
-  const isAuthorizedFgaAdminClient = (req: express.Request): boolean => {
-    return req.headers["x-fga-admin-client"] === "fga-admin-panel-v1";
+  const getEnvAdminPassword = (): string => {
+    return (process.env.FGA_ADMIN_PASSWORD || "").trim();
   };
 
-  app.get("/api/fga-admin/settings", (req, res) => {
-    if (!isAuthorizedFgaAdminClient(req)) {
-      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+  const toPublicFgaAdminSettings = (
+    stored: StoredFgaAdminSettings
+  ): PublicFgaAdminSettings => {
+    const hasEnvPassword = getEnvAdminPassword().length > 0;
+    const needsSetup = !hasEnvPassword && !stored.passwordHash;
+    return {
+      email: stored.email,
+      securityQuestion: stored.securityQuestion,
+      updatedAt: stored.updatedAt,
+      needsSetup,
+    };
+  };
+
+  const extractFgaBearerToken = (req: express.Request): string | undefined => {
+    const authHeader = String(req.headers.authorization || "");
+    if (authHeader.startsWith("Bearer ")) {
+      return authHeader.slice(7).trim();
+    }
+    const headerToken = req.headers["x-admin-token"];
+    if (typeof headerToken === "string" && headerToken.trim()) {
+      return headerToken.trim();
+    }
+    return undefined;
+  };
+
+  const isAuthorizedFgaAdminClient = (req: express.Request): boolean => {
+    const token = extractFgaBearerToken(req);
+    if (!token) return false;
+    if (verifySignedFgaAdminToken(token, "session")) return true;
+    return verifyAdminToken(token);
+  };
+
+  app.get("/api/fga-admin/settings", (_req, res) => {
+    const stored = readStoredFgaAdminSettings();
+    res.json({ settings: toPublicFgaAdminSettings(stored) });
+  });
+
+  app.post("/api/fga-admin/setup", (req, res) => {
+    const stored = readStoredFgaAdminSettings();
+    if (getEnvAdminPassword().length > 0 || stored.passwordHash) {
+      res.status(409).json({
+        error: "Admin credentials are already configured. Please sign in.",
+      });
       return;
     }
-    res.json({ settings: readFgaAdminSettings() });
+
+    const body = req.body || {};
+    const rawPassword = typeof body.password === "string" ? body.password.trim() : "";
+    const rawQuestion =
+      typeof body.securityQuestion === "string"
+        ? sanitizePlainText(body.securityQuestion.trim(), 200)
+        : DEFAULT_SECURITY_QUESTION;
+    const rawAnswer =
+      typeof body.securityAnswer === "string"
+        ? sanitizePlainText(body.securityAnswer.trim().toLowerCase(), 120)
+        : "";
+
+    if (rawPassword.length < 8) {
+      res.status(400).json({
+        error: "Please choose a strong password with at least 8 characters.",
+      });
+      return;
+    }
+    if (!rawQuestion || !rawAnswer) {
+      res.status(400).json({
+        error: "Please enter a security recovery question and answer.",
+      });
+      return;
+    }
+
+    const updated: StoredFgaAdminSettings = {
+      email: DEFAULT_ADMIN_EMAIL,
+      passwordHash: hashAdminSecret(rawPassword),
+      securityQuestion: rawQuestion,
+      securityAnswerHash: hashAdminSecret(rawAnswer),
+      updatedAt: new Date().toISOString(),
+    };
+    writeStoredFgaAdminSettings(updated);
+
+    const token = signFgaAdminToken({
+      email: updated.email,
+      purpose: "session",
+      exp: Date.now() + FGA_ADMIN_SESSION_TTL_MS,
+    });
+    res.json({
+      ok: true,
+      token,
+      settings: toPublicFgaAdminSettings(updated),
+    });
+  });
+
+  app.post("/api/fga-admin/login", (req, res) => {
+    const ipKey = getClientIpKey(req);
+    const lockStatus = adminAuthLimiter.peek(ipKey);
+    if (!lockStatus.allowed) {
+      res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
+      res.status(429).json({
+        error: `Too many failed login attempts. Please wait ${lockStatus.retryAfterSeconds} seconds.`,
+      });
+      return;
+    }
+
+    const stored = readStoredFgaAdminSettings();
+    const envPassword = getEnvAdminPassword();
+    if (!envPassword && !stored.passwordHash) {
+      res.status(409).json({
+        error: "Admin portal requires initial password setup.",
+        needsSetup: true,
+      });
+      return;
+    }
+
+    const body = req.body || {};
+    const cleanEmail = String(body.email || "").trim().toLowerCase();
+    const cleanPass = typeof body.password === "string" ? body.password : "";
+
+    const emailMatches = cleanEmail === stored.email.toLowerCase();
+    const passwordMatches = envPassword
+      ? timingSafeCompareText(cleanPass, envPassword)
+      : verifyAdminSecret(cleanPass, stored.passwordHash);
+
+    if (!emailMatches || !passwordMatches) {
+      const failure = adminAuthLimiter.check(ipKey);
+      if (!failure.allowed) {
+        res.setHeader("Retry-After", String(failure.retryAfterSeconds));
+      }
+      res.status(401).json({ error: "Invalid Email or Password." });
+      return;
+    }
+
+    adminAuthLimiter.reset(ipKey);
+    const token = signFgaAdminToken({
+      email: stored.email,
+      purpose: "session",
+      exp: Date.now() + FGA_ADMIN_SESSION_TTL_MS,
+    });
+    res.json({
+      ok: true,
+      token,
+      settings: toPublicFgaAdminSettings(stored),
+    });
+  });
+
+  app.post("/api/fga-admin/verify-recovery", (req, res) => {
+    const ipKey = getClientIpKey(req);
+    const lockStatus = adminAuthLimiter.peek(ipKey);
+    if (!lockStatus.allowed) {
+      res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
+      res.status(429).json({
+        error: `Too many failed attempts. Please wait ${lockStatus.retryAfterSeconds} seconds.`,
+      });
+      return;
+    }
+
+    if (getEnvAdminPassword().length > 0) {
+      res.status(403).json({
+        error:
+          "Password recovery is managed via the server FGA_ADMIN_PASSWORD secret.",
+      });
+      return;
+    }
+
+    const stored = readStoredFgaAdminSettings();
+    const cleanAns = String(req.body?.securityAnswer || "")
+      .trim()
+      .toLowerCase();
+
+    if (!stored.securityAnswerHash || !verifyAdminSecret(cleanAns, stored.securityAnswerHash)) {
+      const failure = adminAuthLimiter.check(ipKey);
+      if (!failure.allowed) {
+        res.setHeader("Retry-After", String(failure.retryAfterSeconds));
+      }
+      res.status(401).json({
+        error: "Incorrect security answer. Please try again.",
+      });
+      return;
+    }
+
+    adminAuthLimiter.reset(ipKey);
+    const resetToken = signFgaAdminToken({
+      email: stored.email,
+      purpose: "reset",
+      exp: Date.now() + FGA_ADMIN_RESET_TTL_MS,
+    });
+    res.json({ ok: true, resetToken });
+  });
+
+  app.post("/api/fga-admin/reset-password", (req, res) => {
+    if (getEnvAdminPassword().length > 0) {
+      res.status(403).json({
+        error:
+          "Password reset is managed via the server FGA_ADMIN_PASSWORD secret.",
+      });
+      return;
+    }
+
+    const body = req.body || {};
+    const verifiedReset = verifySignedFgaAdminToken(body.resetToken, "reset");
+    if (!verifiedReset) {
+      res.status(401).json({
+        error: "Recovery session expired. Please verify your security answer again.",
+      });
+      return;
+    }
+
+    const newPassword = typeof body.password === "string" ? body.password.trim() : "";
+    if (newPassword.length < 8) {
+      res.status(400).json({
+        error: "New password must be at least 8 characters long.",
+      });
+      return;
+    }
+
+    const current = readStoredFgaAdminSettings();
+    const updated: StoredFgaAdminSettings = {
+      ...current,
+      passwordHash: hashAdminSecret(newPassword),
+      updatedAt: new Date().toISOString(),
+    };
+    writeStoredFgaAdminSettings(updated);
+    res.json({ ok: true, settings: toPublicFgaAdminSettings(updated) });
   });
 
   app.post("/api/fga-admin/settings", (req, res) => {
     if (!isAuthorizedFgaAdminClient(req)) {
-      res.status(403).json({ error: "Forbidden: Admin client authorization required." });
+      res.status(401).json({ error: "Unauthorized: Valid admin session required." });
       return;
     }
     const body = req.body || {};
-    const current = readFgaAdminSettings();
-    const updated: ServerFgaAdminSettings = {
-      email: DEFAULT_SERVER_ADMIN_SETTINGS.email,
-      password:
-        typeof body.password === "string" && body.password.trim().length > 0
-          ? sanitizePlainText(body.password.trim(), 120)
-          : current.password,
+    const current = readStoredFgaAdminSettings();
+
+    const rawNewPass =
+      typeof body.password === "string" ? body.password.trim() : "";
+    if (rawNewPass && rawNewPass.length < 8) {
+      res.status(400).json({
+        error: "New password must be at least 8 characters long.",
+      });
+      return;
+    }
+
+    const updated: StoredFgaAdminSettings = {
+      email: DEFAULT_ADMIN_EMAIL,
+      passwordHash: rawNewPass
+        ? hashAdminSecret(rawNewPass)
+        : current.passwordHash,
       securityQuestion:
         typeof body.securityQuestion === "string" &&
         body.securityQuestion.trim().length > 0
           ? sanitizePlainText(body.securityQuestion.trim(), 200)
           : current.securityQuestion,
-      securityAnswer:
+      securityAnswerHash:
         typeof body.securityAnswer === "string" &&
         body.securityAnswer.trim().length > 0
-          ? sanitizePlainText(body.securityAnswer.trim().toLowerCase(), 120)
-          : current.securityAnswer,
+          ? hashAdminSecret(
+              sanitizePlainText(body.securityAnswer.trim().toLowerCase(), 120)
+            )
+          : current.securityAnswerHash,
       updatedAt: new Date().toISOString(),
     };
-    writeFgaAdminSettings(updated);
-    res.json({ ok: true, settings: updated });
+    writeStoredFgaAdminSettings(updated);
+    res.json({ ok: true, settings: toPublicFgaAdminSettings(updated) });
   });
 
   const STRICT_SERVER_FGA_ID_REGEX = /^FGA-\d{4}-(?:\d{8}|\d{4})$/;
@@ -1537,7 +1877,17 @@ async function startServer() {
       });
       return;
     }
-    res.json({ found: true, order: found });
+    const publicOrder = {
+      fgaId: found.fgaId,
+      customerName: found.customerName,
+      status: found.status,
+      delayReason: found.delayReason,
+      documentNote: found.documentNote,
+      createdAt: found.createdAt,
+      updatedAt: found.updatedAt,
+      history: found.history,
+    };
+    res.json({ found: true, order: publicOrder });
   });
 
   const ALLOWED_WORKFLOW_STATUSES = [

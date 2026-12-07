@@ -8,14 +8,13 @@ import {
 import {
   ShieldCheck,
   FileText,
-  Globe,
   ZoomIn,
   ArrowRight,
-  Handshake,
-  Clock,
+  ChevronRight,
   CalendarClock,
 } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { trackWhatsAppClick } from "../utils/analytics";
 import Image from "next/image";
 import { LiveActivityBadge } from "./LiveActivityBadge";
 import { EVIDENCE_SAMPLES } from "../data/realProofSamples";
@@ -33,12 +32,16 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
   const [isSpecimenModalOpen, setIsSpecimenModalOpen] = useState(false);
   const [isPriorityCallOpen, setIsPriorityCallOpen] = useState(false);
   const [hasSpecimenImgError, setHasSpecimenImgError] = useState(false);
+  const [activeIndicatorDot, setActiveIndicatorDot] = useState<number>(0);
+
+  const TOTAL_INDICATOR_DOTS = 5;
 
   const specimenCardRef = useRef<HTMLDivElement | null>(null);
   const specimenCaptionBarRef = useRef<HTMLDivElement | null>(null);
   const isSpecimenModalOpenRef = useRef<boolean>(false);
   const closeScrollTimerRef = useRef<number | null>(null);
   const closeScrollRafRef = useRef<number | null>(null);
+  const detachScrollInterruptRef = useRef<(() => void) | null>(null);
 
   const cancelPendingPostCloseScroll = useCallback(() => {
     if (closeScrollTimerRef.current !== null) {
@@ -49,6 +52,10 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
       window.cancelAnimationFrame(closeScrollRafRef.current);
       closeScrollRafRef.current = null;
     }
+    if (detachScrollInterruptRef.current) {
+      detachScrollInterruptRef.current();
+      detachScrollInterruptRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
@@ -56,6 +63,21 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
       cancelPendingPostCloseScroll();
     };
   }, [cancelPendingPostCloseScroll]);
+
+  // Smooth auto-cycling color indicator dots below the primary Hero CTA (prepared for future auto-slide imagery)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndicatorDot((prev) => (prev + 1) % TOTAL_INDICATOR_DOTS);
+    }, 2800);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleOpenSpecimenModal = useCallback(() => {
     cancelPendingPostCloseScroll();
@@ -72,11 +94,111 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
     isSpecimenModalOpenRef.current = false;
     cancelPendingPostCloseScroll();
 
-    // Prevent useImagePopupHistory cleanup from snapping back to the pre-open scroll offset
-    suppressNextPopupScrollRestore(1200);
+    // Prevent useImagePopupHistory cleanup from snapping back during our calm post-close glide
+    suppressNextPopupScrollRestore(1800);
     setIsSpecimenModalOpen(false);
 
     if (typeof window === "undefined") return;
+
+    const startSilkyGlideTo = (targetY: number) => {
+      const startY =
+        window.scrollY ??
+        window.pageYOffset ??
+        document.documentElement.scrollTop ??
+        0;
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const clampedTargetY = Math.max(0, Math.min(targetY, maxScrollY));
+      const delta = clampedTargetY - startY;
+
+      // Skip micro-adjustments so the page stays completely still if already aligned
+      if (Math.abs(delta) < 12) return;
+
+      const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReducedMotion) {
+        window.scrollTo({ top: clampedTargetY, left: 0, behavior: "auto" });
+        return;
+      }
+
+      // Distance-scaled calm duration (650ms–1000ms) with 0 initial & 0 ending velocity (easeInOutCubic)
+      // Eliminates the startling jolt of native browser smooth scrolling right after closing a modal.
+      const durationMs = Math.min(
+        1000,
+        Math.max(650, Math.round(Math.abs(delta) * 1.45))
+      );
+      const startTime = performance.now();
+
+      const onUserInterrupt = () => {
+        cancelPendingPostCloseScroll();
+      };
+      const onUserKeyInterrupt = (e: KeyboardEvent) => {
+        if (
+          e.key === "ArrowDown" ||
+          e.key === "ArrowUp" ||
+          e.key === "PageDown" ||
+          e.key === "PageUp" ||
+          e.key === "Home" ||
+          e.key === "End" ||
+          e.key === " "
+        ) {
+          cancelPendingPostCloseScroll();
+        }
+      };
+
+      window.addEventListener("touchstart", onUserInterrupt, { passive: true });
+      window.addEventListener("wheel", onUserInterrupt, { passive: true });
+      window.addEventListener("pointerdown", onUserInterrupt, { passive: true });
+      window.addEventListener("keydown", onUserKeyInterrupt, { passive: true });
+
+      detachScrollInterruptRef.current = () => {
+        window.removeEventListener("touchstart", onUserInterrupt);
+        window.removeEventListener("wheel", onUserInterrupt);
+        window.removeEventListener("pointerdown", onUserInterrupt);
+        window.removeEventListener("keydown", onUserKeyInterrupt);
+      };
+
+      const easeInOutCubic = (t: number): number =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      const step = (now: number) => {
+        if (isSpecimenModalOpenRef.current) {
+          cancelPendingPostCloseScroll();
+          return;
+        }
+
+        const elapsed = now - startTime;
+        const progress = Math.min(1, Math.max(0, elapsed / durationMs));
+        const eased = easeInOutCubic(progress);
+        const nextY = startY + delta * eased;
+
+        try {
+          window.scrollTo({
+            top: nextY,
+            left: 0,
+            behavior: "instant" as ScrollBehavior,
+          });
+        } catch {
+          window.scrollTo(0, nextY);
+        }
+
+        if (progress < 1) {
+          closeScrollRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          closeScrollRafRef.current = null;
+          if (detachScrollInterruptRef.current) {
+            detachScrollInterruptRef.current();
+            detachScrollInterruptRef.current = null;
+          }
+        }
+      };
+
+      closeScrollRafRef.current = window.requestAnimationFrame(step);
+    };
 
     const performPostCloseGlide = (retriesLeft: number) => {
       if (isSpecimenModalOpenRef.current) return;
@@ -92,10 +214,6 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
         return;
       }
 
-      const prefersReducedMotion =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const behavior: ScrollBehavior = prefersReducedMotion ? "auto" : "smooth";
       const headerHeight = getStickyHeaderHeight();
       const isStackedViewport = window.innerWidth < 1024;
 
@@ -127,18 +245,19 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
       }
 
       if (targetY !== null) {
-        window.scrollTo({ top: targetY, left: 0, behavior });
+        startSilkyGlideTo(targetY);
       }
     };
 
-    // Brief beat lets React unlock body scroll and any synthetic history.back() popstate settle
+    // Give the eye a natural 180ms breath to re-orient after the lightbox closes,
+    // then begin the soft zero-velocity cubic glide.
     closeScrollTimerRef.current = window.setTimeout(() => {
       closeScrollTimerRef.current = null;
       closeScrollRafRef.current = window.requestAnimationFrame(() => {
         closeScrollRafRef.current = null;
         performPostCloseGlide(6);
       });
-    }, 75);
+    }, 180);
   }, [cancelPendingPostCloseScroll]);
 
   const handleOpenPriorityCallModal = useCallback(() => {
@@ -162,300 +281,176 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#D7E9FA] via-[#EDF5FC] to-[#FFFFFF] border-b border-slate-200/80">
-      {/* Soft Sky, Teal & Warm Gold Sweeping Background Curves */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 overflow-hidden"
-      >
-        <svg
-          className="absolute left-0 top-[18%] w-full h-[360px] sm:h-[440px]"
-          viewBox="0 0 1200 440"
-          fill="none"
-          preserveAspectRatio="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M-80 170 C 260 350, 620 360, 1280 210 L 1280 440 L -80 440 Z"
-            fill="url(#heroWaveFill)"
-            fillOpacity="0.8"
-          />
-          <path
-            d="M-60 155 C 280 335, 650 335, 1260 190"
-            stroke="#E5BC5E"
-            strokeOpacity="0.5"
-            strokeWidth="2.5"
-          />
-          <path
-            d="M-60 210 C 300 375, 660 365, 1260 230"
-            stroke="#008DA8"
-            strokeOpacity="0.2"
-            strokeWidth="2"
-          />
-          <defs>
-            <linearGradient id="heroWaveFill" x1="0" y1="0" x2="1200" y2="440" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FDF4DC" stopOpacity="0.85" />
-              <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#E4F3F7" stopOpacity="0.65" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
+    <section className="relative overflow-hidden bg-white border-b border-slate-200/80">
+      {/* UPPER HERO SHOWCASE ZONE — Clean Luminous Sky-to-White Gradient Stage (Always Daylight Light Mode) */}
+      <div className="fga-hero-light-zone relative overflow-hidden bg-gradient-to-b from-[#DCECFB] via-[#EEF6FD] to-[#FFFFFF]">
+        <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-3 sm:pb-5 box-border">
+          {/* Responsive Editorial Grid matching exact screenshot proportions:
+              - Mobile: Top Pill -> H1 -> Full-Width Gold Tagline Pill -> Side-by-Side Paragraph (Left) & Seamless Vertical Illustration (Right)
+              - Desktop: Left 7 cols (Pill + H1 + Tagline + Paragraph), Right 5 cols (Seamless Vertical Illustration) */}
+          <div className="grid grid-cols-12 gap-x-2 gap-y-2.5 sm:gap-x-6 lg:gap-x-8 sm:gap-y-3 items-center">
+            {/* 1. Top White Service Category Pill — Compact box & refined smaller text, exact sequence */}
+            <div className="col-span-12 sm:col-span-7 sm:col-start-1 sm:row-start-1 min-w-0">
+              <div className="fga-hero-pill w-full sm:w-fit flex flex-wrap items-center justify-center sm:justify-start gap-x-1.5 gap-y-0.5 px-3 sm:px-4 py-1.5 rounded-full bg-white/95 border border-[#D8E5F2] shadow-[0_2px_10px_-4px_rgba(11,37,69,0.08)] text-[9.4px] min-[375px]:text-[10px] min-[405px]:text-[10.4px] sm:text-[10.8px] font-extrabold tracking-[0.025em] sm:tracking-[0.05em] text-[#0B2545] uppercase leading-[1.35] text-center sm:text-left">
+                <span className="whitespace-nowrap">Apostille</span>
+                <span className="fga-hero-dot text-[#D49B27]" aria-hidden="true">•</span>
+                <span className="whitespace-nowrap">Attestation</span>
+                <span className="fga-hero-dot text-[#D49B27]" aria-hidden="true">•</span>
+                <span className="whitespace-nowrap">Embassy Legalisation</span>
+                <span className="fga-hero-dot text-[#D49B27]" aria-hidden="true">•</span>
+                <span className="whitespace-nowrap">Document Translation</span>
+              </div>
+            </div>
 
-      <div className="relative max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 pb-4 sm:pb-7 box-border">
-        {/* Top Service Categories Pill Strip — readable & neatly balanced on mobile */}
-        <div className="flex justify-center mb-2.5 sm:mb-4 relative z-20">
-          <div className="w-full sm:w-auto inline-flex flex-wrap items-center justify-center gap-x-1.5 sm:gap-x-3 gap-y-0.5 px-3 sm:px-5 py-1 sm:py-1.5 rounded-2xl sm:rounded-full bg-white/95 border border-slate-200/90 shadow-2xs text-[9.5px] min-[390px]:text-[10px] sm:text-xs font-extrabold tracking-tight sm:tracking-wider text-[#0B2545] uppercase text-center max-w-full box-border">
-            <span className="whitespace-nowrap">APOSTILLE</span>
-            <span className="text-[#D49B27]" aria-hidden="true">•</span>
-            <span className="whitespace-nowrap">ATTESTATION</span>
-            <span className="text-[#D49B27]" aria-hidden="true">•</span>
-            <span className="whitespace-nowrap">EMBASSY LEGALISATION</span>
-            <span className="text-[#D49B27]" aria-hidden="true">•</span>
-            <span className="whitespace-nowrap">DOCUMENT TRANSLATION</span>
-          </div>
-        </div>
+            {/* 2. Headline (H1) — Exact screenshot bold serif hierarchy */}
+            <div className="col-span-12 sm:col-span-7 sm:col-start-1 sm:row-start-2 min-w-0">
+              <h1 className="text-[clamp(1.62rem,1.15rem+2.5vw,2.95rem)] font-extrabold text-[#0B2545] tracking-[-0.02em] leading-[1.1] font-serif [text-wrap:balance] break-normal hyphens-none">
+                Attestation &amp; Apostille Services in India
+              </h1>
+            </div>
 
-        {/* Main Hero Upper Area: Compact non-overlapping responsive grid */}
-        <div className="relative z-20 grid grid-cols-12 gap-2 sm:gap-6 items-center">
-          {/* Left Column on Desktop / Top Compact Heading + Tagline + Side-by-Side Description & Artwork on Mobile */}
-          <div className="col-span-12 sm:col-span-7 space-y-2 sm:space-y-3.5 text-left min-w-0">
-            {/* Main SEO Heading (H1) — fluid rem-anchored scale across mobile, tablet, and desktop */}
-            <h1 className="text-[clamp(1.45rem,1.05rem+2.1vw,2.75rem)] font-extrabold text-[#0B2545] tracking-tight leading-[1.12] sm:leading-[1.14] font-serif break-normal hyphens-none">
-              Attestation &amp; Apostille Services in India
-            </h1>
-
-            {/* Outlined Gold-Accented Tagline Pill with 4-Point Gold Star */}
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#FAFBFD]/95 border-[1.5px] border-[#DFB04B] shadow-2xs max-w-full box-border">
+            {/* 3. Signature Gold-Accented Tagline Pill — Exact screenshot pill box & bold text size */}
+            <div className="col-span-12 sm:col-span-7 sm:col-start-1 sm:row-start-3 min-w-0">
+              <div className="fga-hero-tagline w-full sm:w-fit flex sm:inline-flex items-center gap-2.5 sm:gap-3 px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-full bg-[#FAFBFD]/95 border-[1.5px] border-[#DFB04B] shadow-[0_2px_10px_-4px_rgba(223,176,75,0.28)] max-w-full box-border">
                 <svg
-                  className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 text-[#D89B22] shrink-0"
+                  className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#D89B22] shrink-0"
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   aria-hidden="true"
                 >
                   <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" />
                 </svg>
-                <span className="text-[10px] min-[390px]:text-[11.5px] sm:text-sm md:text-[15px] font-extrabold tracking-[0.03em] sm:tracking-[0.09em] text-[#0B2545] uppercase font-sans leading-snug break-normal">
+                <span className="text-[13.5px] min-[375px]:text-[14.5px] min-[405px]:text-[15.2px] sm:text-[16px] font-extrabold tracking-[0.045em] sm:tracking-[0.07em] text-[#0B2545] uppercase font-sans leading-[1.3] text-left break-normal">
                   YOUR DOCUMENTS, READY FOR THE WORLD
                 </span>
               </div>
             </div>
 
-            {/* Mobile-only side-by-side Description + Right-Positioned Compact Artwork with balanced top alignment */}
-            <div className="grid grid-cols-12 gap-2 items-start sm:block pt-0.5 sm:pt-0">
-              <p className="col-span-7 min-[390px]:col-span-8 sm:col-span-12 text-[12px] min-[375px]:text-[12.5px] min-[410px]:text-[13px] sm:text-base text-[#2B3B4E] leading-[1.45] sm:leading-[1.5] font-normal min-w-0 break-normal hyphens-none pt-1 sm:pt-0">
+            {/* 4. Subtext Paragraph — Side-by-side LEFT on mobile matching screenshot */}
+            <div className="col-span-7 sm:col-span-7 sm:col-start-1 sm:row-start-4 min-w-0 pr-0.5 sm:pr-2">
+              <p className="fga-hero-desc text-[13.2px] min-[375px]:text-[14px] min-[405px]:text-[14.5px] sm:text-[16.5px] text-[#2B3B4E] leading-[1.46] sm:leading-[1.6] font-normal min-w-0 break-normal hyphens-none max-w-xl m-0">
                 Professional assistance with apostille, document attestation, translation and embassy legalization for personal, educational and business documents.
               </p>
+            </div>
 
-              {/* Mobile Illustration Column — pulled up slightly to eliminate top sky dead-space */}
-              <div className="col-span-5 flex justify-end sm:hidden -mt-4">
-                <div
-                  onClick={handleOpenSpecimenModal}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenSpecimenModal();
-                    }
-                  }}
-                  title="Tap to view authentic MEA Apostille specimen"
-                  aria-label="View authentic Government of India MEA Apostille specimen"
-                  className="w-full max-w-[122px] min-[375px]:max-w-[132px] min-[410px]:max-w-[142px] cursor-pointer group focus:outline-none select-none"
+            {/* 5. Original Seamless Side Illustration (Globe, Aeroplane, Big Ben, Passport & Apostille) */}
+            <div className="col-span-5 sm:col-span-5 sm:col-start-8 sm:row-start-1 sm:row-span-4 flex justify-end items-center min-w-0 -mr-2 sm:mr-0">
+              <div className="w-full max-w-[162px] min-[375px]:max-w-[172px] min-[405px]:max-w-[186px] sm:max-w-[330px] lg:max-w-[370px] select-none pointer-events-none">
+                <HeroApostilleArtwork
+                  alt="Fatima Global MEA Apostille & Attestation - Globe, Aeroplane, Landmarks, Passport, and Ministry of External Affairs Apostille Certificate"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Focused Conversion Action Row: Primary Route Checker + Auto-Sliding Dots + Document Safety Pill + Green WhatsApp */}
+          <div className="mt-2.5 sm:mt-5 relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3 items-start lg:items-center">
+            {/* Primary Focal CTA: Check Document Route Now (Full text visible on all mobile screens + 5 auto-sliding indicator dots directly beneath) */}
+            <div className="lg:col-span-5 w-full flex flex-col">
+              <a
+                href="#route-finder"
+                onClick={handleFindRouteClick}
+                className="fga-cta-subtle-glow w-full min-h-[54px] sm:min-h-[60px] flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 rounded-2xl bg-gradient-to-r from-[#061E3E] via-[#0B2F57] to-[#085A6C] hover:from-[#04152D] hover:to-[#064857] active:scale-[0.995] text-white border border-teal-300/50 transition-colors duration-300 motion-reduce:transition-none cursor-pointer select-none group box-border shadow-md"
+              >
+                <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <span className="w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <FileText className="w-4 h-4 min-[390px]:w-4.5 min-[390px]:h-4.5 sm:w-5 sm:h-5 text-amber-300" aria-hidden="true" />
+                  </span>
+                  <span className="text-[14.2px] min-[360px]:text-[15px] min-[390px]:text-[16.2px] min-[415px]:text-[17.2px] sm:text-[18.5px] font-bold text-white font-serif tracking-tight leading-snug whitespace-nowrap antialiased">
+                    Check Document Route Now
+                  </span>
+                </div>
+                <ArrowRight className="fga-cta-arrow-nudge w-5 h-5 sm:w-5.5 sm:h-5.5 text-amber-300 motion-safe:group-hover:translate-x-1 transition-transform duration-200 motion-reduce:transition-none shrink-0" aria-hidden="true" />
+              </a>
+
+              {/* Auto-Sliding 5-Dot Indicator Bar directly beneath Check Document Route Now */}
+              <div
+                className="fga-hero-slide-dots flex items-center justify-center gap-2 pt-2.5 pb-1"
+                role="tablist"
+                aria-label="Hero highlight slide indicator"
+              >
+                {Array.from({ length: TOTAL_INDICATOR_DOTS }).map((_, idx) => {
+                  const isActive = idx === activeIndicatorDot;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Highlight ${idx + 1} of ${TOTAL_INDICATOR_DOTS}`}
+                      onClick={() => setActiveIndicatorDot(idx)}
+                      className={`h-2 rounded-full transition-all duration-500 ease-out cursor-pointer border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                        isActive
+                          ? "fga-hero-dot-active w-6 bg-[#0F766E]"
+                          : "fga-hero-dot-idle w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Secondary Row: Document Safety Pill (Exact Talk-to-Expert size & style) + Green WhatsApp Button */}
+            <div className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3 items-start">
+              {/* Left: Compact Pill matching exact Talk-to-Expert box, icon circle, text size & caption below */}
+              <div className="flex flex-col items-center w-full">
+                <a
+                  href="#document-safety-protocol"
+                  onClick={handleCheckSafetyClick}
+                  className="fga-hero-safety-btn w-full min-h-[46px] sm:min-h-[50px] flex items-center justify-between gap-1 sm:gap-2 px-2 min-[390px]:px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#F3FBF9] active:scale-[0.99] border-[1.5px] border-[#0F766E] hover:border-[#0B2545] text-[#0B2545] shadow-[0_4px_12px_-5px_rgba(15,118,110,0.22)] transition-all duration-200 cursor-pointer select-none group box-border"
                 >
-                  <HeroApostilleArtwork
-                    alt="Fatima Global MEA Apostille & Attestation - Mobile Hero Illustration of Indian Degree Certificate and Passport Legalization"
-                    width={142}
-                    height={142}
-                    sizes="(max-width: 640px) 142px, 285px"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Tablet/Desktop Illustration Column (strictly in grid flow) */}
-          <div className="hidden sm:flex sm:col-span-5 justify-end items-center min-w-0">
-            <div
-              onClick={handleOpenSpecimenModal}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleOpenSpecimenModal();
-                }
-              }}
-              title="Tap to view authentic MEA Apostille specimen"
-              aria-label="View authentic Government of India MEA Apostille specimen"
-              className="w-full max-w-[250px] md:max-w-[285px] cursor-pointer group focus:outline-none select-none"
-            >
-              <HeroApostilleArtwork
-                alt="Fatima Global MEA Apostille & Attestation - Desktop Hero Illustration of Indian Degree Certificate and Passport Legalization"
-                width={285}
-                height={285}
-                sizes="(max-width: 640px) 142px, 285px"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Full-Width Navy-to-Deep-Teal Primary Call-to-Action Button */}
-        <div className="mt-2.5 sm:mt-4 relative z-20 w-full">
-          <a
-            href="#route-finder"
-            onClick={handleFindRouteClick}
-            className="fga-cta-subtle-glow w-full flex items-center justify-between gap-2.5 sm:gap-4 px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#061E3E] via-[#0B2F57] to-[#085A6C] hover:from-[#04152D] hover:to-[#064857] active:scale-[0.995] text-white border border-teal-300/50 transition-colors duration-300 motion-reduce:transition-none cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 box-border"
-          >
-            <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center shrink-0" aria-hidden="true">
-                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" aria-hidden="true" />
-              </span>
-              <span className="text-[15.5px] min-[360px]:text-[16.5px] min-[390px]:text-[17.5px] sm:text-2xl font-bold text-white font-serif tracking-tight leading-snug break-normal min-w-0 antialiased">
-                Check Document Route Now
-              </span>
-            </div>
-            <ArrowRight className="fga-cta-arrow-nudge w-5 h-5 sm:w-6 sm:h-6 text-amber-300 motion-safe:group-hover:translate-x-1 transition-transform duration-200 motion-reduce:transition-none shrink-0" aria-hidden="true" />
-          </a>
-        </div>
-
-        {/* Secondary Outline Button: Check Document Safety Protocol */}
-        <div className="mt-2.5 sm:mt-3 relative z-20 w-full">
-          <a
-            href="#document-safety-protocol"
-            onClick={handleCheckSafetyClick}
-            className="w-full flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/95 hover:bg-slate-50 border border-slate-300 hover:border-[#0B2545] shadow-2xs transition-all duration-200 ease-out cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 box-border"
-          >
-            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-              <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 border border-slate-200 text-[#0B2545] flex items-center justify-center shrink-0" aria-hidden="true">
-                <ShieldCheck className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-teal-700" aria-hidden="true" />
-              </span>
-              <div className="flex flex-col text-left min-w-0 flex-1">
-                <span className="text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-teal-800 break-normal">
-                  Verified Custody &amp; Security
-                </span>
-                <span className="text-[13.5px] min-[360px]:text-[14.5px] sm:text-[16px] font-bold text-[#0B2545] font-serif tracking-tight leading-snug group-hover:text-teal-900 transition-colors break-normal whitespace-normal">
-                  Check Document Safety &amp; Zero-Risk Sending Protocol
+                  <span className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span
+                      className="fga-hero-safety-badge w-6 h-6 min-[390px]:w-7 min-[390px]:h-7 sm:w-8 sm:h-8 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0"
+                      aria-hidden="true"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 min-[390px]:w-4 min-[390px]:h-4 sm:w-4.5 sm:h-4.5" aria-hidden="true" />
+                    </span>
+                    <span className="fga-hero-safety-title text-[11.2px] min-[375px]:text-[12.2px] min-[395px]:text-[12.8px] min-[410px]:text-[13.5px] sm:text-[15px] font-extrabold text-[#0B2545] tracking-[-0.015em] sm:tracking-normal whitespace-nowrap">
+                      Document Safety
+                    </span>
+                  </span>
+                  <ChevronRight className="fga-hero-safety-arrow w-4 h-4 text-[#0F766E] motion-safe:group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true" />
+                </a>
+                <span className="fga-hero-safety-caption block text-center text-[10.8px] min-[375px]:text-[11.5px] sm:text-[12.5px] font-semibold text-[#0B2545]/90 mt-1.5 leading-tight">
+                  Zero-Risk Protocol
                 </span>
               </div>
+
+              {/* Right: High-Intent Green Chat on WhatsApp (Exact screenshot rounded-2xl height & text size) */}
+              <a
+                href={getWhatsAppUrl(
+                  "Hello Fatima Global Attestation, I would like free guidance on my document attestation / apostille process."
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick(undefined, "Hero Chat on WhatsApp")}
+                className="w-full min-h-[58px] sm:min-h-[60px] flex items-center justify-between gap-2 sm:gap-2.5 px-3 sm:px-5 py-2.5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.99] text-white shadow-[0_8px_20px_-6px_rgba(37,211,102,0.45)] transition-all duration-200 cursor-pointer select-none group box-border"
+              >
+                <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0" aria-hidden="true" />
+                <span className="text-[13.2px] min-[375px]:text-[14px] min-[405px]:text-[14.8px] sm:text-[15.5px] font-extrabold leading-[1.2] text-center flex-1 sm:whitespace-nowrap">
+                  Chat on WhatsApp
+                </span>
+                <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white/95 motion-safe:group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true" />
+              </a>
             </div>
-
-            <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-100 group-hover:bg-[#0B2545] text-[#0B2545] group-hover:text-white text-[11px] sm:text-xs font-bold border border-slate-300 group-hover:border-[#0B2545] transition-all shrink-0">
-              <span className="hidden min-[380px]:inline whitespace-nowrap">View Protocol</span>
-              <span className="min-[380px]:hidden whitespace-nowrap">View</span>
-              <ArrowRight className="w-3.5 h-3.5 motion-safe:group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true" />
-            </div>
-          </a>
-        </div>
-
-        {/* Live Social Proof Activity Badge */}
-        <div className="mt-3 sm:mt-3.5 flex justify-center relative z-20">
-          <LiveActivityBadge variant="light" />
-        </div>
-
-        {/* Three Compact Feature Highlights */}
-        <ul className="mt-3 sm:mt-4 grid grid-cols-3 gap-1.5 sm:gap-3.5 relative z-20 list-none m-0 p-0">
-          {/* 1. All Document Types */}
-          <li className="rounded-lg sm:rounded-xl bg-[#EDF4FC] border border-[#DAE8F8] px-1.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-col min-[430px]:flex-row items-center justify-center sm:justify-start text-center min-[430px]:text-left gap-1 sm:gap-2.5 shadow-2xs min-w-0 box-border">
-            <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-[#D7E8FA] flex items-center justify-center shrink-0" aria-hidden="true">
-              <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-[#1D72E8]" aria-hidden="true" />
-            </div>
-            <span className="text-[10px] sm:text-xs font-bold text-[#0B2545] leading-tight break-normal hyphens-none min-w-0">
-              All Document Types
-            </span>
-          </li>
-
-          {/* 2. Transparent Guidance */}
-          <li className="rounded-lg sm:rounded-xl bg-[#E8F7EE] border border-[#CFEEDE] px-1.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-col min-[430px]:flex-row items-center justify-center sm:justify-start text-center min-[430px]:text-left gap-1 sm:gap-2.5 shadow-2xs min-w-0 box-border">
-            <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-[#D0F0DE] flex items-center justify-center shrink-0" aria-hidden="true">
-              <ShieldCheck className="w-3 h-3 sm:w-4 sm:h-4 text-[#12A150]" aria-hidden="true" />
-            </div>
-            <span className="text-[10px] sm:text-xs font-bold text-[#0B2545] leading-tight break-normal hyphens-none min-w-0">
-              Transparent Guidance
-            </span>
-          </li>
-
-          {/* 3. Global Support */}
-          <li className="rounded-lg sm:rounded-xl bg-[#FDF7E2] border border-[#F3E6BC] px-1.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-col min-[430px]:flex-row items-center justify-center sm:justify-start text-center min-[430px]:text-left gap-1 sm:gap-2.5 shadow-2xs min-w-0 box-border">
-            <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-[#F6EBC2] flex items-center justify-center shrink-0" aria-hidden="true">
-              <Globe className="w-3 h-3 sm:w-4 sm:h-4 text-[#15803D]" aria-hidden="true" />
-            </div>
-            <span className="text-[10px] sm:text-xs font-bold text-[#0B2545] leading-tight break-normal hyphens-none min-w-0">
-              Global Support
-            </span>
-          </li>
-        </ul>
-
-        {/* Four Core Trust & Service Pillars Strip (Trusted & Reliable | End-to-End Support | Secure Document Handling | 120+ Countries) */}
-        <div className="mt-3 sm:mt-4 relative z-20">
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/95 shadow-2xs overflow-hidden">
-            <ul className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x divide-slate-200/80 list-none m-0 p-0">
-              {/* 1. Trusted & Reliable */}
-              <li className="p-2.5 sm:p-3.5 flex items-center gap-2 sm:gap-3 text-left border-r border-slate-200/80 lg:border-r-0 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FDF6E4] border border-[#EBD399] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <Handshake className="w-4 h-4 sm:w-5 sm:h-5 text-[#B6841B]" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] min-[375px]:text-xs sm:text-[13px] font-extrabold text-[#0B2545] leading-tight break-normal hyphens-none">
-                    Trusted &amp; Reliable
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5 break-normal hyphens-none">
-                    Secure and professional service
-                  </div>
-                </div>
-              </li>
-
-              {/* 2. End-to-End Support */}
-              <li className="p-2.5 sm:p-3.5 flex items-center gap-2 sm:gap-3 text-left min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FDF6E4] border border-[#EBD399] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-[#B6841B]" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] min-[375px]:text-xs sm:text-[13px] font-extrabold text-[#0B2545] leading-tight break-normal hyphens-none">
-                    End-to-End Support
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5 break-normal hyphens-none">
-                    From verification to delivery
-                  </div>
-                </div>
-              </li>
-
-              {/* 3. Secure Document Handling */}
-              <li className="p-2.5 sm:p-3.5 flex items-center gap-2 sm:gap-3 text-left border-t border-r border-slate-200/80 lg:border-r-0 lg:border-t-0 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FDF6E4] border border-[#EBD399] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#B6841B]" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] min-[375px]:text-xs sm:text-[13px] font-extrabold text-[#0B2545] leading-tight break-normal hyphens-none">
-                    Secure Document Handling
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5 break-normal hyphens-none">
-                    Confidential and safe processing
-                  </div>
-                </div>
-              </li>
-
-              {/* 4. 120+ Countries */}
-              <li className="p-2.5 sm:p-3.5 flex items-center gap-2 sm:gap-3 text-left border-t border-slate-200/80 lg:border-t-0 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FDF6E4] border border-[#EBD399] flex items-center justify-center shrink-0" aria-hidden="true">
-                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-[#B6841B]" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] min-[375px]:text-xs sm:text-[13px] font-extrabold text-[#0B2545] leading-tight break-normal hyphens-none">
-                    120+ Countries
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5 break-normal hyphens-none">
-                    Hague &amp; Non-Hague destinations
-                  </div>
-                </div>
-              </li>
-            </ul>
           </div>
         </div>
+      </div>
+
+      {/* LOWER HERO TRUST BAR & SPECIMEN ZONE — Supports both Light Mode and Dark Mode seamlessly */}
+      <div className="fga-hero-lower-zone relative bg-white">
+        <div className="relative max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-4 sm:pb-7 box-border">
+          {/* Verified New Delhi Desk Bar — Cleanly visible above the Specimen card */}
+          <div className="flex justify-center relative z-20 w-full">
+            <LiveActivityBadge
+              variant="light"
+              className="!px-3 sm:!px-4 !py-1.5 !text-[10.2px] min-[375px]:!text-[11px] sm:!text-[13px] max-w-full"
+            />
+          </div>
 
         {/* Official MEA Hague Apostille • Authentic Document Specimen Section (Before Our Services) */}
-        <div className="mt-4 sm:mt-6 relative z-20">
+        <div className="mt-2.5 sm:mt-4 relative z-20">
           <div
             ref={specimenCardRef}
             className="bg-white rounded-2xl border border-slate-200/95 shadow-sm overflow-hidden"
@@ -585,6 +580,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 

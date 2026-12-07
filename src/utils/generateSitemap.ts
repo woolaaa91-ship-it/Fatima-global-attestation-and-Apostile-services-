@@ -578,16 +578,9 @@ export function crawlSiteRoutes(customBaseUrl?: string): CrawledSitemapResult {
     parentPath: "/",
   });
   registerRoute({
-    path: "/why-choose-us",
+    path: "/about-us",
     changefreq: "weekly",
     priority: "0.9",
-    category: "company",
-    parentPath: "/",
-  });
-  registerRoute({
-    path: "/about-us",
-    changefreq: "monthly",
-    priority: "0.8",
     category: "company",
     parentPath: "/",
   });

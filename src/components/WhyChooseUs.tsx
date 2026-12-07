@@ -15,6 +15,8 @@ import {
   MapPin,
   Sparkles,
   BookOpen,
+  Compass,
+  BadgeCheck,
 } from "lucide-react";
 import { getWhatsAppUrl } from "../config/business";
 import { INITIAL_BLOG_POSTS } from "../data/blog";
@@ -243,6 +245,28 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
     }
   };
 
+  const handleOpenRouteFinder = () => {
+    const element = document.getElementById("route-finder");
+    if (element) {
+      scrollToSectionById("route-finder", "smooth");
+    } else if (onNavigate) {
+      onNavigate("/#route-finder");
+    } else {
+      window.location.href = "/#route-finder";
+    }
+  };
+
+  const handleOpenRealSamples = () => {
+    const element = document.getElementById("proof-gallery");
+    if (element) {
+      scrollToSectionById("proof-gallery", "smooth");
+    } else if (onNavigate) {
+      onNavigate("/#proof-gallery");
+    } else {
+      window.location.href = "/#proof-gallery";
+    }
+  };
+
   const allInOneFeatures = [
     "Hague Apostille (125+ Countries)",
     "Non-Hague Embassy Attestation (UAE, Qatar, Kuwait, China)",
@@ -323,7 +347,8 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
 
   return (
     <section
-      className={`py-6 sm:py-12 bg-slate-50 border-b border-slate-200 overflow-x-hidden ${className}`}
+      id="why-choose-us"
+      className={`py-6 sm:py-12 bg-slate-50 border-b border-slate-200 overflow-x-hidden scroll-mt-20 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
@@ -441,6 +466,94 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               </li>
             );
           })}
+
+          {/* Featured Technical Advantage 1: Accurate Document Route Finder (Full-Width Balanced Row) */}
+          <li className="col-span-2 flex min-w-0">
+            <div
+              data-a11y-surface="dark"
+              onClick={handleOpenRouteFinder}
+              role="button"
+              tabIndex={0}
+              aria-label="Accurate Document Route Finder — Open verified 36 Indian states and 125+ countries Route Finder"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenRouteFinder();
+                }
+              }}
+              className="w-full p-4 sm:p-5 rounded-xl bg-gradient-to-br from-[#061E3E] via-[#0B2545] to-[#0D3859] border border-teal-400/35 hover:border-teal-300/80 text-white shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    aria-hidden="true"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-teal-500/20 border border-teal-300/35 flex items-center justify-center text-teal-200 group-hover:bg-teal-500/30 transition-colors shrink-0"
+                  >
+                    <Compass className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+                  </div>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-teal-200 tracking-wide">
+                    36 States · 125+ Countries
+                  </span>
+                </div>
+
+                <h3 className="text-sm sm:text-base font-extrabold text-white font-display leading-snug tracking-tight">
+                  Accurate Document Route Finder
+                </h3>
+                <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+                  Our route finder is built on a verified knowledge base of 36 Indian states and 125+ countries. It tells you exactly if you need SDM, State HRD, or Embassy legalization based on your specific document.
+                </p>
+              </div>
+
+              <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#F3C969] group-hover:text-teal-200 transition-colors">
+                <span>Check Your Exact Route Now</span>
+                <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </div>
+            </div>
+          </li>
+
+          {/* Featured Technical Advantage 2: Real & Verified Samples (Full-Width Balanced Row) */}
+          <li className="col-span-2 flex min-w-0">
+            <div
+              data-a11y-surface="dark"
+              onClick={handleOpenRealSamples}
+              role="button"
+              tabIndex={0}
+              aria-label="Real & Verified Samples — View actual MEA Apostille stickers, SDM stamps, and MOFA proofs"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenRealSamples();
+                }
+              }}
+              className="w-full p-4 sm:p-5 rounded-xl bg-gradient-to-br from-[#061E3E] via-[#0B2545] to-[#0D3859] border border-teal-400/35 hover:border-teal-300/80 text-white shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    aria-hidden="true"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-teal-500/20 border border-teal-300/35 flex items-center justify-center text-[#F3C969] group-hover:bg-teal-500/30 transition-colors shrink-0"
+                  >
+                    <BadgeCheck className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+                  </div>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-teal-200 tracking-wide">
+                    Actual Delhi Desk Proofs
+                  </span>
+                </div>
+
+                <h3 className="text-sm sm:text-base font-extrabold text-white font-display leading-snug tracking-tight">
+                  Real &amp; Verified Samples
+                </h3>
+                <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+                  We don&apos;t use stock photos. Our Real Samples section contains actual MEA Apostille stickers, SDM stamps, and MOFA proofs from our Delhi desk.
+                </p>
+              </div>
+
+              <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#F3C969] group-hover:text-teal-200 transition-colors">
+                <span>Inspect Real Delhi Desk Samples</span>
+                <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </div>
+            </div>
+          </li>
         </ul>
 
         {/* Bottom Trust Action Strip */}
@@ -471,11 +584,11 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </a>
 
             <a
-              href="/why-choose-us"
+              href="/about-us#advisory-vs-counters"
               onClick={(e) => {
                 if (onNavigate) {
                   e.preventDefault();
-                  onNavigate("/why-choose-us");
+                  onNavigate("/about-us#advisory-vs-counters");
                 }
               }}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0A192F] hover:bg-[#112240] text-white text-xs sm:text-sm font-semibold transition-colors"

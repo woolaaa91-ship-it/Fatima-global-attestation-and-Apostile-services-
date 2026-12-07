@@ -743,20 +743,11 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                 </li>
                 <li>
                   <Link
-                    href="/why-choose-us"
-                    onClick={() => onNavigate("/why-choose-us")}
-                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-                  >
-                    Why Choose Us (Advisory vs. Counters)
-                  </Link>
-                </li>
-                <li>
-                  <Link
                     href="/about-us"
                     onClick={() => onNavigate("/about-us")}
-                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
-                    About Us
+                    About Us &amp; Why Choose Us
                   </Link>
                 </li>
                 <li>

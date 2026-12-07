@@ -936,7 +936,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
 
     const pickupLine = activeStateContext.isDelhi
       ? "Same-day desk drop-off or pickup in Delhi NCR (Mayur Vihar Phase 1, New Delhi)"
-      : `Free WhatsApp scan pre-check + insured doorstep courier pickup & tracked return in ${activeStateContext.cityName}`;
+      : `WhatsApp scan pre-check + insured doorstep courier pickup & tracked return in ${activeStateContext.cityName}`;
 
     if (docCategory === "commercial") {
       return {

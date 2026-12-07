@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, FileCheck2, X } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -430,9 +430,8 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
   onSelectDocForRouteFinder,
   sectionId = "gather-documents",
 }) => {
-  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([
-    "doc-degree",
-  ]);
+  // Nothing selected by default — bar stays anchored cleanly under the first card initially
+  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [activeAnchorCardId, setActiveAnchorCardId] =
     useState<string>("doc-degree");
 
@@ -445,15 +444,24 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
       } else if (next.length > 0) {
         setActiveAnchorCardId(next[next.length - 1]);
       } else {
-        setActiveAnchorCardId(id);
+        // When all documents are deselected, keep the bar anchored cleanly on the first card
+        setActiveAnchorCardId("doc-degree");
       }
       return next;
     });
   };
 
+  const handleClearSelection = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedDocIds([]);
+    setActiveAnchorCardId("doc-degree");
+  };
+
   const selectedDocumentTitles = INTERACTIVE_DOCUMENT_CARDS.filter((c) =>
     selectedDocIds.includes(c.id)
   ).map((c) => c.title);
+
+  const hasSelection = selectedDocIds.length > 0;
 
   const multiDocWhatsAppMessage =
     selectedDocumentTitles.length > 0
@@ -463,51 +471,59 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
       : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with document Apostille & Attestation in India. Please guide me on the process and fees.`;
 
   const renderSelectionActionBar = () => (
-    <div className="mt-2.5 rounded-2xl bg-[#0A192F] text-white px-3.5 sm:px-5 py-2.5 shadow-lg border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200">
-      <div className="flex items-center gap-1.5 min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (selectedDocIds.length > 0) {
-              setSelectedDocIds([]);
-            } else {
-              setSelectedDocIds([activeAnchorCardId]);
-            }
-          }}
-          aria-label={
-            selectedDocIds.length > 0
-              ? "Clear selected documents"
-              : "Select active document"
-          }
-          title={
-            selectedDocIds.length > 0 ? "Clear selection" : "Select document"
-          }
-          className="w-11 h-11 -ml-2 flex items-center justify-center shrink-0 rounded-xl hover:bg-white/10 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A192F]"
+    <div className="relative mt-3 rounded-2xl bg-gradient-to-r from-[#07182E] via-[#0B2545] to-[#0E3A4A] text-white px-3.5 sm:px-4.5 py-3 shadow-xl shadow-[#0A192F]/18 border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200 fga-result-reveal">
+      {/* Subtle connector pointer docking the bar visually to the active document card */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1.5 left-7 w-3 h-3 rotate-45 bg-[#081C35] border-l border-t border-teal-400/35"
+      />
+
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        {/* Status Icon / Selected Counter Badge */}
+        <div
+          aria-hidden="true"
+          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+            hasSelection
+              ? "bg-teal-400/20 border border-teal-300/60 text-teal-200 shadow-inner"
+              : "bg-white/10 border border-white/20 text-[#F3C969]"
+          }`}
         >
-          <span
-            className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
-              selectedDocIds.length > 0
-                ? "bg-white text-[#0A192F]"
-                : "bg-white/15 border border-white/40 text-transparent"
-            }`}
-          >
-            <Check className="w-4 h-4 stroke-[3]" />
-          </span>
-        </button>
-        <div className="min-w-0">
-          <span className="text-xs sm:text-sm font-extrabold text-white block leading-tight">
-            {selectedDocIds.length === 0
-              ? "Tap the documents you have"
-              : selectedDocIds.length === 1
-              ? "1 document selected"
-              : `${selectedDocIds.length} documents selected`}
-          </span>
-          {selectedDocumentTitles.length > 0 && (
-            <span className="text-[11px] sm:text-xs font-semibold text-teal-300 truncate block mt-0.5">
-              {selectedDocumentTitles.join(", ")}
+          {hasSelection ? (
+            <span className="text-sm sm:text-base font-extrabold tabular-nums text-white fga-check-pop">
+              {selectedDocIds.length}
             </span>
+          ) : (
+            <FileCheck2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs sm:text-[13.5px] font-extrabold text-white block leading-tight tracking-tight">
+              {selectedDocIds.length === 0
+                ? "Tap documents you need"
+                : selectedDocIds.length === 1
+                ? "1 document selected"
+                : `${selectedDocIds.length} documents selected`}
+            </span>
+            {hasSelection && (
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                aria-label="Clear selected documents"
+                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+              >
+                <X className="w-2.5 h-2.5" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+
+          <span className="text-[11px] sm:text-xs font-medium text-teal-200/90 truncate block mt-0.5 leading-snug">
+            {hasSelection
+              ? selectedDocumentTitles.join(" · ")
+              : "Select 1 or more to send one enquiry"}
+          </span>
         </div>
       </div>
 
@@ -515,8 +531,14 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
         href={getWhatsAppUrl(multiDocWhatsAppMessage)}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center min-h-[44px] gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F]"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+        className={`inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] ${
+          hasSelection
+            ? "bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
+            : "bg-[#16A34A]/95 hover:bg-[#15803D] ring-1 ring-white/15 shadow-black/25"
+        }`}
       >
         <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
         <span>Ask now</span>
@@ -528,16 +550,16 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
     <div id={sectionId} className="space-y-5 sm:space-y-6 scroll-mt-20">
       <div className="max-w-2xl space-y-2">
         <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
-          <span className="w-6 h-0.5 bg-[#0F766E] rounded-full" />
+          <span className="w-6 h-0.5 bg-gradient-to-r from-[#0F766E] to-[#D49B27] rounded-full" />
           <span>Documents We Assist With</span>
         </div>
         <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A192F] font-display tracking-tight leading-[1.15]">
           Gather your documents. We&apos;ll take it from here.
         </h2>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Tick everything you need help with, then send one enquiry — the{" "}
-          <strong className="text-[#0A192F]">Ask now</strong> bar appears right
-          under the document you select.
+          Tap every document you need help with, then send one combined enquiry —
+          the <strong className="text-[#0A192F]">Ask now</strong> bar stays
+          right under your selection.
         </p>
       </div>
 
@@ -561,41 +583,52 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
                     handleToggleDocumentCard(card.id);
                   }
                 }}
-                className={`rounded-2xl p-4 sm:p-5 border transition-all duration-150 cursor-pointer select-none flex flex-col justify-between gap-3.5 shadow-2xs hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
+                className={`group relative rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer select-none flex flex-col justify-between gap-3.5 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
                   isSelected
-                    ? "bg-white border-2 border-[#0A192F] ring-2 ring-[#0F766E]/15"
-                    : "bg-white border-slate-200/90 hover:border-[#0F766E]"
+                    ? "bg-gradient-to-br from-teal-50/75 via-white to-white border-[#0F766E] ring-2 ring-[#0F766E]/18 shadow-md shadow-teal-900/8"
+                    : "bg-white border-slate-200/95 hover:border-[#0F766E]/65 hover:-translate-y-0.5 shadow-xs hover:shadow-md"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3.5">
                   <div
-                    className={`w-16 h-16 sm:w-18 sm:h-18 rounded-2xl ${card.bgTintClass} flex items-center justify-center shrink-0`}
+                    className={`w-15 h-15 sm:w-16 sm:h-16 rounded-2xl ${card.bgTintClass} ring-1 ring-inset ring-black/[0.06] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-[1.04]`}
                   >
                     {card.illustration}
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1">
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#0A192F] font-display leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-snug">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="text-[15.5px] sm:text-lg font-extrabold text-[#0A192F] font-display leading-snug">
+                        {card.title}
+                      </h3>
+                      {isSelected && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-teal-100/90 text-[#0F766E] border border-teal-200/90 text-[10px] font-extrabold uppercase tracking-wide fga-check-pop">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-[13.5px] text-slate-600 leading-snug">
                       {card.subtitle}
                     </p>
                   </div>
 
                   <div
-                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0 ${
                       isSelected
-                        ? "bg-[#0F766E] border-2 border-[#0F766E] text-white shadow-2xs"
-                        : "bg-white border-2 border-slate-300 text-transparent"
+                        ? "bg-[#0F766E] border-2 border-[#0F766E] text-white shadow-sm shadow-teal-700/25 scale-105"
+                        : "bg-slate-50/80 border-2 border-slate-300/90 group-hover:border-[#0F766E]/60 text-transparent"
                     }`}
                   >
-                    <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
+                    <Check
+                      className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[3] ${
+                        isSelected ? "fga-check-pop" : ""
+                      }`}
+                    />
                   </div>
                 </div>
 
                 {/* Card Footer: Route Badge + Direct Guide Link */}
-                <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -606,7 +639,7 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
                         onNavigate("#route-finder");
                       }
                     }}
-                    className="inline-flex items-center min-h-[44px] py-2 pr-1 font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors truncate cursor-pointer text-left rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
+                    className="inline-flex items-center min-h-[38px] px-2.5 py-1 -ml-1 rounded-lg bg-teal-50/75 hover:bg-teal-100/80 border border-teal-200/60 font-bold text-[11px] sm:text-xs text-[#0F766E] hover:text-[#0A192F] transition-colors truncate cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
                   >
                     <span className="truncate">{card.routeBadge}</span>
                   </button>
@@ -631,15 +664,15 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
                         }
                       }
                     }}
-                    className="inline-flex items-center min-h-[44px] py-2 pl-2 gap-1 font-extrabold text-[#0A192F] hover:text-[#0F766E] shrink-0 transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
+                    className="inline-flex items-center min-h-[38px] py-1.5 pl-2 gap-1 font-extrabold text-[#0A192F] hover:text-[#0F766E] shrink-0 transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
                   >
                     <span>Open Guide</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </div>
 
-              {/* Inline Action Bar Directly Underneath the Selected / Active Document Card */}
+              {/* Inline Action Bar Directly Underneath the Active / First Document Card */}
               {isAnchorForBar && renderSelectionActionBar()}
             </div>
           );

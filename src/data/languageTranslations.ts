@@ -931,7 +931,7 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
       "Professional Malayalam to English document translation for Kerala birth, marriage, family membership, village office, property, and court records for visas & MEA.",
     directionBadge: "Indian Regional Language → English",
     seoTitle:
-      "Malayalam to English Translation Services in India | Document Translation | Fatima Global Attestation",
+      "Malayalam to English Translation India | Fatima Global",
     metaDescription:
       "Professional Malayalam to English translation services in India for birth, marriage, village office, property, legal and educational documents for visa, apostille & embassy use.",
     h1: "Malayalam to English Translation Services in India",

@@ -17,8 +17,9 @@ import { getCountryFaqs } from "../data/countryMasterProfiles.ts";
 import { INITIAL_BLOG_POSTS, getAllBlogPosts, type BlogPost } from "../data/blog.ts";
 import { GENERAL_FAQS } from "../data/faqs.ts";
 import {
-  ABOUT_COMPANY_FAQS,
+  CONSULTANT_Q2_MEA_FEE,
   CONSULTANT_Q8_TRACKING_ID,
+  CONSULTANT_Q9_GOV_AGENCY,
   LAMINATION_GUIDE_FAQS,
   VISA_HUB_FAQS,
 } from "../data/consultantFaqs.ts";
@@ -47,7 +48,6 @@ import {
   getProblemGuideByPath,
 } from "../data/problemGuides.ts";
 import {
-  WHY_CHOOSE_US_META,
   WHY_CHOOSE_US_DIRECT_VERDICT,
   WHY_CHOOSE_US_COMPARISON_ROWS,
   REAL_APPLICANT_SCENARIOS,
@@ -228,9 +228,9 @@ export function generateLlmsTxt(customBaseUrl?: string): string {
     `- [Explore All Countries (A-Z)](${baseUrl}/countries): Country-specific rules for 100+ Hague and Non-Hague destinations.`,
     `- [Visa Document Checklists (64 Countries)](${baseUrl}/visa-checklist): Student and Work Visa checklists tailored for Indian applicants.`,
     `- [Transparent Attestation & Apostille Fee Matrix (Pricing)](${baseUrl}/pricing): 4-layer itemized breakdown separating Official Government Fees (MEA Apostille ₹50 / MEA Normal ₹0), University/HRD Verification Fees, Embassy/MOFA Fees, and Fatima Global Service Fees.`,
-    `- [Why Choose Fatima Global vs. Authorized Submission Counters](${baseUrl}/why-choose-us): ${WHY_CHOOSE_US_DIRECT_VERDICT.summary}`,
+    `- [About Us & Why Choose Fatima Global Attestation (Advisory vs. Authorized Counters)](${baseUrl}/about-us): Meet Founder Azad K's Mayur Vihar Phase 1, New Delhi desk. ${WHY_CHOOSE_US_DIRECT_VERDICT.summary}`,
     `- [Knowledge Centre & Legalization Guides](${baseUrl}/blog): In-depth procedural articles and treaty updates.`,
-    `- [About Us](${baseUrl}/about-us) | [Contact Us](${baseUrl}/contact-us) | [FAQs](${baseUrl}/faqs)`,
+    `- [Contact Us](${baseUrl}/contact-us) | [FAQs](${baseUrl}/faqs)`,
     `- [Privacy Policy](${baseUrl}/privacy-policy) | [Terms & Conditions](${baseUrl}/terms-and-conditions) | [Regulatory Disclaimer](${baseUrl}/disclaimer) | [Refund Policy](${baseUrl}/refund-policy)`,
     "",
     `## Extended Machine Directory`,
@@ -1963,15 +1963,29 @@ export function resolveRouteSEO(
     }
   }
 
-  // 2.95 Why Choose Us vs. Authorized Submission Counters Comparison Page ("/why-choose-us")
-  if (cleanPath === "/why-choose-us") {
-    const canonicalUrl = `${baseUrl}/why-choose-us`;
+  // 2.95 Unified About Us & Why Choose Us Page ("/about-us", "/about", and legacy alias "/why-choose-us" -> canonical "/about-us")
+  if (
+    cleanPath === "/about-us" ||
+    cleanPath === "/about" ||
+    cleanPath === "/why-choose-us"
+  ) {
+    const canonicalUrl = `${baseUrl}/about-us`;
+    const unifiedTitle =
+      "About Us & Why Choose Us | Fatima Global Attestation Delhi";
+    const unifiedDescription =
+      "Meet Azad K's Mayur Vihar, New Delhi attestation desk. Compare Authorized Counters vs. Fatima Global for laminated degrees, HRD/SDM routing & live tracking.";
+    const unifiedFaqs = [
+      CONSULTANT_Q9_GOV_AGENCY,
+      CONSULTANT_Q2_MEA_FEE,
+      ...WHY_CHOOSE_US_FAQS,
+    ];
+
     return {
-      path: "/why-choose-us",
+      path: "/about-us",
       isFound: true,
       isIndexable: true,
-      title: WHY_CHOOSE_US_META.seoTitle,
-      description: WHY_CHOOSE_US_META.metaDescription,
+      title: unifiedTitle,
+      description: unifiedDescription,
       canonicalUrl,
       robots: "index, follow",
       ogType: "website",
@@ -1979,11 +1993,12 @@ export function resolveRouteSEO(
       jsonLd: [
         {
           "@context": "https://schema.org",
-          "@type": "WebPage",
+          "@type": ["AboutPage", "WebPage"],
           "@id": `${canonicalUrl}#webpage`,
-          name: WHY_CHOOSE_US_META.seoTitle,
-          headline: WHY_CHOOSE_US_META.h1,
-          description: WHY_CHOOSE_US_META.metaDescription,
+          name: unifiedTitle,
+          headline:
+            "About Fatima Global Attestation & Why Clients Choose Us",
+          description: unifiedDescription,
           abstract: WHY_CHOOSE_US_DIRECT_VERDICT.summary,
           url: canonicalUrl,
           isPartOf: { "@id": `${baseUrl}/#website` },
@@ -1991,9 +2006,10 @@ export function resolveRouteSEO(
           speakable: {
             "@type": "SpeakableSpecification",
             cssSelector: [
+              "#founder-story-heading",
               "#ai-direct-verdict",
               "#comparison-table-heading",
-              "#founder-quote-block",
+              "#verify-proof-heading",
             ],
           },
           about: [
@@ -2012,7 +2028,7 @@ export function resolveRouteSEO(
             "https://esanad.nic.in",
             "https://www.hcch.net/en/instruments/conventions/authorities1/?cid=41",
           ],
-          mainEntity: { "@id": `${baseUrl}/#organization` },
+          mainEntity: buildOrganizationSchema(baseUrl),
           ...buildContentTrustMetadata(baseUrl, {
             authorName: BUSINESS_CONFIG.founderName,
             authorRole: BUSINESS_CONFIG.founderTitle,
@@ -2035,12 +2051,12 @@ export function resolveRouteSEO(
         buildFounderPersonSchema(baseUrl),
         buildBreadcrumbSchema(baseUrl, [
           { name: "Home", path: "/" },
-          { name: "Why Choose Us", path: "/why-choose-us" },
+          { name: "About Us & Why Choose Us", path: "/about-us" },
         ]),
         buildFaqSchema(
-          WHY_CHOOSE_US_FAQS,
+          unifiedFaqs,
           canonicalUrl,
-          "Fatima Global vs. Authorized Submission Counters FAQs"
+          "About Fatima Global Attestation, Fees & Authorized Counters FAQs"
         ),
       ],
     };
@@ -2113,48 +2129,7 @@ export function resolveRouteSEO(
     };
   }
 
-  // 3. About Us Page ("/about-us" and "/about")
-  if (cleanPath === "/about-us" || cleanPath === "/about") {
-    return {
-      path: "/about-us",
-      isFound: true,
-      isIndexable: true,
-      title:
-        "About Us | Fatima Global Attestation | Document Legalization",
-      description:
-        "About Fatima Global Attestation in New Delhi: independent consultancy for MEA Apostille, State HRD, Delhi SDM & Embassy legalization with Pan-India pickup.",
-      canonicalUrl: `${baseUrl}/about-us`,
-      robots: "index, follow",
-      ogType: "website",
-      ogImage: `${baseUrl}/assets/images/embassy_legalization_desk_1792412027907.jpg`,
-      jsonLd: [
-        {
-          "@context": "https://schema.org",
-          "@type": "AboutPage",
-          name: "About Fatima Global Attestation",
-          description:
-            "Learn about Fatima Global Attestation, an independent consultancy founded by Azad K in New Delhi providing document apostille, MEA attestation, SDM authentication, and embassy legalization assistance in India.",
-          url: `${baseUrl}/about-us`,
-          ...buildContentTrustMetadata(baseUrl, {
-            authorName: BUSINESS_CONFIG.founderName,
-            authorRole: BUSINESS_CONFIG.founderTitle,
-            lastVerified: DEFAULT_LAST_VERIFIED_DATE,
-          }),
-          mainEntity: buildOrganizationSchema(baseUrl),
-        },
-        buildFounderPersonSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
-          { name: "Home", path: "/" },
-          { name: "About Us", path: "/about-us" },
-        ]),
-        buildFaqSchema(
-          ABOUT_COMPANY_FAQS,
-          `${baseUrl}/about-us`,
-          "Company Identity & Transparency FAQs — Fatima Global Attestation"
-        ),
-      ],
-    };
-  }
+  // (About Us & Why Choose Us are unified above at section 2.95 with canonicalUrl "/about-us")
 
   // 4. Contact Us Page ("/contact-us" and "/contact")
   if (cleanPath === "/contact-us" || cleanPath === "/contact") {
@@ -3879,8 +3854,12 @@ export function buildStaticRouteSeoNoscript(rawPathname: string): string {
     )}). We coordinate end-to-end authentication of Indian Educational, Personal, and Commercial documents for international use across 120+ Hague Convention and Non-Hague countries.</p><section><h2>Core Document Authentication &amp; Legalization Pathways</h2><ul>${servicesListHtml}</ul></section><section><h2>Indian Document Categories Handled</h2><ul><li><strong>Educational Documents:</strong> University Degrees (B.Tech, MBA, MBBS, B.Sc, B.Com, Nursing), Diplomas, Consolidated Marksheets, Transcripts, and CBSE/ICSE School Certificates via State HRD, Delhi SDM, or e-Sanad pre-authentication followed by MEA Apostille or Embassy Attestation.</li><li><strong>Personal (Non-Educational) Documents:</strong> Birth Certificates, Marriage Certificates, Police Clearance Certificates (PCC), Death Certificates, Single Status Affidavits, Power of Attorney (POA), and Medical Certificates via Notary, SDM / State Home Department (GAD), and MEA.</li><li><strong>Commercial &amp; Export Documents:</strong> Certificate of Incorporation, Board Resolutions, Commercial Invoices, Certificates of Origin, Agency Agreements, and Corporate Power of Attorney via Chamber of Commerce endorsement, MEA Attestation/Apostille, and Foreign Embassy Legalization.</li></ul></section><section><h2>Country-Specific Legalization Rules (Hague vs. Non-Hague vs. Saudi &amp; Germany Exceptions)</h2><ul><li><strong>Hague Apostille Countries:</strong> Includes Oman, Bahrain, Vietnam (since September 11, 2026), Italy, France, Spain, Netherlands, Poland, USA, UK, Australia, and Canada (since January 2024). Standard Indian public documents receive the computer-generated MEA QR Apostille sticker.</li><li><strong>Embassy &amp; MOFA Legalization Countries:</strong> Includes United Arab Emirates (UAE), Saudi Arabia (Indian MEA Apostille is NOT accepted despite Hague membership—requires State HRD → MEA → Saudi Cultural Attaché → Saudi Embassy → Saudi MOFA), Qatar, Kuwait, China, Egypt, Thailand, and Taiwan.</li><li><strong>Germany Special Treaty Rule (HCCH Article 12 Objection):</strong> Germany maintains a formal Article 12 objection to Indian Apostilles. Indian Apostilles are not accepted by German authorities; academic applicants require APS India verification (aps-india.de), civil documents may require German Embassy verification, and commercial Powers of Attorney require direct signature certification at a German Mission in India.</li></ul></section><section><h2>Why Choose Fatima Global Attestation?</h2><ul><li><strong>Pre-Submission WhatsApp Scan Audit:</strong> We inspect document scans for name mismatches, missing registrar seals, or plastic lamination before you courier originals.</li><li><strong>Safe Back-Window Preparation for Laminated Certificates:</strong> MEA and Embassies reject stamps on plastic film; our Delhi desk carefully prepares a back stamping window without touching front ink or holograms.</li><li><strong>Strict Physical Document Safety Protocol:</strong> CCTV-logged unboxing, acid-free waterproof sleeves, no staples or holes through original certificates, and locked steel storage in Mayur Vihar Phase 1, New Delhi.</li><li><strong>Live Online Status Tracking:</strong> Real-time milestone tracking at /apostille-tracking plus high-resolution WhatsApp scan proof before insured BlueDart/DTDC/DHL return dispatch.</li><li><strong>Transparent Itemized Quotations:</strong> Clear breakdown of official government fees, embassy consular charges, translation fees, and service coordination charges upfront.</li></ul></section><section><h2>Frequently Asked Questions</h2>${topFaqsHtml}</section><section><h2>Official Authorities &amp; Verification Notice</h2><p>Official government rules are governed by the Ministry of External Affairs, Government of India (mea.gov.in), the e-Sanad Portal (esanad.nic.in), the Hague Conference on Private International Law (hcch.net), APS India (aps-india.de), and respective foreign embassies in New Delhi. Fatima Global Attestation is an independent private consultancy and is not affiliated with any government ministry or embassy. Always verify specific document requirements with your receiving university, employer, or embassy.</p></section></article></noscript>`;
   }
 
-  // 7.5 Why Choose Us vs. Authorized Submission Counters (/why-choose-us)
-  if (cleanPath === "/why-choose-us") {
+  // 7.5 Unified About Us & Why Choose Us (/about-us, /about, /why-choose-us)
+  if (
+    cleanPath === "/about-us" ||
+    cleanPath === "/about" ||
+    cleanPath === "/why-choose-us"
+  ) {
     const rowsHtml = WHY_CHOOSE_US_COMPARISON_ROWS.map(
       (r) =>
         `<tr><td><strong>${escapeStaticHtml(r.criterion)}</strong></td><td><strong>${escapeStaticHtml(
@@ -3901,27 +3880,39 @@ export function buildStaticRouteSeoNoscript(rawPathname: string): string {
           s.fatimaGlobalSolution
         )}</p></div>`
     ).join("");
-    const faqsHtml = WHY_CHOOSE_US_FAQS.map(
-      (f) =>
-        `<div><h3>${escapeStaticHtml(f.question)}</h3><p>${escapeStaticHtml(
-          f.answer
-        )}</p></div>`
-    ).join("");
-    return `<noscript id="fga-static-seo-snapshot"><article><h1>${escapeStaticHtml(
-      WHY_CHOOSE_US_META.h1
-    )}</h1><p>${escapeStaticHtml(
-      WHY_CHOOSE_US_META.subtitle
-    )}</p><section><h2>${escapeStaticHtml(
+    const unifiedFaqsHtml = [
+      CONSULTANT_Q9_GOV_AGENCY,
+      CONSULTANT_Q2_MEA_FEE,
+      ...WHY_CHOOSE_US_FAQS,
+    ]
+      .map(
+        (f) =>
+          `<div><h3>${escapeStaticHtml(f.question)}</h3><p>${escapeStaticHtml(
+            f.answer
+          )}</p></div>`
+      )
+      .join("");
+    return `<noscript id="fga-static-seo-snapshot"><article><h1>About Fatima Global Attestation &amp; Why Clients Choose Us</h1><p>Fatima Global Attestation, founded and personally supervised by ${escapeStaticHtml(
+      BUSINESS_CONFIG.founderName
+    )} (${escapeStaticHtml(
+      BUSINESS_CONFIG.founderTitle
+    )}), is an independent private documentation consultancy at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi, India (Phone/WhatsApp: ${escapeStaticHtml(
+      BUSINESS_CONFIG.displayPhone
+    )}, Email: ${escapeStaticHtml(
+      BUSINESS_CONFIG.email
+    )}).</p><blockquote>"${escapeStaticHtml(
+      FOUNDER_COMPARISON_QUOTE.quote
+    )}" — ${escapeStaticHtml(FOUNDER_COMPARISON_QUOTE.author)}, ${escapeStaticHtml(
+      FOUNDER_COMPARISON_QUOTE.role
+    )}</blockquote><section><h2>${escapeStaticHtml(
       WHY_CHOOSE_US_DIRECT_VERDICT.heading
     )}</h2><p>${escapeStaticHtml(
       WHY_CHOOSE_US_DIRECT_VERDICT.summary
     )}</p><p>${escapeStaticHtml(
       WHY_CHOOSE_US_DIRECT_VERDICT.lastReviewedNote
-    )}</p></section><section><h2>Side-by-Side Comparison: Authorized Submission Counters vs. Fatima Global Attestation</h2><table><thead><tr><th>Evaluation Factor</th><th>Authorized Submission Counters</th><th>Fatima Global Attestation (Expert Advisory)</th></tr></thead><tbody>${rowsHtml}</tbody></table></section><section><h2>Real-World Cases from Our New Delhi Desk</h2>${scenariosHtml}</section><section><h2>Founder's Note</h2><blockquote>"${escapeStaticHtml(
-      FOUNDER_COMPARISON_QUOTE.quote
-    )}" — ${escapeStaticHtml(FOUNDER_COMPARISON_QUOTE.author)}, ${escapeStaticHtml(
-      FOUNDER_COMPARISON_QUOTE.role
-    )}</blockquote></section><section><h2>Related Safety &amp; Lamination Protocols</h2><ul><li><a href="/document-safety">Document Safety &amp; Originals Custody Protocol</a></li><li><a href="/guides/remove-lamination">Safe Back-Window Lamination Removal Guide</a></li></ul></section><section><h2>Frequently Asked Questions</h2>${faqsHtml}</section></article></noscript>`;
+    )}</p></section><section><h2>Side-by-Side Comparison: Authorized Submission Counters vs. Fatima Global Attestation</h2><table><thead><tr><th>Evaluation Factor</th><th>Authorized Submission Counters</th><th>Fatima Global Attestation (Expert Advisory)</th></tr></thead><tbody>${rowsHtml}</tbody></table></section><section><h2>Real-World Cases from Our New Delhi Desk</h2>${scenariosHtml}</section><section><h2>Verify Our Work Yourself (Real Proofs &amp; Tools)</h2><ul><li><a href="/document-route-finder">36 States &times; 125+ Countries Verified Document Route Finder</a></li><li><a href="/guides/remove-lamination">Before &amp; After Safe Back-Window Lamination Removal Proof</a></li><li><a href="/verify/apostille-certificate">Official e-Sanad QR &amp; UAE MOFA Self-Verification Guide</a></li><li><a href="/pricing">4-Layer Transparent Fee Matrix (Official ₹50 MEA Fee Separated)</a></li><li><a href="/document-safety">CCTV Unboxing, Acid-Free Sleeves &amp; Overnight Delhi Steel Vault Protocol</a></li></ul></section><section><h2>Frequently Asked Questions</h2>${unifiedFaqsHtml}</section><p><strong>Independent Consultancy Disclaimer:</strong> ${escapeStaticHtml(
+      BUSINESS_CONFIG.disclaimer
+    )}</p></article></noscript>`;
   }
 
   // 7.6 Pricing & Fee Transparency Matrix (/pricing)
@@ -3964,26 +3955,7 @@ export function buildStaticRouteSeoNoscript(rawPathname: string): string {
     )}</p><section><h2>4-Layer Fee Transparency Matrix</h2><table><thead><tr><th>Service / Route</th><th>Government Fee</th><th>University / HRD Verification Fee</th><th>Embassy / MOFA Fee</th><th>Fatima Global Service Fee</th></tr></thead><tbody>${feeRowsHtml}</tbody></table></section><section><h2>Pricing &amp; Fee FAQs</h2>${pricingFaqsHtml}</section></article></noscript>`;
   }
 
-  // 8. About Us (/about-us)
-  if (cleanPath === "/about-us") {
-    const aboutFaqsHtml = ABOUT_COMPANY_FAQS.map(
-      (f) =>
-        `<div><h3>${escapeStaticHtml(f.question)}</h3><p>${escapeStaticHtml(
-          f.answer
-        )}</p></div>`
-    ).join("");
-    return `<noscript id="fga-static-seo-snapshot"><article><h1>About Fatima Global Attestation — New Delhi Document Apostille &amp; Embassy Legalization Consultancy</h1><p>Fatima Global Attestation, founded and personally supervised by ${escapeStaticHtml(
-      BUSINESS_CONFIG.founderName
-    )} (${escapeStaticHtml(
-      BUSINESS_CONFIG.founderTitle
-    )}), is an independent private documentation consultancy located at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi, India (Phone/WhatsApp: ${escapeStaticHtml(
-      BUSINESS_CONFIG.displayPhone
-    )}, Email: ${escapeStaticHtml(
-      BUSINESS_CONFIG.email
-    )}).</p><section><h2>Our Mission &amp; How We Work</h2><p>We assist students, job seekers, families, overseas Indians (NRIs), and corporate exporters across India with accurate MEA Apostille, State HRD &amp; Delhi SDM authentication, Chamber of Commerce endorsement, Foreign Embassy Legalization, Certified Multilingual Translation, and compassionate Saudi Arabia Death Claim (Warisa/Wakala) documentation guidance.</p><ul><li>Pre-submission WhatsApp scan audit before original document dispatch.</li><li>CCTV-monitored unboxing and individual rigid waterproof document folders.</li><li>Live online milestone tracking (/apostille-tracking) and WhatsApp stamp proof before insured return courier.</li></ul></section><section><h2>Privacy, Refund &amp; Document Handling Policy Summary</h2><ul><li><strong>Data Privacy &amp; Scan Confidentiality:</strong> Digital document scans shared on WhatsApp or email are used strictly for pre-submission verification and are never sold or shared with third-party marketing brokers.</li><li><strong>Refund &amp; Cancellation Policy:</strong> Orders cancelled prior to physical submission at government/embassy counters receive a 100% refund of unspent statutory government or embassy fees (processed within 5–7 business days).</li><li><strong>Independent Consultancy Disclaimer:</strong> ${escapeStaticHtml(
-      BUSINESS_CONFIG.disclaimer
-    )}</li></ul></section><section><h2>Company Identity &amp; Transparency FAQs</h2>${aboutFaqsHtml}</section></article></noscript>`;
-  }
+  // (About Us static snapshot unified above at 7.5 with /why-choose-us)
 
   // 9. Contact Us (/contact-us)
   if (cleanPath === "/contact-us") {

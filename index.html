@@ -10,12 +10,17 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#FFFFFF" />
     <style>
       :root, html, body, #root {
-        background: #FFFFFF !important;
-        background-color: #FFFFFF !important;
-        color-scheme: light only !important;
+        background: #FFFFFF;
+        background-color: #FFFFFF;
+        color-scheme: light only;
         overscroll-behavior-x: none !important;
         overscroll-behavior: none;
         touch-action: pan-y pinch-zoom;
+      }
+      html.dark-mode, body.dark-mode, body.dark-mode #root {
+        background: #091426 !important;
+        background-color: #091426 !important;
+        color-scheme: dark !important;
       }
     </style>
     <title>Attestation &amp; Apostille Services India | Fatima Global</title>
@@ -167,6 +172,30 @@
     </script>
   </head>
   <body class="bg-white text-slate-800 antialiased font-sans selection:bg-teal-600 selection:text-white">
+    <script>
+      (function () {
+        try {
+          var rawStep = window.localStorage.getItem("fga_a11y_font_step");
+          if (rawStep !== null) {
+            var parsed = parseInt(rawStep, 10);
+            if (!isNaN(parsed)) {
+              var clamped = Math.min(3, Math.max(-1, parsed));
+              document.documentElement.style.setProperty(
+                "--font-scale",
+                String(Number((1 + clamped * 0.1).toFixed(2)))
+              );
+            }
+          }
+          if (window.localStorage.getItem("fga_a11y_dark_mode") === "true") {
+            document.documentElement.classList.add("dark-mode");
+            document.body.classList.add("dark-mode");
+          }
+          if (window.localStorage.getItem("fga_a11y_high_contrast") === "true") {
+            document.body.classList.add("high-contrast");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root" class="bg-white min-h-screen"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

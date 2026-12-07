@@ -22,6 +22,7 @@ import {
   trackWhatsAppClick,
   trackPhoneClick,
 } from "../utils/analytics";
+import { submitQuoteLeadToFirestore } from "../services/firestoreDataService";
 import {
   useClickThrottle,
   isBotSubmission,
@@ -1204,6 +1205,20 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     trackFormSubmit("quote_enquiry_form");
     trackWhatsAppClick(undefined, "Enquire on WhatsApp");
 
+    // 3. Persist lead to Firebase Firestore (zero lead loss even if user closes WhatsApp)
+    void submitQuoteLeadToFirestore({
+      fullName: fullName.trim(),
+      cityState: effectiveCity || "India",
+      services: selectedServicesSummary,
+      destinationCountry,
+      purpose,
+      documentDetails: documentDetails.trim(),
+      channel: "whatsapp",
+      sourcePage: typeof window !== "undefined" ? window.location.pathname : "/",
+    }).catch(() => {
+      // Non-blocking: WhatsApp handoff still proceeds smoothly
+    });
+
     // 4. Open WhatsApp in a single new tab (`target="_blank"`, `rel="noopener noreferrer"`)
     openWhatsAppSingleTab(whatsAppUrl);
   };
@@ -1227,6 +1242,19 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     }
     setPreparedChannel("email");
     trackFormSubmit("quote_email_form");
+
+    // Persist lead to Firebase Firestore for zero lead loss
+    void submitQuoteLeadToFirestore({
+      fullName: fullName.trim(),
+      cityState: effectiveCity || "India",
+      services: selectedServicesSummary,
+      destinationCountry,
+      purpose,
+      documentDetails: documentDetails.trim(),
+      channel: "email",
+      sourcePage: typeof window !== "undefined" ? window.location.pathname : "/",
+    }).catch(() => {});
+
     window.location.href = getMailtoHref();
   };
 
@@ -1681,6 +1709,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         {preparedChannel && !validationError && (
           <div
             role="status"
+            aria-live="polite"
             className="flex flex-col gap-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs leading-relaxed"
           >
             <div className="flex items-start gap-2.5">

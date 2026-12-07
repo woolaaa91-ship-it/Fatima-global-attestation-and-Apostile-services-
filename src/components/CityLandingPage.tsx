@@ -1286,7 +1286,7 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
               <div className="flex flex-wrap gap-2">
                 {[
                   { label: "Document Route Finder", slug: "/document-route-finder" },
-                  { label: "Document Safety & Why Choose Us", slug: "/why-choose-us" },
+                  { label: "About Us & Why Choose Us", slug: "/about-us" },
                   { label: "Safe Lamination Removal Guide", slug: "/guides/remove-lamination" },
                   { label: "MEA Apostille Services", slug: "/services/apostille" },
                   { label: "Degree Certificate Apostille & HRD", slug: "/services/degree-certificate-apostille" },

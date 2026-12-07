@@ -463,13 +463,6 @@ const LanguageTranslationDetailPage = dynamic(
     })),
   { loading: () => <PageSkeleton /> }
 );
-const WhyChooseUsComparisonPage = dynamic(
-  () =>
-    import("./components/WhyChooseUsComparisonPage").then((m) => ({
-      default: m.WhyChooseUsComparisonPage,
-    })),
-  { loading: () => <PageSkeleton /> }
-);
 const VisaChecklistHubPage = dynamic(
   () => import("./app/visa-checklist/page"),
   { loading: () => <VisaChecklistSkeleton rows={6} /> }
@@ -497,6 +490,7 @@ import {
 } from "./data/dedicatedPages";
 import { getCountryBySlug, CountryDirectoryEntry } from "./data/countryDirectory";
 import { getAllBlogPosts, BlogPost } from "./data/blog";
+import { fetchPublishedBlogPostsFromFirestore } from "./services/firestoreDataService";
 import { applyRouteSEO } from "./utils/seo";
 import {
   shouldIgnoreAppPopState,
@@ -1104,17 +1098,49 @@ export default function App() {
     ? getCountryBySlug(currentPath)
     : undefined;
 
-  // Find if current path is a blog post (only read localStorage when on /blog/*)
+  // Find if current path is a blog post (merging built-in guides with live Firestore published posts)
   const isBlogPost = currentPath.startsWith("/blog/") && currentPath !== "/blog";
   const postSlug = isBlogPost ? currentPath.replace("/blog/", "") : "";
+  const [cloudBlogPosts, setCloudBlogPosts] = useState<BlogPost[]>([]);
+  const [isLoadingCloudBlog, setIsLoadingCloudBlog] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isBlogPost || !postSlug) return;
+    const localFound = getAllBlogPosts().find((p) => p.slug === postSlug);
+    if (localFound) return;
+    let cancelled = false;
+    setIsLoadingCloudBlog(true);
+    void fetchPublishedBlogPostsFromFirestore()
+      .then((posts) => {
+        if (!cancelled) {
+          setCloudBlogPosts(posts);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsLoadingCloudBlog(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isBlogPost, postSlug]);
+
   const activePost: BlogPost | undefined = isBlogPost
-    ? getAllBlogPosts().find((p) => p.slug === postSlug)
+    ? cloudBlogPosts.find((p) => p.slug === postSlug) ||
+      getAllBlogPosts().find((p) => p.slug === postSlug)
     : undefined;
 
   // Synchronize per-page title, meta description, canonical URL, OpenGraph, robots, and JSON-LD
   useEffect(() => {
     applyRouteSEO(currentPath);
-  }, [currentPath]);
+    if (isBlogPost && activePost && typeof document !== "undefined") {
+      document.title = activePost.seoTitle || `${activePost.title} | Fatima Global Attestation`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && (activePost.metaDescription || activePost.excerpt)) {
+        metaDesc.setAttribute("content", activePost.metaDescription || activePost.excerpt);
+      }
+    }
+  }, [currentPath, isBlogPost, activePost]);
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-white text-slate-800 font-sans selection:bg-teal-600 selection:text-white">
@@ -1153,7 +1179,7 @@ export default function App() {
           <div
             id="main-content"
             tabIndex={-1}
-            className="flex-1 w-full max-w-full min-w-0 bg-white pt-[53px] sm:pt-[64px] md:pt-[68px] focus:outline-none"
+            className="flex-1 w-full max-w-full min-w-0 bg-white pt-[50px] sm:pt-[64px] md:pt-[68px] focus:outline-none"
           >
             {currentPath !== "/" && (
               <SmartBackBar
@@ -1185,6 +1211,7 @@ export default function App() {
               currentPath === "/mofa-attestation" ||
               currentPath === "/about-us" ||
               currentPath === "/about" ||
+              currentPath === "/why-choose-us" ||
               currentPath === "/document-safety" ||
               currentPath === "/services/document-safety" ||
               currentPath === "/guides/remove-lamination" ||
@@ -1359,6 +1386,8 @@ export default function App() {
             post={activePost}
             onNavigate={navigateTo}
           />
+        ) : isBlogPost && isLoadingCloudBlog ? (
+          <PageSkeleton />
         ) : currentPath === "/blog" ? (
           <BlogList onNavigate={navigateTo} />
         ) : currentPath === "/track-and-verify" ? (
@@ -1391,8 +1420,6 @@ export default function App() {
           <BlogCMS onNavigate={navigateTo} />
         ) : currentPath === "/knowledge-admin" ? (
           <KnowledgeAdmin onNavigate={navigateTo} />
-        ) : currentPath === "/why-choose-us" ? (
-          <WhyChooseUsComparisonPage onNavigate={navigateTo} />
         ) : currentPath === "/pricing" ||
           currentPath === "/fees" ||
           currentPath === "/attestation-charges" ||
@@ -1400,8 +1427,17 @@ export default function App() {
           <PricingPage onNavigate={navigateTo} />
         ) : currentPath === "/contact-us" || currentPath === "/contact" ? (
           <ContactPage onNavigate={navigateTo} />
-        ) : currentPath === "/about-us" || currentPath === "/about" ? (
-          <AboutPage onNavigate={navigateTo} />
+        ) : currentPath === "/about-us" ||
+          currentPath === "/about" ||
+          currentPath === "/why-choose-us" ? (
+          <AboutPage
+            onNavigate={navigateTo}
+            initialFocusSection={
+              currentPath === "/why-choose-us"
+                ? "advisory-vs-counters"
+                : undefined
+            }
+          />
         ) : activeLegalPolicy ? (
           <LegalPage
             key={activeLegalPolicy.key}

@@ -17,13 +17,17 @@
   animation-duration: 0s !important;
 }
 
+:root {
+  --font-scale: 1;
+}
+
 :root,
 html,
 body,
 #root {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  color-scheme: light only !important;
+  background: #FFFFFF;
+  background-color: #FFFFFF;
+  color-scheme: light only;
   overscroll-behavior-x: none !important;
   overscroll-behavior: none;
   touch-action: pan-y pinch-zoom;
@@ -48,6 +52,7 @@ body,
   }
 
   html {
+    font-size: calc(16px * var(--font-scale, 1));
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: auto;
   }
@@ -131,12 +136,13 @@ body,
     flex-shrink: 0;
   }
 
-  /* High-Contrast Keyboard Focus States (:focus-visible only — zero visual change for mouse/touch users) */
+  /* High-Visibility Keyboard Focus Rings (:focus-visible only — zero visual change for mouse/touch users) */
   a:focus-visible,
   button:focus-visible,
   [role="button"]:focus-visible,
   [role="link"]:focus-visible,
   [role="checkbox"]:focus-visible,
+  [role="switch"]:focus-visible,
   [role="combobox"]:focus-visible,
   [role="option"]:focus-visible,
   [role="tab"]:focus-visible,
@@ -146,8 +152,9 @@ body,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #0d9488;
-    outline-offset: 2px;
+    outline: 3px solid #F5B82E !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 1px #0B2545, 0 0 0 5px rgba(11, 37, 69, 0.22) !important;
   }
 }
 
@@ -1493,6 +1500,11 @@ body,
   animation: fgaTrustDotPulse3x 1.6s ease-in-out 3 forwards;
 }
 
+.fga-video-dot-infinite {
+  animation: fgaTrustDotPulse3x 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 .fga-scan-delay-0 {
   animation-delay: 0s;
 }
@@ -1628,6 +1640,7 @@ body,
   .fga-float-btn-enter,
   .fga-trust-badge-pop-3x,
   .fga-trust-dot-3x,
+  .fga-video-dot-infinite,
   .fga-inner-select-shine::after,
   .fga-dark-box-shine,
   .fga-dark-box-shine::after,
@@ -1698,6 +1711,770 @@ body,
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* ============================================================================
+   LOW-VISION DARK MODE (html.dark-mode / body.dark-mode)
+   Optional low-glare dark theme toggled inside Display & Vision (default OFF).
+   ============================================================================ */
+html.dark-mode,
+body.dark-mode,
+body.dark-mode #root {
+  background: #091426 !important;
+  background-color: #091426 !important;
+  color: #F1F5F9 !important;
+  color-scheme: dark !important;
+}
+
+/* Header, SmartBackBar, and ALL opaque white elements (div, span, nav, section, article, li, a, button) */
+body.dark-mode header {
+  background-color: #0B182E !important;
+  border-color: #243B5C !important;
+}
+
+body.dark-mode nav[aria-label="Back navigation"] {
+  background-color: #0D1C34 !important;
+  border-color: #243B5C !important;
+}
+
+body.dark-mode .bg-white,
+body.dark-mode [class*="bg-white/70"],
+body.dark-mode [class*="bg-white/75"],
+body.dark-mode [class*="bg-white/80"],
+body.dark-mode [class*="bg-white/85"],
+body.dark-mode [class*="bg-white/90"],
+body.dark-mode [class*="bg-white/95"] {
+  background-color: #102038 !important;
+  color: #F1F5F9 !important;
+}
+
+/* Neutralize ALL light-theme gradients (e.g. from-white to-teal-50/20 on Safety Step 3 card) */
+body.dark-mode [class*="from-white"],
+body.dark-mode [class*="from-slate-50"],
+body.dark-mode [class*="from-slate-100"],
+body.dark-mode [class*="from-slate-200"],
+body.dark-mode [class*="from-gray-50"],
+body.dark-mode [class*="from-teal-50"],
+body.dark-mode [class*="from-teal-100"],
+body.dark-mode [class*="from-emerald-50"],
+body.dark-mode [class*="from-amber-50"],
+body.dark-mode [class*="from-sky-50"],
+body.dark-mode [class*="from-blue-50"],
+body.dark-mode [class*="from-[#DCF6F3]"],
+body.dark-mode [class*="from-[#DFF0FC]"],
+body.dark-mode [class*="from-[#E1F6EC]"],
+body.dark-mode [class*="from-[#E6F4F3]"],
+body.dark-mode [class*="from-[#F4F9FC]"] {
+  background-image: none !important;
+  background-color: #102038 !important;
+  color: #F1F5F9 !important;
+}
+
+/* Lower Hero Trust/Safety/Specimen zone switches cleanly into Dark Mode */
+body.dark-mode .fga-hero-lower-zone {
+  background-color: #091426 !important;
+  color: #F1F5F9 !important;
+}
+
+/* ALL neutral light grays & custom light hex surfaces (including BlogList bg-slate-200/80 & SmartBackBar bg-[#F3F4F6]) */
+body.dark-mode [class*="bg-slate-50"],
+body.dark-mode [class*="bg-slate-100"],
+body.dark-mode [class*="bg-slate-200"],
+body.dark-mode [class*="bg-gray-50"],
+body.dark-mode [class*="bg-gray-100"],
+body.dark-mode [class*="bg-gray-200"],
+body.dark-mode [class*="bg-[#F3F4F6]"],
+body.dark-mode [class*="bg-[#F1F5F9]"],
+body.dark-mode [class*="bg-[#F8FAFC]"],
+body.dark-mode [class*="bg-[#FAFBFD]"],
+body.dark-mode [class*="bg-[#EAEFF5]"] {
+  background-color: #152845 !important;
+  color: #F1F5F9 !important;
+}
+
+/* ALL light teal / emerald / green / cyan tints */
+body.dark-mode [class*="bg-teal-50"],
+body.dark-mode [class*="bg-teal-100"],
+body.dark-mode [class*="bg-teal-200"],
+body.dark-mode [class*="bg-emerald-50"],
+body.dark-mode [class*="bg-emerald-100"],
+body.dark-mode [class*="bg-emerald-200"],
+body.dark-mode [class*="bg-green-50"],
+body.dark-mode [class*="bg-cyan-50"],
+body.dark-mode [class*="bg-[#E6F4F1]"],
+body.dark-mode [class*="bg-[#E6F6EC]"],
+body.dark-mode [class*="bg-[#E8F7EE]"],
+body.dark-mode [class*="bg-[#ECFEFF]"],
+body.dark-mode [class*="bg-[#EFFAF3]"],
+body.dark-mode [class*="bg-[#D0F0DE]"],
+body.dark-mode [class*="bg-[#D2F0DC]"],
+body.dark-mode [class*="bg-[#DFF3E6]"],
+body.dark-mode [class*="bg-[#B9E8D2]"] {
+  background-color: #0F2E36 !important;
+  color: #E2F8F4 !important;
+}
+
+/* ALL light amber / cream / warm ivory / peach tints */
+body.dark-mode [class*="bg-amber-50"],
+body.dark-mode [class*="bg-amber-100"],
+body.dark-mode [class*="bg-amber-200"],
+body.dark-mode [class*="bg-orange-50"],
+body.dark-mode [class*="bg-[#FDF7E2]"],
+body.dark-mode [class*="bg-[#FDF6E4]"],
+body.dark-mode [class*="bg-[#FDF9EE]"],
+body.dark-mode [class*="bg-[#FDFBF7]"],
+body.dark-mode [class*="bg-[#FFFDF9]"],
+body.dark-mode [class*="bg-[#FAF7EF]"],
+body.dark-mode [class*="bg-[#FBF8F1]"],
+body.dark-mode [class*="bg-[#F6EFE2]"],
+body.dark-mode [class*="bg-[#F6EBC2]"],
+body.dark-mode [class*="bg-[#FAECD0]"],
+body.dark-mode [class*="bg-[#FEF3C7]"],
+body.dark-mode [class*="bg-[#FDF0E6]"],
+body.dark-mode [class*="bg-[#FBECE8]"] {
+  background-color: #2B2412 !important;
+  color: #FEF3C7 !important;
+}
+
+/* ALL light sky / blue / indigo / purple tints */
+body.dark-mode [class*="bg-[#EDF4FC]"],
+body.dark-mode [class*="bg-[#EAF2FD]"],
+body.dark-mode [class*="bg-[#EFF6FB]"],
+body.dark-mode [class*="bg-[#EEF2FF]"],
+body.dark-mode [class*="bg-[#E0F2FE]"],
+body.dark-mode [class*="bg-[#D4EAFA]"],
+body.dark-mode [class*="bg-[#D7E8FA]"],
+body.dark-mode [class*="bg-[#F3EBFB]"],
+body.dark-mode [class*="bg-sky-50"],
+body.dark-mode [class*="bg-blue-50"],
+body.dark-mode [class*="bg-indigo-50"],
+body.dark-mode [class*="bg-indigo-200"],
+body.dark-mode [class*="bg-purple-50"] {
+  background-color: #132A4A !important;
+  color: #E0F2FE !important;
+}
+
+/* ALL light red / rose alert tints */
+body.dark-mode [class*="bg-red-50"],
+body.dark-mode [class*="bg-red-100"],
+body.dark-mode [class*="bg-rose-50"],
+body.dark-mode [class*="bg-rose-100"] {
+  background-color: #36151B !important;
+  color: #FECACA !important;
+}
+
+/* Crisp readable dark-mode typography */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode strong,
+body.dark-mode [class*="text-[#0B2545]"],
+body.dark-mode [class*="text-[#0A192F]"],
+body.dark-mode [class*="text-slate-900"],
+body.dark-mode [class*="text-slate-800"],
+body.dark-mode [class*="text-gray-900"],
+body.dark-mode [class*="text-gray-800"],
+body.dark-mode [class*="text-emerald-950"],
+body.dark-mode [class*="text-teal-950"] {
+  color: #F8FAFC !important;
+}
+
+body.dark-mode p,
+body.dark-mode li,
+body.dark-mode dd,
+body.dark-mode label,
+body.dark-mode [class*="text-[#2B3B4E]"],
+body.dark-mode [class*="text-slate-700"],
+body.dark-mode [class*="text-slate-600"],
+body.dark-mode [class*="text-slate-500"],
+body.dark-mode [class*="text-gray-700"],
+body.dark-mode [class*="text-gray-600"],
+body.dark-mode [class*="text-gray-500"] {
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode [class*="text-slate-400"],
+body.dark-mode [class*="text-gray-400"] {
+  color: #94A3B8 !important;
+}
+
+body.dark-mode [class*="text-teal-700"],
+body.dark-mode [class*="text-teal-800"],
+body.dark-mode [class*="text-teal-900"],
+body.dark-mode [class*="text-[#0F766E]"] {
+  color: #5EEAD4 !important;
+}
+
+body.dark-mode [class*="text-emerald-700"],
+body.dark-mode [class*="text-emerald-800"],
+body.dark-mode [class*="text-emerald-900"] {
+  color: #6EE7B7 !important;
+}
+
+body.dark-mode [class*="text-amber-900"],
+body.dark-mode [class*="text-amber-800"],
+body.dark-mode [class*="text-[#B6841B]"],
+body.dark-mode [class*="text-[#B4821E]"],
+body.dark-mode [class*="text-[#C88A16]"] {
+  color: #FCD34D !important;
+}
+
+body.dark-mode [class*="text-[#7C3AED]"] {
+  color: #C4B5FD !important;
+}
+
+body.dark-mode [class*="text-[#1D72E8]"] {
+  color: #60A5FA !important;
+}
+
+body.dark-mode [class*="text-red-900"],
+body.dark-mode [class*="text-red-700"],
+body.dark-mode [class*="text-red-600"] {
+  color: #FCA5A5 !important;
+}
+
+/* Dark-mode borders & dividers */
+body.dark-mode [class*="border-slate-100"],
+body.dark-mode [class*="border-slate-200"],
+body.dark-mode [class*="border-slate-300"],
+body.dark-mode [class*="border-gray-200"],
+body.dark-mode [class*="border-gray-300"],
+body.dark-mode [class*="border-[#DAE8F8]"],
+body.dark-mode [class*="border-[#CFEEDE]"],
+body.dark-mode [class*="border-[#F3E6BC]"],
+body.dark-mode [class*="border-[#EBD399]"],
+body.dark-mode [class*="border-emerald-200"],
+body.dark-mode [class*="border-teal-200"],
+body.dark-mode [class*="border-amber-200"],
+body.dark-mode [class*="divide-slate-200"] > :not(:first-child),
+body.dark-mode hr {
+  border-color: #2B456B !important;
+}
+
+/* Dark-mode form controls */
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #0B192E !important;
+  color: #F8FAFC !important;
+  border-color: #3A5A88 !important;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Keep bright gold badges readable with dark ink on gold */
+body.dark-mode [class*="bg-[#F5B82E]"],
+body.dark-mode [class*="bg-[#F5B82E]"] *,
+body.dark-mode [class*="bg-amber-300"],
+body.dark-mode [class*="bg-amber-400"] {
+  color: #0B2545 !important;
+}
+
+/* Keep dark-mode WhatsApp buttons crisp & vibrant */
+body.dark-mode [class*="bg-[#25D366]"] {
+  background-color: #169C49 !important;
+  color: #FFFFFF !important;
+}
+
+body.dark-mode [class*="bg-[#25D366]"] * {
+  color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   LOW-VISION HIGH CONTRAST MODE (body.high-contrast)
+   Turns muted/light grey copy into pure #000000 on light surfaces, pure #FFFFFF
+   on dark navy/teal/emerald surfaces, and thickens/darkens borders for WCAG AAA.
+   ============================================================================ */
+body.high-contrast:not(.dark-mode) {
+  color: #000000 !important;
+  background-color: #FFFFFF !important;
+}
+
+/* Light surfaces: make all muted & light grey text solid black */
+body.high-contrast [class*="text-slate-300"],
+body.high-contrast [class*="text-slate-400"],
+body.high-contrast [class*="text-slate-500"],
+body.high-contrast [class*="text-slate-600"],
+body.high-contrast [class*="text-slate-700"],
+body.high-contrast [class*="text-gray-400"],
+body.high-contrast [class*="text-gray-500"],
+body.high-contrast [class*="text-gray-600"],
+body.high-contrast [class*="text-gray-700"],
+body.high-contrast [class*="text-neutral-"],
+body.high-contrast [class*="text-zinc-"],
+body.high-contrast [class*="text-[#2B3B4E]"],
+body.high-contrast [class*="text-teal-600"],
+body.high-contrast [class*="text-teal-700"],
+body.high-contrast [class*="text-emerald-600"],
+body.high-contrast [class*="text-emerald-700"],
+body.high-contrast p,
+body.high-contrast li,
+body.high-contrast dd,
+body.high-contrast label,
+body.high-contrast figcaption {
+  color: #000000 !important;
+}
+
+body.high-contrast h1,
+body.high-contrast h2,
+body.high-contrast h3,
+body.high-contrast h4,
+body.high-contrast h5,
+body.high-contrast h6,
+body.high-contrast strong {
+  color: #000000 !important;
+}
+
+/* Thicker, darker borders on all cards, sections, badges, buttons, and dividers */
+body.high-contrast [class*="border"],
+body.high-contrast hr {
+  border-color: #000000 !important;
+}
+
+body.high-contrast [class*="rounded-lg"][class*="border"],
+body.high-contrast [class*="rounded-xl"][class*="border"],
+body.high-contrast [class*="rounded-2xl"][class*="border"],
+body.high-contrast [class*="rounded-3xl"][class*="border"],
+body.high-contrast [class*="rounded-full"][class*="border"],
+body.high-contrast input,
+body.high-contrast select,
+body.high-contrast textarea {
+  border-width: 2px !important;
+  border-color: #000000 !important;
+}
+
+/* Inputs & placeholders remain crisp high-contrast black-on-white */
+body.high-contrast input,
+body.high-contrast select,
+body.high-contrast textarea {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+body.high-contrast input::placeholder,
+body.high-contrast textarea::placeholder {
+  color: #333333 !important;
+  opacity: 1 !important;
+}
+
+/* Soft tinted surfaces stay clean & readable */
+body.high-contrast [class*="bg-slate-50"],
+body.high-contrast [class*="bg-slate-100"],
+body.high-contrast [class*="bg-teal-50"],
+body.high-contrast [class*="bg-emerald-50"],
+body.high-contrast [class*="bg-amber-50"],
+body.high-contrast [class*="bg-[#EDF4FC]"],
+body.high-contrast [class*="bg-[#E8F7EE]"],
+body.high-contrast [class*="bg-[#FDF7E2]"] {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+/* Dark surfaces: enforce solid #FFFFFF text & bright borders so dark cards/buttons stay razor-sharp */
+body.high-contrast [data-a11y-surface="dark"],
+body.high-contrast [class*="bg-[#0B2545]"],
+body.high-contrast [class*="bg-[#0A192F]"],
+body.high-contrast [class*="bg-[#061E3E]"],
+body.high-contrast [class*="bg-[#0F2A4D]"],
+body.high-contrast [class*="bg-[#0F766E]"],
+body.high-contrast [class*="bg-slate-900"],
+body.high-contrast [class*="bg-slate-950"],
+body.high-contrast [class*="bg-slate-800"],
+body.high-contrast [class*="bg-teal-700"],
+body.high-contrast [class*="bg-teal-800"],
+body.high-contrast [class*="bg-teal-900"],
+body.high-contrast [class*="bg-emerald-800"],
+body.high-contrast [class*="bg-emerald-900"],
+body.high-contrast [class*="bg-emerald-950"],
+body.high-contrast [class*="from-[#061E3E]"],
+body.high-contrast [class*="from-[#0B2545]"],
+body.high-contrast [class*="from-[#0A192F]"],
+body.high-contrast [class*="from-slate-900"],
+body.high-contrast footer {
+  color: #FFFFFF !important;
+}
+
+body.high-contrast [data-a11y-surface="dark"] *,
+body.high-contrast [class*="bg-[#0B2545]"] *,
+body.high-contrast [class*="bg-[#0A192F]"] *,
+body.high-contrast [class*="bg-[#061E3E]"] *,
+body.high-contrast [class*="bg-[#0F2A4D]"] *,
+body.high-contrast [class*="bg-[#0F766E]"] *,
+body.high-contrast [class*="bg-slate-900"] *,
+body.high-contrast [class*="bg-slate-950"] *,
+body.high-contrast [class*="bg-slate-800"] *,
+body.high-contrast [class*="bg-teal-700"] *,
+body.high-contrast [class*="bg-teal-800"] *,
+body.high-contrast [class*="bg-teal-900"] *,
+body.high-contrast [class*="bg-emerald-800"] *,
+body.high-contrast [class*="bg-emerald-900"] *,
+body.high-contrast [class*="bg-emerald-950"] *,
+body.high-contrast [class*="from-[#061E3E]"] *,
+body.high-contrast [class*="from-[#0B2545]"] *,
+body.high-contrast [class*="from-[#0A192F]"] *,
+body.high-contrast [class*="from-slate-900"] *,
+body.high-contrast footer * {
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Preserve black text inside white cards nested inside dark containers (e.g., RouteFinder right-hand white card or inputs inside dark sections) */
+body.high-contrast [class*="bg-slate-9"] [class*="bg-white"],
+body.high-contrast [class*="bg-slate-9"] [class*="bg-white"] *,
+body.high-contrast [class*="bg-[#0B2545]"] [class*="bg-white"],
+body.high-contrast [class*="bg-[#0B2545]"] [class*="bg-white"] *,
+body.high-contrast [class*="bg-[#0A192F]"] [class*="bg-white"],
+body.high-contrast [class*="bg-[#0A192F]"] [class*="bg-white"] *,
+body.high-contrast [class*="from-[#0"] [class*="bg-white"],
+body.high-contrast [class*="from-[#0"] [class*="bg-white"] *,
+body.high-contrast [class*="bg-slate-9"] input,
+body.high-contrast [class*="bg-slate-9"] select,
+body.high-contrast [class*="bg-slate-9"] textarea,
+body.high-contrast footer [class*="bg-white"],
+body.high-contrast footer [class*="bg-white"] * {
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* Preserve dark text inside bright gold pills/switches on dark surfaces */
+body.high-contrast [class*="bg-[#F5B82E]"],
+body.high-contrast [class*="bg-[#F5B82E]"] *,
+body.high-contrast [class*="bg-amber-300"],
+body.high-contrast [class*="bg-amber-400"] {
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* High-contrast WhatsApp green buttons (> 7:1 WCAG AAA contrast for white text) */
+body.high-contrast [class*="bg-[#25D366]"] {
+  background-color: #0B5D2A !important;
+  color: #FFFFFF !important;
+  border: 2px solid #000000 !important;
+}
+
+body.high-contrast [class*="bg-[#25D366]"] * {
+  color: #FFFFFF !important;
+}
+
+/* Make links unmistakably distinguishable in high-contrast mode */
+body.high-contrast main a:not([class*="rounded-"]) {
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  text-decoration-thickness: 2px !important;
+}
+
+/* Extra-bold dual-contrast keyboard focus ring in High Contrast Mode */
+body.high-contrast :focus-visible {
+  outline: 3px solid #F5B82E !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #000000, 0 0 0 6px #F5B82E !important;
+}
+
+/* ============================================================================
+   COMBINED DARK + HIGH CONTRAST MODE (body.dark-mode.high-contrast)
+   Pure #000000 canvas + pure #FFFFFF text + bold 2px white/gold borders.
+   ============================================================================ */
+html.dark-mode body.high-contrast,
+body.dark-mode.high-contrast,
+body.dark-mode.high-contrast #root,
+body.dark-mode.high-contrast header,
+body.dark-mode.high-contrast nav[aria-label="Back navigation"],
+body.dark-mode.high-contrast section,
+body.dark-mode.high-contrast article,
+body.dark-mode.high-contrast aside,
+body.dark-mode.high-contrast footer,
+body.dark-mode.high-contrast .bg-white,
+body.dark-mode.high-contrast [class*="bg-white/7"],
+body.dark-mode.high-contrast [class*="bg-white/8"],
+body.dark-mode.high-contrast [class*="bg-white/9"],
+body.dark-mode.high-contrast [class*="from-white"],
+body.dark-mode.high-contrast [class*="from-slate-"],
+body.dark-mode.high-contrast [class*="from-teal-50"],
+body.dark-mode.high-contrast [class*="from-emerald-50"],
+body.dark-mode.high-contrast [class*="bg-slate-50"],
+body.dark-mode.high-contrast [class*="bg-slate-100"],
+body.dark-mode.high-contrast [class*="bg-slate-200"],
+body.dark-mode.high-contrast [class*="bg-teal-50"],
+body.dark-mode.high-contrast [class*="bg-teal-100"],
+body.dark-mode.high-contrast [class*="bg-emerald-50"],
+body.dark-mode.high-contrast [class*="bg-emerald-100"],
+body.dark-mode.high-contrast [class*="bg-amber-50"],
+body.dark-mode.high-contrast [class*="bg-amber-100"],
+body.dark-mode.high-contrast [class*="bg-[#F3F4F6]"],
+body.dark-mode.high-contrast [class*="bg-[#EDF4FC]"],
+body.dark-mode.high-contrast [class*="bg-[#E8F7EE]"],
+body.dark-mode.high-contrast [class*="bg-[#FDF7E2]"] {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+body.dark-mode.high-contrast *,
+body.dark-mode.high-contrast h1,
+body.dark-mode.high-contrast h2,
+body.dark-mode.high-contrast h3,
+body.dark-mode.high-contrast h4,
+body.dark-mode.high-contrast h5,
+body.dark-mode.high-contrast h6,
+body.dark-mode.high-contrast p,
+body.dark-mode.high-contrast li,
+body.dark-mode.high-contrast span,
+body.dark-mode.high-contrast label,
+body.dark-mode.high-contrast strong,
+body.dark-mode.high-contrast a {
+  color: #FFFFFF !important;
+}
+
+body.dark-mode.high-contrast .fga-apostille-stage {
+  background: radial-gradient(
+    ellipse 86% 80% at 62% 58%,
+    rgba(30, 64, 110, 0.45) 0%,
+    #000000 78%
+  ) !important;
+  border: 2px solid #FFFFFF !important;
+}
+
+body.dark-mode.high-contrast .fga-apostille-stage span {
+  color: #0B2545 !important;
+}
+
+body.dark-mode.high-contrast [class*="border"],
+body.dark-mode.high-contrast hr,
+body.dark-mode.high-contrast input,
+body.dark-mode.high-contrast select,
+body.dark-mode.high-contrast textarea {
+  border-color: #FFFFFF !important;
+}
+
+body.dark-mode.high-contrast input,
+body.dark-mode.high-contrast select,
+body.dark-mode.high-contrast textarea {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border-width: 2px !important;
+}
+
+body.dark-mode.high-contrast input::placeholder,
+body.dark-mode.high-contrast textarea::placeholder {
+  color: #E2E8F0 !important;
+  opacity: 1 !important;
+}
+
+body.dark-mode.high-contrast [class*="bg-[#F5B82E]"],
+body.dark-mode.high-contrast [class*="bg-[#F5B82E]"] * {
+  background-color: #F5B82E !important;
+  color: #000000 !important;
+  border-color: #F5B82E !important;
+}
+
+body.dark-mode.high-contrast [class*="bg-[#25D366]"] {
+  background-color: #0B5D2A !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFFFF !important;
+}
+
+/* ============================================================================
+   UPPER HERO SHOWCASE LIGHT-MODE LOCK (.fga-hero-light-zone)
+   Keeps the Hero Banner, full-resolution Landmarks/Passport/Apostille image,
+   and the 4 Feature Cards (All Document Types, Transparent Guidance, Expert
+   Support, Global Destinations) permanently bright & crisp even in Dark Mode.
+   ============================================================================ */
+body.dark-mode .fga-hero-light-zone,
+body.dark-mode.high-contrast .fga-hero-light-zone {
+  background: linear-gradient(180deg, #DCECFB 0%, #EEF6FD 52%, #FFFFFF 100%) !important;
+  background-color: #EEF6FD !important;
+  color: #0B2545 !important;
+  color-scheme: light !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+.fga-hero-side-feather {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 7%, #000 16%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 7%, #000 16%, #000 100%);
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-side-art,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-side-art {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-apostille-label text,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-apostille-label text {
+  fill: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-dot-active,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-dot-active {
+  background-color: #0F766E !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-dot-idle,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-dot-idle {
+  background-color: #CBD5E1 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-btn,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-btn {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border-color: #0F766E !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-title,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-title {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-caption,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-caption {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-badge,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-badge {
+  background: #0F766E !important;
+  background-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-badge svg,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-badge svg {
+  color: #FFFFFF !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-safety-arrow,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-arrow {
+  color: #0F766E !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-pill,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-pill {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(203, 213, 225, 0.95) !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-pill span,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-pill span {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-pill .fga-hero-dot,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-pill .fga-hero-dot {
+  color: #D49B27 !important;
+}
+
+body.dark-mode .fga-hero-light-zone h1,
+body.dark-mode.high-contrast .fga-hero-light-zone h1 {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-tagline,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-tagline {
+  background-color: rgba(250, 251, 253, 0.97) !important;
+  border-color: #DFB04B !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-tagline span,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-tagline span {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-tagline svg,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-tagline svg {
+  color: #D89B22 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-desc,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-desc {
+  color: #2B3B4E !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-mini-blue,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-blue {
+  background-color: #F0F7FF !important;
+  border-color: #D4E6FA !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-mini-green,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-green {
+  background-color: #EFFBF4 !important;
+  border-color: #C9EBD8 !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-mini-gold,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-gold {
+  background-color: #FFF9E8 !important;
+  border-color: #F3DFAD !important;
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-mini-card span,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-card span {
+  color: #0B2545 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-blue,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-blue {
+  background-color: #DCEBFC !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-blue svg,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-blue svg {
+  color: #1D72E8 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-green,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-green {
+  background-color: #D4F3E1 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-green svg,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-green svg {
+  color: #12A150 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-gold,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-gold {
+  background-color: #FBECC5 !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-feat-icon-gold svg,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-feat-icon-gold svg {
+  color: #167A5B !important;
+}
+
+body.dark-mode .fga-hero-light-zone .fga-hero-artwork-img,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-artwork-img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-pill,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-tagline,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-card {
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+body.dark-mode.high-contrast .fga-hero-light-zone h1,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-desc,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-safety-caption,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-pill span,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-tagline span,
+body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-card span {
+  color: #000000 !important;
 }
 
 /* ============================================================================

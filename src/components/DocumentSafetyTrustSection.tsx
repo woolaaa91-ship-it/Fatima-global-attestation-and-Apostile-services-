@@ -52,8 +52,7 @@ interface DocumentSafetyTrustSectionProps {
 const LazyVideoProofBadge: React.FC<{
   onOpenModal: () => void;
   cityName?: string;
-  animateDot?: boolean;
-}> = ({ onOpenModal, cityName, animateDot = false }) => {
+}> = ({ onOpenModal, cityName }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
 
@@ -108,9 +107,7 @@ const LazyVideoProofBadge: React.FC<{
             <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-700 text-white shrink-0 flex items-center justify-center shadow-2xs group-hover/vid:bg-teal-800 transition-colors" aria-hidden="true">
               <PlayCircle className="w-4 h-4 text-white" aria-hidden="true" />
               <span
-                className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white ${
-                  animateDot ? "fga-trust-dot-3x" : ""
-                }`}
+                className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white fga-video-dot-infinite"
                 aria-hidden="true"
               />
             </div>
@@ -385,7 +382,6 @@ export const DocumentSafetyTrustSection: React.FC<DocumentSafetyTrustSectionProp
                   <LazyVideoProofBadge
                     onOpenModal={() => setIsVideoModalOpen(true)}
                     cityName={cityName}
-                    animateDot={safetyCardsAnim.isPlaying}
                   />
                 )}
 
@@ -621,7 +617,7 @@ export const DocumentSafetyTrustSection: React.FC<DocumentSafetyTrustSectionProp
                 <div className="relative z-10 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 fga-trust-dot-3x" aria-hidden="true" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 fga-video-dot-infinite" aria-hidden="true" />
                       Recorded Under High-Definition Camera
                     </span>
                     <span className="text-[10px] font-mono text-teal-200/80">

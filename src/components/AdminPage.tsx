@@ -29,13 +29,25 @@ import {
   Globe2,
   Activity,
   Calendar,
+  Inbox,
+  Rocket,
+  BookOpen,
+  Cloud,
 } from "lucide-react";
+import { onAuthStateChanged } from "firebase/auth";
+import {
+  auth,
+  signInAdminWithGoogle,
+  signOutAdmin,
+  verifyFirebaseAdminAccess,
+} from "../lib/firebase";
+import { AdminQuoteLeadsPanel } from "./AdminQuoteLeadsPanel";
+import { LiveDeploymentReadinessPanel } from "./LiveDeploymentReadinessPanel";
 import {
   type FgaWorkflowStatus,
   type FgaOrderRecord,
   type FgaAdminSecuritySettings,
   FGA_STATUS_DROPDOWN_GROUPS,
-  FGA_ADMIN_SESSION_KEY,
   isValidFgaIdFormat,
   mapStatusToMasterStage,
   generateRandomFgaId,
@@ -48,6 +60,11 @@ import {
   getLocalAdminSettings,
   saveAdminSecuritySettings,
   syncAdminSettingsFromServer,
+  setInMemoryFgaAdminToken,
+  setupAdminCredentialsOnServer,
+  loginAdminWithServer,
+  verifyAdminRecoveryOnServer,
+  resetAdminPasswordOnServer,
   buildAdminWhatsAppStatusMessage,
   buildCustomerWhatsAppNotifyUrl,
   exportOrdersToCsvFile,
@@ -91,25 +108,9 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
     () => getLocalAdminSettings()
   );
 
-  // Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const raw = window.sessionStorage.getItem(FGA_ADMIN_SESSION_KEY);
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      if (
-        parsed?.authenticated === true &&
-        typeof parsed?.lastActive === "number" &&
-        Date.now() - parsed.lastActive < ADMIN_SESSION_EXPIRY_MS
-      ) {
-        return true;
-      }
-      return raw === "true";
-    } catch {
-      return false;
-    }
-  });
+  // Authentication State (never blindly restored from sessionStorage)
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const lastActivityRef = useRef<number>(Date.now());
 
   // Brute-Force Lockout State
   const [failedAttempts, setFailedAttempts] = useState<number>(0);
@@ -120,17 +121,30 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
   const loginMountedAtRef = useRef<number>(Date.now());
   const { allowClick } = useClickThrottle(1200);
 
-  // Login & Forgot Password State
+  // Login, First-Run Setup & Forgot Password State
   const [emailInput, setEmailInput] = useState<string>("");
   const [passwordInput, setPasswordInput] = useState<string>("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginSuccessMessage, setLoginSuccessMessage] = useState<string | null>(
     null
   );
+  const [isSubmittingAuth, setIsSubmittingAuth] = useState<boolean>(false);
+
+  // First-Run Setup State (shown when server has no admin password configured yet)
+  const [setupPassword, setSetupPassword] = useState<string>("");
+  const [setupConfirmPassword, setSetupConfirmPassword] = useState<string>("");
+  const [setupQuestion, setSetupQuestion] = useState<string>(
+    "What is your favorite city?"
+  );
+  const [setupAnswer, setSetupAnswer] = useState<string>("");
+  const [setupError, setSetupError] = useState<string | null>(null);
 
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] =
     useState<boolean>(false);
   const [securityAnswerInput, setSecurityAnswerInput] = useState<string>("");
+  const [recoveryResetToken, setRecoveryResetToken] = useState<string | null>(
+    null
+  );
   const [isSecurityQuestionVerified, setIsSecurityQuestionVerified] =
     useState<boolean>(false);
   const [resetNewPassword, setResetNewPassword] = useState<string>("");
@@ -139,9 +153,13 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
     null
   );
 
-  // Clean Dashboard Tabs: "dashboard" | "homepage" | "settings"
+  // Firebase Cloud Admin Auth State (for Firestore Blog CMS, Tracking Orders & Quote Leads)
+  const [isFirebaseAdmin, setIsFirebaseAdmin] = useState<boolean>(false);
+  const [firebaseAdminEmail, setFirebaseAdminEmail] = useState<string | null>(null);
+
+  // Clean Dashboard Tabs: "dashboard" | "leads" | "homepage" | "deployment" | "settings"
   const [activeTab, setActiveTab] = useState<
-    "dashboard" | "homepage" | "settings"
+    "dashboard" | "leads" | "homepage" | "deployment" | "settings"
   >("dashboard");
 
   // Dashboard Orders State
@@ -221,9 +239,7 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
   const [customSecurityQuestion, setCustomSecurityQuestion] = useState<string>(
     () => getLocalAdminSettings().securityQuestion
   );
-  const [customSecurityAnswer, setCustomSecurityAnswer] = useState<string>(
-    () => getLocalAdminSettings().securityAnswer
-  );
+  const [customSecurityAnswer, setCustomSecurityAnswer] = useState<string>("");
   const [settingsFeedback, setSettingsFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -261,31 +277,61 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
     return () => window.clearInterval(timer);
   }, []);
 
+  // Listen to Firebase Google Admin Auth state & sync Firestore Tracking Orders automatically
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      const ok = await verifyFirebaseAdminAccess(user);
+      setIsFirebaseAdmin(ok);
+      setFirebaseAdminEmail(ok ? user?.email || null : null);
+      if (ok) {
+        lastActivityRef.current = Date.now();
+        setIsAuthenticated(true);
+        const mergedOrders = await syncAllFgaOrdersFromServer();
+        setOrders(mergedOrders);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const handleGoogleAdminSignIn = async () => {
+    setLoginError(null);
+    try {
+      const user = await signInAdminWithGoogle();
+      const ok = await verifyFirebaseAdminAccess(user);
+      if (ok) {
+        setIsFirebaseAdmin(true);
+        setFirebaseAdminEmail(user.email || null);
+        lastActivityRef.current = Date.now();
+        setIsAuthenticated(true);
+        const mergedOrders = await syncAllFgaOrdersFromServer();
+        setOrders(mergedOrders);
+        showToast("Connected to Firebase Cloud Database!", "success");
+      } else {
+        setLoginError(
+          `Signed in as ${user.email || "unknown account"}, which is not authorized as an Admin.`
+        );
+      }
+    } catch (err) {
+      setLoginError(
+        err instanceof Error
+          ? err.message
+          : "Google Admin Sign-In was cancelled."
+      );
+    }
+  };
+
   // Auto-logout on 30-minute inactivity when authenticated
   useEffect(() => {
     if (!isAuthenticated) return;
     const refreshSessionActivity = () => {
-      try {
-        window.sessionStorage.setItem(
-          FGA_ADMIN_SESSION_KEY,
-          JSON.stringify({ authenticated: true, lastActive: Date.now() })
-        );
-      } catch {}
+      lastActivityRef.current = Date.now();
     };
     refreshSessionActivity();
 
     const checkInactivity = window.setInterval(() => {
-      try {
-        const raw = window.sessionStorage.getItem(FGA_ADMIN_SESSION_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (
-          parsed?.lastActive &&
-          Date.now() - parsed.lastActive > ADMIN_SESSION_EXPIRY_MS
-        ) {
-          handleLogout();
-        }
-      } catch {}
+      if (Date.now() - lastActivityRef.current > ADMIN_SESSION_EXPIRY_MS) {
+        handleLogout();
+      }
     }, 30000);
 
     window.addEventListener("mousemove", refreshSessionActivity, {
@@ -301,14 +347,15 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
     };
   }, [isAuthenticated]);
 
-  // Sync Admin Settings on mount
+  // Sync non-sensitive Admin Settings metadata on mount
   useEffect(() => {
     let mounted = true;
     syncAdminSettingsFromServer().then((synced) => {
       if (mounted) {
         setAdminSettings(synced);
         setCustomSecurityQuestion(synced.securityQuestion);
-        setCustomSecurityAnswer(synced.securityAnswer);
+        setSetupQuestion(synced.securityQuestion || "What is your favorite city?");
+        setCustomSecurityAnswer("");
       }
     });
     return () => {
@@ -371,10 +418,66 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
       delayReasonInput.trim().length > 0);
 
   // ==========================================================================
-  // 1. SECURE LOGIN (WITH BRUTE-FORCE LOCKOUT) & FORGOT PASSWORD HANDLERS
+  // 1. SERVER-VERIFIED LOGIN, FIRST-RUN SETUP & PASSWORD RECOVERY HANDLERS
   // ==========================================================================
-  const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFirstRunSetupSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
+    if (isSubmittingAuth) return;
+    setSetupError(null);
+
+    const cleanPass = setupPassword.trim();
+    const cleanConfirm = setupConfirmPassword.trim();
+    const cleanQ = setupQuestion.trim();
+    const cleanA = setupAnswer.trim();
+
+    if (cleanPass.length < 8) {
+      setSetupError("Please choose a strong password of at least 8 characters.");
+      return;
+    }
+    if (cleanPass !== cleanConfirm) {
+      setSetupError("Password and confirm password do not match.");
+      return;
+    }
+    if (cleanQ.length < 3 || cleanA.length < 2) {
+      setSetupError(
+        "Please enter both a recovery security question and your private answer."
+      );
+      return;
+    }
+
+    setIsSubmittingAuth(true);
+    try {
+      const result = await setupAdminCredentialsOnServer({
+        password: cleanPass,
+        securityQuestion: cleanQ,
+        securityAnswer: cleanA,
+      });
+      if (!result.ok) {
+        setSetupError(result.error || "Unable to complete admin setup.");
+        const refreshed = await syncAdminSettingsFromServer();
+        setAdminSettings(refreshed);
+        return;
+      }
+      if (result.settings) {
+        setAdminSettings(result.settings);
+        setCustomSecurityQuestion(result.settings.securityQuestion);
+      }
+      setSetupPassword("");
+      setSetupConfirmPassword("");
+      setSetupAnswer("");
+      lastActivityRef.current = Date.now();
+      setIsAuthenticated(true);
+      showToast("Admin portal password created successfully!", "success");
+    } finally {
+      setIsSubmittingAuth(false);
+    }
+  };
+
+  const handleLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isSubmittingAuth) return;
     if (!allowClick(e)) return;
     if (isBotSubmission(loginHoneypot, loginMountedAtRef.current)) return;
 
@@ -385,28 +488,43 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
       return;
     }
 
-    const currentSettings = getLocalAdminSettings();
-    const cleanEmail = emailInput.trim().toLowerCase();
+    const cleanEmail = emailInput.trim();
     const cleanPass = passwordInput;
+    if (!cleanEmail || !cleanPass) {
+      setLoginError("Please enter both Admin Email and Password.");
+      return;
+    }
 
-    if (
-      cleanEmail === currentSettings.email.toLowerCase() &&
-      cleanPass === currentSettings.password
-    ) {
-      setFailedAttempts(0);
-      try {
-        window.localStorage.removeItem(ADMIN_LOCKOUT_STORAGE_KEY);
-      } catch {}
-      setLoginError(null);
-      setLoginSuccessMessage(null);
-      setIsAuthenticated(true);
-      try {
-        window.sessionStorage.setItem(
-          FGA_ADMIN_SESSION_KEY,
-          JSON.stringify({ authenticated: true, lastActive: Date.now() })
+    setIsSubmittingAuth(true);
+    setLoginError(null);
+    try {
+      const result = await loginAdminWithServer(cleanEmail, cleanPass);
+      if (result.ok) {
+        setFailedAttempts(0);
+        try {
+          window.localStorage.removeItem(ADMIN_LOCKOUT_STORAGE_KEY);
+        } catch {}
+        if (result.settings) {
+          setAdminSettings(result.settings);
+          setCustomSecurityQuestion(result.settings.securityQuestion);
+        }
+        setLoginError(null);
+        setLoginSuccessMessage(null);
+        setPasswordInput("");
+        lastActivityRef.current = Date.now();
+        setIsAuthenticated(true);
+        return;
+      }
+
+      if (result.needsSetup) {
+        const refreshed = await syncAdminSettingsFromServer();
+        setAdminSettings(refreshed);
+        setLoginError(
+          result.error || "Please complete first-run admin password setup."
         );
-      } catch {}
-    } else {
+        return;
+      }
+
       const nextFails = failedAttempts + 1;
       setFailedAttempts(nextFails);
       if (nextFails >= MAX_FAILED_LOGIN_ATTEMPTS) {
@@ -419,41 +537,49 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
           "Maximum login attempts exceeded. Account locked for 60 seconds."
         );
       } else {
-        setLoginError("Invalid Email or Password.");
+        setLoginError(result.error || "Invalid Email or Password.");
       }
+    } finally {
+      setIsSubmittingAuth(false);
     }
   };
 
-  const handleVerifySecurityQuestion = (e: React.FormEvent) => {
+  const handleVerifySecurityQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
-    const currentSettings = getLocalAdminSettings();
-    const cleanAns = securityAnswerInput.trim().toLowerCase();
-    const expectedAns = currentSettings.securityAnswer.trim().toLowerCase();
+    if (isSubmittingAuth) return;
+    const cleanAns = securityAnswerInput.trim();
+    if (!cleanAns) {
+      setForgotPasswordError("Please enter your security answer.");
+      return;
+    }
 
-    const isMatch =
-      cleanAns.length > 0 &&
-      (cleanAns === expectedAns ||
-        (expectedAns === "delhi" &&
-          (cleanAns === "new delhi" || cleanAns === "delhi")));
-
-    if (isMatch) {
-      setIsSecurityQuestionVerified(true);
-      setForgotPasswordError(null);
-    } else {
-      setForgotPasswordError(
-        "Incorrect security answer. Please try again (Hint: Delhi)."
-      );
+    setIsSubmittingAuth(true);
+    setForgotPasswordError(null);
+    try {
+      const result = await verifyAdminRecoveryOnServer(cleanAns);
+      if (result.ok && result.resetToken) {
+        setRecoveryResetToken(result.resetToken);
+        setIsSecurityQuestionVerified(true);
+        setForgotPasswordError(null);
+      } else {
+        setForgotPasswordError(
+          result.error || "Incorrect security answer. Please try again."
+        );
+      }
+    } finally {
+      setIsSubmittingAuth(false);
     }
   };
 
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingAuth) return;
     const cleanNew = resetNewPassword.trim();
     const cleanConfirm = resetConfirmPassword.trim();
 
-    if (cleanNew.length < 4) {
+    if (cleanNew.length < 8) {
       setForgotPasswordError(
-        "Please enter a new password with at least 4 characters."
+        "Please enter a new password with at least 8 characters."
       );
       return;
     }
@@ -461,33 +587,60 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
       setForgotPasswordError("New password and confirm password do not match.");
       return;
     }
+    if (!recoveryResetToken) {
+      setForgotPasswordError(
+        "Verification session expired. Please verify your security question again."
+      );
+      setIsSecurityQuestionVerified(false);
+      return;
+    }
 
-    const updated = await saveAdminSecuritySettings({
-      password: cleanNew,
-    });
-    setAdminSettings(updated);
-    setIsForgotPasswordOpen(false);
-    setIsSecurityQuestionVerified(false);
-    setSecurityAnswerInput("");
-    setResetNewPassword("");
-    setResetConfirmPassword("");
-    setPasswordInput(cleanNew);
-    setEmailInput(updated.email);
-    setLoginError(null);
-    setLoginSuccessMessage(
-      "Password reset successfully! Click Login below."
-    );
+    setIsSubmittingAuth(true);
+    setForgotPasswordError(null);
+    try {
+      const result = await resetAdminPasswordOnServer(
+        recoveryResetToken,
+        cleanNew
+      );
+      if (!result.ok) {
+        setForgotPasswordError(
+          result.error || "Unable to reset password. Please try again."
+        );
+        return;
+      }
+      if (result.settings) {
+        setAdminSettings(result.settings);
+        setEmailInput(result.settings.email);
+      }
+      setIsForgotPasswordOpen(false);
+      setIsSecurityQuestionVerified(false);
+      setRecoveryResetToken(null);
+      setSecurityAnswerInput("");
+      setResetNewPassword("");
+      setResetConfirmPassword("");
+      setPasswordInput("");
+      setLoginError(null);
+      setLoginSuccessMessage(
+        "Password reset successfully! Enter your new password below to sign in."
+      );
+    } finally {
+      setIsSubmittingAuth(false);
+    }
   };
 
   const handleLogout = () => {
+    setInMemoryFgaAdminToken(null);
+    setRecoveryResetToken(null);
     setIsAuthenticated(false);
     setEmailInput("");
     setPasswordInput("");
     setSavedNotification(null);
     setEditingOrderId(null);
-    try {
-      window.sessionStorage.removeItem(FGA_ADMIN_SESSION_KEY);
-    } catch {}
+    if (isFirebaseAdmin) {
+      void signOutAdmin().catch(() => {});
+      setIsFirebaseAdmin(false);
+      setFirebaseAdminEmail(null);
+    }
   };
 
   // ==========================================================================
@@ -780,12 +933,14 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
 
     const cleanNewPass = newPasswordInput.trim();
     const cleanConfirmPass = confirmNewPasswordInput.trim();
+    const cleanQuestion = customSecurityQuestion.trim();
+    const cleanAnswer = customSecurityAnswer.trim();
 
     if (cleanNewPass) {
-      if (cleanNewPass.length < 4) {
+      if (cleanNewPass.length < 8) {
         setSettingsFeedback({
           type: "error",
-          message: "New password must be at least 4 characters long.",
+          message: "New password must be at least 8 characters long.",
         });
         return;
       }
@@ -798,27 +953,50 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
       }
     }
 
-    if (!customSecurityQuestion.trim() || !customSecurityAnswer.trim()) {
+    if (!cleanQuestion) {
       setSettingsFeedback({
         type: "error",
-        message: "Security question and answer cannot be empty.",
+        message: "Security question cannot be empty.",
       });
       return;
     }
 
-    const updated = await saveAdminSecuritySettings({
-      password: cleanNewPass ? cleanNewPass : adminSettings.password,
-      securityQuestion: customSecurityQuestion.trim(),
-      securityAnswer: customSecurityAnswer.trim().toLowerCase(),
-    });
+    const payload: {
+      password?: string;
+      securityQuestion?: string;
+      securityAnswer?: string;
+    } = {
+      securityQuestion: cleanQuestion,
+    };
+    if (cleanNewPass) {
+      payload.password = cleanNewPass;
+    }
+    if (cleanAnswer) {
+      payload.securityAnswer = cleanAnswer;
+    }
 
-    setAdminSettings(updated);
+    const res = await saveAdminSecuritySettings(payload);
+    if (!res.ok) {
+      setSettingsFeedback({
+        type: "error",
+        message:
+          res.error ||
+          "Sign in with your Admin Email & Password to update server security settings.",
+      });
+      return;
+    }
+
+    if (res.settings) {
+      setAdminSettings(res.settings);
+      setCustomSecurityQuestion(res.settings.securityQuestion);
+    }
     setNewPasswordInput("");
     setConfirmNewPasswordInput("");
+    setCustomSecurityAnswer("");
     showToast("Admin Security Settings Saved!", "success");
     setSettingsFeedback({
       type: "success",
-      message: "Password and security recovery question updated successfully.",
+      message: "Admin security settings updated successfully.",
     });
   };
 
@@ -850,6 +1028,7 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
   // VIEW 1: SECURE ADMIN LOGIN & FORGOT PASSWORD SCREEN (/admin)
   // ==========================================================================
   if (!isAuthenticated) {
+    const showFirstRunSetup = Boolean(adminSettings.needsSetup) && !isForgotPasswordOpen;
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
@@ -859,18 +1038,185 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
               <span>Protected Admin Portal</span>
             </div>
             <h1 className="text-2xl font-extrabold font-display tracking-tight text-white">
-              {isForgotPasswordOpen
+              {showFirstRunSetup
+                ? "First-Time Admin Setup"
+                : isForgotPasswordOpen
                 ? "Reset Admin Password"
                 : "Admin Portal Login"}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-              {isForgotPasswordOpen
+              {showFirstRunSetup
+                ? "Create a strong administrator password and recovery question before using the dashboard."
+                : isForgotPasswordOpen
                 ? "Answer your security recovery question to set a new admin password."
                 : "Sign in with your administrator credentials to manage FGA Tracking IDs and customer updates."}
             </p>
           </div>
 
-          {!isForgotPasswordOpen ? (
+          {showFirstRunSetup ? (
+            /* ONE-TIME FIRST-RUN ADMIN CREDENTIAL SETUP */
+            <form
+              onSubmit={handleFirstRunSetupSubmit}
+              className="p-6 sm:p-7 space-y-4"
+              noValidate
+            >
+              {setupError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2.5 text-xs sm:text-sm font-bold text-red-800"
+                >
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <span>{setupError}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Administrator Email
+                </label>
+                <input
+                  type="email"
+                  value={adminSettings.email}
+                  disabled
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-semibold cursor-not-allowed"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-admin-password"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                >
+                  Create Admin Password (Min 8 Characters)
+                </label>
+                <input
+                  id="setup-admin-password"
+                  type="password"
+                  value={setupPassword}
+                  onChange={(e) => {
+                    setSetupPassword(e.target.value);
+                    if (setupError) setSetupError(null);
+                  }}
+                  placeholder="Enter a strong password"
+                  autoComplete="new-password"
+                  maxLength={64}
+                  required
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-confirm-password"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                >
+                  Confirm Admin Password
+                </label>
+                <input
+                  id="setup-confirm-password"
+                  type="password"
+                  value={setupConfirmPassword}
+                  onChange={(e) => {
+                    setSetupConfirmPassword(e.target.value);
+                    if (setupError) setSetupError(null);
+                  }}
+                  placeholder="Re-enter your password"
+                  autoComplete="new-password"
+                  maxLength={64}
+                  required
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-security-question"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                >
+                  Password Recovery Question
+                </label>
+                <input
+                  id="setup-security-question"
+                  type="text"
+                  value={setupQuestion}
+                  onChange={(e) => setSetupQuestion(e.target.value)}
+                  placeholder="e.g. What is your favorite city?"
+                  maxLength={150}
+                  required
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-security-answer"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                >
+                  Private Recovery Answer
+                </label>
+                <input
+                  id="setup-security-answer"
+                  type="text"
+                  value={setupAnswer}
+                  onChange={(e) => {
+                    setSetupAnswer(e.target.value);
+                    if (setupError) setSetupError(null);
+                  }}
+                  placeholder="Enter a private recovery answer"
+                  maxLength={80}
+                  required
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmittingAuth}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0B2545] hover:bg-[#0F766E] disabled:bg-slate-400 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#F3C969]" />
+                <span>
+                  {isSubmittingAuth
+                    ? "Securing Admin Portal..."
+                    : "Save Password & Open Dashboard"}
+                </span>
+              </button>
+
+              <div className="relative flex items-center py-0.5">
+                <div className="flex-grow border-t border-slate-200" />
+                <span className="mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Or Firebase Cloud Admin
+                </span>
+                <div className="flex-grow border-t border-slate-200" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleGoogleAdminSignIn()}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#0B2545] text-xs sm:text-sm font-extrabold transition-colors cursor-pointer"
+              >
+                <Cloud className="w-4 h-4 text-[#0F766E]" />
+                <span>Sign In with Google Admin (Firestore Sync)</span>
+              </button>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => executeSmartBackNavigation("/admin", onNavigate)}
+                  className="hover:text-[#0B2545] font-semibold transition-colors cursor-pointer"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("/track-document")}
+                  className="text-[#0F766E] hover:underline font-semibold cursor-pointer"
+                >
+                  Customer Tracking (/track) →
+                </button>
+              </div>
+            </form>
+          ) : !isForgotPasswordOpen ? (
             /* STANDARD LOGIN FORM */
             <form
               onSubmit={handleLoginSubmit}
@@ -930,7 +1276,7 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                     autoComplete="username"
                     maxLength={80}
                     required
-                    disabled={lockoutSecondsLeft > 0}
+                    disabled={lockoutSecondsLeft > 0 || isSubmittingAuth}
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white disabled:opacity-60 transition-all"
                   />
                 </div>
@@ -970,7 +1316,7 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                     autoComplete="current-password"
                     maxLength={64}
                     required
-                    disabled={lockoutSecondsLeft > 0}
+                    disabled={lockoutSecondsLeft > 0 || isSubmittingAuth}
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white disabled:opacity-60 transition-all"
                   />
                 </div>
@@ -978,15 +1324,34 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
 
               <button
                 type="submit"
-                disabled={lockoutSecondsLeft > 0}
+                disabled={lockoutSecondsLeft > 0 || isSubmittingAuth}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0B2545] hover:bg-[#0F766E] disabled:bg-slate-400 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
               >
                 <Lock className="w-4 h-4 text-[#F3C969]" />
                 <span>
                   {lockoutSecondsLeft > 0
                     ? `Locked (${lockoutSecondsLeft}s)`
+                    : isSubmittingAuth
+                    ? "Verifying..."
                     : "Login to Admin Dashboard"}
                 </span>
+              </button>
+
+              <div className="relative flex items-center py-0.5">
+                <div className="flex-grow border-t border-slate-200" />
+                <span className="mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Or Firebase Cloud Admin
+                </span>
+                <div className="flex-grow border-t border-slate-200" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleGoogleAdminSignIn()}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#0B2545] text-xs sm:text-sm font-extrabold transition-colors cursor-pointer"
+              >
+                <Cloud className="w-4 h-4 text-[#0F766E]" />
+                <span>Sign In with Google Admin (Firestore Sync)</span>
               </button>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -1052,15 +1417,17 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                       placeholder="Enter your answer"
                       maxLength={60}
                       required
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                      disabled={isSubmittingAuth}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white disabled:opacity-60"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#0B2545] text-white text-sm font-bold transition-colors cursor-pointer"
+                    disabled={isSubmittingAuth}
+                    className="w-full py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#0B2545] disabled:bg-slate-400 text-white text-sm font-bold transition-colors cursor-pointer"
                   >
-                    Verify Answer
+                    {isSubmittingAuth ? "Verifying..." : "Verify Answer"}
                   </button>
                 </form>
               ) : (
@@ -1087,10 +1454,11 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                       type="password"
                       value={resetNewPassword}
                       onChange={(e) => setResetNewPassword(e.target.value)}
-                      placeholder="Enter new password"
+                      placeholder="Enter new password (min 8 characters)"
                       maxLength={64}
                       required
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                      disabled={isSubmittingAuth}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white disabled:opacity-60"
                     />
                   </div>
 
@@ -1109,15 +1477,17 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                       placeholder="Confirm new password"
                       maxLength={64}
                       required
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+                      disabled={isSubmittingAuth}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white disabled:opacity-60"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-3 px-5 rounded-xl bg-[#0B2545] hover:bg-[#0F766E] text-white text-sm font-bold transition-colors cursor-pointer"
+                    disabled={isSubmittingAuth}
+                    className="w-full py-3 px-5 rounded-xl bg-[#0B2545] hover:bg-[#0F766E] disabled:bg-slate-400 text-white text-sm font-bold transition-colors cursor-pointer"
                   >
-                    Save New Password
+                    {isSubmittingAuth ? "Saving..." : "Save New Password"}
                   </button>
                 </form>
               )}
@@ -1128,6 +1498,7 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                   onClick={() => {
                     setIsForgotPasswordOpen(false);
                     setIsSecurityQuestionVerified(false);
+                    setRecoveryResetToken(null);
                     setForgotPasswordError(null);
                   }}
                   className="text-slate-600 hover:text-[#0B2545] font-bold cursor-pointer"
@@ -1264,6 +1635,28 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
 
             <button
               type="button"
+              onClick={() => setActiveTab("leads")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === "leads"
+                  ? "bg-[#F3C969] text-[#0B2545] shadow-xs"
+                  : "bg-white/10 hover:bg-white/20 text-white border border-white/15"
+              }`}
+            >
+              <Inbox className="w-3.5 h-3.5" />
+              <span>Quote Leads</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate("/blog-manage")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#F3C969]" />
+              <span>Blog CMS</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveTab("homepage")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === "homepage"
@@ -1272,7 +1665,20 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
               }`}
             >
               <Globe2 className="w-3.5 h-3.5" />
-              <span>Homepage &amp; Desk Messages</span>
+              <span>Homepage</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("deployment")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === "deployment"
+                  ? "bg-[#F3C969] text-[#0B2545] shadow-xs"
+                  : "bg-white/10 hover:bg-white/20 text-white border border-white/15"
+              }`}
+            >
+              <Rocket className="w-3.5 h-3.5" />
+              <span>Live Config</span>
             </button>
 
             <button
@@ -1299,7 +1705,10 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => {
+                void signOutAdmin().catch(() => {});
+                handleLogout();
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-100 text-xs font-bold transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -1309,8 +1718,51 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
-        {activeTab === "homepage" ? (
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
+        {/* Firebase Cloud Database Sync Bar */}
+        <div
+          className={`rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
+            isFirebaseAdmin
+              ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+              : "bg-amber-50/90 border-amber-200 text-amber-950"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+            <Cloud
+              className={`w-4 h-4 shrink-0 ${
+                isFirebaseAdmin ? "text-emerald-700" : "text-amber-700"
+              }`}
+            />
+            {isFirebaseAdmin ? (
+              <span>
+                <strong>Firebase Cloud Database Active</strong> ({firebaseAdminEmail}) — Tracking Orders, Quote Leads &amp; Blog CMS are permanently synced.
+              </span>
+            ) : (
+              <span>
+                <strong>Connect Google Admin</strong> to sync Tracking Orders permanently to Firestore and view saved Quote Form Leads.
+              </span>
+            )}
+          </div>
+          {!isFirebaseAdmin && (
+            <button
+              type="button"
+              onClick={() => void handleGoogleAdminSignIn()}
+              className="px-3.5 py-1.5 rounded-lg bg-[#0B2545] hover:bg-[#13335d] text-white text-xs font-extrabold cursor-pointer shrink-0"
+            >
+              Connect Google Admin
+            </button>
+          )}
+        </div>
+
+        {activeTab === "leads" ? (
+          <AdminQuoteLeadsPanel
+            isFirebaseAdminSignedIn={isFirebaseAdmin}
+            onRequestGoogleSignIn={handleGoogleAdminSignIn}
+            onToast={showToast}
+          />
+        ) : activeTab === "deployment" ? (
+          <LiveDeploymentReadinessPanel />
+        ) : activeTab === "homepage" ? (
           /* ==================================================================
              TAB 2: STATIC SERVICE DESK MESSAGES & FIXED 6-COUNTRY GRID
              ================================================================== */
@@ -1649,16 +2101,15 @@ export const AdminPage: React.FC<AdminPageProps> = React.memo(({ onNavigate }) =
                       htmlFor="settings-sec-answer"
                       className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
                     >
-                      Security Question Answer
+                      New Security Question Answer (Optional)
                     </label>
                     <input
                       id="settings-sec-answer"
                       type="text"
                       value={customSecurityAnswer}
                       onChange={(e) => setCustomSecurityAnswer(e.target.value)}
-                      placeholder="e.g. delhi"
+                      placeholder="Leave blank to keep existing answer"
                       maxLength={80}
-                      required
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
                     />
                   </div>

@@ -1,3 +1,10 @@
+import {
+  upsertTrackingOrderToFirestore,
+  deleteTrackingOrderFromFirestore,
+  fetchAllTrackingOrdersFromFirestore,
+  lookupTrackingPublicFromFirestore,
+} from "../services/firestoreDataService";
+
 export type FgaWorkflowStatus =
   // Initial
   | "Received at Delhi Desk"
@@ -297,19 +304,39 @@ export interface FgaAuditLogEntry {
 
 export interface FgaAdminSecuritySettings {
   email: string;
-  password: string;
   securityQuestion: string;
-  securityAnswer: string;
   updatedAt: string;
+  needsSetup?: boolean;
 }
 
 export const DEFAULT_ADMIN_SETTINGS: FgaAdminSecuritySettings = {
   email: "info@fatimaglobalattestation.com",
-  password: "Fatima@2026",
   securityQuestion: "What is your favorite city?",
-  securityAnswer: "delhi",
   updatedAt: "2026-01-01T00:00:00.000Z",
+  needsSetup: false,
 };
+
+// Strictly in-memory signed Bearer session token (never persisted to localStorage or sessionStorage)
+let inMemoryFgaAdminToken: string | null = null;
+
+export function setInMemoryFgaAdminToken(token: string | null): void {
+  inMemoryFgaAdminToken = token && token.trim() ? token.trim() : null;
+}
+
+export function getInMemoryFgaAdminToken(): string | null {
+  return inMemoryFgaAdminToken;
+}
+
+function buildAdminAuthHeaders(includeJson = false): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (inMemoryFgaAdminToken) {
+    headers["Authorization"] = `Bearer ${inMemoryFgaAdminToken}`;
+  }
+  return headers;
+}
 
 /**
  * Reads Admin Audit Logs from Local Storage (newest at top, max 20 entries)
@@ -443,117 +470,179 @@ export function exportOrdersToCsvFile(): number {
 }
 
 /**
- * Reads Admin Security Settings from Local Storage (with fallback to defaults)
+ * Reads non-sensitive Admin display metadata (email & security question only — never passwords)
  */
 export function getLocalAdminSettings(): FgaAdminSecuritySettings {
-  if (typeof window === "undefined") return DEFAULT_ADMIN_SETTINGS;
-  try {
-    const raw = window.localStorage.getItem(FGA_ADMIN_SETTINGS_KEY);
-    if (!raw) return DEFAULT_ADMIN_SETTINGS;
-    const parsed = JSON.parse(raw);
-    return {
-      email: DEFAULT_ADMIN_SETTINGS.email,
-      password:
-        typeof parsed?.password === "string" && parsed.password.trim().length > 0
-          ? parsed.password
-          : DEFAULT_ADMIN_SETTINGS.password,
-      securityQuestion:
-        typeof parsed?.securityQuestion === "string" &&
-        parsed.securityQuestion.trim().length > 0
-          ? parsed.securityQuestion.trim()
-          : DEFAULT_ADMIN_SETTINGS.securityQuestion,
-      securityAnswer:
-        typeof parsed?.securityAnswer === "string" &&
-        parsed.securityAnswer.trim().length > 0
-          ? parsed.securityAnswer.trim().toLowerCase()
-          : DEFAULT_ADMIN_SETTINGS.securityAnswer,
-      updatedAt: parsed?.updatedAt || new Date().toISOString(),
-    };
-  } catch {
-    return DEFAULT_ADMIN_SETTINGS;
-  }
+  return DEFAULT_ADMIN_SETTINGS;
 }
 
 /**
- * Saves Admin Security Settings to Local Storage AND syncs with Backend Server
+ * Updates Admin Security Settings on the server (requires active in-memory Bearer token)
  */
-export async function saveAdminSecuritySettings(
-  next: Partial<FgaAdminSecuritySettings>
-): Promise<FgaAdminSecuritySettings> {
-  const current = getLocalAdminSettings();
-  const updated: FgaAdminSecuritySettings = {
-    email: DEFAULT_ADMIN_SETTINGS.email,
-    password:
-      next.password !== undefined && next.password.trim().length > 0
-        ? next.password.trim()
-        : current.password,
-    securityQuestion:
-      next.securityQuestion !== undefined &&
-      next.securityQuestion.trim().length > 0
-        ? next.securityQuestion.trim()
-        : current.securityQuestion,
-    securityAnswer:
-      next.securityAnswer !== undefined && next.securityAnswer.trim().length > 0
-        ? next.securityAnswer.trim().toLowerCase()
-        : current.securityAnswer,
-    updatedAt: new Date().toISOString(),
-  };
-
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(
-        FGA_ADMIN_SETTINGS_KEY,
-        JSON.stringify(updated)
-      );
-    } catch {}
-  }
-
-  try {
-    await fetch("/api/fga-admin/settings", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-FGA-Admin-Client": "fga-admin-panel-v1",
-      },
-      body: JSON.stringify(updated),
-    });
-  } catch {
-    // Local Storage already updated
-  }
-
-  return updated;
-}
-
-/**
- * Syncs Admin Security Settings from Server Backend on page load
- */
-export async function syncAdminSettingsFromServer(): Promise<FgaAdminSecuritySettings> {
-  const local = getLocalAdminSettings();
+export async function saveAdminSecuritySettings(next: {
+  password?: string;
+  securityQuestion?: string;
+  securityAnswer?: string;
+}): Promise<{ ok: boolean; settings?: FgaAdminSecuritySettings; error?: string }> {
   try {
     const res = await fetch("/api/fga-admin/settings", {
-      headers: { "X-FGA-Admin-Client": "fga-admin-panel-v1" },
+      method: "POST",
+      headers: buildAdminAuthHeaders(true),
+      body: JSON.stringify(next),
     });
-    if (!res.ok) return local;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.error || "Unable to update admin settings.",
+      };
+    }
+    return {
+      ok: true,
+      settings: (data?.settings as FgaAdminSecuritySettings) || DEFAULT_ADMIN_SETTINGS,
+    };
+  } catch {
+    return { ok: false, error: "Network error while saving admin settings." };
+  }
+}
+
+/**
+ * Syncs non-sensitive Admin Settings metadata (needsSetup, email, securityQuestion) from server
+ */
+export async function syncAdminSettingsFromServer(): Promise<FgaAdminSecuritySettings> {
+  try {
+    // Clean up any legacy plaintext admin settings previously stored in localStorage
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(FGA_ADMIN_SETTINGS_KEY);
+      } catch {}
+    }
+    const res = await fetch("/api/fga-admin/settings");
+    if (!res.ok) return DEFAULT_ADMIN_SETTINGS;
     const data = await res.json();
-    if (data?.settings && typeof data.settings.password === "string") {
-      const serverSettings = data.settings as FgaAdminSecuritySettings;
-      if (
-        new Date(serverSettings.updatedAt || 0).getTime() >
-        new Date(local.updatedAt || 0).getTime()
-      ) {
-        if (typeof window !== "undefined") {
-          try {
-            window.localStorage.setItem(
-              FGA_ADMIN_SETTINGS_KEY,
-              JSON.stringify(serverSettings)
-            );
-          } catch {}
-        }
-        return serverSettings;
-      }
+    if (data?.settings && typeof data.settings.email === "string") {
+      return data.settings as FgaAdminSecuritySettings;
     }
   } catch {}
-  return local;
+  return DEFAULT_ADMIN_SETTINGS;
+}
+
+/**
+ * One-time first-run admin credential claim on the server
+ */
+export async function setupAdminCredentialsOnServer(params: {
+  password: string;
+  securityQuestion: string;
+  securityAnswer: string;
+}): Promise<{ ok: boolean; settings?: FgaAdminSecuritySettings; error?: string }> {
+  try {
+    const res = await fetch("/api/fga-admin/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.token) {
+      return { ok: false, error: data?.error || "Admin setup failed." };
+    }
+    setInMemoryFgaAdminToken(data.token);
+    return {
+      ok: true,
+      settings: data.settings as FgaAdminSecuritySettings,
+    };
+  } catch {
+    return { ok: false, error: "Unable to reach server for admin setup." };
+  }
+}
+
+/**
+ * Verifies admin email & password strictly on the server and stores returned Bearer token in JS memory
+ */
+export async function loginAdminWithServer(
+  email: string,
+  password: string
+): Promise<{
+  ok: boolean;
+  needsSetup?: boolean;
+  settings?: FgaAdminSecuritySettings;
+  error?: string;
+}> {
+  try {
+    const res = await fetch("/api/fga-admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.token) {
+      return {
+        ok: false,
+        needsSetup: Boolean(data?.needsSetup),
+        error: data?.error || "Invalid Email or Password.",
+      };
+    }
+    setInMemoryFgaAdminToken(data.token);
+    return {
+      ok: true,
+      settings: data.settings as FgaAdminSecuritySettings,
+    };
+  } catch {
+    return { ok: false, error: "Unable to connect to authentication server." };
+  }
+}
+
+/**
+ * Step 1 of Forgot Password: verifies recovery answer on the server and returns short-lived resetToken
+ */
+export async function verifyAdminRecoveryOnServer(
+  securityAnswer: string
+): Promise<{ ok: boolean; resetToken?: string; error?: string }> {
+  try {
+    const res = await fetch("/api/fga-admin/verify-recovery", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ securityAnswer }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.resetToken) {
+      return {
+        ok: false,
+        error: data?.error || "Incorrect security answer. Please try again.",
+      };
+    }
+    return { ok: true, resetToken: String(data.resetToken) };
+  } catch {
+    return { ok: false, error: "Unable to reach recovery service." };
+  }
+}
+
+/**
+ * Step 2 of Forgot Password: submits signed resetToken + new password to the server
+ */
+export async function resetAdminPasswordOnServer(
+  resetToken: string,
+  password: string
+): Promise<{ ok: boolean; settings?: FgaAdminSecuritySettings; error?: string }> {
+  try {
+    const res = await fetch("/api/fga-admin/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resetToken, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.error || "Unable to reset password.",
+      };
+    }
+    return {
+      ok: true,
+      settings: data.settings as FgaAdminSecuritySettings,
+    };
+  } catch {
+    return { ok: false, error: "Unable to reach password reset service." };
+  }
 }
 
 /**
@@ -835,36 +924,42 @@ export async function upsertFgaOrderRecord(params: {
   // 1. Save to Local Storage (automatically deduplicated & capped at 10 recent items)
   saveLocalFgaOrders(existingList);
 
-  // 2. Save permanently to Central Server Backend for real-time cross-device mobile tracking
+  // 2. Save permanently to Firebase Firestore (PII-split tracking_orders + tracking_public)
   try {
-    const res = await fetch("/api/fga-orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-FGA-Admin-Client": "fga-admin-panel-v1",
-      },
-      body: JSON.stringify(record),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.order && isValidFgaIdFormat(data.order.fgaId)) {
-        record = data.order as FgaOrderRecord;
-        const refreshed = getLocalFgaOrders().filter(
-          (o) => o.fgaId.toUpperCase() !== record.fgaId.toUpperCase()
-        );
-        refreshed.unshift(record);
-        saveLocalFgaOrders(refreshed);
-      }
-    }
+    await upsertTrackingOrderToFirestore(record);
   } catch {
-    // Offline fallback: Local Storage already holds the latest 10 items
+    // Non-blocking fallback when admin has not signed in to Firebase yet
+  }
+
+  // 3. Also sync with Central Server Backend when running with active Bearer session
+  if (inMemoryFgaAdminToken) {
+    try {
+      const res = await fetch("/api/fga-orders", {
+        method: "POST",
+        headers: buildAdminAuthHeaders(true),
+        body: JSON.stringify(record),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.order && isValidFgaIdFormat(data.order.fgaId)) {
+          record = data.order as FgaOrderRecord;
+          const refreshed = getLocalFgaOrders().filter(
+            (o) => o.fgaId.toUpperCase() !== record.fgaId.toUpperCase()
+          );
+          refreshed.unshift(record);
+          saveLocalFgaOrders(refreshed);
+        }
+      }
+    } catch {
+      // Offline fallback: Firestore / Local Storage already holds the updated record
+    }
   }
 
   return record;
 }
 
 /**
- * Deletes an order from both Backend Server and Local Storage
+ * Deletes an order from Firestore, Backend Server, and Local Storage
  */
 export async function deleteFgaOrderRecord(fgaId: string): Promise<void> {
   const normalizedId = normalizeFgaIdInput(fgaId);
@@ -875,46 +970,61 @@ export async function deleteFgaOrderRecord(fgaId: string): Promise<void> {
   saveLocalFgaOrders(filtered);
 
   try {
-    await fetch(`/api/fga-orders/${encodeURIComponent(normalizedId)}`, {
-      method: "DELETE",
-      headers: { "X-FGA-Admin-Client": "fga-admin-panel-v1" },
-    });
+    await deleteTrackingOrderFromFirestore(normalizedId);
   } catch {}
-}
 
-/**
- * Fetches all saved orders from the Backend Server (deduplicated & validated)
- * and caches only the newest 10 in Local Storage.
- */
-export async function syncAllFgaOrdersFromServer(): Promise<FgaOrderRecord[]> {
-  const localOrders = getLocalFgaOrders();
-  try {
-    const res = await fetch("/api/fga-orders", {
-      headers: { "X-FGA-Admin-Client": "fga-admin-panel-v1" },
-    });
-    if (!res.ok) return localOrders;
-    const data = await res.json();
-    const serverOrders: FgaOrderRecord[] = Array.isArray(data?.orders)
-      ? data.orders
-      : [];
-
-    const allMerged = deduplicateAndFilterOrders([
-      ...serverOrders,
-      ...localOrders,
-    ]);
-
-    // Local Storage strictly stores at most 10 items (deletes oldest when 11th is added)
-    saveLocalFgaOrders(allMerged.slice(0, MAX_LOCAL_STORAGE_ORDERS));
-
-    return allMerged;
-  } catch {
-    return localOrders;
+  if (inMemoryFgaAdminToken) {
+    try {
+      await fetch(`/api/fga-orders/${encodeURIComponent(normalizedId)}`, {
+        method: "DELETE",
+        headers: buildAdminAuthHeaders(false),
+      });
+    } catch {}
   }
 }
 
 /**
- * Looks up a single FGA Tracking ID from the Backend Server first (so any mobile phone gets real-time updates)
- * with fallback to the 10-item Local Storage cache.
+ * Fetches all saved orders from Firestore + Backend Server (deduplicated & validated)
+ * and caches only the newest 10 in Local Storage.
+ */
+export async function syncAllFgaOrdersFromServer(): Promise<FgaOrderRecord[]> {
+  const localOrders = getLocalFgaOrders();
+  let firestoreOrders: FgaOrderRecord[] = [];
+  let serverOrders: FgaOrderRecord[] = [];
+
+  try {
+    firestoreOrders = await fetchAllTrackingOrdersFromFirestore();
+  } catch {
+    firestoreOrders = [];
+  }
+
+  if (inMemoryFgaAdminToken) {
+    try {
+      const res = await fetch("/api/fga-orders", {
+        headers: buildAdminAuthHeaders(false),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        serverOrders = Array.isArray(data?.orders) ? data.orders : [];
+      }
+    } catch {
+      serverOrders = [];
+    }
+  }
+
+  const allMerged = deduplicateAndFilterOrders([
+    ...firestoreOrders,
+    ...serverOrders,
+    ...localOrders,
+  ]);
+
+  saveLocalFgaOrders(allMerged.slice(0, MAX_LOCAL_STORAGE_ORDERS));
+  return allMerged;
+}
+
+/**
+ * Looks up a single FGA Tracking ID from Firebase Firestore first (permanent cross-device database),
+ * then falls back to the Backend Server and local cache.
  */
 export async function lookupFgaOrderById(
   rawId: string
@@ -926,6 +1036,24 @@ export async function lookupFgaOrderById(
   const localMatch =
     localOrders.find((o) => o.fgaId.toUpperCase() === normalizedId) || null;
 
+  // 1. Primary: Permanent Firebase Firestore public tracking lookup (zero PII)
+  try {
+    const cloudOrder = await lookupTrackingPublicFromFirestore(normalizedId);
+    if (cloudOrder && isValidFgaIdFormat(cloudOrder.fgaId)) {
+      const updatedList = [
+        cloudOrder,
+        ...localOrders.filter(
+          (o) => o.fgaId.toUpperCase() !== cloudOrder.fgaId.toUpperCase()
+        ),
+      ];
+      saveLocalFgaOrders(updatedList);
+      return cloudOrder;
+    }
+  } catch {
+    // Fall through to server / local fallback if offline
+  }
+
+  // 2. Secondary: Express Backend Server
   try {
     const res = await fetch(
       `/api/fga-orders/${encodeURIComponent(normalizedId)}`

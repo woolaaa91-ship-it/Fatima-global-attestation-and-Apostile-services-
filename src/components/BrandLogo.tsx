@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 interface BrandLogoProps {
   className?: string;
@@ -13,10 +13,28 @@ interface BrandLogoProps {
  * - Horizontal lockup with vertical gold line divider, bold navy "FATIMA" and teal "GLOBAL ATTESTATION"
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
-  className = "h-9 sm:h-10 md:h-11",
+  className = "h-[31px] sm:h-[44px] md:h-[48px]",
   variant = "compact",
   inverted = false,
 }) => {
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof document === "undefined") return false;
+    return document.body.classList.contains("dark-mode");
+  });
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDarkMode(document.body.classList.contains("dark-mode"));
+    };
+    syncTheme();
+    window.addEventListener("fga-a11y-theme-change", syncTheme);
+    return () => {
+      window.removeEventListener("fga-a11y-theme-change", syncTheme);
+    };
+  }, []);
+
+  const useInverted = inverted || isDarkMode;
+
   // Standalone Mark Emblem (Serif F + Gold & Teal Swooshes)
   if (variant === "mark") {
     return (
@@ -25,7 +43,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         alt="Fatima Global Attestation - Official Brand Emblem Mark"
         width={44}
         height={44}
-        className={`object-contain select-none ${inverted ? "brightness-0 invert" : ""} ${className}`}
+        className={`object-contain select-none ${useInverted ? "brightness-0 invert" : ""} ${className}`}
         loading={inverted ? "lazy" : "eager"}
         decoding={inverted ? "async" : "sync"}
       />
@@ -37,15 +55,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <div className={`inline-flex flex-col select-none max-w-full ${className}`}>
         <img
-          src={inverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
+          src={useInverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
           alt="Fatima Global Attestation & Apostille Services - New Delhi Navigation Brand Logo"
           width={260}
           height={44}
-          className="h-9 sm:h-10 md:h-11 w-auto max-w-[220px] sm:max-w-[310px] object-contain"
+          className={`h-9 sm:h-10 md:h-11 w-auto max-w-[220px] sm:max-w-[310px] object-contain ${
+            useInverted ? "brightness-0 invert" : ""
+          }`}
           loading="lazy"
           decoding="async"
         />
-        <div className={`mt-2 pt-1 border-t ${inverted ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-600"} flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] sm:text-[10px] font-semibold tracking-wider uppercase`}>
+        <div className={`mt-2 pt-1 border-t ${useInverted ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-600"} flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] sm:text-[10px] font-semibold tracking-wider uppercase`}>
           <span>APOSTILLE</span>
           <span className="text-[#C89D4B]" aria-hidden="true">•</span>
           <span>ATTESTATION</span>
@@ -61,11 +81,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   // Compact Header / Navbar Lockup (Default Above-the-Fold Priority)
   return (
     <img
-      src={inverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
+      src={useInverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
       alt="Fatima Global Attestation - Compact Header & Footer Wordmark Logo"
       width={240}
       height={44}
-      className={`h-7 sm:h-10 md:h-11 w-auto max-w-[168px] sm:max-w-[290px] md:max-w-[320px] object-contain select-none ${className}`}
+      className={`h-[31px] sm:h-[44px] md:h-[48px] w-auto max-w-[190px] sm:max-w-[322px] md:max-w-[356px] object-contain select-none ${
+        useInverted ? "brightness-0 invert" : ""
+      } ${className}`}
       loading={inverted ? "lazy" : "eager"}
       fetchPriority={inverted ? "auto" : "high"}
       decoding={inverted ? "async" : "sync"}

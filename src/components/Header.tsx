@@ -32,6 +32,7 @@ import { SERVICES } from "../data/services";
 import { DEDICATED_SEO_PAGES } from "../data/dedicatedPages";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { AccessibilityControls } from "./AccessibilityControls";
 import {
   useImagePopupHistory,
   suppressNextPopupScrollRestore,
@@ -192,8 +193,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
   const trackDropdownRef = React.useRef<HTMLDivElement | null>(null);
-  const mobileTrackDropdownRef = React.useRef<HTMLDivElement | null>(null);
   const deferredNavTimerRef = React.useRef<number | null>(null);
+
+  const handleA11yOpenChange = useCallback((open: boolean) => {
+    if (open) {
+      setTrackDropdownOpen(false);
+      setServicesDropdownOpen(false);
+      setMobileMenuOpen(false);
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -254,15 +262,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
     if (!trackDropdownOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node | null;
-      const inDesktop =
+      if (
         trackDropdownRef.current &&
         target &&
-        trackDropdownRef.current.contains(target);
-      const inMobile =
-        mobileTrackDropdownRef.current &&
-        target &&
-        mobileTrackDropdownRef.current.contains(target);
-      if (!inDesktop && !inMobile) {
+        !trackDropdownRef.current.contains(target)
+      ) {
         setTrackDropdownOpen(false);
       }
     };
@@ -394,8 +398,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
           : "border-slate-200/75 shadow-none"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 sm:gap-6 min-w-0">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-4 xl:gap-5 min-w-0">
           {/* Zone 1: Official Brand Logo Lockup */}
           <Link
             href="/"
@@ -403,14 +407,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             className="flex items-center text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm group py-0.5 cursor-pointer min-w-0 shrink"
             aria-label="Fatima Global Attestation Home"
           >
-            <BrandLogo variant="compact" className="h-7 sm:h-10 md:h-11" />
+            <BrandLogo variant="compact" className="h-[31px] sm:h-[44px] md:h-[48px]" />
           </Link>
 
-          {/* Zone 2: Desktop Navigation Links (xl+ ensures zero overflow at 1024px–1279px and zoomed laptops) */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-3 2xl:gap-4.5 text-[13px] 2xl:text-sm font-medium text-slate-600 min-w-0"
-          >
+          {/* Right Side Wrapper: Desktop Nav Links + Unified Action Cluster (Track & Verify + Aa + Mobile Menu) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-3 2xl:gap-4 shrink-0">
+            {/* Zone 2: Desktop Navigation Links (xl+ ensures zero overflow at 1024px–1279px and zoomed laptops) */}
+            <nav
+              aria-label="Primary navigation"
+              className="hidden xl:flex items-center gap-3 2xl:gap-4.5 text-[13px] 2xl:text-sm font-medium text-slate-600 min-w-0"
+            >
             {navItems.map((item) => {
               if (item.hasDropdown) {
                 return (
@@ -524,7 +530,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                               onClick={() => handleNavClick("/about-us")}
                               className="font-bold text-slate-700 hover:text-[#0F766E] transition-colors whitespace-nowrap"
                             >
-                              About Us →
+                              About &amp; Why Us →
                             </Link>
                             <Link
                               href="/blog"
@@ -573,280 +579,183 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 </Link>
               );
             })}
-            {/* Desktop Track & Verify Dropdown */}
-            <div
-              ref={trackDropdownRef}
-              className="relative shrink-0"
-              onMouseEnter={() => setTrackDropdownOpen(true)}
-              onMouseLeave={() => setTrackDropdownOpen(false)}
-            >
+            </nav>
+
+            {/* Zone 3: Unified Action Cluster — Track & Verify + Compact Aa Display & Vision + Mobile Menu */}
+            <div className="flex items-center gap-1 sm:gap-1.5 xl:gap-2 shrink-0">
+              {/* Track & Verify Dropdown (Responsive Mobile & Desktop) */}
+              <div
+                ref={trackDropdownRef}
+                className="relative shrink-0"
+                onMouseEnter={() => {
+                  if (typeof window !== "undefined" && window.innerWidth >= 1280) {
+                    setTrackDropdownOpen(true);
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (typeof window !== "undefined" && window.innerWidth >= 1280) {
+                    setTrackDropdownOpen(false);
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={trackDropdownOpen}
+                  onClick={() => setTrackDropdownOpen((prev) => !prev)}
+                  className={`px-2 sm:px-2.5 xl:px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-lg text-[10.5px] sm:text-xs font-bold whitespace-nowrap transition-colors shadow-2xs shrink-0 inline-flex items-center gap-1 xl:gap-1.5 cursor-pointer ${
+                    isTrackVerifyActive
+                      ? "bg-[#0F766E] text-white"
+                      : "bg-[#0A192F] text-white hover:bg-slate-900"
+                  }`}
+                >
+                  <span>Track &amp; Verify</span>
+                  <ChevronDown
+                    className={`w-3 h-3 xl:w-3.5 xl:h-3.5 transition-transform duration-200 ${
+                      trackDropdownOpen ? "rotate-180 text-teal-200" : "text-teal-300"
+                    }`}
+                  />
+                </button>
+
+                {trackDropdownOpen && (
+                  <div
+                    className="fixed top-[54px] right-3 sm:absolute sm:top-full sm:right-0 w-[min(320px,calc(100vw-24px))] sm:w-80 sm:pt-2 z-50"
+                    onKeyDown={handleTrackMenuKeyDown}
+                  >
+                    <div
+                      role="menu"
+                      aria-label="Track and Verify Options"
+                      className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden p-1.5 space-y-1"
+                    >
+                      <Link
+                        href="/track-document"
+                        role="menuitem"
+                        onClick={() => handleNavClick("/track-document")}
+                        className={`w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                          isTrackDocActive
+                            ? "bg-slate-100 border border-[#0B2545]/25"
+                            : "hover:bg-slate-50 border border-transparent"
+                        }`}
+                      >
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#0B2545] flex items-center justify-center shrink-0 mt-0.5">
+                          <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-300" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className={`text-xs font-extrabold block leading-snug ${
+                              isTrackDocActive
+                                ? "text-[#0B2545]"
+                                : "text-[#0A192F] group-hover:text-[#0F766E]"
+                            }`}
+                          >
+                            Track My Document
+                          </span>
+                          <span className="text-[10.5px] sm:text-[11px] text-slate-500 block leading-snug mt-0.5">
+                            Track your Fatima Global Attestation order.
+                          </span>
+                        </div>
+                      </Link>
+
+                      <div
+                        role="separator"
+                        aria-hidden="true"
+                        className="my-1 border-t border-slate-100"
+                      />
+
+                      <Link
+                        href="/verify/apostille-certificate"
+                        role="menuitem"
+                        onClick={() =>
+                          handleNavClick("/verify/apostille-certificate")
+                        }
+                        className={`w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
+                          isApostilleVerifyActive
+                            ? "bg-teal-50 border border-teal-200"
+                            : "hover:bg-slate-50 border border-transparent"
+                        }`}
+                      >
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-50 border border-teal-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                          <FileCheck2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0F766E]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className={`text-xs font-extrabold block leading-snug ${
+                              isApostilleVerifyActive
+                                ? "text-[#0F766E]"
+                                : "text-[#0A192F] group-hover:text-[#0F766E]"
+                            }`}
+                          >
+                            Apostille Certificate Verification
+                          </span>
+                          <span className="text-[10.5px] sm:text-[11px] text-slate-500 block leading-snug mt-0.5">
+                            Verify Indian MEA Apostille certificates and access
+                            relevant e-Sanad verification guidance.
+                          </span>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/mofa-verification"
+                        role="menuitem"
+                        onClick={() =>
+                          handleNavClick("/mofa-verification")
+                        }
+                        className={`w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#D49B27] ${
+                          isUaeMofaVerifyActive
+                            ? "bg-[#FDF9EE] border border-[#D49B27]/50"
+                            : "hover:bg-slate-50 border border-transparent"
+                        }`}
+                      >
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 border border-[#D49B27]/50 flex items-center justify-center shrink-0 mt-0.5">
+                          <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#B4821E]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className={`text-xs font-extrabold block leading-snug ${
+                              isUaeMofaVerifyActive
+                                ? "text-[#0B2545]"
+                                : "text-[#0A192F] group-hover:text-[#0F766E]"
+                            }`}
+                          >
+                            UAE MOFA Verification
+                          </span>
+                          <span className="text-[10.5px] sm:text-[11px] text-slate-500 block leading-snug mt-0.5">
+                            Verify UAE MOFA attestation using the AEDA reference
+                            number.
+                          </span>
+                        </div>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Subtle Compact Aa Display & Vision Control (Mobile & Desktop) */}
+              <AccessibilityControls
+                variant="header"
+                onOpenChange={handleA11yOpenChange}
+              />
+
+              {/* Mobile & Compact-Laptop Navigation Toggle */}
               <button
                 type="button"
-                aria-haspopup="menu"
-                aria-expanded={trackDropdownOpen}
-                onClick={() => setTrackDropdownOpen((prev) => !prev)}
-                className={`ml-0.5 2xl:ml-1 px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors shadow-2xs shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
-                  isTrackVerifyActive
-                    ? "bg-[#0F766E] text-white"
-                    : "bg-[#0A192F] text-white hover:bg-slate-900"
-                }`}
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer shrink-0"
+                aria-label={
+                  mobileMenuOpen
+                    ? "Close navigation menu"
+                    : "Open navigation menu"
+                }
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation-drawer"
               >
-                <span>Track &amp; Verify</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    trackDropdownOpen ? "rotate-180 text-teal-200" : "text-teal-300"
-                  }`}
-                />
+                {mobileMenuOpen ? (
+                  <X aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                ) : (
+                  <Menu aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                )}
               </button>
-
-              {trackDropdownOpen && (
-                <div
-                  className="absolute top-full right-0 w-80 pt-2 z-50"
-                  onKeyDown={handleTrackMenuKeyDown}
-                >
-                  <div
-                    role="menu"
-                    aria-label="Track and Verify Options"
-                    className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden p-1.5 space-y-1"
-                  >
-                    <Link
-                      href="/track-document"
-                      role="menuitem"
-                      onClick={() => handleNavClick("/track-document")}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
-                        isTrackDocActive
-                          ? "bg-slate-100 border border-[#0B2545]/25"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-[#0B2545] flex items-center justify-center shrink-0 mt-0.5">
-                        <Search className="w-4 h-4 text-teal-300" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`text-xs font-extrabold block leading-snug ${
-                            isTrackDocActive
-                              ? "text-[#0B2545]"
-                              : "text-[#0A192F] group-hover:text-[#0F766E]"
-                          }`}
-                        >
-                          Track My Document
-                        </span>
-                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
-                          Track your Fatima Global Attestation order.
-                        </span>
-                      </div>
-                    </Link>
-
-                    <div
-                      role="separator"
-                      aria-hidden="true"
-                      className="my-1 border-t border-slate-100"
-                    />
-
-                    <Link
-                      href="/verify/apostille-certificate"
-                      role="menuitem"
-                      onClick={() =>
-                        handleNavClick("/verify/apostille-certificate")
-                      }
-                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
-                        isApostilleVerifyActive
-                          ? "bg-teal-50 border border-teal-200"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200/80 flex items-center justify-center shrink-0 mt-0.5">
-                        <FileCheck2 className="w-4 h-4 text-[#0F766E]" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`text-xs font-extrabold block leading-snug ${
-                            isApostilleVerifyActive
-                              ? "text-[#0F766E]"
-                              : "text-[#0A192F] group-hover:text-[#0F766E]"
-                          }`}
-                        >
-                          Apostille Certificate Verification
-                        </span>
-                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
-                          Verify Indian MEA Apostille certificates and access
-                          relevant e-Sanad verification guidance.
-                        </span>
-                      </div>
-                    </Link>
-
-                    <Link
-                      href="/mofa-verification"
-                      role="menuitem"
-                      onClick={() =>
-                        handleNavClick("/mofa-verification")
-                      }
-                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-start gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#D49B27] ${
-                        isUaeMofaVerifyActive
-                          ? "bg-[#FDF9EE] border border-[#D49B27]/50"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-amber-50 border border-[#D49B27]/50 flex items-center justify-center shrink-0 mt-0.5">
-                        <ShieldCheck className="w-4 h-4 text-[#B4821E]" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`text-xs font-extrabold block leading-snug ${
-                            isUaeMofaVerifyActive
-                              ? "text-[#0B2545]"
-                              : "text-[#0A192F] group-hover:text-[#0F766E]"
-                          }`}
-                        >
-                          UAE MOFA Verification
-                        </span>
-                        <span className="text-[11px] text-slate-500 block leading-snug mt-0.5">
-                          Verify UAE MOFA attestation using the AEDA reference
-                          number.
-                        </span>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              )}
             </div>
-          </nav>
-
-          {/* Mobile & Compact-Laptop Actions: Track & Verify Dropdown + Navigation Toggle */}
-          <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
-            <div ref={mobileTrackDropdownRef} className="relative">
-              <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={trackDropdownOpen}
-                onClick={() => setTrackDropdownOpen((prev) => !prev)}
-                className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1 cursor-pointer ${
-                  isTrackVerifyActive
-                    ? "bg-[#0F766E] text-white"
-                    : "bg-[#0A192F] text-white hover:bg-slate-900"
-                }`}
-              >
-                <span>Track &amp; Verify</span>
-                <ChevronDown
-                  className={`w-3 h-3 transition-transform duration-200 ${
-                    trackDropdownOpen ? "rotate-180 text-teal-200" : "text-teal-300"
-                  }`}
-                />
-              </button>
-
-              {trackDropdownOpen && (
-                <div
-                  className="absolute top-full right-0 w-72 sm:w-80 pt-2 z-50"
-                  onKeyDown={handleTrackMenuKeyDown}
-                >
-                  <div
-                    role="menu"
-                    aria-label="Track and Verify Options"
-                    className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden p-1.5 space-y-1"
-                  >
-                    <Link
-                      href="/track-document"
-                      role="menuitem"
-                      onClick={() => handleNavClick("/track-document")}
-                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
-                        isTrackDocActive
-                          ? "bg-slate-100 border border-[#0B2545]/25"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-[#0B2545] flex items-center justify-center shrink-0 mt-0.5">
-                        <Search className="w-3.5 h-3.5 text-teal-300" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
-                          Track My Document
-                        </span>
-                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
-                          Track your Fatima Global Attestation order.
-                        </span>
-                      </div>
-                    </Link>
-
-                    <div
-                      role="separator"
-                      aria-hidden="true"
-                      className="my-1 border-t border-slate-100"
-                    />
-
-                    <Link
-                      href="/verify/apostille-certificate"
-                      role="menuitem"
-                      onClick={() =>
-                        handleNavClick("/verify/apostille-certificate")
-                      }
-                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F766E] ${
-                        isApostilleVerifyActive
-                          ? "bg-teal-50 border border-teal-200"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 mt-0.5">
-                        <FileCheck2 className="w-3.5 h-3.5 text-[#0F766E]" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
-                          Apostille Certificate Verification
-                        </span>
-                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
-                          Verify Indian MEA Apostille certificates and access
-                          relevant e-Sanad verification guidance.
-                        </span>
-                      </div>
-                    </Link>
-
-                    <Link
-                      href="/mofa-verification"
-                      role="menuitem"
-                      onClick={() =>
-                        handleNavClick("/mofa-verification")
-                      }
-                      className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-start gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#D49B27] ${
-                        isUaeMofaVerifyActive
-                          ? "bg-[#FDF9EE] border border-[#D49B27]/50"
-                          : "hover:bg-slate-50 border border-transparent"
-                      }`}
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-amber-50 border border-[#D49B27]/50 flex items-center justify-center shrink-0 mt-0.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#B4821E]" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-extrabold text-[#0A192F] block leading-snug">
-                          UAE MOFA Verification
-                        </span>
-                        <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5">
-                          Verify UAE MOFA attestation using the AEDA reference
-                          number.
-                        </span>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer shrink-0"
-              aria-label={
-                mobileMenuOpen
-                  ? "Close navigation menu"
-                  : "Open navigation menu"
-              }
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation-drawer"
-            >
-              {mobileMenuOpen ? (
-                <X aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
-              ) : (
-                <Menu aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
-              )}
-            </button>
           </div>
         </div>
       </div>
@@ -1104,11 +1013,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                   active: currentPath === "/",
                 },
                 {
-                  label: "About Us",
+                  label: "About & Why Us",
                   path: "/about-us",
                   icon: Info,
                   active:
-                    currentPath === "/about-us" || currentPath === "/about",
+                    currentPath === "/about-us" ||
+                    currentPath === "/about" ||
+                    currentPath === "/why-choose-us",
                 },
                 {
                   label: "Track & Verify Hub",

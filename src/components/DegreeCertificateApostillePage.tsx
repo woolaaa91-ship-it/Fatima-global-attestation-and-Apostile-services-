@@ -1638,59 +1638,90 @@ export const DegreeCertificateApostillePage: React.FC<
     selectedEduIds.includes(c.id)
   ).map((c) => c.title);
 
+  const hasEduSelection = selectedEduIds.length > 0;
+
+  const eduMultiDocWhatsAppMessage =
+    selectedEduTitles.length > 0
+      ? `Hello ${BUSINESS_CONFIG.shortName}, I need Academic Certificate Apostille / Attestation assistance for the following:\n• ${selectedEduTitles.join(
+          "\n• "
+        )}\n\nPlease confirm whether Delhi SDM (2–3 days) or State HRD + MEA Apostille is best, along with the timeline and charges.`
+      : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with Indian Educational / Academic Certificate Apostille & Attestation. Please guide me on the process, timeline, and charges.`;
+
   const renderEduSelectionActionBar = () => (
-    <div className="mt-2.5 rounded-2xl bg-[#0A192F] text-white px-3.5 sm:px-5 py-3 shadow-lg border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (selectedEduIds.length > 0) {
-              setSelectedEduIds([]);
-            } else {
-              setSelectedEduIds([activeAnchorCardId]);
-            }
-          }}
-          title={
-            selectedEduIds.length > 0
-              ? "Clear selection"
-              : "Select educational document"
-          }
-          className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-            selectedEduIds.length > 0
-              ? "bg-white text-[#0A192F]"
-              : "bg-white/15 border border-white/40 text-transparent"
+    <div className="relative mt-3 rounded-2xl bg-gradient-to-r from-[#07182E] via-[#0B2545] to-[#0E3A4A] text-white px-3.5 sm:px-4.5 py-3 shadow-xl shadow-[#0A192F]/18 border border-teal-400/35 flex items-center justify-between gap-2.5 transition-all duration-200 fga-result-reveal">
+      {/* Subtle connector pointer docking the bar visually to the active academic card */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1.5 left-7 w-3 h-3 rotate-45 bg-[#081C35] border-l border-t border-teal-400/35"
+      />
+
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        {/* Status Icon / Selected Counter Badge */}
+        <div
+          aria-hidden="true"
+          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+            hasEduSelection
+              ? "bg-teal-400/20 border border-teal-300/60 text-teal-200 shadow-inner"
+              : "bg-white/10 border border-white/20 text-[#F3C969]"
           }`}
         >
-          <Check className="w-4 h-4 stroke-[3]" />
-        </button>
-        <div className="min-w-0">
-          <span className="text-xs sm:text-sm font-extrabold text-white block leading-tight">
-            {selectedEduIds.length === 0
-              ? "Tap the educational documents you have"
-              : selectedEduIds.length === 1
-              ? "1 educational document selected"
-              : `${selectedEduIds.length} educational documents selected`}
-          </span>
-          {selectedEduTitles.length > 0 && (
-            <span className="text-[11px] sm:text-xs font-semibold text-teal-300 truncate block mt-0.5">
-              {selectedEduTitles.join(", ")}
+          {hasEduSelection ? (
+            <span className="text-sm sm:text-base font-extrabold tabular-nums text-white fga-check-pop">
+              {selectedEduIds.length}
             </span>
+          ) : (
+            <FileCheck2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs sm:text-[13.5px] font-extrabold text-white block leading-tight tracking-tight">
+              {selectedEduIds.length === 0
+                ? "Tap academic certificates you have"
+                : selectedEduIds.length === 1
+                ? "1 academic certificate selected"
+                : `${selectedEduIds.length} academic certificates selected`}
+            </span>
+            {hasEduSelection && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedEduIds([]);
+                  setActiveAnchorCardId("edu-degree");
+                }}
+                aria-label="Clear selected academic certificates"
+                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+              >
+                <X className="w-2.5 h-2.5" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+
+          <span className="text-[11px] sm:text-xs font-medium text-teal-200/90 truncate block mt-0.5 leading-snug">
+            {hasEduSelection
+              ? selectedEduTitles.join(" · ")
+              : "Select 1 or more to ask on WhatsApp"}
+          </span>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          scrollToSectionById("degree-whatsapp-cta", "smooth");
-        }}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors shrink-0 cursor-pointer"
+      <a
+        href={getWhatsAppUrl(eduMultiDocWhatsAppMessage)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className={`inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] ${
+          hasEduSelection
+            ? "bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
+            : "bg-[#16A34A]/95 hover:bg-[#15803D] ring-1 ring-white/15 shadow-black/25"
+        }`}
       >
-        <span>Continue Below</span>
-        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-      </button>
+        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+        <span>Ask now</span>
+      </a>
     </div>
   );
 

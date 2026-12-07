@@ -68,7 +68,7 @@ export const GLOBAL_PROFESSIONAL_SERVICE_SCHEMA = {
   },
   url: BUSINESS_CONFIG.siteUrl,
   logo: `${BUSINESS_CONFIG.siteUrl}/logo.svg`,
-  image: `${BUSINESS_CONFIG.siteUrl}/logo.svg`,
+  image: `${BUSINESS_CONFIG.siteUrl}/og-share-card.jpg`,
   description:
     "Certificate attestation, MEA Hague Apostille, HRD/SDM authentication, certified translation, and embassy legalization agency in New Delhi serving clients across India and worldwide.",
   telephone: BUSINESS_CONFIG.displayPhone,

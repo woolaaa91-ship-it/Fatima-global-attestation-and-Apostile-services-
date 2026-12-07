@@ -568,7 +568,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
                 isDark ? "text-emerald-300/95" : "text-emerald-800"
               }`}
             >
-              Free WhatsApp Scan Pre-Check · Educational, Personal &amp; Commercial · PAN-India Insured Courier
+              WhatsApp Scan Pre-Check · Educational, Personal &amp; Commercial · PAN-India Insured Courier
             </div>
           </div>
 
@@ -587,7 +587,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
   // 4. STATE / CITY-WISE DESK GUIDANCE (Static & Truthful — Zero Fake Counters)
   if (serviceType === "location" && locationName) {
     const bodyCopy = isDelhi
-      ? "Verified Mayur Vihar Phase 1, New Delhi desk (Mon–Sat, 9:30 AM–6:30 PM) handling State HRD / Delhi SDM, MEA Apostille, and Embassy legalization with Free WhatsApp Scan Pre-check and tracked PAN-India insured courier."
+      ? "Verified Mayur Vihar Phase 1, New Delhi desk (Mon–Sat, 9:30 AM–6:30 PM) handling State HRD / Delhi SDM, MEA Apostille, and Embassy legalization with WhatsApp Scan Pre-check and tracked PAN-India insured courier."
       : `Our verified New Delhi MEA & Embassy desk coordinates State HRD / SDM verification, MEA Apostille, and Foreign Embassy attestation for applicants in ${locationName}${
           stateLabel && stateLabel !== locationName ? ` (${stateLabel})` : ""
         } without requiring travel to Delhi.`;
@@ -635,7 +635,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
                 isDark ? "text-emerald-300/95" : "text-emerald-800"
               }`}
             >
-              Free WhatsApp Scan Pre-Check · PAN-India Insured Courier Pickup &amp; Return
+              WhatsApp Scan Pre-Check · PAN-India Insured Courier Pickup &amp; Return
             </div>
           </div>
 
@@ -660,7 +660,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
         onClick={handleOpenModal}
         aria-haspopup="dialog"
         aria-expanded={isModalOpen}
-        aria-label="Verified New Delhi Desk — Free WhatsApp Scan Pre-check and PAN-India Insured Courier. Tap for quick guidance."
+        aria-label="Verified New Delhi Desk — WhatsApp Scan Pre-check and PAN-India Insured Courier. Tap for quick guidance."
         className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold leading-snug text-left transition-all cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
           isDark
             ? "bg-emerald-950/80 hover:bg-emerald-900/90 border border-emerald-500/40 hover:border-emerald-400 text-emerald-100 shadow-2xs hover:shadow-sm"
@@ -674,7 +674,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
           aria-hidden="true"
         />
 
-        <span>
+        <span role="status" aria-live="polite">
           <strong
             className={
               isDark
@@ -684,7 +684,7 @@ export const LiveActivityBadge: React.FC<LiveActivityBadgeProps> = ({
           >
             Verified New Delhi Desk
           </strong>{" "}
-          · Free WhatsApp Scan Pre-check · PAN-India Insured Courier
+          · WhatsApp Scan Pre-check · PAN-India Insured Courier
         </span>
 
         <ChevronRight

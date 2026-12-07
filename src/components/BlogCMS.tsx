@@ -1,6 +1,26 @@
-import React, { useState, useEffect } from "react";
-import { BlogPost, BLOG_CATEGORIES, BLOG_CATEGORY_IMAGES, getAllBlogPosts, saveBlogPost, deleteBlogPost } from "../data/blog";
+import React, { useState, useEffect, useCallback } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import {
+  BlogPost,
+  BLOG_CATEGORIES,
+  BLOG_CATEGORY_IMAGES,
+  INITIAL_BLOG_POSTS,
+  getAllBlogPosts,
+  saveBlogPost,
+  deleteBlogPost,
+} from "../data/blog";
 import { SERVICES } from "../data/services";
+import {
+  auth,
+  signInAdminWithGoogle,
+  verifyFirebaseAdminAccess,
+} from "../lib/firebase";
+import {
+  fetchAllBlogPostsForAdminFromFirestore,
+  saveBlogPostToFirestore,
+  deleteBlogPostFromFirestore,
+  buildBlogSitemapXmlSnippet,
+} from "../services/firestoreDataService";
 import {
   PlusCircle,
   Edit3,
@@ -12,6 +32,8 @@ import {
   FileText,
   HelpCircle,
   ExternalLink,
+  Download,
+  Cloud,
 } from "lucide-react";
 
 interface BlogCMSProps {
@@ -57,14 +79,68 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
   });
   const [tokenInput, setTokenInput] = useState<string>("");
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
+  const [isFirebaseAdmin, setIsFirebaseAdmin] = useState<boolean>(false);
+  const [isSavingCloud, setIsSavingCloud] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadPosts();
-    if (adminToken) {
-      verifyAdminAccess(adminToken);
+  const loadPosts = useCallback(async (canReadCloudAdmin = false) => {
+    const localAndSeed = getAllBlogPosts();
+    if (!canReadCloudAdmin) {
+      setPosts(localAndSeed);
+      return;
+    }
+    try {
+      const cloudPosts = await fetchAllBlogPostsForAdminFromFirestore();
+      const cloudIds = new Set(cloudPosts.map((p) => p.id));
+      const merged = [
+        ...cloudPosts,
+        ...INITIAL_BLOG_POSTS.filter((p) => !cloudIds.has(p.id)),
+      ];
+      setPosts(merged);
+    } catch {
+      setPosts(localAndSeed);
     }
   }, []);
+
+  useEffect(() => {
+    void loadPosts(false);
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      const ok = await verifyFirebaseAdminAccess(user);
+      setIsFirebaseAdmin(ok);
+      if (ok) {
+        setIsAuthorized(true);
+        setAuthError(null);
+        void loadPosts(true);
+      }
+    });
+    if (adminToken) {
+      void verifyAdminAccess(adminToken);
+    }
+    return () => unsub();
+  }, [loadPosts]);
+
+  const handleGoogleAdminLogin = async () => {
+    setAuthError(null);
+    try {
+      const user = await signInAdminWithGoogle();
+      const ok = await verifyFirebaseAdminAccess(user);
+      if (ok) {
+        setIsFirebaseAdmin(true);
+        setIsAuthorized(true);
+        await loadPosts(true);
+      } else {
+        setAuthError(
+          `Signed in as ${user.email || "unknown account"}, which is not authorized in /admins. Sign in with your verified founder Google account.`
+        );
+      }
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : "Google Sign-In popup was cancelled or blocked."
+      );
+    }
+  };
 
   const verifyAdminAccess = async (tokenToTest: string) => {
     try {
@@ -84,7 +160,7 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
         } catch {}
       } else {
         setIsAuthorized(false);
-        setAuthError("Unauthorized admin token. Access to Blog & Knowledge Management requires valid server admin credentials.");
+        setAuthError("Unauthorized admin token. Access to Blog & Knowledge Management requires valid server admin credentials or Google Admin Sign-In.");
       }
     } catch {
       setIsAuthorized(false);
@@ -99,10 +175,6 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
       return;
     }
     await verifyAdminAccess(tokenInput.trim());
-  };
-
-  const loadPosts = () => {
-    setPosts(getAllBlogPosts());
   };
 
   const handleStartCreate = () => {
@@ -148,11 +220,18 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
     setIsEditing(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     deleteBlogPost(id);
-    loadPosts();
-    setNotification("Article deleted successfully.");
-    setTimeout(() => setNotification(""), 3000);
+    if (isFirebaseAdmin) {
+      try {
+        await deleteBlogPostFromFirestore(id);
+      } catch {
+        // Built-in seed post may not exist in Firestore yet
+      }
+    }
+    await loadPosts(isFirebaseAdmin);
+    setNotification("Article deleted from Firestore database.");
+    setTimeout(() => setNotification(""), 3500);
   };
 
   const handleTitleChange = (val: string) => {
@@ -168,7 +247,7 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
     }));
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePost.title || !activePost.slug || !activePost.content) {
       setNotification("Please provide at least a Title, URL Slug, and Content.");
@@ -200,11 +279,42 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
       isCustom: true,
     };
 
-    saveBlogPost(postToSave);
-    loadPosts();
-    setIsEditing(false);
-    setNotification("Article published & saved successfully to live website!");
-    setTimeout(() => setNotification(""), 4000);
+    setIsSavingCloud(true);
+    try {
+      saveBlogPost(postToSave);
+      if (isFirebaseAdmin) {
+        await saveBlogPostToFirestore(postToSave, "published");
+        setNotification("Article published permanently to Firebase Firestore & live for all visitors!");
+      } else {
+        setNotification("Saved locally. Sign in with Google Admin above to publish permanently to Firebase Firestore.");
+      }
+      await loadPosts(isFirebaseAdmin);
+      setIsEditing(false);
+    } catch (err) {
+      setNotification(
+        err instanceof Error
+          ? "Could not save to Firestore. Check required fields (title, slug, content >= 20 chars) and Google Admin sign-in."
+          : "Failed to publish article."
+      );
+    } finally {
+      setIsSavingCloud(false);
+      setTimeout(() => setNotification(""), 5000);
+    }
+  };
+
+  const handleDownloadBlogSitemap = () => {
+    const xml = buildBlogSitemapXmlSnippet(posts);
+    const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sitemap-blogs.xml";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setNotification("Downloaded sitemap-blogs.xml including all published Firestore blogs.");
+    setTimeout(() => setNotification(""), 3500);
   };
 
   if (!isAuthorized) {
@@ -216,10 +326,10 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
               Restricted Internal Route (noindex)
             </span>
             <h1 className="text-xl font-extrabold text-slate-950 font-display">
-              Authorized Blog & Knowledge Management
+              Authorized Blog &amp; Knowledge Management
             </h1>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Enter your administrator token (configured via KNOWLEDGE_ADMIN_TOKEN) to manage articles.
+              Sign in with your verified Google Admin account to publish articles directly to Firebase Firestore so visitors and Googlebot can read them immediately.
             </p>
           </div>
           {authError && (
@@ -227,6 +337,24 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
               {authError}
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => void handleGoogleAdminLogin()}
+            className="w-full py-2.5 px-4 text-xs sm:text-sm font-extrabold text-white bg-[#0B2545] hover:bg-[#13335d] rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+          >
+            <Cloud className="w-4 h-4 text-[#F3C969]" />
+            <span>Sign In with Google Admin (Firestore Cloud CMS)</span>
+          </button>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-slate-200" />
+            <span className="mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Or Server Token
+            </span>
+            <div className="flex-grow border-t border-slate-200" />
+          </div>
+
           <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
               <label htmlFor="cmsAdminToken" className="block text-xs font-semibold text-slate-700 mb-1">
@@ -237,16 +365,16 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
                 type="password"
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
-                placeholder="Enter KNOWLEDGE_ADMIN_TOKEN"
+                placeholder="Enter TRACKING_ADMIN_TOKEN"
                 className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="flex-1 py-2.5 px-4 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+                className="flex-1 py-2.5 px-4 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
               >
-                Verify & Unlock
+                Verify &amp; Unlock
               </button>
               <a
                 href="/blog"
@@ -272,13 +400,37 @@ export const BlogCMS: React.FC<BlogCMSProps> = ({ onNavigate }) => {
         {/* Top Control Bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                Self-Service Business CMS
+                Firestore Live Blog CMS
               </span>
-              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">
-                No-Code Editor
+              <span
+                className={`text-xs px-2 py-0.5 rounded font-semibold ${
+                  isFirebaseAdmin
+                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                    : "bg-amber-50 text-amber-800 border border-amber-200"
+                }`}
+              >
+                {isFirebaseAdmin ? "Cloud Database Synced" : "Local Preview Mode"}
               </span>
+              {!isFirebaseAdmin && (
+                <button
+                  type="button"
+                  onClick={() => void handleGoogleAdminLogin()}
+                  className="text-xs px-2.5 py-0.5 rounded bg-[#0B2545] text-white font-bold cursor-pointer"
+                >
+                  Connect Google Admin
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleDownloadBlogSitemap}
+                disabled={isSavingCloud}
+                className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+              >
+                <Download className="w-3 h-3" />
+                <span>Export Blog Sitemap XML</span>
+              </button>
             </div>
             <h1 className="text-2xl font-extrabold text-slate-950 font-display mt-1">
               Blog & Knowledge Management
