@@ -7,7 +7,7 @@ import { resolveRouteSEO } from "../../../utils/seo";
 import { LanguageTranslationDetailPage } from "../../../components/LanguageTranslationDetailPage";
 
 /**
- * Statically generates all 26 language translation slugs (`/translation/[slug]`).
+ * Statically generates all 27 language translation slugs (`/translation/[slug]`).
  */
 export function generateStaticParams(): Array<{ slug: string }> {
   return ALL_LANGUAGE_TRANSLATION_PAGES.map((page) => ({

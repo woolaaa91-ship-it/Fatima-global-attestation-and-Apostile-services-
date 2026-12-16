@@ -8,25 +8,95 @@ export interface DynamicOptions<P = Record<string, unknown>> {
   sectionId?: string;
 }
 
+export type DynamicComponent<P = Record<string, any>> = React.ComponentType<P> & {
+  preload?: () => Promise<unknown>;
+};
+
 type LoaderComponent<P> = React.ComponentType<P> | { default: React.ComponentType<P> };
 
 export const FORCE_LOAD_DYNAMIC_EVENT = 'fga-force-load-dynamic';
 
+const DYNAMIC_RELOAD_GUARD_KEY = 'fga_dynamic_reload_at';
+let vitePreloadListenerInstalled = false;
+
+function isDynamicImportFailure(error: unknown): boolean {
+  if (!error) return false;
+  const msg = String(
+    typeof error === 'object' && error !== null && 'message' in error
+      ? (error as { message?: unknown }).message
+      : error
+  ).toLowerCase();
+  return (
+    msg.includes('failed to fetch dynamically imported module') ||
+    msg.includes('importing a module script failed') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('loading chunk') ||
+    msg.includes('loading css chunk') ||
+    msg.includes('dynamically imported module')
+  );
+}
+
+function trySafeSingleReload(): boolean {
+  if (typeof window === 'undefined') return false;
+  const now = Date.now();
+  let lastReload = 0;
+
+  try {
+    lastReload = Number(window.sessionStorage.getItem(DYNAMIC_RELOAD_GUARD_KEY) || '0');
+  } catch {
+    // Fallback when sessionStorage is restricted in sandboxed iframes
+    const match = (window.name || '').match(/fga_reload_at=(\d+)/);
+    lastReload = match ? Number(match[1]) : 0;
+  }
+
+  if (lastReload && now - lastReload < 15_000) {
+    return false;
+  }
+
+  try {
+    window.sessionStorage.setItem(DYNAMIC_RELOAD_GUARD_KEY, String(now));
+  } catch {
+    try {
+      const cleaned = (window.name || '').replace(/fga_reload_at=\d+/g, '').trim();
+      window.name = `${cleaned} fga_reload_at=${now}`.trim();
+    } catch {
+      // Ignore restricted window.name environments
+    }
+  }
+
+  window.location.reload();
+  return true;
+}
+
+function ensureVitePreloadRecovery(): void {
+  if (vitePreloadListenerInstalled || typeof window === 'undefined') return;
+  vitePreloadListenerInstalled = true;
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    trySafeSingleReload();
+  });
+}
+
 /**
- * High-performance `next/dynamic` implementation for 95+ Lighthouse Mobile scores:
- * - Defers secondary hydration of below-the-fold sections until scroll (`IntersectionObserver`),
- *   user interaction (`pointerdown`, `touchstart`, `wheel`, `keydown`), anchor navigation, or browser idle time.
- * - Caches resolved components in memory once loaded so Back/Forward navigation renders synchronously on frame 0.
+ * High-performance `next/dynamic` implementation with instant `.preload()` support:
+ * - Exposes `.preload()` on every dynamic component so hover/touchstart/idle prefetching
+ *   loads route chunks BEFORE navigation, eliminating skeleton wait screens.
+ * - Uses generous `rootMargin` (`1200px`) and rapid idle warm-up (`350ms`) for below-the-fold
+ *   sections so fast mobile scrolling never hits gray placeholders.
+ * - Caches resolved components in memory so repeat & Back/Forward renders happen synchronously on frame 0.
+ * - Automatically retries transient module fetch failures and triggers a safe single reload on stale chunks.
  */
 export default function dynamic<P extends Record<string, any> = Record<string, any>>(
   loader: () => Promise<LoaderComponent<P>>,
   options?: DynamicOptions<P>
-): React.ComponentType<P> {
+): DynamicComponent<P> {
+  ensureVitePreloadRecovery();
+
   let resolvedComponent: React.ComponentType<P> | null = null;
   let loadPromise: Promise<{ default: React.ComponentType<P> }> | null = null;
 
-  const MAX_RETRIES = 2;
-  const RETRY_DELAYS_MS = [300, 800];
+  const MAX_RETRIES = 3;
+  const RETRY_DELAYS_MS = [300, 800, 1500];
 
   const attemptImportWithRetry = async (
     attempt = 0
@@ -41,9 +111,13 @@ export default function dynamic<P extends Record<string, any> = Record<string, a
       return { default: comp };
     } catch (err) {
       if (attempt < MAX_RETRIES) {
-        const delay = RETRY_DELAYS_MS[attempt] ?? 800;
+        const delay = RETRY_DELAYS_MS[attempt] ?? 1500;
         await new Promise((resolve) => setTimeout(resolve, delay));
         return attemptImportWithRetry(attempt + 1);
+      }
+      if (isDynamicImportFailure(err) && trySafeSingleReload()) {
+        // Keep Suspense on the loading skeleton while the browser performs a clean reload
+        return new Promise<{ default: React.ComponentType<P> }>(() => {});
       }
       throw err;
     }
@@ -100,7 +174,7 @@ export default function dynamic<P extends Record<string, any> = Record<string, a
               observer?.disconnect();
             }
           },
-          { rootMargin: options?.rootMargin ?? '480px 0px' }
+          { rootMargin: options?.rootMargin ?? '1200px 0px' }
         );
         observer.observe(node);
       }
@@ -114,16 +188,16 @@ export default function dynamic<P extends Record<string, any> = Record<string, a
         once: true,
       });
 
-      // Defer background hydration to idle time after critical LCP paint finishes
+      // Rapid idle warm-up right after initial critical LCP paint finishes
       const idleTimer = window.setTimeout(() => {
         if ('requestIdleCallback' in window) {
           (window as any).requestIdleCallback(() => triggerHydration(), {
-            timeout: 1200,
+            timeout: 600,
           });
         } else {
           triggerHydration();
         }
-      }, 1100);
+      }, 350);
 
       return () => {
         observer?.disconnect();
@@ -174,5 +248,11 @@ export default function dynamic<P extends Record<string, any> = Record<string, a
     );
   };
 
-  return React.memo(DynamicWrapper) as unknown as React.ComponentType<P>;
+  const Memoized = React.memo(DynamicWrapper) as unknown as DynamicComponent<P>;
+  Memoized.preload = () =>
+    loadModule().catch(() => {
+      // Swallow background preload rejections so idle/hover prefetch never causes unhandled rejections
+    });
+
+  return Memoized;
 }

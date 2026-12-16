@@ -10,6 +10,8 @@ export const metadata = {
   },
 };
 
-export default function CareersRoutePage() {
+export default function CareersRoutePage(_props?: {
+  onNavigate?: (path: string) => void;
+}) {
   return <CareersPage />;
 }

@@ -47,18 +47,32 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     if (isDynamicImportError(error) && typeof window !== "undefined") {
+      const now = Date.now();
+      let lastReload = 0;
       try {
-        const lastReload = Number(
+        lastReload = Number(
           window.sessionStorage.getItem(CHUNK_RELOAD_STORAGE_KEY) || "0"
         );
-        const now = Date.now();
-        if (!lastReload || now - lastReload > 15_000) {
-          window.sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(now));
-          window.location.reload();
-          return;
-        }
       } catch {
-        // Ignore sessionStorage restrictions in sandboxed iframes
+        const match = (window.name || "").match(/fga_chunk_reload_at=(\d+)/);
+        lastReload = match ? Number(match[1]) : 0;
+      }
+
+      if (!lastReload || now - lastReload > 15_000) {
+        try {
+          window.sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(now));
+        } catch {
+          try {
+            const cleaned = (window.name || "")
+              .replace(/fga_chunk_reload_at=\d+/g, "")
+              .trim();
+            window.name = `${cleaned} fga_chunk_reload_at=${now}`.trim();
+          } catch {
+            // Ignore restricted window.name environments
+          }
+        }
+        window.location.reload();
+        return;
       }
     }
 

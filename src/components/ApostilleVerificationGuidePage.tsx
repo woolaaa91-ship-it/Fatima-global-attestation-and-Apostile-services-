@@ -96,7 +96,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
     };
 
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 text-slate-800 pb-16">
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 text-slate-800 pb-16">
         {/* Breadcrumb Bar */}
         <div className="bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3">
@@ -195,7 +195,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                   via e-Sanad) to authenticate Indian educational, personal, and
                   commercial documents for use across 120+ Hague member nations
                   including the UK, USA, Italy, France, Spain, Netherlands,
-                  Australia, Saudi Arabia, and Oman.
+                  Australia, Canada, Oman, and Bahrain.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -278,7 +278,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                       setZoomModal({
                         title:
                           "Step 1 — Identifying the 'no.' Document ID on an MEA Apostille Sticker",
-                        image: "/assets/aistudio/esanad_step1_doc_id.png",
+                        image: "/assets/media/esanad_step1_doc_id.webp",
                         alt: "Fatima Global Apostille Verification Guide - Enlarged Step 1 annotated MEA Apostille sticker highlighting the Document ID next to no.",
                         caption:
                           "Use the alphanumeric Document ID next to 'no.' when checking status on esanad.nic.in.",
@@ -287,7 +287,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                     className="w-full rounded-xl overflow-hidden border border-slate-200 hover:border-[#0F766E] bg-white transition-colors group cursor-pointer text-left"
                   >
                     <img
-                      src="/assets/aistudio/esanad_step1_doc_id.png"
+                      src="/assets/media/esanad_step1_doc_id.webp"
                       alt="Fatima Global Apostille Verification Guide - Step 1 finding the alphanumeric Document ID next to no. on an Indian MEA Apostille sticker"
                       width={960}
                       height={400}
@@ -339,7 +339,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                       setZoomModal({
                         title:
                           "Step 2 — Entering Document ID or Application ID on esanad.nic.in",
-                        image: "/assets/aistudio/esanad_step2_portal.png",
+                        image: "/assets/media/esanad_step2_portal.webp",
                         alt: "Fatima Global Apostille Verification Guide - Enlarged Step 2 official e-Sanad Application Status lookup form with Captcha field",
                         caption:
                           "Enter Application ID or Document ID + Captcha on esanad.nic.in/checkStatus.",
@@ -348,7 +348,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                     className="w-full rounded-xl overflow-hidden border border-slate-200 hover:border-[#0F766E] bg-white transition-colors group cursor-pointer text-left"
                   >
                     <img
-                      src="/assets/aistudio/esanad_step2_portal.png"
+                      src="/assets/media/esanad_step2_portal.webp"
                       alt="Fatima Global Apostille Verification Guide - Step 2 entering Application ID or Document ID and Captcha on the e-Sanad portal"
                       width={880}
                       height={400}
@@ -392,7 +392,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                       setZoomModal({
                         title:
                           "Step 3 — Viewing Live Apostille Verification Result on e-Sanad",
-                        image: "/assets/aistudio/esanad_step3_result.png",
+                        image: "/assets/media/esanad_step3_result.webp",
                         alt: "Fatima Global Apostille Verification Guide - Enlarged Step 3 e-Sanad portal result confirming verified Application ID and Document ID",
                         caption:
                           "Verified record table displayed by esanad.nic.in.",
@@ -401,7 +401,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                     className="w-full rounded-xl overflow-hidden border border-slate-200 hover:border-[#0F766E] bg-white transition-colors group cursor-pointer text-left"
                   >
                     <img
-                      src="/assets/aistudio/esanad_step3_result.png"
+                      src="/assets/media/esanad_step3_result.webp"
                       alt="Fatima Global Apostille Verification Guide - Step 3 reviewing official Application ID, Document ID, and verification status on e-Sanad"
                       width={720}
                       height={215}
@@ -469,7 +469,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                       setZoomModal({
                         title:
                           "Step 4 — Official e-Sanad e-Register Full Verification Screen",
-                        image: "/assets/aistudio/esanad_eregister_crop.jpg",
+                        image: "/assets/media/esanad_eregister_crop.webp",
                         alt: "Fatima Global Apostille Verification Guide - Enlarged Step 4 official e-Sanad e-Register record showing verified MEA Apostille details",
                         caption:
                           "e-Register displays complete MEA Apostille details and official Hague Convention verification notes.",
@@ -478,7 +478,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                     className="w-full rounded-xl overflow-hidden border border-slate-200 hover:border-[#0F766E] bg-white transition-colors group cursor-pointer text-left"
                   >
                     <img
-                      src="/assets/aistudio/esanad_eregister_crop.jpg"
+                      src="/assets/media/esanad_eregister_crop.webp"
                       alt="Fatima Global Apostille Verification Guide - Step 4 e-Sanad e-Register screen displaying Apostille Number, Verified Status, and Pre-Verified Authority"
                       width={1080}
                       height={1100}
@@ -552,7 +552,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                     setZoomModal({
                       title:
                         "Official Indian MEA Hague Apostille Specimen (Masked)",
-                      image: "/assets/aistudio/apostille_specimen_clean.jpg",
+                      image: "/assets/media/apostille_specimen_clean.webp",
                       alt: "Fatima Global Apostille Verification Guide - Enlarged official MEA Hague Convention Apostille sticker specimen with privacy masking",
                       caption:
                         "Standard square Hague Convention Apostille sticker affixed by MEA New Delhi.",
@@ -561,7 +561,7 @@ export const ApostilleVerificationGuidePage: React.FC<ApostilleVerificationGuide
                   className="w-full rounded-xl border border-slate-200 hover:border-[#0F766E] overflow-hidden bg-slate-50 cursor-pointer group text-left"
                 >
                   <img
-                    src="/assets/aistudio/apostille_specimen_clean.jpg"
+                    src="/assets/media/apostille_specimen_clean.webp"
                     alt="Fatima Global Apostille Verification Guide - Authentic MEA Hague Apostille sticker specimen affixed on an Indian certificate"
                     width={825}
                     height={1100}

@@ -24,7 +24,7 @@ const WAVE_AMPLITUDE = 8.4;
 const WAVE_CYCLES = 1.32;
 const WAVE_K = WAVE_CYCLES * Math.PI * 2;
 const WAVE_LENGTH = CLOTH_W / WAVE_CYCLES; // ~113.64 SVG units
-const WAVE_DURATION = "2.3s";
+const WAVE_DURATION = "1.45s";
 const SEGMENTS = 8;
 const KEYFRAME_COUNT = 16;
 

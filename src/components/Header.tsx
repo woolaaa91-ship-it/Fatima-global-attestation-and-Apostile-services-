@@ -22,14 +22,12 @@ import {
   SearchCheck,
   Home,
   Phone,
-  Sparkles,
   ShieldCheck,
   Building2,
+  Calculator,
   Info,
   Compass,
 } from "lucide-react";
-import { SERVICES } from "../data/services";
-import { DEDICATED_SEO_PAGES } from "../data/dedicatedPages";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { AccessibilityControls } from "./AccessibilityControls";
@@ -39,6 +37,7 @@ import {
 } from "../utils/modalHistory";
 import { useOverlayBackHandler } from "../utils/overlayBackStack";
 import { incrementNavigationSignalCount } from "../navigation/useRouter";
+import { isBodyScrollLocked } from "../utils/bodyScrollLock";
 
 interface HeaderProps {
   currentPath: string;
@@ -174,6 +173,67 @@ const CURATED_SERVICE_MENU_ITEMS: CuratedServiceNavItem[] = [
     icon: HeartHandshake,
   },
   {
+    title: "Corporate & B2B HR Services",
+    compactTitle: "Corporate & HR Desk",
+    subtitle: "Bulk Germany APS, Saudi QVP & UAE MOFA",
+    slug: "/corporate-hr-services",
+    tier: "specialized",
+    iconBg: "bg-sky-50 border-sky-200/80",
+    iconColor: "text-sky-700",
+    icon: Building2,
+  },
+  {
+    title: "NRI Document Services (From Abroad)",
+    compactTitle: "NRI Remote Services",
+    subtitle: "USA, UK, Canada, UAE & EU via DHL",
+    slug: "/nri-services",
+    tier: "specialized",
+    iconBg: "bg-indigo-50 border-indigo-200/80",
+    iconColor: "text-indigo-700",
+    icon: Globe2,
+  },
+  {
+    title: "DataFlow PSV & WES Transcripts",
+    compactTitle: "DataFlow & WES",
+    subtitle: "DHA, DOH, SCFHS, QCHP & Universities",
+    slug: "/services/dataflow-wes-transcript-verification",
+    tier: "specialized",
+    iconBg: "bg-teal-50 border-teal-200/80",
+    iconColor: "text-teal-700",
+    icon: GraduationCap,
+  },
+  {
+    title: "Single Status & Magistrate Affidavits",
+    compactTitle: "Single Status & Affidavits",
+    subtitle: "Bachelorhood, Name Mismatch & SDM",
+    slug: "/services/affidavit-single-status-magistrate",
+    tier: "specialized",
+    iconBg: "bg-amber-50 border-amber-200/80",
+    iconColor: "text-amber-700",
+    icon: Stamp,
+  },
+  {
+    title: "Saudi Visa Stamping & Wakala",
+    compactTitle: "Saudi Visa & Wakala",
+    subtitle: "Work / Family Visa, QVP & Wafid Prep",
+    slug: "/services/saudi-visa-stamping-wakala",
+    tier: "specialized",
+    iconBg: "bg-emerald-50 border-emerald-200/80",
+    iconColor: "text-emerald-700",
+    icon: FileBadge,
+  },
+  {
+    title: "Schedule Doorstep Pickup",
+    compactTitle: "Schedule Pickup",
+    subtitle: "Delhi NCR Same-Day & Pan-India Courier",
+    slug: "/book-pickup",
+    aliases: ["/schedule-pickup"],
+    tier: "specialized",
+    iconBg: "bg-cyan-50 border-cyan-200/80",
+    iconColor: "text-cyan-700",
+    icon: MapPin,
+  },
+  {
     title: "Document Safety & Security Protocol",
     compactTitle: "Document Safety",
     subtitle: "CCTV Unboxing & Tracking",
@@ -187,11 +247,12 @@ const CURATED_SERVICE_MENU_ITEMS: CuratedServiceNavItem[] = [
 ];
 
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
+  const headerRef = React.useRef<HTMLElement | null>(null);
+  const lastProgressRef = React.useRef<number>(-1);
   const trackDropdownRef = React.useRef<HTMLDivElement | null>(null);
   const deferredNavTimerRef = React.useRef<number | null>(null);
 
@@ -242,12 +303,37 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   });
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled((window.scrollY || window.pageYOffset || 0) > 10);
+    let rafId: number | null = null;
+    const SCROLL_SHRINK_DISTANCE = 56; // responsive 0 -> 56px window so compaction begins immediately and finishes smoothly
+
+    const evaluateScroll = () => {
+      rafId = null;
+      // Do not shift header progress when body scroll is locked (modals / mobile drawer open)
+      if (isBodyScrollLocked()) return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const linear = Math.min(1, Math.max(0, y / SCROLL_SHRINK_DISTANCE));
+      // Gentle ease-out so compaction responds immediately on initial scroll and settles imperceptibly
+      const progress = 1 - Math.pow(1 - linear, 1.6);
+
+      if (
+        headerRef.current &&
+        Math.abs(progress - lastProgressRef.current) >= 0.002
+      ) {
+        lastProgressRef.current = progress;
+        headerRef.current.style.setProperty("--hp", progress.toFixed(4));
+      }
     };
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(evaluateScroll);
+      }
+    };
+    evaluateScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Automatically close menus when route changes
@@ -383,8 +469,28 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   ];
 
   const isServiceRouteActive =
-    SERVICES.some((s) => s.slug === currentPath) ||
-    DEDICATED_SEO_PAGES.some((p) => p.slug === currentPath);
+    currentPath.startsWith("/services/") ||
+    currentPath.startsWith("/apostille-") ||
+    currentPath.startsWith("/sdm-") ||
+    currentPath.startsWith("/hrd-") ||
+    currentPath.startsWith("/embassy-") ||
+    currentPath.startsWith("/chamber-") ||
+    currentPath.startsWith("/notary-") ||
+    currentPath.startsWith("/personal-document-") ||
+    currentPath.startsWith("/educational-document-") ||
+    currentPath.startsWith("/commercial-document-") ||
+    currentPath.startsWith("/document-translation") ||
+    currentPath.startsWith("/language-translation") ||
+    currentPath.startsWith("/saudi-arabia-death-claim") ||
+    currentPath.startsWith("/saudi-death-claim") ||
+    currentPath.startsWith("/locations/") ||
+    currentPath.startsWith("/guides/") ||
+    currentPath.startsWith("/documents/") ||
+    currentPath.startsWith("/translation/") ||
+    currentPath === "/corporate-hr-services" ||
+    currentPath === "/nri-services" ||
+    currentPath === "/book-pickup" ||
+    currentPath === "/schedule-pickup";
 
   const isMenuItemActive = (item: CuratedServiceNavItem) =>
     currentPath === item.slug ||
@@ -392,22 +498,45 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 w-full z-50 bg-white border-b transition-shadow duration-200 py-2 sm:py-2.5 ${
-        isScrolled
-          ? "border-slate-200/90 shadow-[0_6px_18px_-2px_rgba(15,23,42,0.09)]"
-          : "border-slate-200/75 shadow-none"
-      }`}
+      ref={headerRef}
+      data-fga-main-header="true"
+      style={{
+        transform:
+          "translate3d(0, calc(var(--hp, 0) * var(--hdr-shift, -8px)), 0)",
+      }}
+      className="print:hidden fixed top-0 left-0 right-0 w-full z-50 bg-white border-b border-slate-200/85 will-change-transform [--hdr-shift:-8px] sm:[--hdr-shift:-10px] [--hdr-inner-shift:4px] sm:[--hdr-inner-shift:5px] [--hdr-logo-shrink:0.11] sm:[--hdr-logo-shrink:0.13]"
     >
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-1.5 sm:gap-4 xl:gap-5 min-w-0">
+      {/* Continuous GPU-opacity scroll shadow (fades smoothly to 0 just before StickyPageTabs docks, and returns smoothly on undock) */}
+      <div
+        aria-hidden="true"
+        style={{
+          opacity: "calc(var(--hp, 0) * (1 - var(--hdr-dock, 0)))",
+        }}
+        className="pointer-events-none absolute inset-0 shadow-[0_10px_24px_-4px_rgba(15,23,42,0.14),0_3px_8px_-2px_rgba(15,23,42,0.06)]"
+      />
+      <div className="relative max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-[51px] sm:h-[63px] md:h-[67px] flex items-center">
+        <div
+          style={{
+            transform:
+              "translate3d(0, calc(var(--hp, 0) * var(--hdr-inner-shift, 4px)), 0)",
+          }}
+          className="w-full flex items-center justify-between gap-1.5 sm:gap-4 xl:gap-5 min-w-0 will-change-transform"
+        >
           {/* Zone 1: Official Brand Logo Lockup */}
           <Link
             href="/"
             onClick={() => handleNavClick("/")}
-            className="flex items-center text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm group py-0.5 cursor-pointer min-w-0 shrink"
+            style={{
+              transform:
+                "scale(calc(1 - var(--hp, 0) * var(--hdr-logo-shrink, 0.11)))",
+            }}
+            className="flex items-center text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm group py-0.5 cursor-pointer min-w-0 shrink origin-left will-change-transform"
             aria-label="Fatima Global Attestation Home"
           >
-            <BrandLogo variant="compact" className="h-[31px] sm:h-[44px] md:h-[48px]" />
+            <BrandLogo
+              variant="compact"
+              className="h-[31px] sm:h-[44px] md:h-[48px]"
+            />
           </Link>
 
           {/* Right Side Wrapper: Desktop Nav Links + Unified Action Cluster (Track & Verify + Aa + Mobile Menu) */}
@@ -526,6 +655,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                               Fee Matrix →
                             </Link>
                             <Link
+                              href="/apostille-attestation-cost-calculator"
+                              onClick={() =>
+                                handleNavClick(
+                                  "/apostille-attestation-cost-calculator"
+                                )
+                              }
+                              className="font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors whitespace-nowrap"
+                            >
+                              Cost Calculator →
+                            </Link>
+                            <Link
                               href="/about-us"
                               onClick={() => handleNavClick("/about-us")}
                               className="font-bold text-slate-700 hover:text-[#0F766E] transition-colors whitespace-nowrap"
@@ -603,7 +743,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                   aria-haspopup="menu"
                   aria-expanded={trackDropdownOpen}
                   onClick={() => setTrackDropdownOpen((prev) => !prev)}
-                  className={`px-2 sm:px-2.5 xl:px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-lg text-[10.5px] sm:text-xs font-bold whitespace-nowrap transition-colors shadow-2xs shrink-0 inline-flex items-center gap-1 xl:gap-1.5 cursor-pointer ${
+                  style={{
+                    transform: "scale(calc(1 - var(--hp, 0) * 0.06))",
+                  }}
+                  className={`px-2 sm:px-2.5 xl:px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-lg text-[10.5px] sm:text-xs font-bold whitespace-nowrap transition-colors shadow-2xs shrink-0 inline-flex items-center gap-1 xl:gap-1.5 cursor-pointer origin-center will-change-transform ${
                     isTrackVerifyActive
                       ? "bg-[#0F766E] text-white"
                       : "bg-[#0A192F] text-white hover:bg-slate-900"
@@ -740,7 +883,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer shrink-0"
+                style={{
+                  transform: "scale(calc(1 - var(--hp, 0) * 0.08))",
+                }}
+                className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors origin-center will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer shrink-0"
                 aria-label={
                   mobileMenuOpen
                     ? "Close navigation menu"
@@ -768,7 +914,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         <nav
           id="mobile-navigation-drawer"
           aria-label="Mobile navigation"
-          className="xl:hidden border-t border-slate-200 bg-slate-50/95 backdrop-blur-md px-3.5 pt-3 pb-6 shadow-2xl max-h-[calc(100dvh-56px)] overflow-y-auto overscroll-contain space-y-3.5"
+          data-fga-scroll-lock="true"
+          className="xl:hidden border-t border-slate-200 bg-slate-50 px-3.5 pt-3 pb-12 shadow-2xl overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch] space-y-3.5 max-h-[calc(100dvh-44px)] sm:max-h-[calc(100dvh-54px)]"
         >
           {/* 1. Primary Core Services Section (Open by default, clear titles + 1-line subtitles) */}
           <div className="rounded-2xl border border-slate-200/95 bg-white shadow-2xs overflow-hidden">
@@ -779,7 +926,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 aria-expanded={mobileServicesOpen}
                 className="flex items-center gap-1.5 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-md min-w-0 flex-1"
               >
-                <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <FileCheck2 aria-hidden="true" className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-white">
                   Attestation &amp; Apostille Services
                 </span>
@@ -948,7 +1095,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 },
                 {
                   title: "Visa Checklists",
-                  sub: "Student & Work (64)",
+                  sub: "Student & Work (100)",
                   path: "/visa-checklist",
                   icon: FileBadge,
                   activeMatch: currentPath.startsWith("/visa-checklist"),
@@ -1077,6 +1224,27 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                     currentPath === "/route-finder",
                 },
                 {
+                  label: "Pricing & Fee Matrix",
+                  path: "/pricing",
+                  icon: FileBadge,
+                  active:
+                    currentPath === "/pricing" ||
+                    currentPath === "/fees" ||
+                    currentPath === "/attestation-charges" ||
+                    currentPath === "/apostille-fees",
+                },
+                {
+                  label: "Cost & Time Calculator",
+                  path: "/apostille-attestation-cost-calculator",
+                  icon: Calculator,
+                  active:
+                    currentPath === "/apostille-attestation-cost-calculator" ||
+                    currentPath === "/cost-calculator" ||
+                    currentPath === "/attestation-cost-calculator" ||
+                    currentPath === "/apostille-cost-calculator" ||
+                    currentPath === "/processing-time-calculator",
+                },
+                {
                   label: "Frequently Asked Questions",
                   path: "/faqs",
                   icon: FileCheck2,
@@ -1088,14 +1256,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                   icon: Phone,
                   active: currentPath === "/contact-us",
                 },
-              ].map((navLink) => {
+              ].map((navLink, idx, arr) => {
                 const NavIcon = navLink.icon;
+                const isLastOdd = idx === arr.length - 1 && arr.length % 2 === 1;
                 return (
                   <Link
                     key={navLink.path}
                     href={navLink.path}
                     onClick={() => handleNavClick(navLink.path)}
                     className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 active:scale-[0.98] ${
+                      isLastOdd ? "col-span-2 justify-center" : ""
+                    } ${
                       navLink.active
                         ? "bg-teal-50 text-[#0F766E] border-teal-300 shadow-2xs"
                         : "bg-white text-[#0A192F] border-slate-200/90 hover:bg-slate-50"

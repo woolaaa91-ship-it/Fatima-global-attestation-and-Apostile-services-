@@ -18,7 +18,8 @@ export interface BlogPost {
     | "Commercial Documents"
     | "Translation"
     | "Document Translation"
-    | "Country Guides";
+    | "Country Guides"
+    | "B2B & Agency Guides";
   excerpt: string;
   featuredImage: string;
   featuredImageAlt?: string;
@@ -80,6 +81,7 @@ export const BLOG_CATEGORIES = [
   "Commercial Documents",
   "Translation",
   "Country Guides",
+  "B2B & Agency Guides",
 ] as const;
 
 export const BLOG_CATEGORY_IMAGES: Record<string, string> = {
@@ -92,6 +94,7 @@ export const BLOG_CATEGORY_IMAGES: Record<string, string> = {
   "Translation": "/assets/blog/certified-translation-embassy-rules-v3.webp",
   "Document Translation": "/assets/blog/certified-translation-embassy-rules-v3.webp",
   "Country Guides": "/assets/blog/portugal-pcc-marriage-apostille-v2.webp",
+  "B2B & Agency Guides": "/assets/blog/b2b-non-delhi-agents-apostille-desk.webp",
 };
 
 const BUILTIN_POST_IMAGES_BY_SLUG: Record<string, string> = {
@@ -119,6 +122,12 @@ const BUILTIN_POST_IMAGES_BY_SLUG: Record<string, string> = {
     "/assets/blog/qatar-uae-mofa-attestation-guide-v3.webp",
   "single-status-certificate-and-nri-power-of-attorney-guide":
     "/assets/blog/single-status-nri-poa-apostille-v3.webp",
+  "non-delhi-travel-visa-agents-bulk-mea-apostille-guide":
+    "/assets/blog/b2b-non-delhi-agents-apostille-desk.webp",
+  "study-abroad-consultants-intake-season-bulk-hrd-apostille-playbook":
+    "/assets/blog/b2b-study-abroad-intake-apostille.webp",
+  "manpower-agencies-corporate-hr-bulk-gulf-embassy-attestation-sop":
+    "/assets/blog/b2b-manpower-corporate-gulf-desk.webp",
 };
 
 const LEGACY_DUPLICATED_IMAGES = new Set([
@@ -146,14 +155,14 @@ const LEGACY_DUPLICATED_IMAGES = new Set([
   "/assets/blog/single-status-nri-poa-apostille-v2.webp",
   "/assets/images/hero_attestation_docs_1792412027548.jpg",
   "/assets/images/doc_review_verification_1792412027492.jpg",
-  "/assets/images/embassy_legalization_desk_1792412027907.jpg",
+  "/assets/images/embassy_legalization_desk_1792412027907.webp",
   "/assets/images/commercial_chamber_docs_1792412027965.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-03-59-17-63_96b26121e545231a3c569311a54cda96_e0d5ca42.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-03-59-38-66_96b26121e545231a3c569311a54cda96_f517e0b0.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-03-50-30-60_40deb401b9ffe8e1df2f1cc5ba480b12_87546cd1.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-03-58-13-56_96b26121e545231a3c569311a54cda96_dd3adbc9.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-04-00-06-68_96b26121e545231a3c569311a54cda96_3ea4e10b.jpg",
-  "/assets/aistudio/Screenshot_2026-10-24-03-59-54-66_96b26121e545231a3c569311a54cda96_d5370a86.jpg",
+  "/assets/media/attestation-reference-sample-1.jpg",
+  "/assets/media/attestation-reference-sample-2.jpg",
+  "/assets/media/attestation-reference-sample-3.jpg",
+  "/assets/media/uae-document-attestation-desk.webp",
+  "/assets/media/attestation-reference-sample-4.jpg",
+  "/assets/media/saudi-embassy-legalization-desk.webp",
 ]);
 
 export function resolvePostThumbnail(
@@ -182,7 +191,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     featuredImageCaption:
       "Hague Apostille vs. MEA Normal Attestation: checking your destination country's treaty status first prevents visa rejection and wasted fees.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Consular & Legalization Compliance",
     },
     publishedDate: "2026-04-12",
@@ -204,14 +213,14 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
         "See the exact visual difference processed at our New Delhi desk — Hague Convention countries accept the square Apostille sticker, while Non-Hague Embassy nations require the Normal MEA wet endorsement.",
       items: [
         {
-          imageSrc: "/samples/sample_sdm_apostille_qr.jpg",
+          imageSrc: "/samples/sample_sdm_apostille_qr.webp",
           label: "1. Hague Apostille Sticker (For 125+ Treaty Countries)",
           caption:
             "Real reverse scan showing Delhi Notary, Sub-Divisional Magistrate (HQ) seal, the square Government of India Hague Apostille sticker (Convention de La Haye du 5 octobre 1961), and MEA C.P.V. Division stamp.",
           alt: "Fatima Global Apostille vs MEA Comparison - Authentic Government of India square Hague Apostille sticker with Delhi SDM and CPV Division stamps",
         },
         {
-          imageSrc: "/samples/sample_sdm_mea_attestation.jpg",
+          imageSrc: "/samples/sample_sdm_mea_attestation.webp",
           label: "2. MEA Normal Attestation (For Non-Hague Embassies)",
           caption:
             "Actual Indian certificate bearing Delhi Notary, GNCT Delhi SDM, and the rectangular Ministry of External Affairs Normal Attestation ink endorsement (no square sticker) required prior to UAE, Qatar, or Saudi Embassy stamping.",
@@ -346,7 +355,7 @@ Never board an international flight without verifying your completed legalizatio
     featuredImageCaption:
       "Sub-Divisional Magistrate (SDM) Delhi pre-authentication serves as a fast-track route before MEA Apostille or attestation when State HRD is not mandated.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Magistrate Verification Specialist",
     },
     publishedDate: "2026-05-18",
@@ -368,7 +377,7 @@ Never board an international flight without verifying your completed legalizatio
         "Inspect the exact circular Government of India Advocate Notary seal and Sub-Divisional Magistrate (GNCT of Delhi) endorsement applied cleanly on the document reverse before MEA submission.",
       items: [
         {
-          imageSrc: "/samples/notary_sdm_attestation_specimen.jpg?v=2",
+          imageSrc: "/samples/notary_sdm_attestation_specimen.webp?v=2",
           label: "Authentic Advocate Notary & SDM (Govt. of NCT of Delhi) Seals",
           caption:
             "Real close-up specimen showing circular NOTARY GOVT. OF INDIA stamp, ATTESTED NOTARY PUBLIC DELHI endorsement, and official SDM (E) District West, Govt. of NCT of Delhi seal prior to MEA Apostille or attestation.",
@@ -450,7 +459,7 @@ Delhi SDM attestation covers a wide spectrum of personal and academic records:
 ## 6. Delhi SDM vs. State HRD: Choosing the Right Route
 Choosing the wrong pre-authentication authority is one of the most expensive mistakes applicants make. Use this verified rule of thumb:
 - **Choose Delhi SDM (2–4 Working Days) when:** You are authenticating personal documents (Birth, Marriage, Single Status, PCC, Affidavits) for almost any country, OR authenticating educational degrees for Hague countries like **USA, UK, Australia, Canada, France, Spain, Netherlands, Portugal, Poland, Austria, Oman, Bahrain, and Vietnam** (where the receiving authority does not specifically demand State HRD), as well as standard **UAE** personal/employment cases where MOE does not ask for HRD.
-- **Choose Issuing-State HRD (10–30+ Working Days) when:** You are submitting an Indian degree for **Saudi Arabia employment visas (SACM strictly rejects Delhi SDM on regular degrees)**, **Italy Student Visa VFS Declaration of Value (DOV)**, **Kuwait teacher/ministry jobs**, or whenever a foreign university or licensing body explicitly writes *"State HRD mandatory"* on your checklist.
+- **Choose Issuing-State HRD (10–30+ Working Days) when:** You are submitting an Indian degree for **Saudi Arabia employment visas (SACM strictly rejects Delhi SDM on regular degrees)**, **Qatar Embassy attestation (strictly rejects Delhi SDM on degrees; mandates State HRD + Marksheets + University Bonafide Letter)**, **Kuwait Embassy degree attestation**, **Italy Student Visa VFS Declaration of Value (DOV)**, or whenever a foreign university or licensing body explicitly writes *"State HRD mandatory"* on your checklist.
 
 ---
 
@@ -500,7 +509,7 @@ When you route your certificate through Fatima Global Attestation in New Delhi, 
     featuredImageCaption:
       "Complete UAE legalization chain from India: Notary and State/SDM pre-authentication, MEA Normal Attestation, UAE Embassy legalization, and MOFA UAE validation.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Gulf Consular Affairs",
     },
     publishedDate: "2026-06-02",
@@ -522,7 +531,7 @@ When you route your certificate through Fatima Global Attestation in New Delhi, 
         "Inspect a real completed UAE Ministry of Foreign Affairs (MOFA) digital attestation sheet bearing both the circular green UAE Embassy New Delhi consular seal and official UAE MOFA certification.",
       items: [
         {
-          imageSrc: "/samples/mofa_sdm_page_002.jpg",
+          imageSrc: "/samples/mofa_sdm_page_002.webp",
           label: "Completed UAE Embassy New Delhi + UAE MOFA Attestation Certificate",
           caption:
             "Actual bilingual English/Arabic certificate issued by the Ministry of Foreign Affairs, United Arab Emirates verifying Indian MEA attestation — displaying UAE mission fee (150 AED), UAE MOFA fee (150 AED), circular green UAE Embassy New Delhi seal, and official verify.mofa.gov.ae digital signature.",
@@ -598,7 +607,7 @@ Transparent pricing starts with knowing the exact official government tariffs pu
 - **Indian MEA Normal Attestation Government Fee:** **₹0 (Gratis)** (only authorized MEA outsourcing service fee of ~₹84–90/doc applies at submission).
 - **UAE Embassy (Mission) Fee — Personal & Educational Certificates:** **AED 150** per document.
 - **UAE MOFA In-Country Attestation Fee — Personal & Educational Certificates:** **AED 150** per document.
-- **UAE Commercial Legal Documents (POA, MOA, Board Resolution, Incorporation):** **AED 2,000** per document at Embassy + **AED 2,000** at MOFA UAE.
+- **UAE Commercial Legal Documents (POA, MOA, Board Resolution, Incorporation):** **AED 2,000** per document at UAE Embassy/Mission + **AED 150** UAE MOFA when bundled via UAE Two-in-One (**AED 2,150** total; standalone UAE MOFA commercial fee is **AED 2,000** if processed separately).
 - **UAE Export Commercial Invoices / Certificate of Origin (via eDAS):** **AED 150** official MOFA eDAS tariff.
 - **Courier, Notary, SDM/Chamber & Facilitation Charges:** Quoted clearly in INR upfront as an itemized breakdown before you dispatch your originals.
 
@@ -658,7 +667,7 @@ Once your UAE Embassy and UAE MOFA attestation is complete, you never have to gu
     featuredImageCaption:
       "Commercial export documents such as Invoices, Certificates of Origin (COI), and Board Resolutions must be authenticated by a recognized Chamber of Commerce before MEA legalization.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Corporate Legalization Desk",
     },
     publishedDate: "2026-07-14",
@@ -680,14 +689,14 @@ Once your UAE Embassy and UAE MOFA attestation is complete, you never have to gu
         "See how corporate export paperwork is authenticated in New Delhi — first endorsed by an accredited Indian Chamber of Commerce, then apostilled or attested as a Commercial Document by MEA.",
       items: [
         {
-          imageSrc: "/samples/sample_chamber_of_commerce_attestation.jpg",
+          imageSrc: "/samples/sample_chamber_of_commerce_attestation.webp",
           label: "Stage 1: Chamber of Commerce & Notary Endorsement",
           caption:
             "Real corporate Power of Attorney bearing the circular dated stamp and Authorized Signatory endorsement of Millennial India International Chamber of Commerce Industry & Agriculture, New Delhi alongside Government of India Notary authentication.",
           alt: "Fatima Global Chamber of Commerce Real Proof - Indian corporate Power of Attorney authenticated with New Delhi Chamber of Commerce circular dated stamp and Notary seal",
         },
         {
-          imageSrc: "/samples/sample_chamber_apostille_commercial.jpg",
+          imageSrc: "/samples/sample_chamber_apostille_commercial.webp",
           label: "Stage 2: Commercial MEA Hague Apostille Sticker",
           caption:
             "Actual Government of India Hague Apostille affixed after Chamber verification — explicitly certifying 'COMMERCIAL DOCUMENT' bearing the Chamber of Commerce signatory seal and countersigned by MEA C.P.V. Division, New Delhi.",
@@ -768,16 +777,16 @@ Once your Chamber of Commerce stamp is applied, the final path depends strictly 
 
 | Buyer / Destination Country | Required Legalization Chain | Typical Working Days |
 | :--- | :--- | :--- |
-| **Hague Convention Buyers** (USA, UK, Italy, France, Spain, Netherlands, Poland, Australia, Canada, Japan, South Korea, Oman, Bahrain, Vietnam, Kazakhstan) | **Chamber of Commerce → MEA Commercial Apostille Sticker** (No Embassy required) | **2–4 Working Days** |
+| **Hague Convention Buyers** (USA, UK, Italy, France, Spain, Netherlands, Poland, Australia, Canada, Japan, South Korea, Bahrain, Vietnam, Kazakhstan; plus Oman for Corporate POA/MOA) | **Chamber of Commerce → MEA Commercial Apostille Sticker** (No Embassy required) | **2–4 Working Days** |
 | **UAE (Dubai / Abu Dhabi)** | **Chamber → MEA Normal → UAE Embassy / eDAS (AED 150 for Invoice/COO; AED 2,000 for POA/MOA/Board Resolution) → UAE MOFA** | **6–10 Working Days** |
-| **Saudi Arabia, Qatar, Kuwait, Egypt, Mainland China, Taiwan, Thailand** | **Chamber → MEA Normal Attestation (₹0 Govt Fee) → Destination Embassy in New Delhi (+ MOFA where required)** | **6–12 Working Days** |
+| **Saudi Arabia, Qatar, Kuwait, Oman (Commercial Invoices & COO under HCCH Art. 1(3)), Egypt, Mainland China, Taiwan, Thailand** | **Chamber → MEA Normal Attestation (₹0 Govt Fee) → Destination Embassy in New Delhi (+ MOFA where required)** | **6–12 Working Days** |
 
 ---
 
 ## 6. Pre-Dispatch Checklist to Avoid Customs Demurrage
 - **Confirm Letter of Credit (LC) Clauses First:** Check whether the LC specifies *"Legalized by Embassy"*, *"Chambered Invoice + COO"*, or *"Apostilled Commercial POA"* before stamping.
 - **Wet Ink Only:** Never send black-and-white scans or printouts with digital facsimile signatures unless specifically pre-cleared for eDAS; Chambers and Embassies reject unsealed computer printouts.
-- **Check Embassy Invoice Valuation Slabs:** Several Arab embassies (including Kuwait, Qatar, Egypt, and Bahrain/Saudi commercial counters) calculate consular fees based on invoice value slabs or fixed per-document tariffs. Sharing a scan of your invoice on WhatsApp lets our corporate desk calculate the exact embassy fee upfront before dispatch.
+- **Check Embassy Invoice Valuation Slabs:** Several Arab embassies (including Kuwait, Qatar, Oman for commercial/customs invoices under HCCH Art. 1(3), Egypt, Iraq, and Saudi Arabia commercial counters) calculate consular fees based on invoice value slabs or fixed per-document tariffs (while UAE eDAS charges a flat AED 150 fee for eligible export invoices ≥ AED 10,000, and Bahrain accepts MEA Apostille with no embassy fee). Sharing a scan of your invoice on WhatsApp lets our corporate desk calculate the exact fee upfront before dispatch.
     `,
     faqs: [
       {
@@ -813,7 +822,7 @@ Once your Chamber of Commerce stamp is applied, the final path depends strictly 
     featuredImageCaption:
       "e-Sanad connects MEA with participating Indian universities, school boards, and state authorities for online document verification and Apostille/attestation.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Academic Credentials Specialist",
     },
     publishedDate: "2026-08-10",
@@ -835,14 +844,14 @@ Once your Chamber of Commerce stamp is applied, the final path depends strictly 
         "Whether your certificate was verified digitally via e-Sanad or via physical MEA Apostille, foreign authorities confirm authenticity through the official MEA verification screens below.",
       items: [
         {
-          imageSrc: "/assets/aistudio/esanad_step1_doc_id.png",
+          imageSrc: "/assets/media/esanad_step1_doc_id.webp",
           label: "Step 1: Locating Your Official Document ID",
           caption:
             "Sample reference showing where the unique MEA Document ID appears on your apostilled or e-Sanad authenticated record.",
           alt: "Fatima Global e-Sanad Document ID Proof - Annotated reference showing where to locate the official MEA Document ID on an apostilled certificate",
         },
         {
-          imageSrc: "/assets/aistudio/esanad_step3_result.png",
+          imageSrc: "/assets/media/esanad_step3_result.webp",
           label: "Step 2: Live esanad.nic.in Status Check",
           caption:
             "Official e-Sanad portal status panel confirming Application ID, Document ID, and live Ministry of External Affairs verification status.",
@@ -965,7 +974,7 @@ Not sure whether your university responds quickly on e-Sanad or if physical SDM/
     featuredImageCaption:
       "Portugal is a Hague Convention country: Indian Passport PCC and Marriage Certificates require MEA Apostille (plus certified Portuguese translation where requested by AIMA/VFS).",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "European Immigration Desk",
     },
     publishedDate: "2026-09-01",
@@ -987,14 +996,14 @@ Not sure whether your university responds quickly on e-Sanad or if physical SDM/
         "Inspect two real client records processed for European residence and family visas — showing exact MEA Hague Apostille placement on an Indian Police Clearance Certificate and Marriage Certificate.",
       items: [
         {
-          imageSrc: "/samples/sample_pcc_mea_apostille.jpg",
+          imageSrc: "/samples/sample_pcc_mea_apostille.webp",
           label: "Real Police Clearance Certificate (PCC) MEA Apostille",
           caption:
             "Authentic Government of India Hague Apostille affixed on an Indian Police Clearance Certificate referencing the Embassy of India, Lisbon, countersigned by Section Officer (C.P.V. Division, MEA New Delhi).",
           alt: "Fatima Global Portugal PCC Apostille Specimen - Real Government of India Hague Apostille sticker affixed on Police Clearance Certificate endorsed for Lisbon Portugal",
         },
         {
-          imageSrc: "/samples/sample_marriage_certificate_apostille.jpg",
+          imageSrc: "/samples/sample_marriage_certificate_apostille.webp",
           label: "Real Indian Marriage Certificate MEA Apostille",
           caption:
             "Actual Indian Marriage Certificate reverse showing Delhi Notary, Sub-Divisional Magistrate (HQ) seal, square Government of India Hague Apostille sticker, and MEA C.P.V. Division stamp for D7/D6 family visas.",
@@ -1065,7 +1074,7 @@ A common question from applicants preparing for AIMA appointments in Portugal is
 ## 6. Step-by-Step Apostille Process & Working Days
 1. **Free WhatsApp Pre-Check (Same Day):** Share scans of your RPO PCC, Marriage Certificate, Birth Certificates, and Passports. We verify issue dates (90-day rule), registrar signatures, and name spellings.
 2. **Insured Pickup & CCTV Unboxing:** Safe PAN-India pickup (or international courier from Lisbon/Porto to our Mayur Vihar Phase 1, New Delhi desk) with video unboxing proof.
-3. **Notary, Delhi SDM & MEA Apostille (2–4 Working Days):** Express handling for time-sensitive Portugal PCCs and family dossiers.
+3. **Direct MEA Apostille (RPO PCC) & Notary + Delhi SDM + MEA Apostille (Civil Docs) (2–4 Working Days):** Express handling for time-sensitive Portugal PCCs and family dossiers.
 4. **Certified Portuguese Translation (Optional · +1–2 Working Days):** Mirror-formatted Portuguese translation prepared after MEA Apostille where requested by your AIMA lawyer.
 5. **QR Verification & Tracked Return Delivery:** Verify your MEA Apostille sticker live on **esanad.nic.in/eregister** before insured return courier to India or directly to your address in Portugal.
     `,
@@ -1107,7 +1116,7 @@ A common question from applicants preparing for AIMA appointments in Portugal is
     featuredImageCaption:
       "Embassy translation rules vary by country—always confirm whether certified or sworn translation is required before or after MEA Apostille and Embassy stamping.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Linguistic & Consular Compliance Desk",
     },
     publishedDate: "2026-09-20",
@@ -1202,7 +1211,7 @@ Certified translation pricing depends strictly on three transparent variables:
     faqs: [
       {
         question: "Can Fatima Global Attestation handle both MEA Apostille and Certified Translation together?",
-        answer: "Yes. We provide complete end-to-end coordination at our New Delhi desk: we complete Notary, SDM/HRD, and MEA Apostille/Embassy legalization on the original first, and immediately execute certified translation in 26+ languages including Arabic, German, Italian, French, Spanish, Portuguese, Dutch, Russian, and all major Indian regional languages."
+        answer: "Yes. We provide complete end-to-end coordination at our New Delhi desk: we complete Notary, SDM/HRD, and MEA Apostille/Embassy legalization on the original first, and immediately execute certified translation in 27+ languages including Arabic, German, Italian, French, Spanish, Portuguese, Dutch, Russian, Greek, and all major Indian regional languages."
       },
       {
         question: "Should I translate my Indian certificate before or after MEA Apostille?",
@@ -1238,7 +1247,7 @@ Certified translation pricing depends strictly on three transparent variables:
     featuredImageCaption:
       "MEA and embassies reject laminated originals because physical security stamps and Apostille stickers must adhere directly to the original paper reverse.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Document Preservation & Stamping Desk, New Delhi",
     },
     publishedDate: "2026-10-28",
@@ -1261,14 +1270,14 @@ Certified translation pricing depends strictly on three transparent variables:
         "MEA & Embassies reject stamps on plastic. Never peel lamination at home — inspect this real heat-laminated Indian Postgraduate Diploma prepared safely at our New Delhi desk with zero front or ink damage.",
       items: [
         {
-          imageSrc: "/assets/aistudio/IMG20261107160216_1a7a081b.jpg?v=2",
+          imageSrc: "/assets/media/laminated-certificate-before-preparation.webp?v=2",
           label: "1. Before (Plastic)",
           caption:
             "Front 100% Untouched: Glossy front film, gold LIBA embossed emblem, and university ink remain completely spotless while plastic blocks MEA ink & QR stickers.",
           alt: "Fatima Global Knowledge Centre Lamination Before - Heat-laminated Indian postgraduate degree front side with gold institute seal intact before reverse preparation",
         },
         {
-          imageSrc: "/assets/aistudio/IMG20261107160206_78ca437f.jpg?v=2",
+          imageSrc: "/assets/media/laminated-certificate-after-back-window-preparation.webp?v=2",
           label: "2. After (Stamped ✓)",
           caption:
             "0% Paper Tear: Back stamping window safely opened and crisp Delhi Notary Public & Sub-Divisional Magistrate (HQ, Civil Lines, Delhi) wet stamps applied cleanly on bare paper.",
@@ -1394,7 +1403,7 @@ Once your rear lamination window is opened and MEA / Embassy stamps are affixed,
     featuredImageCaption:
       "Under Article 12 of the 1961 Hague Convention, Indian MEA Apostilles are NOT valid in Germany (Germany objected to India) or mainland China (India objected to China).",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Treaty & European Compliance Desk",
     },
     publishedDate: "2026-11-01",
@@ -1439,10 +1448,10 @@ This single legal nuance creates two major exceptions for Indian documents right
 Because Indian Apostilles do not automatically establish treaty validity inside Germany, German missions in India enforce strict mission-specific pathways depending on document category:
 
 1. **University Admissions & Student Visas (APS India):** Most applicants using Indian academic qualifications (Bachelor's, Master's, or Studienkolleg entry) must obtain an **APS (Akademische Prüfstelle) certificate** via [aps-india.de](https://aps-india.de), hosted with the German Embassy in New Delhi. APS verifies records directly with your Indian university or school board (with limited exemptions such as certain DAAD/EU-funded scholarships, PhD candidates, or non-Indian boards like IB).
-2. **Civil Documents (Birth & Marriage Certificates):** German diplomatic missions ceased routine consular legalization of older Indian civil records and verify genuineness on a case-by-case consular basis where ordered by a German *Standesamt* (registry) or *Ausländerbehörde* (immigration office).
-3. **Commercial Powers of Attorney:** Cannot simply take an Indian SDM + MEA Apostille sticker; signature certification generally occurs directly before a German Consular Officer in India (or approved local protocol).
+2. **Civil Documents (Birth & Marriage Certificates):** German diplomatic missions suspended routine consular legalization of Indian public documents in the year 2000; instead, a German *Standesamt* (registry) or *Ausländerbehörde* (immigration office) may request formal *Amtshilfe* document verification (*Urkundenüberprüfung*, typically 3–6 months) directly through the German Mission in India.
+3. **Commercial Powers of Attorney:** Cannot simply take an Indian SDM + MEA Apostille sticker; signature certification (*Unterschriftsbeglaubigung*) generally occurs directly before a German Consular Officer in India or a German *Notar* (or approved local protocol).
 
-*Pro Tip:* You still frequently need **certified German translation** of your Indian birth certificate, marriage certificate, or academic records—see our [Germany Document Attestation & APS Guide](/countries/germany) and [German Translation Services](/translation/german-translation).
+*Pro Tip:* You still frequently need **certified German translation** of your Indian birth certificate, marriage certificate, or academic records—see our [Germany Document Attestation & APS Guide](/countries/germany-attestation) and [German Translation Services](/translation/german-translation).
 
 ---
 
@@ -1492,7 +1501,7 @@ One detail that catches corporate founders and Indian professionals off guard ev
         answer: "Yes. India's September 2023 Article 12 objection applies to Mainland China, whereas Hong Kong SAR and Macau SAR continue to accept standard Indian MEA Hague Apostille stickers without Chinese Embassy legalization."
       }
     ],
-    relatedServiceSlug: "/countries/germany",
+    relatedServiceSlug: "/countries/germany-attestation",
     cta: {
       badge: "Treaty Exception Verification Desk",
       headline: "Applying for Germany (APS / Consular) or China (Embassy Legalization)?",
@@ -1523,7 +1532,7 @@ One detail that catches corporate founders and Indian professionals off guard ev
     featuredImageCaption:
       "Comparing State HRD (home-state university verification) vs. Delhi SDM fast-track pre-authentication before MEA Apostille or Embassy legalization.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "State Secretariat & SDM Routing Desk",
     },
     publishedDate: "2026-11-04",
@@ -1656,7 +1665,7 @@ That is why we never guess: send a clear photo of your degree alongside your uni
     featuredImageCaption:
       "Gulf work & family moves: Qatar Embassy degree legalization requires Degree + Final/Consolidated Marksheet (+ Bonafide Letter where mandated), while personal moves also require PCC and Marriage Certificate attestation.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "GCC & Gulf Consular Desk",
     },
     publishedDate: "2026-11-06",
@@ -1695,7 +1704,7 @@ Under current procedural requirements at the **Embassy of the State of Qatar in 
 2. **Original Final-Year / Consolidated Marksheet** showing complete course subjects and completion grades.
 3. **Original University Bonafide / Verification Letter:** Issued on university letterhead by the Registrar/Controller of Examinations confirming regular enrollment, course duration, mode of study (regular vs. distance), and final completion year.
 
-All three originals move through **State HRD/SDM → MEA Normal Attestation → Qatar Embassy Legalization** together (followed by **MOFA Qatar** counter-attestation once you reach Doha). Note that many GCC states enforce strict scrutiny on distance/open-university degrees—always share scans on WhatsApp before requesting your Bonafide letter.
+All three originals move through **Issuing-State HRD (Delhi SDM is rejected for Qatar degrees) → MEA Normal Attestation → Qatar Embassy Legalization** together (followed by **MOFA Qatar** counter-attestation once you reach Doha). Note that many GCC states enforce strict scrutiny on distance/open-university degrees—always share scans on WhatsApp before requesting your Bonafide letter.
 
 ---
 
@@ -1720,8 +1729,8 @@ Unlike UAE, Qatar, Kuwait, and Saudi Arabia—all of which require **MEA Normal 
 | Destination | Legalization Framework | Educational Academic Minimum Set |
 | :--- | :--- | :--- |
 | **UAE (Dubai / Abu Dhabi)** | Non-Hague (Embassy + MOFA) | Original Degree (all marksheets recommended for Healthcare/Engineering) + Passport Copy |
-| **Qatar (Doha)** | Non-Hague (Embassy + MOFA) | **Original Degree + Final/Consolidated Marksheet + University Bonafide Letter** + Passport Copy |
-| **Kuwait** | Non-Hague (Embassy + MOFA) | Original Degree (+ State HRD strictly mandatory for select professions) + Final Marksheet |
+| **Qatar (Doha)** | Non-Hague (Embassy + MOFA) | **Issuing-State HRD (No SDM)** + **Original Degree + Final/Consolidated Marksheet + University Bonafide Letter** + Passport Copy |
+| **Kuwait** | Non-Hague (Embassy + MOFA) | **Issuing-State HRD (No SDM)** + Original Degree + Final Marksheet + Passport Copy |
 | **Saudi Arabia (KSA)** | 5-Step Embassy + MOFA | **State HRD (No SDM)** + MEA Normal + Saudi Cultural Attaché + Saudi Embassy + Saudi MOFA (+ QVP/DataFlow if applicable) |
 | **Oman & Bahrain** | Hague Apostille Member | Original Certificate + Passport Copy → MEA Apostille |
 
@@ -1748,7 +1757,7 @@ After your Indian certificate passes through **Notary + SDM/HRD → MEA Normal A
       },
       {
         question: "Does Qatar Embassy accept Delhi SDM or require State HRD for degrees?",
-        answer: "State HRD is the standard academic pre-verification norm for Qatar Embassy degree bundles, though select cases follow specific rules depending on university and visa employer guidelines. Send your Bonafide, Marksheet, and Degree scans on WhatsApp so we confirm your cleanest compliant route."
+        answer: "Issuing-State HRD is strictly mandatory for Qatar Embassy educational degree bundles (Original Degree + Final/Consolidated Marksheet + University Bonafide Letter) — fast-track Delhi SDM is NOT accepted for Qatar degrees. Send your scans on WhatsApp so we confirm your issuing state's exact HRD timeline before dispatch."
       },
       {
         question: "Will Qatar Embassy attest an IGNOU or distance-learning degree if I attach a University Bonafide Letter?",
@@ -1785,7 +1794,7 @@ After your Indian certificate passes through **Notary + SDM/HRD → MEA Normal A
     featuredImageCaption:
       "Personal civil & legal filings: Single Status (Bachelorhood) Affidavits for overseas marriage and NRI Power of Attorney (POA) for property management follow Notary, SDM/Home Dept, and MEA/Embassy legalization.",
     author: {
-      name: "Fatima Global Documentation Team",
+      name: "Azad K",
       role: "Civil & Legal Documentation Advisory",
     },
     publishedDate: "2026-11-09",
@@ -1903,6 +1912,409 @@ Share your draft or foreign registrar checklist on WhatsApp (+91 93108 62661) be
       { name: "Ministry of External Affairs (MEA) — Personal & Legal Document Rules", url: "https://www.mea.gov.in/apostille-and-attestation.htm" },
       { name: "HCCH Hague Convention Status Table", url: "https://www.hcch.net/en/instruments/conventions/status-table/?cid=41" }
     ]
+  },
+  {
+    id: "post-13",
+    slug: "non-delhi-travel-visa-agents-bulk-mea-apostille-guide",
+    title: "How Non-Delhi Travel & Visa Agents Handle Bulk MEA Apostille Without Opening a Delhi Office",
+    seoTitle: "Bulk MEA Apostille for Non-Delhi Agents: White-Label Guide",
+    metaDescription: "Running a travel or visa agency outside Delhi? Manage bulk MEA Apostille & Embassy batches seamlessly via our white-label New Delhi back-office desk.",
+    category: "B2B & Agency Guides",
+    excerpt: "Running a visa or travel desk in Kochi, Mumbai, Chandigarh, Ahmedabad, or Hyderabad? Here is how agencies process bulk MEA Apostille and Embassy files in New Delhi without losing originals or risking client poaching.",
+    featuredImage: "/assets/blog/b2b-non-delhi-agents-apostille-desk.webp",
+    featuredImageAlt:
+      "Plain unbranded white document sleeves, kraft archival courier folders, and brass desk seal on a New Delhi white-label B2B attestation desk",
+    featuredImageCaption:
+      "White-label New Delhi back-office intake: plain unbranded sleeves and CCTV-logged batches protect non-Delhi travel and visa agencies.",
+    author: {
+      name: "Azad K",
+      role: "Founder & Senior Attestation Specialist, New Delhi",
+    },
+    publishedDate: "2026-12-08",
+    updatedDate: "2026-12-08",
+    readTime: "7 min read",
+    tags: [
+      "B2B Apostille Partner",
+      "White-Label Attestation",
+      "Travel & Visa Agents",
+      "Bulk MEA Apostille",
+      "New Delhi Back-Office",
+    ],
+    quickTakeaways: {
+      headline: "Agency Owner Summary (Zero Overhead, Zero Client Poaching)",
+      points: [
+        "Most Embassy Legalization and fast-track Delhi SDM + MEA Apostille work physically executes in New Delhi — yet opening a Delhi branch costs ₹80,000+ every month in rent, runners, and supervision.",
+        "A disciplined white-label New Delhi partner replaces fixed overhead with CCTV batch unboxing, individual FGA tracking IDs, and plain unbranded return dispatch (zero stickers or client calls).",
+        "Applying for your own single personal certificate? Skip this agency guide and check your exact path on our Individual Document Route Finder (/document-route-finder).",
+      ],
+    },
+    tableOfContents: [
+      { id: "delhi-bottleneck", title: "1. Why Non-Delhi Visa Agencies Lose Margin on Attestation Files" },
+      { id: "three-partner-risks", title: "2. The 3 Hidden Risks When Outsourcing to Unverified Delhi Sub-Agents" },
+      { id: "white-label-sop", title: "3. What a True White-Label New Delhi Back-Office SOP Looks Like" },
+      { id: "batch-custody-matrix", title: "4. Opening Your Own Delhi Desk vs. White-Label B2B Partner" },
+      { id: "two-file-trial", title: "5. How to Audit a New Delhi Partner Using 1–2 Trial Files First" },
+    ],
+    content: `
+## 1. Why Non-Delhi Visa Agencies Lose Margin on Attestation Files
+
+If you run a travel agency, immigration consultancy, or visa desk in Kerala, Punjab, Gujarat, Maharashtra, Karnataka, Tamil Nadu, Telangana, or West Bengal, you already know the pattern. A client pays you for a Europe family visa, Gulf work permit, or spouse residence file — and then hands over a Marriage Certificate, Birth Certificate, Degree, or Police Clearance Certificate that needs **MEA Hague Apostille** or **Embassy Legalization in New Delhi**.
+
+Because the Ministry of External Affairs (CPV Division) and almost every foreign Embassy are concentrated in New Delhi, outstation agencies usually fall into one of two expensive traps:
+
+- **Trap A — Turning away attestation work:** Sending clients elsewhere risks losing the visa filing, ticketing, and future referrals to a competitor who handles the complete file.
+- **Trap B — Hiring casual runners or unverified middlemen:** You pay high per-document commissions, wait days for vague WhatsApp replies, and panic whenever a client asks, *"Where is my original degree right now?"*
+
+You do not need to lease an office in Delhi or manage full-time runners to deliver predictable 2–3 working day Delhi SDM + MEA turnarounds. What you need is a structured **B2B white-label New Delhi back-office** that treats your agency's reputation as seriously as its own.
+
+---
+
+## 2. The 3 Hidden Risks When Outsourcing to Unverified Delhi Sub-Agents
+
+Over years of supervising partner files at Mayur Vihar Phase 1, New Delhi, agency owners from outside Delhi tell us the exact same three nightmares that made them switch partners:
+
+1. **Client Poaching & Branded Return Envelopes:** Some sub-agents pull the applicant's phone number from the passport copy or slip their own visiting card and stamped pamphlet into the return packet. Next time that client's brother needs a visa or apostille, they bypass your agency completely.
+2. **Unchecked Rejections After Couriering Originals:** Nobody inspects a WhatsApp scan before shipping. Your agency pays ₹500–₹800 in express air courier to Delhi, only to hear four days later that the certificate is laminated on the back, the PCC came from a local police station instead of RPO Passport Seva, or the destination actually requires State HRD instead of Delhi SDM.
+3. **Mixed-Up Bulk Batches Without Proof of Receipt:** When you courier 15 originals together inside one pouch without CCTV unboxing, any crease, missing marksheet, or delay turns into finger-pointing between the courier company and the sub-agent.
+
+---
+
+## 3. What a True White-Label New Delhi Back-Office SOP Looks Like
+
+A serious B2B attestation partner operates on auditable daily systems rather than verbal assurances:
+
+- **Pre-Dispatch WhatsApp Audit for Your Staff:** Before your coordinator seals the Blue Dart or DTDC pouch, they send clear phone photos to the Delhi B2B desk. Lamination flags, name spelling mismatches, RPO vs. local police PCC issues, and Hague vs. Non-Hague routing are verified upfront.
+- **CCTV Unboxing Video on Arrival:** Every incoming partner parcel at Mayur Vihar Phase 1 is opened directly under a fixed desk camera. You receive visual confirmation of every certificate count and condition the moment the courier lands.
+- **Individual Acid-Free Sleeves & Candidate Tracking IDs:** Even in a 30-document batch, each candidate's originals are housed in separate rigid sleeves with an individual FGA Tracking ID so your staff can answer client status calls in ten seconds.
+- **Strict Plain Unbranded Return Packaging:** Completed files go back to your office in completely plain, unbranded envelopes — zero Fatima Global stickers, zero flyers, and zero contact with your end-client under any circumstance.
+- **Protected Confidential Wholesale Slabs:** Official MEA statutory fees (₹50 for Hague Apostille; ₹0 for Normal Attestation) remain transparent, while volume-based B2B handling slabs are shared privately only with verified agencies so your retail margin stays intact.
+
+---
+
+## 4. Opening Your Own Delhi Desk vs. White-Label B2B Partner
+
+| Operational Factor | Opening Your Own Delhi Branch | Unverified Casual Sub-Agent | Dedicated White-Label New Delhi Partner |
+| :--- | :--- | :--- | :--- |
+| **Monthly Fixed Overhead** | ₹80,000 – ₹1,50,000+ (rent, staff, travel) | Zero fixed cost, high error cost | Zero fixed overhead; pay per verified batch |
+| **Client Poaching Protection** | High (in-house staff) | High risk of direct client contact | Strict zero-contact & plain unbranded packing |
+| **Pre-Dispatch Scan Audit** | Depends on junior staff training | Rarely offered before courier | Mandatory WhatsApp scan audit before shipping |
+| **Batch Intake Proof** | Manual register | Verbal "received" text | CCTV unboxing log + individual rigid sleeves |
+| **Urgent Cutoff Handling** | Limited by single runner bandwidth | Unpredictable delays | Same-day morning counter triage in New Delhi |
+
+---
+
+## 5. How to Audit a New Delhi Partner Using 1–2 Trial Files First
+
+Never shift 30 live client passports or degrees to a new back-office on Day 1. The smartest agency owners run a simple **1–2 trial file test**:
+
+1. **Request the confidential B2B slab** on our [B2B & Agency Partners Desk](/b2b-partners) by sharing your agency name, city, and primary destination corridors.
+2. **Send 1 or 2 real trial certificates** (for example, a standard Hague Apostille degree or marriage certificate) after a 2-minute WhatsApp scan check.
+3. **Measure four real metrics:** Did they catch any document flaw before dispatch? Did they send CCTV arrival confirmation? Could you verify the completed MEA Apostille QR independently on [esanad.nic.in](/verify/apostille-certificate)? Did the return packet arrive clean and completely unbranded?
+
+Once those four checks pass, locking in a dedicated WhatsApp coordination desk for your operations staff becomes an easy business decision. You can also review our physical [Document Safety & Vault Custody Protocol](/document-safety) before sending your first batch.
+
+*Note for Individual Applicants: If you are checking attestation rules for your own personal or student certificate rather than an agency batch, use our free [Document Route Finder](/document-route-finder) or view our [Transparent 4-Layer Fee Matrix](/pricing).*
+    `,
+    faqs: [
+      {
+        question: "How can a non-Delhi travel agency trust a New Delhi partner not to contact end-clients?",
+        answer: "Insist on a strict white-label SOP: all communication and CCTV arrival clips stay exclusively on your agency coordinator's WhatsApp thread, and return dispatches are packed in plain unbranded sleeves and envelopes with zero third-party stickers, bills, or pamphlets."
+      },
+      {
+        question: "Does a pan-India agency need a minimum monthly volume to start with Fatima Global's B2B desk?",
+        answer: "No. Agencies can begin with just 1 to 2 live trial files to verify our pre-dispatch scan audit, Delhi SDM + MEA speed (typically 2–3 working days), and plain unbranded return packing before moving to monthly volume slabs."
+      },
+      {
+        question: "How does your desk handle laminated certificates sent inside an agency batch?",
+        answer: "If your staff shares photos before dispatch, we flag laminated backs immediately. At our Mayur Vihar Phase 1 desk, we prepare a clean reverse stamping window safely without touching front print or holograms so the file is not rejected at MEA or Embassy counters."
+      },
+      {
+        question: "Can we verify the authenticity of every Apostille sticker before handing it back to our client?",
+        answer: "Yes. We share clear scans of the completed MEA QR Apostille sticker or Embassy seal before return dispatch so your staff can verify every document independently on the official e-Sanad portal (esanad.nic.in/eregister) or MOFA portal."
+      }
+    ],
+    relatedServiceSlug: "/b2b-partners",
+    cta: {
+      badge: "Confidential B2B Agency Back-Office",
+      headline: "Ready to Test a 100% White-Label New Delhi Attestation Desk?",
+      description:
+        "Request our private B2B wholesale rate card and start with 1–2 trial files. Plain unbranded return packing, CCTV unboxing, and strict zero-client-contact ethics guaranteed.",
+      whatsappLabel: "Request B2B Rate Card on WhatsApp",
+      whatsappMessage:
+        "Hello Azad K (Fatima Global B2B Desk), I read your guide for Non-Delhi Travel & Visa Agents and would like to request the confidential B2B rate card and test 1–2 trial files.",
+      serviceButtonLabel: "Open B2B Partner Desk",
+    },
+    officialSources: [
+      { name: "Ministry of External Affairs (MEA) — Apostille & Attestation Framework", url: "https://www.mea.gov.in/apostille-and-attestation.htm" },
+      { name: "e-Sanad Official MEA Verification Portal", url: "https://esanad.nic.in/eregister" }
+    ]
+  },
+  {
+    id: "post-14",
+    slug: "study-abroad-consultants-intake-season-bulk-hrd-apostille-playbook",
+    title: "Study Abroad Consultants' Intake Playbook: Managing 20–100 Student Apostille & HRD Files Without Delays",
+    seoTitle: "Bulk Student Apostille for Consultants: Intake Playbook",
+    metaDescription: "Peak admission season checklist for Indian Study Abroad Consultants handling bulk student MEA Apostille, Italy DOV State HRD, Germany APS & sworn translations.",
+    category: "B2B & Agency Guides",
+    excerpt: "During Spring and Fall admissions, a single wrong Delhi SDM stamp on an Italy DOV student or an out-of-order translation can jeopardize an admission seat. Here is a practical batch workflow for overseas education counselors.",
+    featuredImage: "/assets/blog/b2b-study-abroad-intake-apostille.webp",
+    featuredImageAlt:
+      "Stacks of transparent snap-button student certificate folders tagged with color-coded intake flags, binder clips, and courier envelopes being organized on a New Delhi documentation desk",
+    featuredImageCaption:
+      "Peak intake coordination: sorting student batches by treaty route (Delhi SDM vs. Issuing-State HRD vs. Germany APS) prevents last-minute VFS rejections.",
+    author: {
+      name: "Azad K",
+      role: "Founder & Senior Attestation Specialist, New Delhi",
+    },
+    publishedDate: "2026-12-08",
+    updatedDate: "2026-12-08",
+    readTime: "7 min read",
+    tags: [
+      "Study Abroad Consultants B2B",
+      "Bulk Student Apostille",
+      "Italy DOV HRD Batch",
+      "Overseas Education Agencies",
+      "Sworn Translation Workflow",
+    ],
+    quickTakeaways: {
+      headline: "Key Rules for Overseas Education Founders & Senior Counselors",
+      points: [
+        "Never lump all European student files into one Delhi SDM batch: Italy DOV strictly requires Issuing-State HRD before MEA Apostille, whereas Germany relies on APS India rather than an Indian Apostille.",
+        "Always run a 4-point Counselor Pre-Dispatch Audit (lamination, name spelling, provisional vs. final degree, translation order) before student originals leave your branch.",
+        "Individual student checking your own university checklist? Visit our Student Visa Checklists (/visa-checklist) or Italy DOV vs. CIMEA Guide (/guides/italy-dov-cimea-hrd-guide).",
+      ],
+    },
+    tableOfContents: [
+      { id: "intake-pressure", title: "1. Why Peak Admission Season Breaks Informal Attestation Workflows" },
+      { id: "three-track-triage", title: "2. The 3-Track Student Batch Triage Matrix (SDM vs. HRD vs. APS)" },
+      { id: "counselor-pre-audit", title: "3. Four-Point Counselor Pre-Dispatch Audit Checklist" },
+      { id: "translation-sequence", title: "4. Sworn Translation Sequencing for Italy, Spain, France & Germany" },
+      { id: "scaling-intake-batches", title: "5. Running 20–100 Student Files Calmly With One Dedicated Delhi Desk" },
+    ],
+    content: `
+## 1. Why Peak Admission Season Breaks Informal Attestation Workflows
+
+Between March–July (Fall intake) and October–December (Spring intake), Indian study abroad consultancies face an unforgiving calendar. Offer letters arrive in waves, VFS appointments open and vanish within hours, and anxious parents call counselors twice a day asking whether their child's original degree is safe.
+
+In our Mayur Vihar Phase 1 desk, we notice that **80% of student visa legalization delays do not happen at MEA**. They happen two weeks earlier inside the consultancy branch when files are sent out without sorting treaty rules, lamination issues, or university-specific HRD requirements. One preventable mistake costs a student their seat — and triggers negative reviews that hurt a consultancy's hard-earned reputation.
+
+---
+
+## 2. The 3-Track Student Batch Triage Matrix (SDM vs. HRD vs. APS)
+
+When your counselors collect 20 to 100 student folders in a single month, immediately divide them into three distinct operational tracks before couriering anything:
+
+| Destination Track | Typical Student Countries | Correct Legal Route | Common Counselor Trap to Avoid |
+| :--- | :--- | :--- | :--- |
+| **Track 1: Fast-Track Delhi SDM + MEA Apostille** | UK, Ireland, France, Poland, Netherlands, Spain, Portugal, Australia, Canada (civil docs) | Notary + Delhi SDM + MEA QR Apostille (typically 2–3 working days) | Paying for slow State HRD when the university or embassy accepts Delhi SDM + MEA |
+| **Track 2: Mandatory Issuing-State HRD + MEA Apostille** | Italy (Declaration of Value / DOV), select Austrian & European public universities | University Verification → Issuing-State HRD → MEA QR Apostille | Sending Italy DOV degrees via Delhi SDM — Italian Consulates routinely reject SDM-routed degrees |
+| **Track 3: Non-Apostille / Special Verification** | Germany (APS India), China (Consular Legalization), UAE / Saudi / Qatar campuses | Germany APS (₹18,000 official fee) / Embassy Legalization instead of Indian Apostille | Wasting student money on an Indian MEA Apostille for Germany despite Article 12 objection |
+
+Having your counselors verify Track 1 vs. Track 2 vs. Track 3 upfront saves weeks of backtracking during peak VFS booking windows. For deep Italian admission rules, share our [Italy DOV & CIMEA HRD Guide](/guides/italy-dov-cimea-hrd-guide) directly with your Europe counselors.
+
+---
+
+## 3. Four-Point Counselor Pre-Dispatch Audit Checklist
+
+Train every branch counselor to run this 60-second check before accepting a student's originals for courier dispatch:
+
+1. **Check the Back for Plastic Lamination:** Many Indian B.Tech, B.Sc, and 10th/12th marksheets are fully laminated. Neither State HRD nor MEA can stamp on plastic film. Flag laminated certificates on WhatsApp first so our desk can perform controlled [back-window preparation](/guides/remove-lamination) safely without risking torn paper.
+2. **Match Student & Parent Names Letter-for-Letter Against Passport:** Even a missing middle initial or transposed surname between a Birth Certificate, Degree, and Passport can stall a visa officer. Where discrepancies exist, prepare a One-and-the-Same Person Affidavit upfront rather than waiting for a VFS refusal.
+3. **Verify Degree Eligibility (Provisional vs. Final Convocation Degree):** Some State HRDs and foreign universities accept a recent Provisional Degree Certificate (PDC) within 1–2 years of graduation, while older graduates must submit the final convocation degree alongside consolidated marksheets.
+4. **Confirm PCC Issuer (RPO Passport Seva vs. Local Police):** For student visas requiring an apostilled Police Clearance Certificate (such as Italy, Portugal, Spain, or Poland), MEA accepts RPO Passport Seva PCCs directly — local police station PCCs are rejected at MEA counters.
+
+---
+
+## 4. Sworn Translation Sequencing for Italy, Spain, France & Germany
+
+Another silent intake-season killer is **wrong translation sequencing**:
+
+- **Standard Rule for Most European Universities:** Complete the **MEA Hague Apostille on the Indian original first**, and then execute the certified or sworn translation (Italian, Spanish, French, Portuguese, or German) so the translator translates both the certificate text AND the Apostille stamp details cleanly.
+- **Italy DOV Exception Check:** Certain Italian Consulate jurisdictions (Delhi, Mumbai, Kolkata, Bengaluru) follow specific rules regarding embassy-empaneled translators. Always check the student's VFS jurisdiction before ordering bulk translations.
+
+Coordinating Apostille + certified translation through one New Delhi partner desk avoids sending originals to two different vendors in two different cities.
+
+---
+
+## 5. Running 20–100 Student Files Calmly With One Dedicated Delhi Desk
+
+When an overseas education consultancy partners with our Mayur Vihar Phase 1 B2B desk, your team gets a structured intake workflow:
+
+- **Dedicated WhatsApp Group for Your Counselors:** Counselors drop certificate scans for instant Track 1 / Track 2 / Track 3 confirmation before shipping.
+- **Single Batch CCTV Unboxing & Candidate-Wise Status Rows:** Whether you ship 5 files or 40 files in one carton, each student gets an individual FGA Tracking ID and acid-free sleeve.
+- **Urgent VFS / Intake Cutoff Triage:** When a student unexpectedly gets an early VFS slot, our desk flags the file for morning counter intake and confirms realistic release dates honestly before you commit to parents.
+- **100% White-Label Protection:** We never contact your students or parents, and return packets carry zero third-party marketing inserts.
+
+Start safely by testing **1–2 live student files** through our [B2B & Agency Partners Desk](/b2b-partners) before peak admission season hits full speed.
+
+*Note for Students & Parents: Applying independently without a consultancy? Check your exact country rules using our [Document Route Finder](/document-route-finder) and [Transparent Fee Matrix](/pricing).*
+    `,
+    faqs: [
+      {
+        question: "Can our study abroad counselors send student scans for route verification before we courier originals?",
+        answer: "Yes. Every registered consultancy partner receives a dedicated WhatsApp coordination desk where counselors can send student certificate photos first so we confirm State HRD vs. Delhi SDM, lamination readiness, and translation sequence before dispatch."
+      },
+      {
+        question: "Why do Italian universities reject Delhi SDM Apostilles for Declaration of Value (DOV)?",
+        answer: "Italian Consulates in India generally require academic degrees for Declaration of Value (DOV) to be pre-authenticated by the issuing state's Higher Education / HRD Department before MEA Apostille. Routing an Italy DOV degree through Delhi SDM risks immediate consulate rejection."
+      },
+      {
+        question: "How quickly can urgent student Apostille files move before a VFS appointment?",
+        answer: "For destinations accepting Delhi SDM + MEA Apostille, urgent packets arriving at our Mayur Vihar Phase 1 desk before morning counter cutoff typically complete in 2–3 working days. For State HRD cases, we confirm realistic state-wise timelines upfront before you commit to the student."
+      },
+      {
+        question: "Do you offer volume-based wholesale slabs for consultancies sending 20+ student files per intake?",
+        answer: "Yes. We provide confidential tiered B2B wholesale slabs privately to verified study abroad consultancies so your retail advisory margin stays fully protected. You can start with 1–2 trial files with zero monthly lock-in."
+      }
+    ],
+    relatedServiceSlug: "/b2b-partners",
+    cta: {
+      badge: "Study Abroad B2B Partner Desk",
+      headline: "Preparing for Upcoming Spring or Fall Student Batches?",
+      description:
+        "Get a private B2B wholesale rate card for your consultancy, train your counselors with instant pre-dispatch scan checks, and test our New Delhi desk with 1–2 live student files.",
+      whatsappLabel: "Get Consultancy B2B Rate Card",
+      whatsappMessage:
+        "Hello Azad K (Fatima Global B2B Desk), we are a Study Abroad Consultancy. I read your Intake Season Bulk Apostille Playbook and would like your confidential B2B rate card.",
+      serviceButtonLabel: "Open B2B Partner Desk",
+    },
+    officialSources: [
+      { name: "Ministry of External Affairs (MEA) — Educational Document Attestation", url: "https://www.mea.gov.in/apostille-and-attestation.htm" },
+      { name: "APS India Official Portal (Germany Academic Verification)", url: "https://aps-india.de/" }
+    ]
+  },
+  {
+    id: "post-15",
+    slug: "manpower-agencies-corporate-hr-bulk-gulf-embassy-attestation-sop",
+    title: "Bulk Gulf Attestation & Urgent Mobilization SOP for Manpower Agencies and Corporate HR Teams",
+    seoTitle: "Bulk Gulf Attestation for Manpower & HR: Operational SOP",
+    metaDescription: "Operational SOP for Indian manpower agencies, nursing recruiters & corporate HR handling bulk UAE, Saudi, Qatar & Kuwait attestation and urgent cutoffs.",
+    category: "B2B & Agency Guides",
+    excerpt: "When overseas employers enforce strict mobilization dates or executives relocate on tight timelines, one missed Gulf embassy rule stalls an entire batch. Here is a grounded New Delhi compliance SOP for manpower recruiters and Corporate HR.",
+    featuredImage: "/assets/blog/b2b-manpower-corporate-gulf-desk.webp",
+    featuredImageAlt:
+      "Organized corporate global mobility and manpower compliance desk with blank navy and cream file folders, analog clock, leather portfolio, and protective sleeves",
+    featuredImageCaption:
+      "Batch discipline for manpower mobilization and corporate HR: strict country-wise dossier checks, morning Delhi counter cutoffs, and itemized billing.",
+    author: {
+      name: "Azad K",
+      role: "Founder & Senior Attestation Specialist, New Delhi",
+    },
+    publishedDate: "2026-12-08",
+    updatedDate: "2026-12-08",
+    readTime: "8 min read",
+    tags: [
+      "Manpower Agency B2B",
+      "Corporate HR Relocation",
+      "Bulk Gulf Attestation",
+      "Urgent Delhi Cutoff",
+      "Saudi Death Claim B2B",
+    ],
+    quickTakeaways: {
+      headline: "Mobilization & Global Mobility Summary",
+      points: [
+        "Every Gulf Embassy in New Delhi enforces different mandatory supporting papers: Qatar requires the 3-document bundle (Degree + Final Marksheet + Bonafide), Saudi requires Issuing-State HRD + Cultural Attaché (no Delhi SDM), and UAE MOFA requires digital verification alignment.",
+        "Urgent deployment batches depend on morning Delhi desk cutoffs and honest counter schedules — never trust a broker promising impossible 'same-day embassy stamps'.",
+        "Our New Delhi B2B desk also coordinates confidential partner-referred Saudi Arabia Death Claim (Warisa / Wakala / GOSI) dossiers alongside corporate HR itemized billing.",
+      ],
+    },
+    tableOfContents: [
+      { id: "mobilization-bottlenecks", title: "1. Why Gulf Mobilization & Corporate Relocation Batches Stall" },
+      { id: "gulf-embassy-bundle-matrix", title: "2. Gulf Country Batch Verification Matrix (UAE, Saudi, Qatar, Kuwait, Oman)" },
+      { id: "urgent-cutoff-protocol", title: "3. Urgent Cutoff Protocol: Realistic Timelines vs. False Broker Promises" },
+      { id: "specialized-death-claim", title: "4. Confidential Partner Support for Saudi Arabia Death Claim Dossiers" },
+      { id: "corporate-hr-billing", title: "5. Corporate HR Governance: NDA Privacy, Live Tracking & Itemized Billing" },
+    ],
+    content: `
+## 1. Why Gulf Mobilization & Corporate Relocation Batches Stall
+
+Overseas manpower recruiters, nursing deployment agencies, and Corporate HR global mobility managers operate under hard commercial deadlines. An employer in Dubai, Riyadh, Doha, or Kuwait City issues bulk joining dates — and every week a candidate's attested degree, nursing registration, or marriage certificate sits stuck in New Delhi risks visa quota expiry or project penalties.
+
+Most delays stem from treating all Middle East destinations as a single workflow. In reality, **each Gulf mission in New Delhi enforces distinct pre-authentication, supporting-document, and fee protocols**.
+
+---
+
+## 2. Gulf Country Batch Verification Matrix (UAE, Saudi, Qatar, Kuwait, Oman)
+
+Before your mobilization team dispatches a candidate batch to New Delhi, verify every file against this operational table:
+
+| Destination | Treaty Route | Mandatory Pre-Authentication & Supporting Set | Critical Batch Watch-Out |
+| :--- | :--- | :--- | :--- |
+| **UAE (Dubai / Abu Dhabi)** | Embassy Legalization + MOFA | State HRD or Delhi SDM → MEA Normal → UAE Embassy → UAE MOFA (AED 150 personal/edu; eDAS for commercial invoices) | Verify name consistency & clear reverse stamping area before MOFA submission |
+| **Saudi Arabia** | 5-Step Embassy Route (No Indian Apostille) | Issuing-State HRD (strictly no SDM for work degrees) → MEA Normal → Saudi Cultural Attaché (SACM) → Royal Saudi Embassy → Saudi MOFA | Saudi work/family visas & Cultural Attaché (Mosadaqa) require full Embassy & MOFA legalization, not an Indian MEA Apostille |
+| **Qatar** | Embassy Legalization + MOFA | Mandatory **3-Document Academic Bundle**: Original Degree + Final-Year Marksheet + University Bonafide Letter → Issuing-State HRD (SDM rejected for degrees) → MEA → Qatar Embassy | Missing the Bonafide letter (confirming regular mode of study) or using SDM instead of State HRD triggers instant counter rejection |
+| **Kuwait** | Embassy Legalization + MOFA | Issuing-State HRD (mandatory for degrees; no SDM) / Home Dept or SDM (personal) → MEA Normal → Kuwait Embassy → Kuwait MOFA | Ensure State HRD is completed for degrees and PCC validity stays well inside the 90-day mobilization window |
+| **Oman & Bahrain** | Hague Apostille | Notary + SDM/HRD → MEA QR Apostille (No Embassy stamp required) | Fast 2–3 working day Delhi SDM + MEA turnaround for eligible documents |
+
+For healthcare and nursing recruiters managing parallel DataFlow PSV and State Nursing Council checks, review our dedicated [Nursing DataFlow & SCFHS Guide](/guides/nursing-dataflow-scfhs-attestation).
+
+---
+
+## 3. Urgent Cutoff Protocol: Realistic Timelines vs. False Broker Promises
+
+When an agency calls with a flight in 96 hours or an urgent employer cutoff, honesty matters more than sales talk. Brokers who blindly promise *"24-hour Saudi Embassy stamping"* leave agencies stranded with missed flights.
+
+At our Mayur Vihar Phase 1 desk, urgent B2B requirements follow a strict **3-step realistic cutoff protocol**:
+
+1. **Immediate Pre-Dispatch Scan Triage:** Share candidate certificate scans and your exact target date on WhatsApp first. Within working hours (Mon–Sat, 9:30 AM – 6:30 PM IST), we confirm whether fast-track **Delhi SDM + MEA Apostille (2–3 working days)** is legally valid for that destination.
+2. **Morning Delhi Counter Queueing:** Urgent packets reaching our Mayur Vihar Phase 1 office before our morning counter dispatch are unboxed on CCTV, sleeved, and queued the very same working day.
+3. **Transparent Embassy / HRD Schedule:** Where foreign Embassy working days, gazetted holidays, or State HRD university verification dictate release speed, we state the real working-day window upfront so your HR or deployment team plans accurately.
+
+---
+
+## 4. Confidential Partner Support for Saudi Arabia Death Claim Dossiers
+
+Beyond standard manpower visas, recruitment agencies, community welfare associations, and regional legal coordinators frequently receive urgent, sensitive requests from bereaved families needing **Saudi Arabia Death Claim (GOSI, end-of-service gratuity, blood money / Diyah, and bank balance)** paperwork legalized in New Delhi.
+
+Because these dossiers involve Legal Heir Certificates (**Warisa**), Sharia Powers of Attorney (**Wakala**), Death Certificates, certified Arabic translations, and strict MEA/Embassy legalization, small wording errors can delay a grieving family's claim for months. Verified agencies and coordinators can route these specialized dossiers directly through our New Delhi desk with full privacy and compassionate handling. Read full procedural requirements on our [Saudi Arabia Death Claim Assistance Page](/services/saudi-arabia-death-claim).
+
+---
+
+## 5. Corporate HR Governance: NDA Privacy, Live Tracking & Itemized Billing
+
+For Corporate HR, IT/Engineering firms, and Exporters relocating executives or certifying trade dossiers, informal cash receipts fail internal finance audits. Our B2B Corporate Desk provides:
+
+- **Itemized Transparent Statements:** Clear separation between statutory government charges (MEA ₹50 Apostille / ₹0 Normal, Embassy, Chamber of Commerce, University fees) and coordination handling charges.
+- **Individual Employee Tracking Links:** HR managers can track each relocating employee's Degree, Marriage, and Child Birth Certificate under individual FGA Tracking IDs without chasing phone calls.
+- **Pan-India Pickup & Strict Confidentiality:** Insured pickup from corporate offices or employee residences across India, CCTV unboxing, and vault storage overnight in New Delhi.
+
+Ready to onboard your recruitment or corporate HR desk? Visit our [B2B & Agency Partners Desk](/b2b-partners) to request your confidential wholesale slab or flag an **Urgent Requirement / Tight Cutoff** directly with Azad K's team.
+
+*Note for Individual Job Seekers: Applying on your own for a Gulf or Europe work visa? Check your exact steps on our [Document Route Finder](/document-route-finder) or view our [Transparent Fee Matrix](/pricing).*
+    `,
+    faqs: [
+      {
+        question: "How does Fatima Global handle urgent B2B mobilization batches with tight flight cutoffs?",
+        answer: "Mark your request as Urgent Requirement on our B2B Partner Desk or message scans directly on WhatsApp. Packets arriving at Mayur Vihar Phase 1 before morning counter cutoff are logged on CCTV and queued the same working day, with honest upfront confirmation of Delhi SDM/MEA (2–3 working days) vs. Embassy/HRD timelines."
+      },
+      {
+        question: "Do you handle bulk nursing and engineering candidate batches for Saudi Arabia, UAE, and Qatar?",
+        answer: "Yes. We pre-screen candidate dossiers for Qatar's mandatory 3-document bundle (Degree + Final Marksheet + Bonafide), Saudi Arabia's 5-step HRD + Cultural Attaché + Embassy route, and UAE Embassy + MOFA, tracking every candidate individually inside one batch."
+      },
+      {
+        question: "Can manpower agencies or welfare coordinators partner with you for Saudi Arabia Death Claim (Warisa / Wakala) files?",
+        answer: "Yes. We support B2B partners and regional coordinators with sensitive Saudi Arabia Death Claim documentation — including Legal Heir (Warisa), Sharia Power of Attorney (Wakala), Arabic translation, and MEA/Embassy coordination under strict confidentiality."
+      },
+      {
+        question: "Does Corporate HR receive itemized billing separating government fees from handling charges?",
+        answer: "Yes. Corporate HR teams, exporters, and CA/CS firms receive clean itemized statements separating official MEA/Embassy/Chamber/University fees from agency handling charges so finance approvals and reimbursements remain completely auditable."
+      }
+    ],
+    relatedServiceSlug: "/b2b-partners",
+    cta: {
+      badge: "Manpower, Corporate HR & Urgent Cutoff Desk",
+      headline: "Managing Bulk Gulf Attestation or an Urgent Relocation Batch?",
+      description:
+        "Connect directly with Azad K's Mayur Vihar Phase 1 B2B desk for confidential volume slabs, urgent morning cutoff triage, itemized corporate billing, or Saudi Death Claim coordination.",
+      whatsappLabel: "Connect With B2B & Urgent Desk",
+      whatsappMessage:
+        "Hello Azad K (Fatima Global B2B Desk), I read your Manpower & Corporate HR Bulk Attestation SOP and would like to discuss B2B partner rates / urgent batch cutoffs.",
+      serviceButtonLabel: "Open B2B Partner Desk",
+    },
+    officialSources: [
+      { name: "Ministry of External Affairs (MEA) — Consular Attestation Rules", url: "https://www.mea.gov.in/apostille-and-attestation.htm" },
+      { name: "UAE Ministry of Foreign Affairs (MOFA) Verification Portal", url: "https://verify.mofa.gov.ae" }
+    ]
   }
 ];
 
@@ -1910,8 +2322,11 @@ Share your draft or foreign registrar checklist on WhatsApp (+91 93108 62661) be
  * Helper to fetch all articles merging localStorage custom posts with built-in ones
  */
 export function getAllBlogPosts(): BlogPost[] {
+  if (typeof window === "undefined" || typeof window.localStorage === "undefined") {
+    return INITIAL_BLOG_POSTS;
+  }
   try {
-    const custom = localStorage.getItem("fatima_custom_blog_posts");
+    const custom = window.localStorage.getItem("fatima_custom_blog_posts");
     if (custom) {
       const parsed = (JSON.parse(custom) as BlogPost[]).map((p) => ({
         ...p,
@@ -1929,6 +2344,9 @@ export function getAllBlogPosts(): BlogPost[] {
 }
 
 export function saveBlogPost(post: BlogPost): void {
+  if (typeof window === "undefined" || typeof window.localStorage === "undefined") {
+    return;
+  }
   try {
     const existing = getAllBlogPosts();
     const index = existing.findIndex((p) => p.id === post.id);
@@ -1939,17 +2357,20 @@ export function saveBlogPost(post: BlogPost): void {
     } else {
       updated = [{ ...post, isCustom: true, publishedDate: new Date().toISOString().split("T")[0], updatedDate: new Date().toISOString().split("T")[0] }, ...existing];
     }
-    localStorage.setItem("fatima_custom_blog_posts", JSON.stringify(updated));
+    window.localStorage.setItem("fatima_custom_blog_posts", JSON.stringify(updated));
   } catch (e) {
     console.error("Failed to save post", e);
   }
 }
 
 export function deleteBlogPost(id: string): void {
+  if (typeof window === "undefined" || typeof window.localStorage === "undefined") {
+    return;
+  }
   try {
     const existing = getAllBlogPosts();
     const updated = existing.filter((p) => p.id !== id);
-    localStorage.setItem("fatima_custom_blog_posts", JSON.stringify(updated));
+    window.localStorage.setItem("fatima_custom_blog_posts", JSON.stringify(updated));
   } catch (e) {
     console.error("Failed to delete post", e);
   }

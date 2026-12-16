@@ -33,6 +33,7 @@ import {
   scrollToSectionById,
   scrollToRouteResult,
 } from "../utils/modalHistory";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
@@ -112,7 +113,7 @@ const OFFICIAL_NOTARY_FEES_AND_TIMELINES = [
   {
     title: "MEA Government Fee (When Legalized)",
     description:
-      "When proceeding from Notary + SDM to the Ministry of External Affairs, the official MEA government fee is ₹50 per document (+ ~₹18–₹90 RAC fee).",
+      "When proceeding from Notary + SDM to the Ministry of External Affairs, the official MEA government fee is ₹50 per document for Apostille or ₹0 (Gratis) for physical Normal Attestation (+ ~₹84–₹90 authorized MEA outsourcing center fee).",
     icon: <FileStack className="w-5 h-5 text-[#0F766E]" />,
   },
 ];
@@ -636,7 +637,7 @@ const NOTARY_SPECIMENS: NotarySpecimenItem[] = [
     id: "notary-sdm-attestation-specimen",
     title: "Advocate Notary Public & Delhi SDM Authentication Specimen (Pre-MEA Step)",
     badge: "Notary + SDM Specimen",
-    image: "/samples/notary_sdm_attestation_specimen.jpg?v=2",
+    image: "/samples/notary_sdm_attestation_specimen.webp?v=2",
     privacyLabel:
       "Illustrative Sample — Notary Reg. No., Entry No. & Officer Name Masked",
     destinationOrUse:
@@ -656,7 +657,7 @@ const NOTARY_SPECIMENS: NotarySpecimenItem[] = [
     id: "notary-circular-seal-closeup",
     title: "Advocate Notary Public Circular Seal & 'ATTESTED' Endorsement (Close-Up)",
     badge: "Official Notary Public Seal",
-    image: "/samples/notary_public_seal_closeup.jpg?v=2",
+    image: "/samples/notary_public_seal_closeup.webp?v=2",
     privacyLabel:
       "Illustrative Sample — Advocate Name & Registration Number Masked",
     destinationOrUse:
@@ -719,7 +720,7 @@ const NOTARY_TRUST_FACTORS = [
   {
     icon: <Truck className="w-5 h-5 text-teal-700" />,
     title: "Notary + SDM + MEA in One Flow",
-    desc: "Instead of visiting courts for Notary, SDM offices, and RAC centers separately, we coordinate the complete chain under one roof in New Delhi.",
+    desc: "Instead of visiting courts for Notary, SDM offices, and MEA outsourcing centers separately, we coordinate the complete chain under one roof in New Delhi.",
   },
   {
     icon: <Receipt className="w-5 h-5 text-teal-700" />,
@@ -1107,16 +1108,30 @@ export const NotaryPublicAttestationPage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiNotaryWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {selectedNotaryTitles.length > 0 ? (
+        <a
+          href={getWhatsAppUrl(multiNotaryWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
@@ -1693,89 +1708,58 @@ export const NotaryPublicAttestationPage: React.FC<
             India depending on where your document will be presented:
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0A192F] text-white">
-                  <th className="py-3 px-3.5 font-extrabold">Feature</th>
-                  <th className="py-3 px-3.5 font-extrabold">
-                    Standalone Notary Public Only
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-teal-300">
-                    Notary + Delhi SDM + MEA Apostille
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-amber-300">
-                    Notary + SDM + MEA + Foreign Embassy
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Estimated Timeline
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Same Day (2–4 Hours)
-                  </td>
-                  <td className="py-3 px-3.5 font-semibold text-emerald-800">
-                    2–3 Working Days
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    5–12 Working Days (depends on destination Embassy)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Stamps &amp; Seals Applied
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Advocate Notary Circular Seal + &lsquo;ATTESTED&rsquo; Stamp
-                    + Entry No.
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Notary Seal + Delhi SDM Stamp + ₹50 MEA Hague Apostille
-                    Sticker
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Notary Seal + SDM Stamp + MEA Normal Stamp + Foreign Embassy
-                    Sticker
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Valid Outside India?
-                  </td>
-                  <td className="py-3 px-3.5 text-red-700 font-semibold">
-                    No — Domestic India Use Only
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-800 font-semibold">
-                    Yes — All 120+ Hague Convention Countries
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-800 font-semibold">
-                    Yes — UAE, Qatar, Kuwait, Saudi Courts &amp; Non-Hague
-                    Nations
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Best Suited For
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Indian courts, domestic banks, rent/lease deeds &amp; local
-                    true copies
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Single Status Affidavits, POAs, NOCs &amp; Birth/Marriage
-                    certs for Europe, UK, USA, Australia
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    UAE Powers of Attorney, Saudi Wakala / Death Claims, Qatar
-                    &amp; Kuwait visas
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            className="mt-2"
+            caption="Comparison of Standalone Notary, Notary + SDM + MEA Apostille, and Embassy Legalization"
+            columns={[
+              { header: "Feature" },
+              { header: "Standalone Notary Public Only" },
+              { header: "Notary + Delhi SDM + MEA Apostille", headerClassName: "text-teal-300" },
+              { header: "Notary + SDM + MEA + Foreign Embassy", headerClassName: "text-amber-300" },
+            ]}
+            rows={[
+              {
+                id: "timeline",
+                title: "Estimated Timeline",
+                mobileSummary: "Same Day vs 2–3 Working Days vs 5–12 Working Days",
+                cells: [
+                  { content: "Same Day (2–4 Hours)" },
+                  { content: "2–3 Working Days", className: "font-semibold text-emerald-800" },
+                  { content: "5–12 Working Days (depends on destination Embassy)" },
+                ],
+              },
+              {
+                id: "stamps",
+                title: "Stamps & Seals Applied",
+                mobileSummary: "Notary seal vs + SDM + ₹50 Apostille vs + Embassy sticker",
+                cells: [
+                  { content: "Advocate Notary Circular Seal + ‘ATTESTED’ Stamp + Entry No." },
+                  { content: "Notary Seal + Delhi SDM Stamp + ₹50 MEA Hague Apostille Sticker" },
+                  { content: "Notary Seal + SDM Stamp + MEA Normal Stamp + Foreign Embassy Sticker" },
+                ],
+              },
+              {
+                id: "valid",
+                title: "Valid Outside India?",
+                mobileSummary: "India only vs 120+ Hague countries vs Gulf & Non-Hague",
+                cells: [
+                  { content: "No — Domestic India Use Only", className: "text-red-700 font-semibold" },
+                  { content: "Yes — All 120+ Hague Convention Countries", className: "text-emerald-800 font-semibold" },
+                  { content: "Yes — UAE, Qatar, Kuwait, Saudi Courts & Non-Hague Nations", className: "text-emerald-800 font-semibold" },
+                ],
+              },
+              {
+                id: "suited",
+                title: "Best Suited For",
+                mobileSummary: "Domestic use vs EU/UK/USA/AU vs UAE/Saudi/Qatar/Kuwait",
+                cells: [
+                  { content: "Indian courts, domestic banks, rent/lease deeds & local true copies" },
+                  { content: "Single Status Affidavits, POAs, NOCs & Birth/Marriage certs for Europe, UK, USA, Australia" },
+                  { content: "UAE Powers of Attorney, Saudi Wakala / Death Claims, Qatar & Kuwait visas" },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 8. Required Documents Checklist */}

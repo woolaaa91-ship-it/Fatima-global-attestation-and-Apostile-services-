@@ -50,6 +50,19 @@
       ]
     },
     {
+      "source": "/(llms\\.txt|llms-full\\.txt)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -81,6 +94,41 @@
   ],
   "redirects": [
     {
+      "source": "/faq",
+      "destination": "/faqs",
+      "permanent": true
+    },
+    {
+      "source": "/services/uae-mofa-attestation",
+      "destination": "/countries/uae-mofa-attestation",
+      "permanent": true
+    },
+    {
+      "source": "/services/saudi-arabia-attestation",
+      "destination": "/countries/saudi-arabia-attestation",
+      "permanent": true
+    },
+    {
+      "source": "/services/saudi-death-claim",
+      "destination": "/services/saudi-arabia-death-claim",
+      "permanent": true
+    },
+    {
+      "source": "/verify/uae-mofa-attestation",
+      "destination": "/mofa-verification",
+      "permanent": true
+    },
+    {
+      "source": "/locations/apostille-agent-:slug",
+      "destination": "/locations/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/countries/canada-apostille",
+      "destination": "/countries/canada-attestation",
+      "permanent": true
+    },
+    {
       "source": "/visa-checklists",
       "destination": "/visa-checklist",
       "permanent": true
@@ -88,6 +136,86 @@
     {
       "source": "/visa-checklists/:slug",
       "destination": "/visa-checklist/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/cost-calculator",
+      "destination": "/apostille-attestation-cost-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/attestation-cost-calculator",
+      "destination": "/apostille-attestation-cost-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/apostille-cost-calculator",
+      "destination": "/apostille-attestation-cost-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/processing-time-calculator",
+      "destination": "/apostille-attestation-cost-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/schedule-pickup",
+      "destination": "/book-pickup",
+      "permanent": true
+    },
+    {
+      "source": "/embassy-holidays",
+      "destination": "/mea-embassy-holidays",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/services/apostille",
+      "permanent": true
+    },
+    {
+      "source": "/documents",
+      "destination": "/services/apostille",
+      "permanent": true
+    },
+    {
+      "source": "/locations",
+      "destination": "/locations/delhi",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/translation",
+      "destination": "/services/document-translation",
+      "permanent": true
+    },
+    {
+      "source": "/verify",
+      "destination": "/track-and-verify",
+      "permanent": true
+    },
+    {
+      "source": "/guides/common-documentation-problems",
+      "destination": "/guides/documentation-problems-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/name-mismatch-attestation",
+      "destination": "/guides/documentation-problems-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/original-vs-photocopy-attestation",
+      "destination": "/guides/documentation-problems-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/translation-before-or-after-attestation",
+      "destination": "/guides/documentation-problems-solutions",
       "permanent": true
     }
   ],

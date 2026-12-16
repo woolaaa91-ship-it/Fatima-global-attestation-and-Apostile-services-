@@ -64,7 +64,7 @@ const Image = React.forwardRef<HTMLImageElement, NextImageProps>(
         }
       : style;
 
-    // Developer Note: Compress the 48 large PNGs in public/assets/aistudio/ to WebP using an external tool and update paths.
+    // Developer Note: Compress the 48 large PNGs in public/assets/media/ to WebP using an external tool and update paths.
     const safeAlt =
       typeof alt === "string" && alt.trim().length > 0
         ? alt

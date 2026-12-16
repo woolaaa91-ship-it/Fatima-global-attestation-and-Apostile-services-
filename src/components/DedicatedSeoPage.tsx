@@ -11,6 +11,10 @@ import {
 import { FAQAccordion } from "./FAQAccordion";
 import { StateHrdRouteSelector } from "./StateHrdRouteSelector";
 import { StateHrdSpecimenShowcase } from "./StateHrdSpecimenShowcase";
+import {
+  RequiredDocumentsAndHolidayNotice,
+  type ChecklistVariant,
+} from "./RequiredDocumentsAndHolidayNotice";
 
 interface DedicatedSeoPageProps {
   page: DedicatedSeoPageData;
@@ -113,37 +117,77 @@ export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
           )}
 
           {sec.comparisonTable && (
-            <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="bg-[#0A192F] text-white">
-                    {sec.comparisonTable.headers.map((th, hIdx) => (
-                      <th
-                        key={hIdx}
-                        className="py-3 px-3.5 font-bold border-b border-slate-800"
-                      >
-                        {th}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
-                  {sec.comparisonTable.rows.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
+            <>
+              <div className="md:hidden space-y-3 mt-2">
+                {sec.comparisonTable.rows.map((row, rIdx) => (
+                  <div
+                    key={rIdx}
+                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs"
+                  >
+                    <div className="bg-[#0A192F] text-white px-4 py-2.5 space-y-0.5">
+                      {sec.comparisonTable?.headers[0] && (
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                          {sec.comparisonTable.headers[0]}
+                        </p>
+                      )}
+                      <p className="text-xs sm:text-sm font-extrabold leading-snug">
                         {row[0]}
-                      </td>
-                      <td className="py-3 px-3.5 text-slate-700 align-top">
-                        {row[1]}
-                      </td>
-                      <td className="py-3 px-3.5 text-slate-600 align-top">
-                        {row[2]}
-                      </td>
+                      </p>
+                    </div>
+                    <div className="p-3.5 space-y-2.5 text-xs sm:text-sm divide-y divide-slate-100">
+                      <div className="space-y-0.5">
+                        {sec.comparisonTable?.headers[1] && (
+                          <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                            {sec.comparisonTable.headers[1]}
+                          </p>
+                        )}
+                        <p className="text-slate-700 leading-relaxed">{row[1]}</p>
+                      </div>
+                      <div className="pt-2.5 space-y-0.5">
+                        {sec.comparisonTable?.headers[2] && (
+                          <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                            {sec.comparisonTable.headers[2]}
+                          </p>
+                        )}
+                        <p className="text-slate-600 leading-relaxed">{row[2]}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 mt-2">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-[#0A192F] text-white">
+                      {sec.comparisonTable.headers.map((th, hIdx) => (
+                        <th
+                          key={hIdx}
+                          className="py-3 px-3.5 font-bold border-b border-slate-800"
+                        >
+                          {th}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 bg-white">
+                    {sec.comparisonTable.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className="hover:bg-slate-50/80">
+                        <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
+                          {row[0]}
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-700 align-top">
+                          {row[1]}
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-600 align-top">
+                          {row[2]}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {sec.bullets && sec.bullets.length > 0 && (
@@ -222,6 +266,19 @@ export const DedicatedSeoPage: React.FC<DedicatedSeoPageProps> = ({
           </div>
         </section>
       )}
+
+      {/* Standard Required Documents & MEA/Embassy Working-Days Holiday Notice */}
+      <RequiredDocumentsAndHolidayNotice
+        variant={
+          (isStateHrdPage
+            ? "educational"
+            : isIndividualDocumentPage
+            ? "personal"
+            : "general") as ChecklistVariant
+        }
+        contextLabel={page.h1}
+        onNavigate={onNavigate}
+      />
 
       {/* Render Page FAQs */}
       <FAQAccordion

@@ -33,6 +33,7 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { CountryFlag } from "./CountryFlag";
 import { QuoteForm } from "./QuoteForm";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { LiveActivityBadge } from "./LiveActivityBadge";
 
 interface MofaAttestationPageProps {
@@ -61,7 +62,7 @@ const MOFA_SPECIMEN_ITEMS: MofaSpecimenItem[] = [
     authorityBadge: "UAE Embassy + UAE MOFA Verified",
     privacyLabel: "Reference numbers & personal details blurred for client privacy",
     image:
-      "/assets/aistudio/Screenshot_2026-10-30-02-34-57-68_40deb401b9ffe8e1df2f1cc5ba480b12_2_c9e36b53.jpg",
+      "/assets/media/uae-embassy-mofa-attestation-specimen.webp",
     description:
       "This real client specimen demonstrates how an Indian document is legalized for the United Arab Emirates: first authenticated by State/SDM and MEA in New Delhi, stamped by the UAE Embassy in New Delhi (150 AED mission fee), and finally certified by the UAE Ministry of Foreign Affairs (MOFA — 150 AED fee) with online verification at verify.mofa.gov.ae.",
     elementsVerified: [
@@ -103,7 +104,7 @@ const MOFA_SELECTABLE_DOCUMENTS: MofaInteractiveDocItem[] = [
     chainSummary:
       "Notary + SDM / Home Dept → Indian MEA → Gulf Embassy → Destination MOFA",
     purposeNote:
-      "Required for sponsoring husband/wife residence visa (Iqama / Family Visa) in UAE, Qatar, Kuwait, Saudi Arabia, Oman, and Bahrain.",
+      "Required for sponsoring husband/wife residence visa (Iqama / Family Visa) in UAE, Qatar, Kuwait, and Saudi Arabia. (Oman and Bahrain accept Indian MEA Hague Apostille without Embassy stamping.)",
     timeline: "5–7 Working Days (India Leg) + Destination MOFA",
   },
   {
@@ -121,9 +122,9 @@ const MOFA_SELECTABLE_DOCUMENTS: MofaInteractiveDocItem[] = [
     title: "Qatar Complete Degree Set (Degree + Marksheets + Bonafide)",
     categoryBadge: "Qatar Embassy + Qatar MOFA",
     chainSummary:
-      "HRD/SDM → Indian MEA → Qatar Embassy (3-Doc Set) → State of Qatar MOFA",
+      "Issuing-State HRD (No SDM) → Indian MEA Normal → Qatar Embassy (3-Doc Set) → State of Qatar MOFA",
     purposeNote:
-      "Qatar Embassy & Qatar MOFA strictly require Original Degree + All Final Year Marksheets + Original University Bonafide Certificate together.",
+      "Qatar Embassy & Qatar MOFA strictly require Issuing-State HRD (Delhi SDM rejected) on Original Degree + All Final Year Marksheets + Original University Bonafide Certificate together.",
     timeline: "6–9 Working Days in New Delhi + Qatar MOFA",
   },
   {
@@ -160,7 +161,7 @@ const MOFA_SELECTABLE_DOCUMENTS: MofaInteractiveDocItem[] = [
 
 const COUNTRY_MOFA_GUIDES = [
   {
-    country: "United Arab Emirates (UAE MOFA / MOFAIC)",
+    country: "United Arab Emirates (UAE MOFA — formerly MOFAIC)",
     isoCode: "AE",
     slug: "/countries/uae-mofa-attestation",
     route: "State HRD/SDM → Indian MEA → UAE Embassy (New Delhi) → UAE MOFA",
@@ -174,23 +175,23 @@ const COUNTRY_MOFA_GUIDES = [
     isoCode: "QA",
     slug: "/countries/qatar-attestation",
     route:
-      "HRD/SDM → Indian MEA → Qatar Embassy (New Delhi) → Qatar MOFA (Doha)",
+      "State HRD (Mandatory for Degrees) / SDM or Home Dept (Personal) → Indian MEA Normal → Qatar Embassy (New Delhi) → Qatar MOFA (Doha)",
     feeNote:
-      "Requires 3-Document Set for Degrees (Degree + Marksheets + Bonafide)",
+      "Mandatory State HRD + 3-Document Set for Degrees (Degree + Marksheets + Bonafide)",
     portal: "https://mofa.gov.qa",
     details:
-      "Qatar is a Non-Hague country. For employment visas in Doha, educational degrees must be accompanied by final-year marksheets and a university bonafide certificate during Indian MEA and Qatar Embassy attestation before final Qatar MOFA stamping.",
+      "Qatar is a Non-Hague country. For employment visas in Doha, educational degrees strictly require Issuing-State HRD (no Delhi SDM) together with final-year marksheets and a university bonafide certificate during Indian MEA and Qatar Embassy attestation before final Qatar MOFA stamping.",
   },
   {
     country: "State of Kuwait (Kuwait MOFA — Shuwaikh)",
     isoCode: "KW",
     slug: "/countries/kuwait-attestation",
     route:
-      "State HRD/SDM → Indian MEA → Kuwait Embassy (New Delhi) → Kuwait MOFA",
-    feeNote: "Mandatory for Article 18 Work Visa & Article 22 Family Visa",
+      "State HRD (Mandatory for Degrees) / SDM or Home Dept (Personal) → Indian MEA Normal → Kuwait Embassy (New Delhi) → Kuwait MOFA",
+    feeNote: "Mandatory State HRD for Degrees • Article 18 Work & Article 22 Family Visas",
     portal: "https://www.mofa.gov.kw",
     details:
-      "Kuwait does not accept Hague Apostille. All Indian degrees, marriage certificates, birth certificates, and PCCs must complete Indian MEA + Embassy of the State of Kuwait (New Delhi) attestation before final stamping at the Kuwait Ministry of Foreign Affairs.",
+      "Kuwait does not accept Hague Apostille. Educational degrees require Issuing-State HRD (Delhi SDM is rejected), while civil certificates use Home Dept/SDM before Indian MEA Normal Attestation, Embassy of the State of Kuwait (New Delhi) legalization, and Kuwait MOFA stamping.",
   },
   {
     country: "Kingdom of Saudi Arabia (Saudi MOFA)",
@@ -384,22 +385,36 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
             </span>
           ) : (
             <span className="text-[11px] sm:text-xs font-semibold text-teal-300 truncate block mt-0.5">
-              UAE • Qatar • Kuwait • Saudi • Bahrain • Oman
+              UAE • Qatar • Kuwait • Saudi Arabia (Non-Hague MOFA)
             </span>
           )}
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiMofaWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {selectedDocIds.length > 0 ? (
+        <a
+          href={getWhatsAppUrl(multiMofaWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
@@ -445,7 +460,7 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
                   MEA + Gulf Embassy + MOFA Route
                 </span>
                 <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
-                  UAE • Qatar • Kuwait • Saudi Arabia • Bahrain • Oman
+                  UAE • Qatar • Kuwait • Saudi Arabia (MOFA) • Oman &amp; Bahrain (Apostille)
                 </span>
               </div>
 
@@ -539,7 +554,7 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
         </div>
 
         {/* Disclaimer Box */}
-        <DisclaimerBox text="Fatima Global Attestation is a private assistance agency based at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi. We are not a government department, MEA, Foreign Embassy, or MOFA. Government fees (₹50 MEA fee + official Embassy/MOFA consular tariffs) and timelines apply. Our charges are separate for document coordination and secure courier logistics." />
+        <DisclaimerBox text="Fatima Global Attestation is a private assistance agency based at 147, Ground Floor, Pocket 5, DDA Flats, Mayur Vihar Phase 1, New Delhi – 110091, East Delhi. We are not a government department, MEA, Foreign Embassy, or MOFA. Official government fees (₹0 Gratis for Physical MEA Normal Attestation / ₹40 e-Sanad / ₹50 MEA Hague Apostille, authorized MEA outsourcing center fee, and official Embassy/MOFA consular tariffs) and timelines apply. Our charges are separate for document coordination and secure courier logistics." />
 
         {/* Interactive Pre-filled WhatsApp Consultation Box (Placed near top with sequential shine animation) */}
         <DirectWhatsAppConsultationBox
@@ -897,69 +912,53 @@ export const MofaAttestationPage: React.FC<MofaAttestationPageProps> = ({
           title="Comparison: Indian MEA Attestation vs. Embassy Attestation vs. Gulf MOFA"
           subtitle="Understand the exact role, authority, and fee structure of each stage in the attestation chain:"
         >
-          <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0A192F] text-white">
-                  <th className="py-3 px-3.5 font-bold border-b border-slate-800">
-                    Stage &amp; Authority
-                  </th>
-                  <th className="py-3 px-3.5 font-bold border-b border-slate-800">
-                    Jurisdiction &amp; Location
-                  </th>
-                  <th className="py-3 px-3.5 font-bold border-b border-slate-800">
-                    Official Fee &amp; Output Format
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr className="hover:bg-slate-50/80">
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
-                    1. State HRD / SDM / Chamber
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700 align-top">
-                    State Secretariat / NCT of Delhi SDM / Chamber of Commerce
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-600 align-top">
-                    Primary authentication seal verifying the Indian issuing authority.
-                  </td>
-                </tr>
-                <tr className="hover:bg-slate-50/80">
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
-                    2. Indian MEA Attestation
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700 align-top">
-                    Ministry of External Affairs (CPV Division, New Delhi)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-600 align-top">
-                    ₹50 Government Fee (+ nominal RAC fee). Official MEA ink stamp or Apostille sticker.
-                  </td>
-                </tr>
-                <tr className="hover:bg-slate-50/80">
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
-                    3. Foreign Embassy Attestation
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700 align-top">
-                    UAE / Qatar / Kuwait / Saudi Embassy in New Delhi (Chanakyapuri)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-600 align-top">
-                    Consular tariff per document (e.g., 150 AED for UAE Mission). Verifies the Indian MEA stamp.
-                  </td>
-                </tr>
-                <tr className="hover:bg-slate-50/80">
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] align-top">
-                    4. Destination MOFA Attestation
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700 align-top">
-                    Ministry of Foreign Affairs in UAE, Qatar, Kuwait, Saudi Arabia, Oman, Bahrain
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-600 align-top">
-                    Final legalization inside destination country / Digital MOFA Portal (e.g., 150 AED UAE MOFA fee).
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            className="mt-2"
+            caption="Comparison of State HRD/SDM, Indian MEA, Foreign Embassy, and Destination MOFA stages"
+            columns={[
+              { header: "Stage & Authority" },
+              { header: "Jurisdiction & Location" },
+              { header: "Official Fee & Output Format" },
+            ]}
+            rows={[
+              {
+                id: "stage-1",
+                title: "1. State HRD / SDM / Chamber",
+                mobileSummary: "Primary Indian authentication seal",
+                cells: [
+                  { content: "State Secretariat / NCT of Delhi SDM / Chamber of Commerce" },
+                  { content: "Primary authentication seal verifying the Indian issuing authority." },
+                ],
+              },
+              {
+                id: "stage-2",
+                title: "2. Indian MEA Attestation",
+                mobileSummary: "CPV Division, New Delhi • MEA stamp / Apostille",
+                cells: [
+                  { content: "Ministry of External Affairs (CPV Division, New Delhi)" },
+                  { content: "₹0 Gratis for Physical MEA Normal Attestation (₹40 e-Sanad; ₹50 applies only to Hague Apostille) + ~₹84–₹90 authorized MEA center fee." },
+                ],
+              },
+              {
+                id: "stage-3",
+                title: "3. Foreign Embassy Attestation",
+                mobileSummary: "Chanakyapuri, New Delhi • Consular tariff",
+                cells: [
+                  { content: "UAE / Qatar / Kuwait / Saudi Embassy in New Delhi (Chanakyapuri)" },
+                  { content: "Consular tariff per document (e.g., 150 AED for UAE Mission). Verifies the Indian MEA stamp." },
+                ],
+              },
+              {
+                id: "stage-4",
+                title: "4. Destination MOFA Attestation",
+                mobileSummary: "Final legalization in UAE, Qatar, Kuwait & Saudi Arabia",
+                cells: [
+                  { content: "Ministry of Foreign Affairs in UAE, Qatar, Kuwait & Saudi Arabia (Oman & Bahrain accept Indian MEA Hague Apostille directly for standard civil/educational docs)" },
+                  { content: "Final legalization inside destination country / Digital MOFA Portal (e.g., 150 AED UAE MOFA fee)." },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 6. Required Documents Checklist */}

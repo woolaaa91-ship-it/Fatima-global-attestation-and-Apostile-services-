@@ -195,9 +195,9 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
   "saudi-arabia": {
     warning: {
       tone: "amber",
-      badge: "Official Bilateral Legal Notice • Kingdom of Saudi Arabia",
-      heading: "Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia",
-      text: "Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is NOT valid for Saudi Arabia—all Indian documents must go through traditional full Embassy Legalization and Saudi MOFA ratification.",
+      badge: "Official Consular Advisory • Kingdom of Saudi Arabia",
+      heading: "Important Notice: Full Embassy Legalization Required for Saudi Arabia Visas",
+      text: "Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visas, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require full Embassy Legalization and Saudi MOFA ratification rather than an Indian MEA Apostille.",
       tip: "For educational degrees, State HRD is mandatory (Delhi SDM is not accepted) and the Saudi Cultural Attaché only approves regular, full-time courses.",
     },
     rejectionReasons: {
@@ -205,7 +205,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
       items: [
         {
           reason: "Online or Distance Learning Degree",
-          howWePrevent: "The Saudi Cultural Attaché strictly rejects online/distance degrees—we verify regular full-time course status before you spend on State HRD.",
+          howWePrevent: "The Saudi Cultural Attaché & Mosadaqa (mosadaqa.sa) verification strictly reject online/distance degrees—we verify regular full-time course status before you spend on State HRD.",
         },
         {
           reason: "Using Delhi SDM instead of Issuing State HRD for Degrees",
@@ -213,7 +213,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
         },
         {
           reason: "Applying an Indian MEA Apostille Sticker",
-          howWePrevent: "We process Saudi files strictly through MEA Normal Attestation → Cultural Attaché → Royal Saudi Embassy → Saudi MOFA.",
+          howWePrevent: "We process Saudi files strictly through MEA Normal Attestation → Cultural Attaché / Mosadaqa → Royal Saudi Embassy → Saudi MOFA.",
         },
         {
           reason: "Missing Arabic Translation on Wakala (POA) or Legal Heirship (Warisana)",
@@ -229,7 +229,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
           note: "MEA Normal Attestation (NOT Apostille); authorized MEA outsourcing center fee ~₹84–₹90/doc + ~₹3/page scan applies.",
         },
         {
-          stage: "Saudi Cultural Attaché & Royal Saudi Embassy (New Delhi)",
+          stage: "Saudi Cultural Attaché / Mosadaqa & Royal Saudi Embassy (New Delhi)",
           officialFee: "Variable statutory consular & verification fee by document category",
           note: "Confirmed upfront in writing after verifying degree/personal/commercial category.",
         },
@@ -240,20 +240,20 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
         },
       ],
       serviceChargeNote:
-        "No hidden costs: We quote official State HRD, MEA, Saudi Cultural Attaché, Embassy, and Saudi MOFA fees transparently alongside our coordination fee.",
-      indianTimeline: "Indian process (State HRD → MEA → Cultural Attaché → Royal Saudi Embassy): 3–5 weeks depending on university verification.",
+        "No hidden costs: We quote official State HRD, MEA, Saudi Cultural Attaché / Mosadaqa, Embassy, and Saudi MOFA fees transparently alongside our coordination fee.",
+      indianTimeline: "Indian process (State HRD → MEA → Cultural Attaché / Mosadaqa → Royal Saudi Embassy): 3–5 weeks depending on university verification.",
       destinationTimeline: "Saudi MOFA ratification in KSA: 5–10 working days after reaching Saudi Arabia.",
     },
     embassyInfo: {
-      embassyName: "Royal Embassy of Saudi Arabia & Saudi Cultural Attaché",
+      embassyName: "Royal Embassy of Saudi Arabia & Saudi Cultural Attaché (Mosadaqa)",
       location: "EP-30, Chandragupta Marg, Chanakyapuri, New Delhi",
-      localRule: "Educational degrees MUST follow State HRD (no SDM) → MEA Normal → Saudi Cultural Attaché (university verification + Chamber-attested offer/contract where applicable) → Royal Saudi Embassy → Saudi MOFA. Personal: State Home/SDM (Direct MEA for RPO PCC) → MEA Normal → Saudi Embassy → Saudi MOFA. Commercial: Chamber → MEA Normal → Saudi Embassy → Saudi MOFA.",
+      localRule: "Educational degrees MUST follow State HRD (no SDM) → MEA Normal → Saudi Cultural Attaché & Mosadaqa (mosadaqa.sa university verification + Chamber-attested offer/contract where applicable) → Royal Saudi Embassy → Saudi MOFA. Personal: State Home/SDM (Direct MEA for RPO PCC) → MEA Normal → Saudi Embassy → Saudi MOFA. Commercial: Chamber → MEA Normal → Saudi Embassy → Saudi MOFA.",
       translationLang: "Arabic (mandatory for Wakala POA, Legal Heirship / Warisana, court orders & Saudi ministry filings; licensed KSA translation required for domestic Saudi MOFA)",
     },
     recentActivity: {
       documentType: "Regular B.E. Engineering Degree",
       visaType: "Saudi Work Visa (Qiwa / SCE)",
-      routeSummary: "State HRD → MEA → Saudi Cultural Attaché → Saudi Embassy → Saudi MOFA",
+      routeSummary: "State HRD → MEA → Cultural Attaché / Mosadaqa → Saudi Embassy → Saudi MOFA",
       note: "Processed from our Mayur Vihar Phase 1, New Delhi Desk.",
     },
     storyQuote: {
@@ -841,7 +841,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
       tone: "amber",
       badge: "Qatar Non-Hague Legal Rule • Mandatory 3-Document Academic Set",
       heading: "Qatar Does NOT Accept Apostille — Degree + Marksheets + Regular Bonafide Required Together",
-      text: "Qatar is not a member of the Hague Apostille Convention. All Indian documents require full legalization: Educational (State HRD strongly preferred / SDM where accepted) → MEA Normal Attestation → Embassy of Qatar (New Delhi) → Qatar MOFA (Doha / Tawtheeq); Personal (Notary + State Home / SDM; Direct MEA for RPO PCC) → MEA Normal → Qatar Embassy → Qatar MOFA; Commercial (Chamber of Commerce) → MEA Normal → Qatar Embassy → Qatar MOFA. For degrees, Qatar Embassy strictly mandates the complete 3-document set: Original Degree + Consolidated/Final Marksheets + Regular Full-Time Bonafide Letter.",
+      text: "Qatar is not a member of the Hague Apostille Convention. All Indian documents require full legalization: Educational Degrees (Issuing-State HRD strictly mandatory — Delhi SDM is rejected by Embassy of Qatar) → MEA Normal Attestation → Embassy of Qatar (New Delhi) → Qatar MOFA (Doha / Tawtheeq); Personal (Notary + State Home / SDM; Direct MEA for RPO PCC) → MEA Normal → Qatar Embassy → Qatar MOFA; Commercial (Chamber of Commerce) → MEA Normal → Qatar Embassy → Qatar MOFA. For degrees, Qatar Embassy strictly mandates the complete 3-document set: Original Degree + Consolidated/Final Marksheets + Regular Full-Time Bonafide Letter.",
       tip: "Missing the University Bonafide letter or consolidated marksheets is the #1 reason Qatar degree attestation gets rejected at the New Delhi Embassy counter—check all 3 originals with us first.",
     },
     rejectionReasons: {
@@ -876,19 +876,19 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
       ],
       serviceChargeNote:
         "Clear, honest quotation listing official MEA, Qatar Embassy, and optional Doha MOFA fees separately from our handling fee.",
-      indianTimeline: "Indian process (SDM/HRD + MEA Normal + Qatar Embassy New Delhi): 7–12 working days (SDM) or 3–5 weeks (HRD).",
+      indianTimeline: "Indian process: Personal/SDM + MEA Normal + Qatar Embassy (7–12 working days) · Degrees/State HRD + MEA Normal + Qatar Embassy (3–5 weeks).",
       destinationTimeline: "Qatar MOFA attestation in Doha: 3–5 working days.",
     },
     embassyInfo: {
       embassyName: "Embassy of the State of Qatar",
       location: "EP-31A, Chandragupta Marg, Chanakyapuri, New Delhi",
-      localRule: "Non-Hague country—mandatory 3-document academic set (Degree + Marksheets + Regular Bonafide) via State HRD/SDM → MEA Normal → Qatar Embassy → Qatar MOFA.",
+      localRule: "Non-Hague country—mandatory 3-document academic set (Degree + Marksheets + Regular Bonafide) strictly via Issuing-State HRD (no Delhi SDM) → MEA Normal → Qatar Embassy → Qatar MOFA.",
       translationLang: "Arabic (often required for Doha courts, Legal POAs & specific Qatari ministry submissions)",
     },
     recentActivity: {
       documentType: "3-Document Engineering Set (Degree + Marksheet + Bonafide)",
       visaType: "Qatar Work Visa (QID & UPDA/MMUP Registration)",
-      routeSummary: "State HRD / SDM → MEA Normal → Qatar Embassy (New Delhi) → Qatar MOFA",
+      routeSummary: "Issuing-State HRD (Mandatory) → MEA Normal → Qatar Embassy (New Delhi) → Qatar MOFA",
       note: "Processed from our Mayur Vihar Phase 1, New Delhi Desk.",
     },
     storyQuote: {
@@ -903,7 +903,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
       tone: "amber",
       badge: "Kuwait Non-Hague Legal Rule • State HRD + PAM / KSE Compliance",
       heading: "Kuwait Does NOT Accept Apostille — MEA + Kuwait Embassy + Kuwait MOFA Required",
-      text: "Kuwait is not a signatory to the Hague Apostille Convention. Indian documents must follow strict sequential legalization: Educational Degrees → State HRD (official Kuwait & KSE standard; SDM only if accepted by employer) → MEA Normal → Kuwait Embassy (New Delhi) → Kuwait MOFA; RPO/PSK PCC → Direct MEA Normal (no SDM needed) → Kuwait Embassy → Kuwait MOFA; Personal (Birth/Marriage) → Notary + State Home / SDM → MEA Normal → Kuwait Embassy → Kuwait MOFA; Commercial → Chamber of Commerce → MEA Normal → Kuwait Embassy → Kuwait MOFA.",
+      text: "Kuwait is not a signatory to the Hague Apostille Convention. Indian documents must follow strict sequential legalization: Educational Degrees → Issuing-State HRD (strictly mandatory for Kuwait Embassy & KSE — Delhi SDM is not accepted for degrees) → MEA Normal → Kuwait Embassy (New Delhi) → Kuwait MOFA; RPO/PSK PCC → Direct MEA Normal (no SDM needed) → Kuwait Embassy → Kuwait MOFA; Personal (Birth/Marriage) → Notary + State Home / SDM → MEA Normal → Kuwait Embassy → Kuwait MOFA; Commercial → Chamber of Commerce → MEA Normal → Kuwait Embassy → Kuwait MOFA.",
       tip: "For Kuwait Visa 18 employment stamping, get your RPO Police Clearance Certificate (PCC) attested directly through MEA + Kuwait Embassy immediately after issuance so it never expires before visa stamping.",
     },
     rejectionReasons: {
@@ -944,7 +944,7 @@ const HANDCRAFTED_COUNTRY_PROFILES: Record<string, CountryMasterOverride> = {
     embassyInfo: {
       embassyName: "Embassy of the State of Kuwait",
       location: "5-A, Shantipath, Chanakyapuri, New Delhi",
-      localRule: "Non-Hague destination—requires State HRD (preferred for degrees/KSE) or State Home/SDM (Direct MEA for RPO PCC) or Chamber (Commercial) → MEA Normal → Kuwait Embassy (New Delhi) → Kuwait MOFA.",
+      localRule: "Non-Hague destination—requires mandatory Issuing-State HRD for degrees (no Delhi SDM), State Home/SDM for personal certificates (Direct MEA for RPO PCC), or Chamber for commercial → MEA Normal → Kuwait Embassy (New Delhi) → Kuwait MOFA.",
       translationLang: "Arabic (required for POAs/Tawkeel, legal affidavits & select Kuwaiti ministry / Civil ID filings)",
     },
     recentActivity: {
@@ -1697,7 +1697,7 @@ const HANDCRAFTED_QUICK_FACTS: Record<string, CountryQuickFacts> = {
     verifiedDate: VERIFIED_DATE_LABEL,
   },
   "saudi-arabia": {
-    hagueMember: "Yes (Dec 2022) — No Bilateral Apostille with India",
+    hagueMember: "Yes (EIF Dec 7, 2022; No Art. 12 Objection) — Embassy Legalization Required in Practice",
     meaApostilleAccepted: "No — Indian MEA Apostille Is NOT Accepted",
     meaApostilleStatus: "rejected",
     embassyRequired: "Yes — Saudi Cultural Attaché (Edu) + Royal Saudi Embassy (New Delhi) + Saudi MOFA",
@@ -2148,7 +2148,7 @@ function buildVerificationBox(
         {
           label: "Embassy of China in India — Official Portal",
           authority: "Embassy of the People's Republic of China, New Delhi",
-          url: "http://in.china-embassy.gov.cn/eng/",
+          url: "https://in.china-embassy.gov.cn/eng/",
           description: "Official consular legalization guidelines for Mainland China.",
         },
         hcchLink,

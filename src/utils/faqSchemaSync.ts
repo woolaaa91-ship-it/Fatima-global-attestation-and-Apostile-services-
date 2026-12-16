@@ -42,6 +42,7 @@ let syncScheduled = false;
  */
 function normalizeFaqText(value: string): string {
   return String(value || "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/\r\n/g, "\n")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")

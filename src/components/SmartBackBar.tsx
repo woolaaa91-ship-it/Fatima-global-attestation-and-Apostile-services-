@@ -42,7 +42,7 @@ export const SmartBackBar: React.FC<SmartBackBarProps> = React.memo(
     };
 
     const handleSmartBackClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      triggerHaptic(50);
+      triggerHaptic();
       if (
         e.button !== 0 ||
         e.metaKey ||
@@ -72,7 +72,7 @@ export const SmartBackBar: React.FC<SmartBackBarProps> = React.memo(
     };
 
     const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      triggerHaptic(50);
+      triggerHaptic();
       if (
         e.button !== 0 ||
         e.metaKey ||
@@ -93,7 +93,7 @@ export const SmartBackBar: React.FC<SmartBackBarProps> = React.memo(
     return (
       <nav
         aria-label="Back navigation"
-        className="bg-[#F3F4F6] border-b border-slate-200/90"
+        className="print:hidden bg-[#F3F4F6] border-b border-slate-200/90"
       >
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-2">
           <a

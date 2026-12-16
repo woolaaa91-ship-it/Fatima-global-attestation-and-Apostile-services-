@@ -48,6 +48,21 @@ export default defineConfig(({mode}) => {
             if (id.includes('node_modules/qrcode')) {
               return 'vendor-qrcode';
             }
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'vendor-firebase';
+            }
+            if (id.includes('/src/services/firestoreDataService') || id.includes('/src/lib/firebase')) {
+              return 'service-firestore';
+            }
+            if (id.includes('/src/data/languageTranslations')) {
+              return 'data-translations';
+            }
+            if (id.includes('/src/data/services')) {
+              return 'data-services';
+            }
+            if (id.includes('/src/data/legalPolicies')) {
+              return 'data-legal';
+            }
             if (id.includes('/src/components/RouteFinder')) {
               return 'feature-route-finder';
             }

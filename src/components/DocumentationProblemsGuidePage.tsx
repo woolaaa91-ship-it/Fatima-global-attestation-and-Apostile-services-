@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
+  ArrowLeft,
   CheckCircle2,
   AlertTriangle,
   ShieldCheck,
@@ -9,8 +10,15 @@ import {
   ChevronDown,
   ChevronRight,
   Globe2,
+  GraduationCap,
+  Users,
+  Briefcase,
+  Compass,
+  ClipboardCheck,
+  CalendarClock,
+  Phone,
 } from "lucide-react";
-import { getWhatsAppUrl } from "../config/business";
+import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { PROBLEM_GUIDES } from "../data/problemGuides";
 import {
   scrollToSectionById,
@@ -21,9 +29,11 @@ import { DisclaimerBox } from "./DisclaimerBox";
 import { QuoteForm } from "./QuoteForm";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { SecretAgentScuttle } from "./SecretAgentScuttle";
+import { BookPriorityCallModal } from "./BookPriorityCallModal";
 
 interface DocumentationProblemsGuidePageProps {
   onNavigate: (path: string) => void;
+  mode?: "guides" | "checklists";
 }
 
 export const DOCUMENTATION_PROBLEMS_FAQS: FAQItem[] = [
@@ -307,11 +317,11 @@ const MISSING_PROBLEM_SOLUTIONS: ProblemSectionData[] = [
       "Why do different agents quote wildly different prices? What are the real government fees vs. service charges?",
     summary:
       "There is no single flat price for every country and state—State HRD fees, Embassy consular tariffs, and translation page counts differ. A genuine consultancy always separates official government fees from handling and courier costs upfront.",
-    imageSrc: "/assets/illustrations/transparent-attestation-cost-breakdown.webp",
+    imageSrc: "/assets/illustrations/transparent-attestation-cost-guide.webp",
     imageAlt:
-      "Fatima Global Transparent Attestation Pricing - Itemized cost breakdown covering official MEA fee, service handling, courier, and optional translation",
-    imageWidth: 600,
-    imageHeight: 381,
+      "Fatima Global Transparent Attestation Pricing - Itemized cost breakdown covering official MEA fee, state authentication, embassy fee, translation, and insured courier",
+    imageWidth: 1200,
+    imageHeight: 670,
     rules: [
       {
         heading: "1. Official MEA Government Fee (Fixed Nationwide)",
@@ -572,15 +582,22 @@ const ProblemVisual: React.FC<{
   height: number;
   eager?: boolean;
   label: string;
-}> = ({ src, alt, width, height, eager = false, label }) => {
+  flush?: boolean;
+}> = ({ src, alt, width, height, eager = false, label, flush = false }) => {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (
       <div
         role="img"
         aria-label={alt}
-        className="w-full aspect-[600/351] rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center p-6 text-center gap-2"
+        className={`w-full aspect-[1200/670] bg-slate-100 flex flex-col items-center justify-center p-6 text-center gap-2 ${
+          flush ? "border-b border-slate-200" : "rounded-xl border border-slate-200"
+        }`}
       >
         <FileSearch className="w-8 h-8 text-[#0F766E]" />
         <span className="text-sm font-semibold text-slate-700">{label}</span>
@@ -589,7 +606,13 @@ const ProblemVisual: React.FC<{
   }
 
   return (
-    <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs">
+    <div
+      className={
+        flush
+          ? "overflow-hidden border-b border-slate-200/80 bg-[#E6F4FA]"
+          : "rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs"
+      }
+    >
       <img
         src={src}
         alt={alt}
@@ -597,9 +620,10 @@ const ProblemVisual: React.FC<{
         height={height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="w-full h-auto object-cover block"
+        className={`w-full object-cover block ${
+          flush ? "aspect-[1200/670]" : "h-auto"
+        }`}
       />
     </div>
   );
@@ -607,7 +631,9 @@ const ProblemVisual: React.FC<{
 
 export const DocumentationProblemsGuidePage: React.FC<
   DocumentationProblemsGuidePageProps
-> = ({ onNavigate }) => {
+> = ({ onNavigate, mode = "guides" }) => {
+  const isChecklistsMode = mode === "checklists";
+
   const [activeProblemId, setActiveProblemId] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const stateAnchor =
@@ -636,9 +662,23 @@ export const DocumentationProblemsGuidePage: React.FC<
   const captureProblemBeforeOpen = useAccordionScrollAnchor(activeProblemId, {
     preferTopOnOpen: true,
   });
-  const [activeFilter, setActiveFilter] = useState<
-    "all" | "eligibility" | "documents" | "fees"
-  >("all");
+
+  type SituationKey =
+    | "popular"
+    | "education"
+    | "family"
+    | "career"
+    | "country"
+    | "safety"
+    | "all";
+
+  type ChecklistFilterKey = "all" | "certificates" | "safety" | "pcc-poa";
+
+  // Default to calm 6-card "Most Asked" view on Deep Guides so visitors never face a 27-card wall
+  const [activeFilter, setActiveFilter] = useState<SituationKey>("popular");
+  const [checklistFilter, setChecklistFilter] =
+    useState<ChecklistFilterKey>("all");
+  const [priorityCallOpen, setPriorityCallOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -658,18 +698,24 @@ export const DocumentationProblemsGuidePage: React.FC<
           (item) => item.id === targetId
         );
         if (matched) {
+          // Seamless backward compatibility: if an old link hits #avoid-fake-agents on /guides/documentation-problems-solutions, route straight to /guides/pre-submission-checklists
+          if (!isChecklistsMode) {
+            onNavigate(`/guides/pre-submission-checklists#${matched.id}`);
+            return;
+          }
+          setChecklistFilter("all");
           setActiveProblemId(matched.id);
           if (matched.id === "avoid-fake-agents") {
             setActiveFakeAgentSubId("identify");
           }
+          const timer = window.setTimeout(() => {
+            scrollToSectionById(targetId, "smooth");
+          }, 120);
+          return () => window.clearTimeout(timer);
         }
-        const timer = window.setTimeout(() => {
-          scrollToSectionById(targetId, "smooth");
-        }, 120);
-        return () => window.clearTimeout(timer);
       }
     }
-  }, []);
+  }, [isChecklistsMode, onNavigate]);
 
   const handleInternalLink = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -679,37 +725,258 @@ export const DocumentationProblemsGuidePage: React.FC<
     onNavigate(href);
   };
 
-  const handleSelectProblem = (id: string) => {
-    setActiveFilter("all");
-    setActiveProblemId(id);
-    window.setTimeout(() => {
-      scrollToSectionById(id, "smooth");
-    }, 60);
+  // Top 6 highest-urgency daily searches shown by default (calm, instant comprehension)
+  const POPULAR_GUIDE_IDS = [
+    "can-i-apply-for-mea-apostille-without-agent",
+    "fake-vs-genuine-mea-apostille-verify-original-safety",
+    "apostille-validity-by-country",
+    "does-indian-apostille-expire-validity",
+    "cbse-icse-nios-10th-12th-marksheet-apostille-attestation",
+    "digilocker-qr-certificate-mea-apostille-acceptance-rules",
+  ];
+
+  // Map every deep guide into 5 crystal-clear, real-life human situations
+  const guideSituationMap: Record<
+    string,
+    Exclude<SituationKey, "all" | "popular">
+  > = {
+    // 01. Education, Degrees & School
+    "cbse-icse-nios-10th-12th-marksheet-apostille-attestation": "education",
+    "provisional-degree-attestation-apostille-india": "education",
+    "duplicate-damaged-degree-attestation-apostille": "education",
+    "ignou-distance-degree-attestation": "education",
+    "school-transfer-certificate-attestation-uae-khda-adek": "education",
+    "italy-dov-cimea-hrd-guide": "education",
+    "digilocker-qr-certificate-mea-apostille-acceptance-rules": "education",
+
+    // 02. Marriage, Birth, Divorce & Name Issues
+    "arya-samaj-temple-church-special-marriage-apostille-guide": "family",
+    "nikahnama-muslim-marriage-certificate-apostille": "family",
+    "divorce-decree-single-status-apostille-remarriage-abroad": "family",
+    "old-handwritten-birth-marriage-certificate": "family",
+    "non-availability-birth-certificate-nabc": "family",
+    "minor-child-travel-consent-single-parent-noc-apostille": "family",
+    "name-mismatch-affidavit-apostille": "family",
+
+    // 03. Jobs, Healthcare, PCC & NRIs
+    "private-company-experience-letter-salary-slip-attestation": "career",
+    "nursing-dataflow-scfhs-attestation": "career",
+    "pcc-apostille-rpo-vs-local-police": "career",
+    "nri-attest-indian-documents-from-abroad": "career",
+    "nri-power-of-attorney-abroad-to-india-attestation": "career",
+
+    // 04. Country Rules, Expiry & Foreign Docs
+    "apostille-validity-by-country": "country",
+    "does-indian-apostille-expire-validity": "country",
+    "can-indian-mea-apostille-foreign-degree-birth-certificate": "country",
+    "canada-pr-wes-iqas-vs-apostille": "country",
+    "kerala-hrd-norka-roots-attestation": "country",
+
+    // 05. Direct Filing, Fees & Safety
+    "can-i-apply-for-mea-apostille-without-agent": "safety",
+    "fake-vs-genuine-mea-apostille-verify-original-safety": "safety",
+    "university-verification-fees-india": "safety",
   };
 
-  const problemCategories: Record<string, "eligibility" | "documents" | "fees"> = {
-    "name-dob-mismatch": "documents",
-    "original-vs-photocopy": "documents",
-    "translation-sequence": "documents",
-    "rejected-documents": "documents",
-    "total-cost-breakdown": "fees",
-    "avoid-fake-agents": "fees",
-    "pcc-rejection-validity": "documents",
-    "poa-format-rejection": "documents",
-    "esanad-service-authority-errors": "eligibility",
+  const checklistCategoryMap: Record<
+    string,
+    Exclude<ChecklistFilterKey, "all">
+  > = {
+    "name-dob-mismatch": "certificates",
+    "original-vs-photocopy": "certificates",
+    "translation-sequence": "certificates",
+    "rejected-documents": "safety",
+    "total-cost-breakdown": "safety",
+    "avoid-fake-agents": "safety",
+    "pcc-rejection-validity": "pcc-poa",
+    "poa-format-rejection": "pcc-poa",
+    "esanad-service-authority-errors": "pcc-poa",
   };
 
-  const filteredDeepGuides =
+  const getGuideSituation = (
+    guideId: string
+  ): Exclude<SituationKey, "all" | "popular"> =>
+    guideSituationMap[guideId] || "country";
+
+  const SITUATION_GROUPS: Array<{
+    key: Exclude<SituationKey, "all" | "popular">;
+    number: string;
+    shortTab: string;
+    doorQuestion: string;
+    doorExamples: string;
+    sectionTitle: string;
+    sectionSubtitle: string;
+    Icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      key: "education",
+      number: "01",
+      shortTab: "Education",
+      doorQuestion: "Degree, 10th/12th or School TC?",
+      doorExamples: "CBSE/State, Provisional, Duplicate, IGNOU, DigiLocker, UAE TC",
+      sectionTitle: "Education, Degrees & School Certificates",
+      sectionSubtitle:
+        "Clear rules for university degrees, 10th/12th board marksheets, DigiLocker PDFs, Italy DOV, and UAE school transfers.",
+      Icon: GraduationCap,
+    },
+    {
+      key: "family",
+      number: "02",
+      shortTab: "Marriage & Birth",
+      doorQuestion: "Marriage, Birth, Divorce or Name Fix?",
+      doorExamples: "Arya Samaj/Church/Nikahnama, Divorce, Old Birth/NABC, Child NOC",
+      sectionTitle: "Marriage, Birth, Divorce & Name Issues",
+      sectionSubtitle:
+        "How to fix religious marriage certs, old handwritten records, divorce decrees, child travel NOCs, and name mismatches.",
+      Icon: Users,
+    },
+    {
+      key: "career",
+      number: "03",
+      shortTab: "Jobs & NRIs",
+      doorQuestion: "Work Visa, Nursing, PCC or NRI Abroad?",
+      doorExamples: "Experience letter, Salary slip, Nursing DataFlow, RPO PCC, NRI POA",
+      sectionTitle: "Jobs, Healthcare, PCC & NRI Filing",
+      sectionSubtitle:
+        "Step-by-step paths for private company letters, Gulf nursing verification, RPO PCCs, and filing without flying to India.",
+      Icon: Briefcase,
+    },
+    {
+      key: "country",
+      number: "04",
+      shortTab: "Country Rules",
+      doorQuestion: "Germany, UAE, Expiry or Foreign Doc?",
+      doorExamples: "Germany/China exception, Apostille expiry, UK/US degree rule, Canada WES",
+      sectionTitle: "Country Rules, Expiry & Foreign Documents",
+      sectionSubtitle:
+        "Check whether Indian MEA Apostille works in your destination, how long it lasts, and rules for foreign-issued certificates.",
+      Icon: Globe2,
+    },
+    {
+      key: "safety",
+      number: "05",
+      shortTab: "Fees & Safety",
+      doorQuestion: "Apply Without Agent, Fees or Safety?",
+      doorExamples: "Direct e-Sanad/RAC process, Fake vs. genuine sticker, University fees",
+      sectionTitle: "Direct Filing, Transparent Fees & Document Safety",
+      sectionSubtitle:
+        "Honest answers on applying yourself vs. using a desk, verifying real MEA QR stickers, and protecting original papers.",
+      Icon: ShieldCheck,
+    },
+  ];
+
+  const situationLabelByKey: Record<
+    Exclude<SituationKey, "all" | "popular">,
+    string
+  > = {
+    education: "Education & School",
+    family: "Marriage, Birth & Name",
+    career: "Jobs, PCC & NRIs",
+    country: "Country & Validity",
+    safety: "Fees & Safety",
+  };
+
+  const countGuidesBySituation = (key: SituationKey) => {
+    if (key === "all") return PROBLEM_GUIDES.length;
+    if (key === "popular") return POPULAR_GUIDE_IDS.length;
+    return PROBLEM_GUIDES.filter((g) => getGuideSituation(g.id) === key).length;
+  };
+
+  const popularGuides = POPULAR_GUIDE_IDS.map((id) =>
+    PROBLEM_GUIDES.find((g) => g.id === id)
+  ).filter((g): g is (typeof PROBLEM_GUIDES)[number] => Boolean(g));
+
+  const visibleGroups =
     activeFilter === "all"
-      ? PROBLEM_GUIDES
-      : PROBLEM_GUIDES.filter((g) => g.category === activeFilter);
+      ? SITUATION_GROUPS
+      : activeFilter === "popular"
+        ? []
+        : SITUATION_GROUPS.filter((group) => group.key === activeFilter);
 
   const filteredQuickProblems =
-    activeFilter === "all"
+    checklistFilter === "all"
       ? MISSING_PROBLEM_SOLUTIONS
       : MISSING_PROBLEM_SOLUTIONS.filter(
-          (item) => problemCategories[item.id] === activeFilter
+          (item) => checklistCategoryMap[item.id] === checklistFilter
         );
+
+  const countChecklists = (key: ChecklistFilterKey) =>
+    key === "all"
+      ? MISSING_PROBLEM_SOLUTIONS.length
+      : MISSING_PROBLEM_SOLUTIONS.filter(
+          (item) => checklistCategoryMap[item.id] === key
+        ).length;
+
+  const stripInlineMarkdown = (text: string) =>
+    text.replace(/\*\*/g, "").replace(/`/g, "");
+
+  const selectSituationAndScroll = (key: SituationKey) => {
+    setActiveFilter(key);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        scrollToSectionById("problem-guides-results", "smooth");
+      }, 60);
+    }
+  };
+
+  const renderGuideCard = (
+    guide: (typeof PROBLEM_GUIDES)[number],
+    eagerLoad: boolean
+  ) => {
+    const groupKey = getGuideSituation(guide.id);
+    return (
+      <article
+        key={guide.id}
+        className="group bg-white rounded-2xl border border-slate-200 hover:border-[#0F766E]/60 overflow-hidden shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between"
+      >
+        <div>
+          <a
+            href={guide.slug}
+            onClick={(e) => handleInternalLink(e, guide.slug)}
+            className="block"
+            aria-label={`Read guide: ${guide.shortLabel}`}
+          >
+            <ProblemVisual
+              src={guide.imageSrc}
+              alt={guide.imageAlt}
+              width={guide.imageWidth}
+              height={guide.imageHeight}
+              eager={eagerLoad}
+              label={guide.shortLabel}
+              flush={true}
+            />
+          </a>
+          <div className="p-4 sm:p-5 space-y-2">
+            <p className="text-xs font-semibold text-slate-500">
+              {situationLabelByKey[groupKey]}
+            </p>
+            <h3 className="text-base sm:text-[17px] font-extrabold text-[#0A192F] font-display leading-snug">
+              <a
+                href={guide.slug}
+                onClick={(e) => handleInternalLink(e, guide.slug)}
+                className="group-hover:text-[#0F766E] transition-colors"
+              >
+                {guide.seoTitle}
+              </a>
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
+              {stripInlineMarkdown(guide.quickAnswer)}
+            </p>
+          </div>
+        </div>
+        <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-t border-slate-100">
+          <a
+            href={guide.slug}
+            onClick={(e) => handleInternalLink(e, guide.slug)}
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0A192F] group-hover:text-[#0F766E] transition-colors"
+          >
+            <span>Read Full Rule &amp; Checklist</span>
+            <ArrowRight className="w-4 h-4 text-[#0F766E] group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </a>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 pb-14">
@@ -728,227 +995,531 @@ export const DocumentationProblemsGuidePage: React.FC<
               Home
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span
-              aria-current="page"
-              className="text-[#0A192F] font-semibold shrink-0"
-            >
-              Common Attestation Problems &amp; Solutions
-            </span>
+            {isChecklistsMode ? (
+              <>
+                <a
+                  href="/guides/documentation-problems-solutions"
+                  onClick={(e) =>
+                    handleInternalLink(
+                      e,
+                      "/guides/documentation-problems-solutions"
+                    )
+                  }
+                  className="hover:text-[#0A192F] transition-colors shrink-0"
+                >
+                  Common Attestation Problems
+                </a>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span
+                  aria-current="page"
+                  className="text-[#0A192F] font-semibold shrink-0"
+                >
+                  Quick Pre-Submission Checklists
+                </span>
+              </>
+            ) : (
+              <span
+                aria-current="page"
+                className="text-[#0A192F] font-semibold shrink-0"
+              >
+                Common Attestation Problems &amp; Solutions
+              </span>
+            )}
           </nav>
         </div>
       </div>
 
-      {/* Authoritative Hero Header */}
+      {/* Dedicated Single-Purpose Hero (Guides Hub vs. Standalone Checklists Page) */}
       <header className="bg-[#0A192F] text-white border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 space-y-5">
-          <div className="space-y-3 max-w-4xl">
-            <p className="text-sm font-semibold text-teal-300">
-              Official Troubleshooting &amp; Pre-Check Guide · India
-            </p>
-            <h1 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight leading-tight text-balance">
-              Common Document Attestation &amp; Apostille Problems — Solved
-            </h1>
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-3xl">
-              Fact-checked against HCCH, MEA India, e-Sanad, and official
-              embassy notices. Select your exact issue below to jump straight to
-              the verified solution without endless scrolling.
-            </p>
-          </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+          {isChecklistsMode ? (
+            <>
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div className="space-y-2.5 max-w-2xl">
+                  <p className="text-xs sm:text-sm font-semibold text-teal-300">
+                    Before You Courier Originals · 9 Essential Rejection Checks
+                  </p>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight leading-tight text-balance">
+                    Quick Pre-Submission Checklists
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    Tap any of the 9 common rejection triggers below to verify
+                    your documents right here—fast, clear, and zero clutter.
+                  </p>
+                </div>
 
-          {/* Compact Filter Tabs + 1-Tap Problem Selector (Zero Scroll Fatigue) */}
-          <div className="space-y-3 pt-1">
-            <div
-              role="tablist"
-              aria-label="Filter documentation problems by category"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {[
-                { key: "all", label: "All Verified Guides" },
-                { key: "eligibility", label: "Country & Apostille Validity" },
-                { key: "documents", label: "Documents, Scans & Order" },
-                { key: "fees", label: "Fees & Fake Agent Safety" },
-              ].map((tab) => {
-                const isActive = activeFilter === tab.key;
-                return (
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <a
+                    href={getWhatsAppUrl(
+                      "Hello Fatima Global Attestation, I am reviewing your Quick Pre-Submission Checklists and want a quick free 2-minute WhatsApp check before couriering my originals."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-xs sm:text-sm font-extrabold text-[#052e16] whitespace-nowrap transition-colors shadow-sm"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>Free 2-Min Photo Check</span>
+                  </a>
                   <button
-                    key={tab.key}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() =>
-                      setActiveFilter(
-                        tab.key as "all" | "eligibility" | "documents" | "fees"
+                    onClick={() => setPriorityCallOpen(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-bold text-white whitespace-nowrap transition-colors cursor-pointer"
+                  >
+                    <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                    <span>Book a Priority Call</span>
+                  </button>
+                  <a
+                    href="/guides/documentation-problems-solutions"
+                    onClick={(e) =>
+                      handleInternalLink(
+                        e,
+                        "/guides/documentation-problems-solutions"
                       )
                     }
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-[#0F766E] text-white border border-teal-400/60 shadow-xs"
-                        : "bg-white/10 text-slate-200 hover:bg-white/15 border border-white/15"
-                    }`}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-teal-200 hover:text-white whitespace-nowrap transition-colors"
                   >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+                    <ArrowLeft className="w-4 h-4 text-teal-300 shrink-0" />
+                    <span>All {PROBLEM_GUIDES.length} Deep Guides</span>
+                  </a>
+                </div>
+              </div>
 
-            <nav
-              aria-label="Jump directly to a specific documentation problem"
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"
-            >
-              {PROBLEM_GUIDES.map((guide) => (
-                <a
-                  key={guide.id}
-                  href={guide.slug}
-                  onClick={(e) => handleInternalLink(e, guide.slug)}
-                  className="flex items-center justify-between gap-2 px-3 py-2.5 min-h-[44px] rounded-xl bg-teal-600/25 hover:bg-teal-600/40 border border-teal-400/50 text-left transition-colors"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs font-extrabold text-[#F3C969] tabular-nums shrink-0">
-                      {guide.problemNumber}
-                    </span>
-                    <span className="text-xs sm:text-sm font-bold text-white leading-snug truncate">
-                      {guide.shortLabel}
-                    </span>
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#F3C969] shrink-0" />
-                </a>
-              ))}
-              {MISSING_PROBLEM_SOLUTIONS.map((item) => (
+              <div
+                role="tablist"
+                aria-label="Filter pre-submission checklists"
+                className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-2"
+              >
+                {(
+                  [
+                    { key: "all", label: "All Checklists" },
+                    { key: "certificates", label: "Name, Original & Translation" },
+                    { key: "safety", label: "Safety, Rejections & Costs" },
+                    { key: "pcc-poa", label: "PCC, POA & e-Sanad" },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = checklistFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setChecklistFilter(tab.key)}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-[#0F766E] text-white shadow-xs"
+                          : "bg-white/10 text-slate-200 hover:bg-white/15"
+                      }`}
+                    >
+                      {tab.label}{" "}
+                      <span
+                        className={`tabular-nums ${
+                          isActive ? "text-teal-100" : "text-slate-400"
+                        }`}
+                      >
+                        ({countChecklists(tab.key)})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div className="space-y-2.5 max-w-2xl">
+                  <p className="text-xs sm:text-sm font-semibold text-teal-300">
+                    Fact-Checked Troubleshooting Hub · {PROBLEM_GUIDES.length}{" "}
+                    Verified Deep Guides
+                  </p>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight leading-tight text-balance">
+                    Common Document Attestation &amp; Apostille Problems — Solved
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    Pick your exact topic below to see ONLY the guides relevant
+                    to your certificate—no endless scrolling, no confusion.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <a
+                    href={getWhatsAppUrl(
+                      "Hello Fatima Global Attestation, I have a document attestation/apostille question and would like a quick free pre-check before sending originals."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-xs sm:text-sm font-extrabold text-[#052e16] whitespace-nowrap transition-colors shadow-sm"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>Free 2-Min Photo Check</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPriorityCallOpen(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-bold text-white whitespace-nowrap transition-colors cursor-pointer"
+                  >
+                    <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                    <span>Book a Priority Call</span>
+                  </button>
+                  <a
+                    href="/guides/pre-submission-checklists"
+                    onClick={(e) =>
+                      handleInternalLink(e, "/guides/pre-submission-checklists")
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-[#F3C969] hover:text-white whitespace-nowrap transition-colors"
+                  >
+                    <ClipboardCheck className="w-4 h-4 shrink-0" />
+                    <span>9 Quick Checklists</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Clean 1-Click Situation Filter Tabs — Starts Calm on Most Asked (6) */}
+              <div
+                role="tablist"
+                aria-label="Choose your attestation problem topic"
+                className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-2"
+              >
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleSelectProblem(item.id)}
-                  className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-xl border text-left transition-colors cursor-pointer ${
-                    activeProblemId === item.id &&
-                    (activeFilter === "all" ||
-                      problemCategories[item.id] === activeFilter)
-                      ? "bg-white/20 border-[#F3C969]/70"
-                      : "bg-white/10 hover:bg-teal-600/30 border-white/15 hover:border-teal-400/60"
+                  role="tab"
+                  aria-selected={activeFilter === "popular"}
+                  onClick={() => setActiveFilter("popular")}
+                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                    activeFilter === "popular"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "bg-white/10 text-slate-200 hover:bg-white/15"
                   }`}
                 >
-                  <span className="text-xs font-extrabold text-teal-300 tabular-nums shrink-0">
-                    {item.number}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-white leading-snug truncate">
-                    {item.shortLabel}
+                  Most Asked{" "}
+                  <span
+                    className={`tabular-nums ${
+                      activeFilter === "popular"
+                        ? "text-teal-100"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    ({countGuidesBySituation("popular")})
                   </span>
                 </button>
-              ))}
-            </nav>
-          </div>
+
+                {SITUATION_GROUPS.map((group) => {
+                  const isActive = activeFilter === group.key;
+                  return (
+                    <button
+                      key={group.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveFilter(group.key)}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-[#0F766E] text-white shadow-xs"
+                          : "bg-white/10 text-slate-200 hover:bg-white/15"
+                      }`}
+                    >
+                      {group.shortTab}{" "}
+                      <span
+                        className={`tabular-nums ${
+                          isActive ? "text-teal-100" : "text-slate-400"
+                        }`}
+                      >
+                        ({countGuidesBySituation(group.key)})
+                      </span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFilter === "all"}
+                  onClick={() => setActiveFilter("all")}
+                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                    activeFilter === "all"
+                      ? "bg-[#0F766E] text-white shadow-xs"
+                      : "bg-white/10 text-slate-200 hover:bg-white/15"
+                  }`}
+                >
+                  All Guides{" "}
+                  <span
+                    className={`tabular-nums ${
+                      activeFilter === "all"
+                        ? "text-teal-100"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    ({countGuidesBySituation("all")})
+                  </span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-        <DisclaimerBox text="Fatima Global Attestation is an independent private documentation consultancy in New Delhi—not a government ministry or foreign embassy. Official requirements can change; always confirm your receiving university, employer, or embassy checklist before submission." />
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+        {!isChecklistsMode && (
+          <>
+            {/* Smart 5-Situation Picker — Always Clear on Default "Most Asked" View */}
+            {activeFilter === "popular" && (
+              <section
+                aria-labelledby="start-here-picker-heading"
+                className="space-y-4"
+              >
+                <div className="space-y-1">
+                  <p className="text-xs sm:text-sm font-semibold text-[#0F766E]">
+                    Pick Your Exact Situation
+                  </p>
+                  <h2
+                    id="start-here-picker-heading"
+                    className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
+                  >
+                    What Are You Stuck On Right Now?
+                  </h2>
+                </div>
 
-        {/* Dedicated Deep-Dive SEO Problem Guides (Problems 15+) */}
-        {filteredDeepGuides.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  {SITUATION_GROUPS.map((group) => {
+                    const Icon = group.Icon;
+                    const count = countGuidesBySituation(group.key);
+                    return (
+                      <button
+                        key={group.key}
+                        type="button"
+                        onClick={() => selectSituationAndScroll(group.key)}
+                        className="group text-left bg-white hover:bg-teal-50/40 rounded-2xl border border-slate-200 hover:border-[#0F766E] p-4 flex flex-col justify-between gap-3 shadow-2xs transition-all cursor-pointer"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <Icon className="w-5 h-5 text-[#0F766E] shrink-0" />
+                            <span className="text-xs font-semibold text-slate-400 tabular-nums">
+                              {count} guides
+                            </span>
+                          </div>
+                          <h3 className="text-sm sm:text-[15px] font-extrabold text-[#0A192F] group-hover:text-[#0F766E] font-display leading-snug transition-colors">
+                            {group.doorQuestion}
+                          </h3>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {group.doorExamples}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F766E]">
+                          <span>Open these {count}</span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Deep Guides Results Area — Calm 6 Cards on Default, or Focused Single Category, or Grouped All 27 */}
+            <div id="problem-guides-results" className="space-y-10 scroll-mt-24">
+              {activeFilter === "popular" ? (
+                <section
+                  aria-labelledby="most-asked-guides-heading"
+                  className="space-y-5"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-slate-200">
+                    <div className="space-y-1">
+                      <p className="text-xs sm:text-sm font-semibold text-[#0F766E]">
+                        Top 6 Most Asked Problems (Start Here)
+                      </p>
+                      <h2
+                        id="most-asked-guides-heading"
+                        className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
+                      >
+                        Most Important Rules Before You Apply
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selectSituationAndScroll("all")}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0F766E] hover:text-[#0A192F] whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      <span>Show all {PROBLEM_GUIDES.length} guides</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {popularGuides.map((guide, idx) =>
+                      renderGuideCard(guide, idx < 3)
+                    )}
+                  </div>
+                </section>
+              ) : (
+                visibleGroups.map((group) => {
+                  const guidesInGroup = PROBLEM_GUIDES.filter(
+                    (g) => getGuideSituation(g.id) === group.key
+                  );
+                  if (guidesInGroup.length === 0) return null;
+
+                  return (
+                    <section
+                      key={group.key}
+                      aria-labelledby={`group-heading-${group.key}`}
+                      className="space-y-5"
+                    >
+                      <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div className="space-y-1 max-w-2xl">
+                          <p className="text-xs sm:text-sm font-semibold text-[#0F766E] tabular-nums">
+                            {group.number}. {group.shortTab} ·{" "}
+                            {guidesInGroup.length} Guides
+                          </p>
+                          <h2
+                            id={`group-heading-${group.key}`}
+                            className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
+                          >
+                            {group.sectionTitle}
+                          </h2>
+                          <p className="text-sm text-slate-600 leading-relaxed">
+                            {group.sectionSubtitle}
+                          </p>
+                        </div>
+
+                        {activeFilter !== "all" && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveFilter("popular")}
+                            className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold text-[#0A192F] whitespace-nowrap transition-colors cursor-pointer"
+                          >
+                            Back to 5 Topics
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {guidesInGroup.map((guide, idx) =>
+                          renderGuideCard(guide, idx < 3)
+                        )}
+                      </div>
+                    </section>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Clean Separate Door to the Standalone Quick Pre-Submission Checklists Page */}
+            <section
+              aria-labelledby="separate-checklists-card-heading"
+              className="bg-white rounded-2xl border border-teal-200 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs"
+            >
+              <div className="flex items-start gap-3.5 max-w-2xl">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[#0F766E]">
+                    Separate Fast Checklist Page · Zero Clutter
+                  </p>
+                  <h2
+                    id="separate-checklists-card-heading"
+                    className="text-lg sm:text-xl font-extrabold text-[#0A192F] font-display tracking-tight"
+                  >
+                    Want the 9 Quick Pre-Submission Checklists Instead?
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Check Name/DOB mismatch, Original vs. Photocopy, Translation
+                    order, Avoiding Fake Agents, PCC/POA format &amp; e-Sanad
+                    fixes on their own clean dedicated page.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/guides/pre-submission-checklists"
+                onClick={(e) =>
+                  handleInternalLink(e, "/guides/pre-submission-checklists")
+                }
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm font-bold whitespace-nowrap transition-colors shrink-0"
+              >
+                <span>Open 9 Quick Checklists</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </a>
+            </section>
+
+            {/* Calm Human Escape Hatch — Route Finder + Free WhatsApp Pre-Check */}
+            <section
+              aria-label="Free WhatsApp Document Pre-Check"
+              className="bg-[#0A192F] text-white rounded-2xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5"
+            >
+              <div className="space-y-1.5 max-w-2xl">
+                <p className="text-xs sm:text-sm font-semibold text-teal-300">
+                  Still Not Sure Which Rule Applies to Your Certificate?
+                </p>
+                <h2 className="text-lg sm:text-xl font-extrabold font-display tracking-tight">
+                  Send a Front &amp; Back Photo on WhatsApp — We Tell You the
+                  Exact Route in 2 Minutes
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Free pre-check before you pay or courier anything. We verify
+                  lamination, name spelling, SDM vs. HRD, and whether your
+                  country accepts Apostille.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a
+                  href="/document-route-finder"
+                  onClick={(e) =>
+                    handleInternalLink(e, "/document-route-finder")
+                  }
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-bold whitespace-nowrap transition-colors"
+                >
+                  <Compass className="w-4 h-4 text-teal-300 shrink-0" />
+                  <span>Route Finder</span>
+                </a>
+                <a
+                  href={getWhatsAppUrl(
+                    "Hello Fatima Global Attestation, I am on your Problems & Solutions hub and want a quick free 2-minute check of my certificate photo before submitting."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold whitespace-nowrap transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>Send Photo for Free Check</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </a>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Standalone Quick Pre-Submission Checklists (Shown ONLY on /guides/pre-submission-checklists) */}
+        {isChecklistsMode && filteredQuickProblems.length > 0 && (
           <section
-            aria-labelledby="verified-deep-guides-heading"
-            className="space-y-4"
+            aria-labelledby="quick-problem-guides-heading"
+            className="space-y-4 scroll-mt-24"
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-[#0F766E] flex items-center gap-2">
-                  <Globe2 className="w-4 h-4 shrink-0" />
-                  <span>Fact-Checked Against HCCH, MEA &amp; Embassy Sources</span>
+                <p className="text-xs sm:text-sm font-semibold text-[#0F766E]">
+                  Showing {filteredQuickProblems.length} of{" "}
+                  {MISSING_PROBLEM_SOLUTIONS.length} Checklists
                 </p>
                 <h2
-                  id="verified-deep-guides-heading"
+                  id="quick-problem-guides-heading"
                   className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
                 >
-                  In-Depth Verified Problem Guides
+                  Tap Any Roadblock to Expand Its Verified Fix
                 </h2>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {filteredDeepGuides.map((guide) => (
-                <article
-                  key={guide.id}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
+              {checklistFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setChecklistFilter("all")}
+                  className="text-xs sm:text-sm font-bold text-[#0F766E] hover:text-[#0A192F] underline underline-offset-2 cursor-pointer"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-5 items-center">
-                    <div className="sm:col-span-5">
-                      <ProblemVisual
-                        src={guide.imageSrc}
-                        alt={guide.imageAlt}
-                        width={guide.imageWidth}
-                        height={guide.imageHeight}
-                        eager={guide.problemNumber === 15}
-                        label={guide.h1}
-                      />
-                    </div>
-                    <div className="sm:col-span-7 space-y-2.5">
-                      <p className="text-xs font-extrabold text-[#0F766E] tabular-nums">
-                        Problem {guide.problemNumber} · Verified{" "}
-                        {guide.lastVerified}
-                      </p>
-                      <h3 className="text-lg font-extrabold text-[#0A192F] font-display leading-snug">
-                        <a
-                          href={guide.slug}
-                          onClick={(e) => handleInternalLink(e, guide.slug)}
-                          className="hover:text-[#0F766E] transition-colors"
-                        >
-                          {guide.h1}
-                        </a>
-                      </h3>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {guide.quickAnswer}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                    <a
-                      href={guide.slug}
-                      onClick={(e) => handleInternalLink(e, guide.slug)}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm font-bold transition-colors"
-                    >
-                      <span>Open Full Verified Guide &amp; FAQs</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
-                    </a>
-                    <a
-                      href={getWhatsAppUrl(guide.whatsappMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 text-sm font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 text-[#12A652] shrink-0" />
-                      <span>
-                        {guide.category === "eligibility"
-                          ? "Verify My Country"
-                          : "Ask on WhatsApp"}
-                      </span>
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Compact Low-Scroll Expandable Problem-Solution Guides (Problems 01–09) */}
-        {filteredQuickProblems.length > 0 && (
-          <section
-            aria-labelledby="quick-problem-guides-heading"
-            className="space-y-4"
-          >
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-[#0F766E]">
-                Tap Any Problem Below to Expand Its Verified Solution
-              </p>
-              <h2
-                id="quick-problem-guides-heading"
-                className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
-              >
-                Core Pre-Submission Troubleshooting Guides (01–09)
-              </h2>
+                  Show all 9 checklists
+                </button>
+              )}
             </div>
 
             <div className="space-y-3 [overflow-anchor:none]">
-              {filteredQuickProblems.map((item, idx) => {
+              {filteredQuickProblems.map((item) => {
                 const isOpen = activeProblemId === item.id;
                 return (
                   <details
@@ -968,6 +1539,9 @@ export const DocumentationProblemsGuidePage: React.FC<
                           captureProblemBeforeOpen(
                             e.currentTarget.closest("details")
                           );
+                          if (item.id === "avoid-fake-agents") {
+                            setActiveFakeAgentSubId((prev) => prev || "identify");
+                          }
                         }
                         setActiveProblemId((prev) =>
                           prev === item.id ? "" : item.id
@@ -999,68 +1573,83 @@ export const DocumentationProblemsGuidePage: React.FC<
 
                     <div className="px-4 sm:px-6 pb-5 sm:pb-7 pt-2 border-t border-slate-100">
                       {item.id === "avoid-fake-agents" ? (
-                        <div className="pt-3 space-y-3.5">
-                          <div className="space-y-1">
-                            <p className="text-sm sm:text-base font-semibold text-slate-800 leading-snug">
-                              &ldquo;{item.customerQuote}&rdquo;
-                            </p>
-                            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                              {item.summary}
-                            </p>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-3">
+                          {/* Always-visible Illustration Column (loads eagerly the instant checklist opens) */}
+                          <div className="lg:col-span-5 space-y-3">
+                            <div className="relative rounded-xl overflow-hidden">
+                              {isOpen && (
+                                <ProblemVisual
+                                  src={item.imageSrc}
+                                  alt={item.imageAlt}
+                                  width={item.imageWidth}
+                                  height={item.imageHeight}
+                                  eager={true}
+                                  label={item.title}
+                                />
+                              )}
+                              <SecretAgentScuttle active={isOpen} />
+                            </div>
+
+                            {/* Direct Related Verification Portals */}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {item.relatedLinks.map((link) => (
+                                <a
+                                  key={link.href}
+                                  href={link.href}
+                                  onClick={(e) =>
+                                    handleInternalLink(e, link.href)
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-[#0F766E] text-xs sm:text-sm font-bold text-[#0A192F] hover:text-[#0F766E] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
+                                >
+                                  <span>{link.label}</span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                                </a>
+                              ))}
+                            </div>
                           </div>
 
-                          {/* Accordion 1: How to identify and avoid fake agents? (Contains subtle 2.5s one-time Spy Scuttle) */}
-                          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
-                            <button
-                              type="button"
-                              aria-expanded={activeFakeAgentSubId === "identify"}
-                              onClick={() =>
-                                setActiveFakeAgentSubId((prev) =>
-                                  prev === "identify" ? "" : "identify"
-                                )
-                              }
-                              className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
-                                activeFakeAgentSubId === "identify"
-                                  ? "bg-[#EFF6FB] text-[#0A192F]"
-                                  : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
-                              }`}
-                            >
-                              <span className="text-sm sm:text-base font-extrabold font-display">
-                                How to identify and avoid fake agents?
-                              </span>
-                              <ChevronDown
-                                aria-hidden="true"
-                                className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
+                          {/* Right Column: Summary + 3 Verification Accordions + WhatsApp CTA */}
+                          <div className="lg:col-span-7 space-y-3.5">
+                            <div className="space-y-1">
+                              <p className="text-sm sm:text-base font-semibold text-slate-800 leading-snug">
+                                &ldquo;{item.customerQuote}&rdquo;
+                              </p>
+                              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                                {item.summary}
+                              </p>
+                            </div>
+
+                            {/* Accordion 1: How to identify and avoid fake agents? */}
+                            <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
+                              <button
+                                type="button"
+                                aria-expanded={activeFakeAgentSubId === "identify"}
+                                onClick={() =>
+                                  setActiveFakeAgentSubId((prev) =>
+                                    prev === "identify" ? "" : "identify"
+                                  )
+                                }
+                                className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
                                   activeFakeAgentSubId === "identify"
-                                    ? "rotate-180"
-                                    : ""
+                                    ? "bg-[#EFF6FB] text-[#0A192F]"
+                                    : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
                                 }`}
-                              />
-                            </button>
+                              >
+                                <span className="text-sm sm:text-base font-extrabold font-display">
+                                  How to identify and avoid fake agents?
+                                </span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
+                                    activeFakeAgentSubId === "identify"
+                                      ? "rotate-180"
+                                      : ""
+                                  }`}
+                                />
+                              </button>
 
-                            {activeFakeAgentSubId === "identify" && (
-                              <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center border-t border-slate-100">
-                                {/* Illustration with subtle one-time 2.5s Secret Agent Scuttle near bottom-left */}
-                                <div className="lg:col-span-5">
-                                  <div className="relative rounded-xl overflow-hidden">
-                                    <ProblemVisual
-                                      src={item.imageSrc}
-                                      alt={item.imageAlt}
-                                      width={item.imageWidth}
-                                      height={item.imageHeight}
-                                      eager={false}
-                                      label={item.title}
-                                    />
-                                    <SecretAgentScuttle
-                                      active={
-                                        isOpen &&
-                                        activeFakeAgentSubId === "identify"
-                                      }
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="lg:col-span-7 space-y-3">
+                              {activeFakeAgentSubId === "identify" && (
+                                <div className="p-4 sm:p-5 border-t border-slate-100">
                                   <ul className="space-y-2.5 list-none m-0 p-0">
                                     {[
                                       "Choose a registered and verifiable service provider with a real physical office (our desk operates in Mayur Vihar Phase 1, New Delhi).",
@@ -1082,160 +1671,146 @@ export const DocumentationProblemsGuidePage: React.FC<
                                     ))}
                                   </ul>
                                 </div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Accordion 2: How to verify a genuine attestation document? */}
-                          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
-                            <button
-                              type="button"
-                              aria-expanded={activeFakeAgentSubId === "verify"}
-                              onClick={() =>
-                                setActiveFakeAgentSubId((prev) =>
-                                  prev === "verify" ? "" : "verify"
-                                )
-                              }
-                              className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
-                                activeFakeAgentSubId === "verify"
-                                  ? "bg-[#EFF6FB] text-[#0A192F]"
-                                  : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
-                              }`}
-                            >
-                              <span className="text-sm sm:text-base font-extrabold font-display">
-                                How to verify a genuine attestation document?
-                              </span>
-                              <ChevronDown
-                                aria-hidden="true"
-                                className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
-                                  activeFakeAgentSubId === "verify"
-                                    ? "rotate-180"
-                                    : ""
-                                }`}
-                              />
-                            </button>
-
-                            {activeFakeAgentSubId === "verify" && (
-                              <div className="p-4 sm:p-5 space-y-2.5 border-t border-slate-100">
-                                {item.rules.slice(2).map((rule) => (
-                                  <div
-                                    key={rule.heading}
-                                    className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
-                                  >
-                                    <CheckCircle2
-                                      aria-hidden="true"
-                                      className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
-                                    />
-                                    <div className="space-y-0.5 text-sm sm:text-base leading-relaxed">
-                                      <h4 className="font-bold text-[#0A192F]">
-                                        {rule.heading}
-                                      </h4>
-                                      <p className="text-slate-600">
-                                        {rule.detail}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Accordion 3: What documents and proofs should you check? */}
-                          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
-                            <button
-                              type="button"
-                              aria-expanded={activeFakeAgentSubId === "proofs"}
-                              onClick={() =>
-                                setActiveFakeAgentSubId((prev) =>
-                                  prev === "proofs" ? "" : "proofs"
-                                )
-                              }
-                              className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
-                                activeFakeAgentSubId === "proofs"
-                                  ? "bg-[#EFF6FB] text-[#0A192F]"
-                                  : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
-                              }`}
-                            >
-                              <span className="text-sm sm:text-base font-extrabold font-display">
-                                What documents and proofs should you check?
-                              </span>
-                              <ChevronDown
-                                aria-hidden="true"
-                                className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
-                                  activeFakeAgentSubId === "proofs"
-                                    ? "rotate-180"
-                                    : ""
-                                }`}
-                              />
-                            </button>
-
-                            {activeFakeAgentSubId === "proofs" && (
-                              <div className="p-4 sm:p-5 space-y-2.5 border-t border-slate-100">
-                                {item.rules.slice(0, 2).map((rule) => (
-                                  <div
-                                    key={rule.heading}
-                                    className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
-                                  >
-                                    <CheckCircle2
-                                      aria-hidden="true"
-                                      className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
-                                    />
-                                    <div className="space-y-0.5 text-sm sm:text-base leading-relaxed">
-                                      <h4 className="font-bold text-[#0A192F]">
-                                        {rule.heading}
-                                      </h4>
-                                      <p className="text-slate-600">
-                                        {rule.detail}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Direct Related Verification Portals & WhatsApp CTA */}
-                          <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap gap-2">
-                              {item.relatedLinks.map((link) => (
-                                <a
-                                  key={link.href}
-                                  href={link.href}
-                                  onClick={(e) =>
-                                    handleInternalLink(e, link.href)
-                                  }
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-[#0F766E] text-xs sm:text-sm font-bold text-[#0A192F] hover:text-[#0F766E] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
-                                >
-                                  <span>{link.label}</span>
-                                  <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                                </a>
-                              ))}
+                              )}
                             </div>
 
-                            <a
-                              href={getWhatsAppUrl(item.whatsappText)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm sm:text-base font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
-                            >
-                              <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
-                              <span>Verify Office &amp; Process on WhatsApp</span>
-                              <ArrowRight className="w-4 h-4 shrink-0" />
-                            </a>
+                            {/* Accordion 2: How to verify a genuine attestation document? */}
+                            <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
+                              <button
+                                type="button"
+                                aria-expanded={activeFakeAgentSubId === "verify"}
+                                onClick={() =>
+                                  setActiveFakeAgentSubId((prev) =>
+                                    prev === "verify" ? "" : "verify"
+                                  )
+                                }
+                                className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
+                                  activeFakeAgentSubId === "verify"
+                                    ? "bg-[#EFF6FB] text-[#0A192F]"
+                                    : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
+                                }`}
+                              >
+                                <span className="text-sm sm:text-base font-extrabold font-display">
+                                  How to verify a genuine attestation document?
+                                </span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
+                                    activeFakeAgentSubId === "verify"
+                                      ? "rotate-180"
+                                      : ""
+                                  }`}
+                                />
+                              </button>
+
+                              {activeFakeAgentSubId === "verify" && (
+                                <div className="p-4 sm:p-5 space-y-2.5 border-t border-slate-100">
+                                  {item.rules.slice(2).map((rule) => (
+                                    <div
+                                      key={rule.heading}
+                                      className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
+                                    >
+                                      <CheckCircle2
+                                        aria-hidden="true"
+                                        className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
+                                      />
+                                      <div className="space-y-0.5 text-sm sm:text-base leading-relaxed">
+                                        <h4 className="font-bold text-[#0A192F]">
+                                          {rule.heading}
+                                        </h4>
+                                        <p className="text-slate-600">
+                                          {rule.detail}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Accordion 3: What documents and proofs should you check? */}
+                            <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
+                              <button
+                                type="button"
+                                aria-expanded={activeFakeAgentSubId === "proofs"}
+                                onClick={() =>
+                                  setActiveFakeAgentSubId((prev) =>
+                                    prev === "proofs" ? "" : "proofs"
+                                  )
+                                }
+                                className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 ${
+                                  activeFakeAgentSubId === "proofs"
+                                    ? "bg-[#EFF6FB] text-[#0A192F]"
+                                    : "bg-slate-50/70 hover:bg-slate-100/70 text-[#0A192F]"
+                                }`}
+                              >
+                                <span className="text-sm sm:text-base font-extrabold font-display">
+                                  What documents and proofs should you check?
+                                </span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={`w-4.5 h-4.5 text-[#0F766E] shrink-0 transition-transform duration-200 ${
+                                    activeFakeAgentSubId === "proofs"
+                                      ? "rotate-180"
+                                      : ""
+                                  }`}
+                                />
+                              </button>
+
+                              {activeFakeAgentSubId === "proofs" && (
+                                <div className="p-4 sm:p-5 space-y-2.5 border-t border-slate-100">
+                                  {item.rules.slice(0, 2).map((rule) => (
+                                    <div
+                                      key={rule.heading}
+                                      className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
+                                    >
+                                      <CheckCircle2
+                                        aria-hidden="true"
+                                        className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
+                                      />
+                                      <div className="space-y-0.5 text-sm sm:text-base leading-relaxed">
+                                        <h4 className="font-bold text-[#0A192F]">
+                                          {rule.heading}
+                                        </h4>
+                                        <p className="text-slate-600">
+                                          {rule.detail}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Direct WhatsApp Verification CTA */}
+                            <div className="pt-1">
+                              <a
+                                href={getWhatsAppUrl(item.whatsappText)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm sm:text-base font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                              >
+                                <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                                <span>Verify Office &amp; Process on WhatsApp</span>
+                                <ArrowRight className="w-4 h-4 shrink-0" />
+                              </a>
+                            </div>
                           </div>
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-3">
-                          {/* Visual Column (Lazy-Loaded WebP) */}
+                          {/* Visual Column (Mounted & eager-loaded immediately when accordion opens) */}
                           <div className="lg:col-span-5 space-y-3">
-                            <ProblemVisual
-                              src={item.imageSrc}
-                              alt={item.imageAlt}
-                              width={item.imageWidth}
-                              height={item.imageHeight}
-                              eager={idx === 0}
-                              label={item.title}
-                            />
+                            {isOpen && (
+                              <ProblemVisual
+                                src={item.imageSrc}
+                                alt={item.imageAlt}
+                                width={item.imageWidth}
+                                height={item.imageHeight}
+                                eager={true}
+                                label={item.title}
+                              />
+                            )}
 
                             {/* Direct Related Service Cross-Links */}
                             <div className="flex flex-wrap gap-2 pt-1">
@@ -1313,47 +1888,84 @@ export const DocumentationProblemsGuidePage: React.FC<
           </section>
         )}
 
-        {/* Zero-Duplication Internal Linking Hub to Existing Specialized Pages */}
-        <section
-          aria-labelledby="more-guides-heading"
-          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5 shadow-2xs"
-        >
-          <div className="space-y-1.5">
-            <p className="text-sm font-semibold text-[#0F766E]">
-              Dedicated Deep-Dive Guides (Already Ready for You)
-            </p>
-            <h2
-              id="more-guides-heading"
-              className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
-            >
-              Explore Our Specialized Attestation &amp; Verification Pages
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {EXISTING_HUB_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleInternalLink(e, link.href)}
-                className="flex flex-col justify-between gap-2 p-4 rounded-xl bg-slate-50 hover:bg-teal-50/60 border border-slate-200 hover:border-[#0F766E] transition-colors group"
+        {/* Cross-Link Back to 27+ Deep-Dive Guides (Shown ONLY on /guides/pre-submission-checklists) */}
+        {isChecklistsMode && (
+          <section
+            aria-labelledby="back-to-deep-guides-heading"
+            className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          >
+            <div className="space-y-1 max-w-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                Full Problem-Solving Library
+              </p>
+              <h2
+                id="back-to-deep-guides-heading"
+                className="text-lg sm:text-xl font-extrabold text-[#0A192F] font-display"
               >
-                <div className="space-y-1">
-                  <h3 className="text-base font-extrabold text-[#0A192F] group-hover:text-[#0F766E] transition-colors">
-                    {link.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {link.subtitle}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] pt-1">
-                  <span>Open Dedicated Guide</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
+                Need a Detailed Guide for a Specific Certificate or Country?
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Browse all 27+ deep-dive solutions covering laminated degrees,
+                UAE/Germany rules, marriage &amp; birth errors, DigiLocker PDFs,
+                and private experience letters.
+              </p>
+            </div>
+            <a
+              href="/guides/documentation-problems-solutions"
+              onClick={(e) =>
+                handleInternalLink(e, "/guides/documentation-problems-solutions")
+              }
+              className="inline-flex items-center justify-between sm:justify-center gap-2.5 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm font-bold whitespace-nowrap transition-colors shrink-0"
+            >
+              <span>Explore All 27+ Deep Guides</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </a>
+          </section>
+        )}
+
+        {/* Zero-Duplication Internal Linking Hub to Existing Specialized Pages (Main Guide Hub Only) */}
+        {!isChecklistsMode && (
+          <section
+            aria-labelledby="more-guides-heading"
+            className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5 shadow-2xs"
+          >
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold text-[#0F766E]">
+                Dedicated Deep-Dive Guides (Already Ready for You)
+              </p>
+              <h2
+                id="more-guides-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight"
+              >
+                Explore Our Specialized Attestation &amp; Verification Pages
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {EXISTING_HUB_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleInternalLink(e, link.href)}
+                  className="flex flex-col justify-between gap-2 p-4 rounded-xl bg-slate-50 hover:bg-teal-50/60 border border-slate-200 hover:border-[#0F766E] transition-colors group"
+                >
+                  <div className="space-y-1">
+                    <h3 className="text-base font-extrabold text-[#0A192F] group-hover:text-[#0F766E] transition-colors">
+                      {link.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {link.subtitle}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] pt-1">
+                    <span>Open Dedicated Guide</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Official Government Verification Portals (Google E-E-A-T Trust Signals) */}
         <section
@@ -1406,30 +2018,97 @@ export const DocumentationProblemsGuidePage: React.FC<
           </div>
         </section>
 
-        {/* Dynamic FAQPage JSON-LD Accordion */}
+        {/* Dynamic FAQPage JSON-LD Accordion (Main Guide Hub Only — Avoids Duplicate Schema) */}
+        {!isChecklistsMode && (
+          <section
+            aria-labelledby="problems-faq-heading"
+            className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-4 shadow-2xs"
+          >
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#0F766E]">
+                Frequently Asked Troubleshooting Questions
+              </p>
+              <h2
+                id="problems-faq-heading"
+                className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display"
+              >
+                Quick Answers Before You Courier Your Originals
+              </h2>
+            </div>
+            <FAQAccordion
+              title="Common Document Attestation & Apostille Problems — FAQs"
+              subtitle="Verified pre-submission answers covering name mismatches, photocopy eligibility, translation sequence, rejection prevention, and official stamp verification."
+              items={DOCUMENTATION_PROBLEMS_FAQS}
+              defaultOpenIndex={0}
+              emitJsonLd={true}
+            />
+          </section>
+        )}
+
+        {/* Direct New Delhi Desk Consultation Banner */}
         <section
-          aria-labelledby="problems-faq-heading"
-          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-4 shadow-2xs"
+          aria-labelledby="hub-direct-desk-cta"
+          className="relative overflow-hidden rounded-2xl bg-[#0A192F] text-white border border-slate-800 shadow-lg"
         >
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#0F766E]">
-              Frequently Asked Troubleshooting Questions
-            </p>
-            <h2
-              id="problems-faq-heading"
-              className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display"
-            >
-              Quick Answers Before You Courier Your Originals
-            </h2>
-          </div>
-          <FAQAccordion
-            title="Common Document Attestation & Apostille Problems — FAQs"
-            subtitle="Verified pre-submission answers covering name mismatches, photocopy eligibility, translation sequence, rejection prevention, and official stamp verification."
-            items={DOCUMENTATION_PROBLEMS_FAQS}
-            defaultOpenIndex={0}
-            emitJsonLd={true}
+          <div
+            aria-hidden="true"
+            className="h-1 w-full bg-gradient-to-r from-[#0F766E] via-[#F3C969] to-[#25D366]"
           />
+          <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F3C969]">
+                Direct New Delhi Document Desk · Pre-Submission Verification
+              </p>
+              <h2
+                id="hub-direct-desk-cta"
+                className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-white leading-snug"
+              >
+                Still Unsure Which Route Applies to Your Certificate?
+              </h2>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Send clear front-and-back photos on WhatsApp or schedule a 5-minute callback with our Mayur Vihar, New Delhi specialists. We verify HRD vs. SDM eligibility, affidavit wording, and embassy requirements before you ship any original paper.
+              </p>
+              <p className="text-xs text-slate-400 pt-1">
+                Free 2-minute WhatsApp scan review · CCTV-recorded original handling · Pan-India pickup &amp; insured NRI courier
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0 lg:min-w-[260px]">
+              <a
+                href={getWhatsAppUrl(
+                  isChecklistsMode
+                    ? "Hello Fatima Global Attestation, I reviewed your Pre-Submission Checklists and would like a free WhatsApp scan verification before couriering my originals."
+                    : "Hello Fatima Global Attestation, I need expert route verification for my Indian document attestation/apostille issue. Sharing details shortly."
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-[#052e16] text-sm font-extrabold transition-colors shadow-sm"
+              >
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                <span>WhatsApp Free Scan Check</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setPriorityCallOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold transition-colors cursor-pointer"
+              >
+                <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                <span>Book a Priority Call</span>
+              </button>
+
+              <a
+                href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-lg text-xs font-semibold text-teal-200 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 shrink-0" />
+                <span>Call Delhi Desk: {BUSINESS_CONFIG.displayPhone}</span>
+              </a>
+            </div>
+          </div>
         </section>
+
+        <DisclaimerBox text="Fatima Global Attestation is an independent private documentation consultancy in New Delhi—not a government ministry or foreign embassy. Official requirements can change; always confirm your receiving university, employer, or embassy checklist before submission." />
 
         {/* Direct Quotation & Document Audit Form */}
         <section id="problem-quote-form" className="scroll-mt-20">
@@ -1439,6 +2118,21 @@ export const DocumentationProblemsGuidePage: React.FC<
           />
         </section>
       </main>
+
+      <BookPriorityCallModal
+        isOpen={priorityCallOpen}
+        onClose={() => setPriorityCallOpen(false)}
+        defaultDocument={
+          isChecklistsMode
+            ? "Pre-Submission Document Check"
+            : "Document Problem & Route Consultation"
+        }
+        defaultNote={
+          isChecklistsMode
+            ? "Requesting a pre-submission checklist review before couriering original Indian documents."
+            : "Requesting expert route guidance for an Indian document attestation / apostille issue."
+        }
+      />
     </div>
   );
 };

@@ -13,7 +13,6 @@ import {
   ArrowRight,
   Lock,
   MapPin,
-  Sparkles,
   BookOpen,
   Compass,
   BadgeCheck,
@@ -272,7 +271,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
     "Non-Hague Embassy Attestation (UAE, Qatar, Kuwait, China)",
     "State HRD, Home Dept (GAD) & Delhi SDM",
     "Commercial Legalization & Chamber of Commerce",
-    "Certified Multilingual Translation",
+    "Real-time WhatsApp Status Updates (HRD, MEA, Embassy)",
     "Live FGA Tracking Portal (24/7 Updates)",
     "Mayur Vihar Phase 1 Desk, New Delhi (Walk-In)",
     "Insured Pan-India Doorstep Courier",
@@ -313,9 +312,9 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
     },
     {
       id: "video-proof",
-      badge: "100% Transparency",
-      title: "Unboxing Video Proof",
-      desc: "We record a short video opening your sealed courier packet at our New Delhi desk and share it with you on WhatsApp before starting any work.",
+      badge: "Stage-by-Stage Proof",
+      title: "Real-time WhatsApp Status Updates",
+      desc: "Receive unboxing video proof at intake plus clear photo and video proof on WhatsApp at every stage (HRD, MEA, Embassy) before insured return dispatch.",
       icon: <Video className="w-4 h-4 sm:w-5 sm:h-5 text-teal-700 group-hover:text-white transition-colors" />,
       isTracking: false,
     },
@@ -355,7 +354,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center space-y-2 mb-5 sm:mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
             <span>{activeBadge}</span>
           </div>
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#0B2545] font-display tracking-tight leading-snug break-normal hyphens-none">
@@ -474,7 +473,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               onClick={handleOpenRouteFinder}
               role="button"
               tabIndex={0}
-              aria-label="Accurate Document Route Finder — Open verified 36 Indian states and 125+ countries Route Finder"
+              aria-label="Accurate Document Route Finder — Open verified 28 Indian States, 8 UTs and 125+ countries Route Finder"
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -492,7 +491,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
                     <Compass className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                   </div>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-teal-200 tracking-wide">
-                    36 States · 125+ Countries
+                    28 States &amp; 8 UTs · 125+ Countries
                   </span>
                 </div>
 
@@ -500,7 +499,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
                   Accurate Document Route Finder
                 </h3>
                 <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
-                  Our route finder is built on a verified knowledge base of 36 Indian states and 125+ countries. It tells you exactly if you need SDM, State HRD, or Embassy legalization based on your specific document.
+                  Our route finder is built on a verified knowledge base covering all 28 Indian States, 8 Union Territories, and 125+ countries. It tells you exactly if you need SDM, State HRD, or Embassy legalization based on your specific document.
                 </p>
               </div>
 
@@ -598,6 +597,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </a>
 
             <button
+              type="button"
               onClick={handleOpenSafetyProtocol}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer border border-slate-200"
             >

@@ -37,6 +37,10 @@ import { useHomepageLiveConfig } from "../utils/liveHomepageConfig";
 import { usePersistedPageState } from "../utils/smartBackNavigation";
 import { anchorElementAfterCollapse } from "../utils/scrollAnchor";
 import { scrollToSectionById } from "../utils/modalHistory";
+import {
+  BLOCKED_DESTINATION_MESSAGE,
+  isBlockedDestinationQuery,
+} from "../utils/countryRestrictions";
 
 interface ServicesGridProps {
   onSelectService: (slug: string) => void;
@@ -336,9 +340,9 @@ const AUTHORITY_PATHWAY_CARDS: AuthorityPathwayCard[] = [
     searchIntentNote: "Searches: Apostille for [Country] • MEA for [Country]",
     seoTags: ["Apostille by Country", "MEA Attestation Rules"],
     description:
-      "Whether your paper needs an MEA Hague Apostille QR sticker (e.g., Italy, UK, USA, Saudi Arabia, Oman) or MEA Normal Attestation + Embassy stamp (e.g., UAE, Qatar, Kuwait) depends strictly on the destination country.",
+      "Whether your paper needs an MEA Hague Apostille QR sticker (e.g., Italy, UK, USA, Canada, Oman) or MEA Normal Attestation + Embassy stamp (e.g., UAE, Saudi Arabia, Qatar, Kuwait) depends strictly on the destination country.",
     useWhen:
-      "You want to confirm whether your destination accepts an MEA Hague Apostille QR sticker (UK, USA, Italy, Oman) or requires Embassy Attestation (UAE, Qatar, Kuwait).",
+      "You want to confirm whether your destination accepts an MEA Hague Apostille QR sticker (UK, USA, Italy, Oman) or requires Embassy Attestation (UAE, Saudi Arabia, Qatar, Kuwait).",
     doNotUseIf:
       "You assume every Hague country accepts Indian Apostilles—Germany (HCCH objection) and China require separate consular/APS steps, and Saudi work visas require HRD + Embassy.",
     routeSteps: "Check Your Country Route • Hague vs. Non-Hague Rules",
@@ -913,7 +917,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = React.memo(({
   // Automatically save genuinely matched Country / Document searches (debounced)
   useEffect(() => {
     const q = quickSearchQuery.trim();
-    if (q.length < 2) return;
+    if (q.length < 2 || isBlockedDestinationQuery(q)) return;
 
     const matchedCountry = matchRecognizedCountry(q);
     const matchedDocs = matchRecognizedDocuments(q);
@@ -1055,11 +1059,16 @@ export const ServicesGrid: React.FC<ServicesGridProps> = React.memo(({
     usePersistedPageState<boolean>("home_services_grid_show_all_countries", false);
   const { fixedCountries } = useHomepageLiveConfig();
 
+  const isBlockedQuickSearch = useMemo(
+    () => isBlockedDestinationQuery(quickSearchQuery),
+    [quickSearchQuery]
+  );
+
   // Instant universal search results across Country + Document combinations, Documents, Services, Countries & Visa Checklists
   const instantSearchResults = useMemo(() => {
     const raw = quickSearchQuery.trim();
     const q = raw.toLowerCase();
-    if (!q) return [];
+    if (!q || isBlockedQuickSearch) return [];
 
     const results: Array<{
       id: string;
@@ -1431,10 +1440,14 @@ export const ServicesGrid: React.FC<ServicesGridProps> = React.memo(({
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-[#0A192F]">
-                        No matching documents or countries found.
+                        {isBlockedQuickSearch
+                          ? "Destination Not Supported"
+                          : "No matching documents or countries found."}
                       </p>
                       <p className="text-xs text-slate-500 max-w-md mx-auto">
-                        Try searching for a recognized country (e.g. Italy, UAE, Germany, Saudi Arabia) or document type (e.g. Degree, Birth, Marriage, PCC).
+                        {isBlockedQuickSearch
+                          ? BLOCKED_DESTINATION_MESSAGE
+                          : "Try searching for a recognized country (e.g. Italy, UAE, Germany, Saudi Arabia) or document type (e.g. Degree, Birth, Marriage, PCC)."}
                       </p>
                     </div>
                     <div className="pt-1 flex justify-center">
@@ -1583,10 +1596,10 @@ export const ServicesGrid: React.FC<ServicesGridProps> = React.memo(({
 
                     {/* Country Name & Route Subtitle */}
                     <div className="space-y-0.5 min-w-0">
-                      <h3 className="text-[13px] sm:text-[16.5px] font-extrabold text-[#0B2545] group-hover:text-[#0F766E] transition-colors font-display leading-tight break-normal hyphens-none truncate">
+                      <h3 className="text-[13px] sm:text-[16.5px] font-extrabold text-[#0B2545] group-hover:text-[#0F766E] transition-colors font-display leading-tight break-normal hyphens-none">
                         {country.featuredCardTitle}
                       </h3>
-                      <span className="text-[10px] sm:text-xs font-bold text-[#0F766E] block leading-tight truncate">
+                      <span className="text-[10px] sm:text-xs font-bold text-[#0F766E] block leading-tight">
                         {country.featuredCardRouteLabel}
                       </span>
                     </div>

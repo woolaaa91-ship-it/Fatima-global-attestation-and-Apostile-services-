@@ -15,10 +15,12 @@ import {
   PRICING_PAGE_META,
 } from "../data/pricingTransparency";
 import { FeeTransparencyMatrix } from "./FeeTransparencyMatrix";
+import { AttestationCostCalculator } from "./AttestationCostCalculator";
 import { FAQAccordion } from "./FAQAccordion";
 import { QuoteForm } from "./QuoteForm";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { OfficialVerificationNotice } from "./OfficialVerificationNotice";
 
 interface PricingPageProps {
   onNavigate: (path: string) => void;
@@ -111,6 +113,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </header>
+
+      {/* Interactive Personal Cost & Processing Time Estimator */}
+      <AttestationCostCalculator variant="embedded" onNavigate={onNavigate} />
 
       {/* Main 4-Layer Fee Transparency Matrix */}
       <FeeTransparencyMatrix variant="full" onNavigate={onNavigate} />
@@ -246,6 +251,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           defaultOpenIndex={0}
         />
       </section>
+
+      {/* Official Contact & Payment Verification (Anti-Fraud) Notice */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+        <OfficialVerificationNotice />
+      </div>
 
       {/* Quote Form */}
       <section

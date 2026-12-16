@@ -220,7 +220,7 @@ export const ApostilleTrackingPage: React.FC<ApostilleTrackingPageProps> =
                     </div>
                     <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
                       <img
-                        src="/assets/aistudio/esanad_step1_doc_id.png"
+                        src="/assets/media/esanad_step1_doc_id.webp"
                         alt="Fatima Global Apostille Tracking - Step 1 guide to locating the official Document ID on an Indian MEA Apostille sticker"
                         width={960}
                         height={400}
@@ -256,7 +256,7 @@ export const ApostilleTrackingPage: React.FC<ApostilleTrackingPageProps> =
                     </div>
                     <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
                       <img
-                        src="/assets/aistudio/esanad_step2_portal.png"
+                        src="/assets/media/esanad_step2_portal.webp"
                         alt="Fatima Global Apostille Tracking - Step 2 form for entering Application ID or Document ID and Captcha on esanad.nic.in"
                         width={880}
                         height={400}
@@ -285,7 +285,7 @@ export const ApostilleTrackingPage: React.FC<ApostilleTrackingPageProps> =
                     </div>
                     <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
                       <img
-                        src="/assets/aistudio/esanad_step3_result.png"
+                        src="/assets/media/esanad_step3_result.webp"
                         alt="Fatima Global Apostille Tracking - Step 3 live status table displaying Application ID, Document ID, and verification progress"
                         width={720}
                         height={215}

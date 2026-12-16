@@ -46,7 +46,7 @@ export const REAL_CLIENT_JOURNEYS: ClientJourneyItem[] = [
     title: "Urgent UAE Work Visa Attestation Completed Without Leaving Bangalore",
     originDestination: "Bangalore → New Delhi Desk → Dubai, UAE",
     story:
-      "An IT professional in Bangalore received an urgent Dubai offer letter with a strict joining date and couldn't afford to take leave to fly to Delhi. Our New Delhi desk picked up his original degree from home, completed CCTV unboxing, and processed the Delhi SDM fast-track → MEA Normal Attestation → UAE Embassy & MOFA route seamlessly—without him ever leaving his house.",
+      "An IT professional in Bangalore received an urgent Dubai offer letter with a strict joining date and couldn't afford to take leave to fly to Delhi. Our New Delhi desk picked up his original degree from home, sent the CCTV unboxing video on WhatsApp, and completed the Delhi SDM fast-track → MEA Normal Attestation → UAE Embassy & MOFA chain start to finish without him ever leaving his house.",
     resolutionRoute: "Home Pickup → CCTV Unboxing → Delhi SDM → MEA Normal → UAE Embassy → UAE MOFA",
     outcomeBadge: "Door-to-Door Insured · Joined Dubai On Time",
     relatedHref: "/countries/uae-mofa-attestation",

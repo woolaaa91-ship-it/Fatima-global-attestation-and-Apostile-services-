@@ -893,21 +893,26 @@ export const CountryDirectory: React.FC<CountryDirectoryProps> = React.memo(({
 
                       <span
                         className={`px-2 sm:px-2.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
-                          isApostille
+                          isApostille && !country.importantLegalNotice
                             ? "bg-teal-50 text-[#0F766E] border-teal-200"
                             : "bg-amber-50/90 text-[#92600A] border-amber-200"
                         }`}
                       >
-                        {isApostille ? "Apostille" : "Embassy"}
+                        {country.importantLegalNotice &&
+                        country.slug !== "saudi-arabia"
+                          ? "Special Rule"
+                          : isApostille
+                          ? "Apostille"
+                          : "Embassy"}
                       </span>
                     </div>
 
                     {/* Country Name & Route Subtitle */}
                     <div>
                       <h3 className="text-[13px] sm:text-[16.5px] font-extrabold text-[#0B2545] group-hover:text-[#0F766E] transition-colors font-display leading-tight flex items-center justify-between gap-1.5 break-normal hyphens-none">
-                        <span className="truncate">{country.name}</span>
+                        <span>{country.name}</span>
                       </h3>
-                      <span className="text-[10.5px] sm:text-xs font-bold text-[#0F766E] block mt-0.5 truncate">
+                      <span className="text-[10.5px] sm:text-xs font-bold text-[#0F766E] block mt-0.5 leading-snug">
                         {country.routeBadge}
                       </span>
                     </div>

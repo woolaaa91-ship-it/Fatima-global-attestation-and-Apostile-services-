@@ -1,13 +1,16 @@
 /**
  * Haptic Feedback Utility (`triggerHaptic`)
- * - Strictly triggers ONLY on intentional tap/click (`onClick`), NEVER on `onTouchStart` or scroll gestures.
- * - Tracks touch start time and finger movement (< 10px and < 200ms on touch devices) so scrolling or dragging
- *   across buttons/cards never triggers vibration.
- * - Safely checks `if ("vibrate" in navigator)` so iOS Safari / iPhones never throw errors.
+ * - Tuned to a crisp, light smartphone keyboard key-tap pulse (12ms) on intentional taps/clicks only.
+ * - Strictly triggers ONLY on intentional tap/click (`click`), NEVER on `touchstart` or scroll gestures.
+ * - Tracks touch start time and finger movement (< 12px and < 550ms on touch devices) so scrolling or dragging
+ *   across buttons/cards never triggers vibration, while rapid consecutive taps feel crisp like a phone keyboard.
+ * - Safely checks `if ("vibrate" in navigator)` so iOS Safari / desktop browsers never throw errors.
  */
 
+export const KEYBOARD_TAP_HAPTIC_MS = 12;
+
 let lastHapticPulseMs = 0;
-const HAPTIC_DEBOUNCE_WINDOW_MS = 120;
+const HAPTIC_DEBOUNCE_WINDOW_MS = 45;
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -27,29 +30,36 @@ export function recordHapticTouchMove(clientX: number, clientY: number): void {
   if (!isTrackingTouch) return;
   const dx = Math.abs(clientX - touchStartX);
   const dy = Math.abs(clientY - touchStartY);
-  if (dx >= 10 || dy >= 10) {
+  if (dx >= 12 || dy >= 12) {
     touchMovedBeyondThreshold = true;
   }
+}
+
+export function recordHapticTouchCancel(): void {
+  touchMovedBeyondThreshold = false;
+  isTrackingTouch = false;
 }
 
 export function isCleanTapForHaptic(): boolean {
   if (!isTrackingTouch) {
     // Desktop mouse / keyboard click
+    touchMovedBeyondThreshold = false;
     return true;
   }
   const duration = Date.now() - touchStartTimeMs;
-  const isClean = !touchMovedBeyondThreshold && duration < 250;
+  const isClean = !touchMovedBeyondThreshold && duration < 550;
   isTrackingTouch = false;
+  touchMovedBeyondThreshold = false;
   return isClean;
 }
 
-export function triggerHaptic(durationMs = 50): void {
+export function triggerHaptic(durationMs = KEYBOARD_TAP_HAPTIC_MS): void {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return;
   }
 
-  // If the user was scrolling or dragging their finger (>= 10px movement), do not vibrate
-  if (touchMovedBeyondThreshold) {
+  // Expire stale touch-move flags after 1s so scrolling never blocks later clicks
+  if (touchMovedBeyondThreshold && Date.now() - touchStartTimeMs < 1000) {
     return;
   }
 
@@ -66,6 +76,15 @@ export function triggerHaptic(durationMs = 50): void {
       // Safely ignore on browsers/devices that block or do not support Web Vibration API
     }
   }
+}
+
+/**
+ * Crisp silent tactile feedback specifically tuned for interactive document selection cards:
+ * - Select: crisp 14ms keyboard-style tick
+ * - Unselect: lighter 10ms release tick
+ */
+export function triggerCheckboxHaptic(willBeSelected: boolean): void {
+  triggerHaptic(willBeSelected ? 14 : 10);
 }
 
 /**

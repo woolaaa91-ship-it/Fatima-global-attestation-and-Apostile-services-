@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Clock,
   FileText,
-  Sparkles,
   FileSearch,
   ZoomIn,
   X,
@@ -34,6 +33,7 @@ import {
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { LiveActivityBadge } from "./LiveActivityBadge";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { applyRouteSEO } from "../utils/seo";
 
 interface SaudiDeathClaimPageProps {
@@ -234,7 +234,7 @@ const SAUDI_DEATH_CLAIM_FAQS = [
     question:
       "Is an MEA Apostille enough, or is the Saudi Embassy stamp required?",
     answer:
-      "For death claims, compensation, and inheritance cases, an Apostille alone is usually NOT accepted. Saudi Sharia courts, Labour Offices, and GOSI strictly require full certified Arabic Translation + Indian MEA Attestation + Royal Embassy of Saudi Arabia Legalization Stamp in New Delhi. We complete this entire chain on your behalf.",
+      "For death claims, compensation, and inheritance cases, an Indian MEA Apostille is NOT accepted in practice—although Saudi Arabia joined the Hague Convention in Dec 2022 (with no HCCH Article 12 objection from India), Saudi Sharia courts, Labour Offices, GOSI, and the Royal Saudi Embassy New Delhi strictly require full certified Arabic Translation + Indian MEA Normal Attestation + Royal Embassy of Saudi Arabia Legalization Stamp in New Delhi. We complete this entire chain on your behalf.",
   },
   {
     question: "Do I need to send original documents, or can I send a color copy?",
@@ -260,7 +260,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tehsildar / SDM / District Magistrate (Collectorate) — UP e-District Vaaris Praman Patra (Legal Heir / Surviving Family Member Certificate)",
     localProcessNote:
       "In UP, obtain the Vaaris Praman Patra (Warisana) from your Tehsil/Collectorate and get it counter-signed by the SDM/DM. Execute the Special Power of Attorney (Wakala) on Non-Judicial e-Stamp paper signed by all adult legal heirs.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our Mayur Vihar Phase 1, New Delhi Desk",
     locationPath: "/locations/uttar-pradesh",
   },
   {
@@ -273,7 +273,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Circle Officer (CO / Anchal Adhikari) & Sub-Divisional Officer (SDO) / District Magistrate (Collectorate) Legal Heir / Vanshavali Certificate",
     localProcessNote:
       "In Bihar, ensure the Family List / Legal Heir Certificate (Parivarik Suchi / Warisana) issued by the Circle Officer (CO) is counter-signed by the SDO or District Magistrate (DM) before sending it with your signed Wakala to our New Delhi desk.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our Mayur Vihar Phase 1, New Delhi Desk",
     locationPath: "/locations/bihar",
   },
   {
@@ -286,7 +286,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tahsildar / Taluk Office (via e-District Kerala after Village Officer verification & Gazette Notification) or Family Relationship Certificate",
     localProcessNote:
       "For Kerala families, ensure all initials in the Legal Heirship Certificate and Wakala are expanded to match the full names on the deceased's Indian Passport and Saudi Iqama.",
-    courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi CP Desk",
+    courierTimeline: "7–12 Working Days via Tracked Courier to our Mayur Vihar Phase 1, New Delhi Desk",
     locationPath: "/locations/kerala",
   },
   {
@@ -299,7 +299,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tahsildar / Mandal Revenue Officer (MRO) via Telangana MeeSeva (Family Member Certificate) & District Collectorate",
     localProcessNote:
       "In Telangana, the MeeSeva Family Member Certificate issued by the Tahsildar/MRO along with the signed Wakala is sent via courier to our New Delhi desk for Certified Arabic Translation, MEA, and Royal Embassy of Saudi Arabia stamping.",
-    courierTimeline: "7–10 Working Days via Tracked Courier to our New Delhi CP Desk",
+    courierTimeline: "7–10 Working Days via Tracked Courier to our Mayur Vihar Phase 1, New Delhi Desk",
     locationPath: "/locations/telangana",
   },
   {
@@ -312,7 +312,7 @@ const SAUDI_DEATH_CLAIM_STATE_GUIDES = [
       "Tahsildar (Taluk Office via TN e-Sevai Rev-114 Legal Heir Certificate) & District Collectorate",
     localProcessNote:
       "In Tamil Nadu, avoid single-letter initials on the Rev-114 Legal Heir Certificate and Wakala—ensure full expanded names matching the Indian Passport are printed or clarified via a Same-Name Affidavit.",
-    courierTimeline: "7–12 Working Days via Tracked Courier to our New Delhi CP Desk",
+    courierTimeline: "7–12 Working Days via Tracked Courier to our Mayur Vihar Phase 1, New Delhi Desk",
     locationPath: "/locations/tamil-nadu",
   },
   {
@@ -666,7 +666,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
             <LiveActivityBadge variant="dark" serviceType="saudi-claim" />
           </div>
           <p className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed mb-8">
-            We handle every family&apos;s file with patience, respect, and strict accuracy—verifying all heir names against the deceased&apos;s Indian Passport and Saudi Iqama for on WhatsApp upfront before you courier any original paper to New Delhi, so bereaved families never have to travel or face preventable Embassy rejections.
+            We handle every family&apos;s file with patience, respect, and strict accuracy—verifying all heir names against the deceased&apos;s Indian Passport and Saudi Iqama on WhatsApp upfront before you courier any original paper to New Delhi, so bereaved families never have to travel or face preventable Embassy rejections.
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5">
@@ -926,7 +926,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5" />
                 Interactive Saudi Death Claim Dossier Finder
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-2 font-display">
@@ -1560,81 +1560,86 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
 
         {/* 7. Detailed Comparison Table: Wakala in Favor of Indian Embassy vs Private KSA Attorney vs Direct GOSI */}
         <ContentCard title="Comparison: Appointing Indian Embassy (Riyadh/Jeddah) vs. Relative/Attorney in Saudi Arabia">
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0B2545] text-white">
-                  <th className="py-3 px-3.5 rounded-tl-xl font-bold">
-                    Criterion
-                  </th>
-                  <th className="py-3 px-3.5 font-bold text-teal-300">
-                    Option A: Wakala in Favor of Embassy of India (Riyadh / CGI Jeddah)
-                  </th>
-                  <th className="py-3 px-3.5 rounded-tr-xl font-bold">
-                    Option B: Wakala in Favor of Relative / Representative in KSA
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                <tr className="bg-white">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    When Recommended
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-800 bg-teal-50/40">
-                    When the family in India has no close relative in Saudi Arabia
-                    who can personally attend Sharia Courts, Labour Offices, and
-                    Police stations
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    When a trusted brother, son, or relative holds a valid Saudi
-                    Iqama and can actively follow up in person with the employer
-                    and courts in KSA
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Attorney Details Needed in Wakala
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-800 bg-teal-50/40">
-                    Executed in the official designation of the Embassy of India,
-                    Riyadh or Consulate General of India, Jeddah (Community
-                    Welfare / Death Claim Wing)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Exact Full Name, Passport Number, and 10-digit Saudi Iqama
-                    Number of the appointed representative in Saudi Arabia
-                  </td>
-                </tr>
-                <tr className="bg-white">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Required Attestation Chain in India
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-800 font-bold bg-teal-50/40">
-                    DM / SDM / Home Dept → Certified Arabic Translation → MEA →
-                    Royal Embassy of Saudi Arabia (New Delhi)
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-800 font-bold">
-                    DM / SDM / Home Dept → Certified Arabic Translation → MEA →
-                    Royal Embassy of Saudi Arabia (New Delhi)
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Claim Disbursement Channel
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-800 bg-teal-50/40">
-                    Collected by the Indian Mission in KSA and remitted through
-                    the District Collector / Magistrate in India to the legal
-                    heirs
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Collected via Saudi Court / GOSI / Employer cheque or direct
-                    bank transfer per the powers granted in the Shariah Wakala
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            caption="Comparison of Wakala in favor of Indian Embassy vs relative or attorney in Saudi Arabia"
+            columns={[
+              { header: "Criterion" },
+              {
+                header: "Option A: Wakala in Favor of Embassy of India (Riyadh / CGI Jeddah)",
+                headerClassName: "text-teal-300",
+              },
+              {
+                header: "Option B: Wakala in Favor of Relative / Representative in KSA",
+              },
+            ]}
+            rows={[
+              {
+                id: "when",
+                title: "When Recommended",
+                mobileSummary: "No relative in KSA vs trusted Iqama holder in KSA",
+                cells: [
+                  {
+                    content:
+                      "When the family in India has no close relative in Saudi Arabia who can personally attend Sharia Courts, Labour Offices, and Police stations",
+                    className: "bg-teal-50/40 text-slate-800",
+                  },
+                  {
+                    content:
+                      "When a trusted brother, son, or relative holds a valid Saudi Iqama and can actively follow up in person with the employer and courts in KSA",
+                  },
+                ],
+              },
+              {
+                id: "details",
+                title: "Attorney Details Needed in Wakala",
+                mobileSummary: "Indian Mission designation vs Name, Passport & Iqama",
+                cells: [
+                  {
+                    content:
+                      "Executed in the official designation of the Embassy of India, Riyadh or Consulate General of India, Jeddah (Community Welfare / Death Claim Wing)",
+                    className: "bg-teal-50/40 text-slate-800",
+                  },
+                  {
+                    content:
+                      "Exact Full Name, Passport Number, and 10-digit Saudi Iqama Number of the appointed representative in Saudi Arabia",
+                  },
+                ],
+              },
+              {
+                id: "chain",
+                title: "Required Attestation Chain in India",
+                mobileSummary: "DM/SDM/Home → Arabic Translation → MEA → Saudi Embassy",
+                cells: [
+                  {
+                    content:
+                      "DM / SDM / Home Dept → Certified Arabic Translation → MEA → Royal Embassy of Saudi Arabia (New Delhi)",
+                    className: "bg-teal-50/40 text-emerald-800 font-bold",
+                  },
+                  {
+                    content:
+                      "DM / SDM / Home Dept → Certified Arabic Translation → MEA → Royal Embassy of Saudi Arabia (New Delhi)",
+                    className: "text-emerald-800 font-bold",
+                  },
+                ],
+              },
+              {
+                id: "disbursement",
+                title: "Claim Disbursement Channel",
+                mobileSummary: "Via District Collector vs direct KSA court/GOSI transfer",
+                cells: [
+                  {
+                    content:
+                      "Collected by the Indian Mission in KSA and remitted through the District Collector / Magistrate in India to the legal heirs",
+                    className: "bg-teal-50/40 text-slate-800",
+                  },
+                  {
+                    content:
+                      "Collected via Saudi Court / GOSI / Employer cheque or direct bank transfer per the powers granted in the Shariah Wakala",
+                  },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 8. Step-by-Step End-to-End Authentication & Saudi Embassy Routing (Preserves both sets of steps) */}
@@ -1748,7 +1753,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/samples/notary_sdm_attestation_specimen.jpg?v=2",
+                    src: "/samples/notary_sdm_attestation_specimen.webp?v=2",
                     title:
                       "Advocate Notary Public & Delhi SDM Authentication Specimen",
                     subtitle:
@@ -1758,7 +1763,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 className="p-4 flex items-center justify-center bg-slate-100/80 cursor-zoom-in relative group"
               >
                 <img
-                  src="/samples/notary_sdm_attestation_specimen.jpg?v=2"
+                  src="/samples/notary_sdm_attestation_specimen.webp?v=2"
                   alt="Fatima Global Saudi Legal Heirship Attestation - Advocate Notary Public and Delhi SDM stamps prior to MEA and Saudi Embassy legalization"
                   width={620}
                   height={700}
@@ -1791,7 +1796,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png?v=2",
+                    src: "/assets/media/arabic-marriage-certificate-translation-specimen.webp?v=2",
                     title: "Structured English-to-Arabic Legal & Civil Translation Specimen",
                     subtitle:
                       "All Saudi Death Claim documents (Warisana, Wakala, Walayatnama, Marriage/Birth records) require accurate Arabic translation.",
@@ -1800,7 +1805,7 @@ export const SaudiDeathClaimPage: React.FC<SaudiDeathClaimPageProps> = ({
                 className="p-4 flex items-center justify-center bg-slate-100/80 cursor-zoom-in relative group"
               >
                 <img
-                  src="/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png?v=2"
+                  src="/assets/media/arabic-marriage-certificate-translation-specimen.webp?v=2"
                   alt="Fatima Global Saudi Arabic Translation - Certified Arabic translation specimen prepared for Saudi Arabia Embassy and court submission"
                   width={707}
                   height={1000}

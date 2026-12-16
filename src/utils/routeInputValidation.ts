@@ -348,17 +348,21 @@ export function validateCustomUniversityOrState(
     };
   }
 
-  // 2. Letters and spaces only (no numbers or random symbols)
-  if (!/^[A-Za-z\s]+$/.test(cleanedValue)) {
+  // 2. Allow letters, spaces, and standard institutional punctuation (periods, apostrophes, hyphens, ampersands)
+  //    so real Indian institutions like "Dr. B.R. Ambedkar University", "St. Xavier's College", or "S.N.D.T. Women's University" pass cleanly.
+  if (!/^[\p{L}\s.'’&-]+$/u.test(cleanedValue)) {
     return {
       status: "invalid",
       errorMessage:
-        "Use letters and spaces only (no numbers or symbols). Pick a state/university from the list or enter a valid name.",
+        "Use valid institution letters only (no numbers or random symbols). Pick a state/university from the list or enter a valid name.",
       cleanedValue,
     };
   }
 
-  const lettersOnly = cleanedValue.replace(/\s+/g, "");
+  const asciiFolded = cleanedValue
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const lettersOnly = asciiFolded.replace(/[^A-Za-z]/g, "");
 
   // 3. Minimum 4 letters
   if (lettersOnly.length < 4) {
@@ -370,10 +374,10 @@ export function validateCustomUniversityOrState(
     };
   }
 
-  // 4. Whole-string gibberish / repetition check
+  // 4. Whole-string gibberish check (avoid cross-word triple-letter false positives like "Shree Engineering College";
+  //    per-word triple-letter gibberish like "LIIIIIIII" is caught strictly inside `isGibberishWord(w)` below).
   const lowerCompact = lettersOnly.toLowerCase();
   if (
-    /(.)\1{2,}/.test(lowerCompact) ||
     new Set(lowerCompact.split("")).size < 3 ||
     DUMMY_OR_MASH_TOKENS.has(lowerCompact)
   ) {
@@ -385,9 +389,14 @@ export function validateCustomUniversityOrState(
     };
   }
 
-  // 5. Per-word anti-gibberish check
-  const words = cleanedValue.toLowerCase().split(" ").filter(Boolean);
+  // 5. Per-word anti-gibberish check (skip standard institutional honorifics/initials like Dr., St., Ch., B.R., S.N.D.T.)
+  const words = asciiFolded
+    .toLowerCase()
+    .split(/[\s.'’&-]+/)
+    .map((w) => w.replace(/[^a-z]/g, ""))
+    .filter(Boolean);
   for (const w of words) {
+    if (w.length <= 2) continue;
     if (isGibberishWord(w)) {
       return {
         status: "invalid",
@@ -546,11 +555,14 @@ export function validateCustomCountryInput(
   const suggestions = filterCountrySuggestions(trimmed, 6);
 
   // Reject abusive language, numbers/random symbols, or repeated gibberish immediately
+  const countryAscii = trimmed
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   if (
     containsAbusiveLanguage(trimmed) ||
-    !/^[A-Za-z\s().&'-]+$/.test(trimmed) ||
-    trimmed.replace(/[^A-Za-z]/g, "").length < 2 ||
-    /(.)\1{2,}/i.test(trimmed.replace(/\s+/g, ""))
+    !/^[\p{L}\s().&'’–—-]+$/u.test(trimmed) ||
+    countryAscii.replace(/[^A-Za-z]/g, "").length < 2 ||
+    /(.)\1{3,}/i.test(countryAscii.replace(/\s+/g, ""))
   ) {
     return {
       status: "invalid",
@@ -1010,8 +1022,8 @@ export function validateCustomLocationInput(
     };
   }
 
-  // Allow letters, spaces, digits (for Sector 62 / Phase 1), commas, periods, hyphens, slashes, parentheses, apostrophes
-  if (!/^[A-Za-z0-9\s.,/()&'’-]+$/.test(cleanedValue)) {
+  // Allow international Latin letters (e.g., Zürich, São Paulo), spaces, digits (Sector 62 / Phase 1), and standard punctuation
+  if (!/^[\p{L}0-9\s.,/()&'’-]+$/u.test(cleanedValue)) {
     return {
       status: "invalid",
       errorMessage:
@@ -1020,7 +1032,10 @@ export function validateCustomLocationInput(
     };
   }
 
-  const lettersOnly = cleanedValue.replace(/[^A-Za-z]/g, "");
+  const locationAscii = cleanedValue
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const lettersOnly = locationAscii.replace(/[^A-Za-z]/g, "");
   if (lettersOnly.length < 2) {
     return {
       status: "invalid",
@@ -1073,6 +1088,7 @@ export function validateCustomTextInput(
     : kind === "city"
     ? "city or state name"
     : "document details";
+  const validPhrase = kind === "details" ? `valid ${label}` : `a valid ${label}`;
   const example = isDocKind
     ? "e.g., Adoption Deed, Transfer Certificate, Bonafide"
     : kind === "purpose"
@@ -1101,7 +1117,7 @@ export function validateCustomTextInput(
     return makeInvalid(
       isDocKind
         ? CUSTOM_DOCUMENT_INVALID_ERROR
-        : `Please enter a valid ${label} without links or HTML.`
+        : `Please enter ${validPhrase} without links or HTML.`
     );
   }
 
@@ -1110,7 +1126,7 @@ export function validateCustomTextInput(
     return makeInvalid(
       isDocKind
         ? CUSTOM_DOCUMENT_INVALID_ERROR
-        : `Invalid input. Please enter a valid ${label} without inappropriate language.`
+        : `Invalid input. Please enter ${validPhrase} without inappropriate language.`
     );
   }
 
@@ -1142,67 +1158,75 @@ export function validateCustomTextInput(
   // Must meet minimum character length
   if (cleanedValue.length < minLength) {
     return makeInvalid(
-      `Please enter a valid ${label} (at least ${minLength} characters — ${example}).`
+      `Please enter ${validPhrase} (at least ${minLength} characters — ${example}).`
     );
   }
 
   // 3. Allowed character set per field kind
   // Strict rule for `document` & `purpose`: ONLY letters and spaces allowed (no numbers/symbols).
+  // For `details`: allow standard sentence punctuation (?, !, –, —, →, quotes) & international letters (e.g., Türkiye)
+  // while continuing to block spam symbols (@, #, $, %, ^, *, <, >, {, }, [, ], ~, |, =).
   const allowedPattern =
     isDocKind || kind === "purpose"
       ? /^[A-Za-z\s]+$/
       : kind === "name"
-      ? /^[A-Za-z\s.'’-]+$/
+      ? /^[\p{L}\s.'’-]+$/u
       : kind === "city"
-      ? /^[A-Za-z\s.,/()&'’-]+$/
-      : /^[A-Za-z0-9\s./&(),'’:+;-]+$/;
+      ? /^[\p{L}\s.,/()&'’-]+$/u
+      : /^[\p{L}\p{N}\s./&(),'’"`:+;?!–—→-]+$/u;
 
   if (!allowedPattern.test(cleanedValue)) {
     return makeInvalid(
       isDocKind || kind === "purpose"
-        ? `Invalid input. Please enter a valid ${label} using letters and spaces only.`
+        ? `Invalid input. Please enter ${validPhrase} using letters and spaces only.`
         : kind === "name"
-        ? `Please enter a valid ${label} using letters and spaces only (${example}).`
-        : `Please enter a valid ${label} without special symbols (${example}).`
+        ? `Please enter ${validPhrase} using letters and spaces only (${example}).`
+        : `Please enter ${validPhrase} without special symbols (${example}).`
     );
   }
 
-  const lettersOnly = cleanedValue.replace(/[^A-Za-z]/g, "");
-  const digitsOnly = cleanedValue.replace(/[^0-9]/g, "");
+  // Fold accented Latin letters (e.g., Türkiye -> Turkiye, São -> Sao) before linguistic checks
+  const asciiFolded = cleanedValue
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const lettersOnly = asciiFolded.replace(/[^A-Za-z]/g, "");
+  const digitsOnly = asciiFolded.replace(/[^0-9]/g, "");
   const minLetters = kind === "name" ? 2 : 3;
 
   // Reject pure numbers or strings with too few letters / excessive random digits
   if (
     lettersOnly.length < minLetters ||
     (kind !== "details" && digitsOnly.length > 0) ||
-    (kind === "details" && digitsOnly.length > 8)
+    (kind === "details" &&
+      (digitsOnly.length > 16 || digitsOnly.length > lettersOnly.length))
   ) {
     return makeInvalid(
-      `Please enter a valid ${label} using real words (${example}).`
+      `Please enter ${validPhrase} using real words (${example}).`
     );
   }
 
   const lowerCompact = lettersOnly.toLowerCase();
 
-  // Reject repeated characters like "LIIIIIIII", "aaaa", "zzzz" or < 2 unique chars
+  // Reject whole-string dummy tokens or single-char spam without triggering false positives
+  // across word boundaries (e.g., "Degree Evaluation" or "Fee Estimate"); per-word triple-letter
+  // gibberish (e.g., "LIIIIIIII", "aaaa") is caught strictly inside `isGibberishWord(w)` below.
   if (
-    /(.)\1{2,}/.test(lowerCompact) ||
     new Set(lowerCompact.split("")).size < 2 ||
     (lowerCompact.length >= 4 && new Set(lowerCompact.split("")).size < 3) ||
     DUMMY_OR_MASH_TOKENS.has(lowerCompact)
   ) {
-    return makeInvalid(`Please enter a valid ${label} (${example}).`);
+    return makeInvalid(`Please enter ${validPhrase} (${example}).`);
   }
 
   // Per-word anti-gibberish validation
-  const words = cleanedValue
+  const words = asciiFolded
     .toLowerCase()
-    .split(/[\s/(),.&'+:;-]+/)
+    .split(/[\s/(),.&'’"`:;?!–—→+-]+/)
     .map((w) => w.replace(/[^a-z]/g, ""))
     .filter((w) => w.length > 0);
 
   if (words.length === 0) {
-    return makeInvalid(`Please enter a valid ${label} (${example}).`);
+    return makeInvalid(`Please enter ${validPhrase} (${example}).`);
   }
 
   for (const w of words) {
@@ -1214,7 +1238,7 @@ export function validateCustomTextInput(
         if (w.length === 1 && words.length > 1) continue;
         if (w.length === 2 && /[aeiouy]/.test(w)) continue;
         if (words.length === 1) {
-          return makeInvalid(`Please enter a valid ${label} (${example}).`);
+          return makeInvalid(`Please enter ${validPhrase} (${example}).`);
         }
         continue;
       }
@@ -1226,13 +1250,13 @@ export function validateCustomTextInput(
         continue;
       }
       if (words.length === 1) {
-        return makeInvalid(`Please enter a valid ${label} (${example}).`);
+        return makeInvalid(`Please enter ${validPhrase} (${example}).`);
       }
       continue;
     }
 
     if (isGibberishWord(w)) {
-      return makeInvalid(`Please enter a valid ${label} (${example}).`);
+      return makeInvalid(`Please enter ${validPhrase} (${example}).`);
     }
   }
 

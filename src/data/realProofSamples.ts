@@ -19,7 +19,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "Government of India MEA Hague Apostille on Degree Certificate",
     shortLabel: "Degree Apostille",
     category: "apostille",
-    image: "/assets/aistudio/apostille_specimen_clean.jpg",
+    image: "/assets/media/apostille_specimen_clean.webp",
     badge: "Official MEA Hague Apostille",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
@@ -40,11 +40,11 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "SDM Verification + MEA Hague Apostille Certificate",
     shortLabel: "SDM + Apostille",
     category: "apostille",
-    image: "/samples/sample_sdm_apostille_qr.jpg",
+    image: "/samples/sample_sdm_apostille_qr.webp",
     badge: "SDM + MEA Apostille",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
-      "Hague Convention Member Countries (Italy, Germany, Spain, France, Netherlands)",
+      "Hague Convention Member Countries (Italy, Austria, Spain, France, Netherlands)",
     elementsVerified: [
       "Notary Public Official Circular Seal Layout",
       "Sub-Divisional Magistrate (SDM) Official Emblem Seal",
@@ -62,7 +62,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
       "Maharashtra State HRD & Home Department Attestation (Mantralaya, Mumbai)",
     shortLabel: "Maharashtra HRD",
     category: "hrd",
-    image: "/samples/sample_maharashtra_hrd_mantralaya.jpg",
+    image: "/samples/sample_maharashtra_hrd_mantralaya.webp",
     badge: "Maharashtra State HRD",
     privacyLabel: "Verified Real Specimen — Personal Details Protected",
     destinationOrUse:
@@ -84,17 +84,17 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
       "Complete UAE Legalization Chain: Notary + SDM + MEA + UAE Embassy + MOFA",
     shortLabel: "UAE MOFA Chain",
     category: "mofa",
-    image: "/samples/mofa_sdm_page_002.jpg",
+    image: "/samples/mofa_sdm_page_002.webp",
     additionalPages: [
       {
         label: "Page 1: UAE MOFA & Embassy Digital Certificate",
-        image: "/samples/mofa_sdm_page_002.jpg",
+        image: "/samples/mofa_sdm_page_002.webp",
         caption:
           "Illustrative Sample — Personal Details Protected: UAE Ministry of Foreign Affairs (MOFA) Digital Attestation & UAE Embassy New Delhi Stamp (Reference Numbers & Signatures Masked)",
       },
       {
         label: "Page 2: Indian Chain (Notary + SDM + MEA)",
-        image: "/samples/mofa_sdm_page_001.jpg",
+        image: "/samples/mofa_sdm_page_001.webp",
         caption:
           "Illustrative Sample — Personal Details Protected: Notary Public + Sub-Divisional Magistrate (SDM) + MEA CPV Division Stamp (Names, Serial Numbers & Handwritten Notes Masked)",
       },
@@ -119,7 +119,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "SDM + MEA Normal Consular Attestation (Non-Hague Gulf Pathway)",
     shortLabel: "SDM + MEA Gulf",
     category: "sdm",
-    image: "/samples/sample_sdm_mea_attestation.jpg",
+    image: "/samples/sample_sdm_mea_attestation.webp",
     badge: "SDM + MEA Consular Stamp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse: "GCC & Non-Hague Countries (Kuwait, Qatar, China)",
@@ -139,11 +139,11 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "Police Clearance Certificate (PCC) MEA Apostille",
     shortLabel: "PCC Apostille",
     category: "apostille",
-    image: "/samples/sample_pcc_mea_apostille.jpg",
+    image: "/samples/sample_pcc_mea_apostille.webp",
     badge: "PCC Apostille",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
-      "European Residence & Immigration Permits (Portugal, Germany, Poland)",
+      "European Residence & Immigration Permits (Portugal, Italy, Poland)",
     elementsVerified: [
       "Ministry of External Affairs (MEA) Apostille Sticker on PCC",
       "Official CPV Division Circular Consular Stamp",
@@ -160,7 +160,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "Marriage Certificate SDM Verification & MEA Apostille",
     shortLabel: "Marriage Apostille",
     category: "apostille",
-    image: "/samples/sample_marriage_certificate_apostille.jpg",
+    image: "/samples/sample_marriage_certificate_apostille.webp",
     badge: "Marriage Certificate Apostille",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse: "Spouse & Dependent Family Visas Abroad",
@@ -180,7 +180,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "Chamber of Commerce Commercial Document Endorsement",
     shortLabel: "Chamber Stamp",
     category: "chamber",
-    image: "/samples/sample_chamber_of_commerce_attestation.jpg",
+    image: "/samples/sample_chamber_of_commerce_attestation.webp",
     badge: "Chamber of Commerce",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
@@ -201,7 +201,7 @@ export const EVIDENCE_SAMPLES: EvidenceSample[] = [
     title: "MEA Commercial Apostille on Chamber-Endorsed Document",
     shortLabel: "Commercial Apostille",
     category: "chamber",
-    image: "/samples/sample_chamber_apostille_commercial.jpg",
+    image: "/samples/sample_chamber_apostille_commercial.webp",
     badge: "Commercial Apostille",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse: "Hague Convention Export & Corporate Markets",

@@ -64,7 +64,7 @@ export const ExploreCountriesPage: React.FC<ExploreCountriesPageProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0B2545] transition-colors"
           >
             <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Need Student or Work Visa Checklists? Browse 64 Countries →</span>
+            <span>Need Student or Work Visa Checklists? Browse 100 Countries →</span>
           </a>
         </div>
       </div>

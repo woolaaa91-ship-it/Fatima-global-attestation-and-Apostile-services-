@@ -44,6 +44,7 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { LiveActivityBadge } from "./LiveActivityBadge";
 import {
+  ALL_LANGUAGE_TRANSLATION_PAGES,
   INTERNATIONAL_LANGUAGE_PAGES,
   REGIONAL_TO_ENGLISH_LANGUAGE_PAGES,
   ACCEPTED_DOCUMENT_CATEGORIES_SPEC,
@@ -53,6 +54,10 @@ import {
   COUNTRY_TRANSLATION_MANDATORY_NOTE,
   buildTranslationWhatsAppUrl,
 } from "../data/countryTranslationRules";
+import {
+  isBlockedDestinationQuery,
+  BLOCKED_DESTINATION_MESSAGE,
+} from "../utils/countryRestrictions";
 
 interface DocumentTranslationPageProps {
   onNavigate?: (path: string) => void;
@@ -68,7 +73,7 @@ const OFFICIAL_TRANSLATION_FEES_AND_TIMELINES = [
   {
     title: "MEA Government Fee (If Attested)",
     description:
-      "Official MEA statutory fee is ₹50 per document for Physical Hague Apostille, ₹0 (Gratis) for Physical Normal Attestation, and ₹40 for e-Sanad Normal Attestation (plus nominal authorized RAC agency fee).",
+      "Official MEA statutory fee is ₹50 per document for Physical Hague Apostille, ₹0 (Gratis) for Physical Normal Attestation, and ₹40 for e-Sanad Normal Attestation (plus nominal authorized MEA outsourcing center fee).",
     icon: <Stamp className="w-5 h-5 text-[#0F766E]" />,
   },
   {
@@ -408,7 +413,7 @@ const TRANSLATION_SPECIMENS: TranslationSpecimenItem[] = [
       "English to Arabic Formatted Translation Specimen (Marriage Certificate — شهادة زواج)",
     badge: "Arabic Translation Specimen",
     image:
-      "/assets/aistudio/arabic_marriage_certificate_original_style_A4_f4196b02.png?v=2",
+      "/assets/media/arabic-marriage-certificate-translation-specimen.webp?v=2",
     privacyLabel:
       "Illustrative Translation Specimen — Exact Name Spelling Preserved",
     destinationOrUse:
@@ -430,7 +435,7 @@ const TRANSLATION_SPECIMENS: TranslationSpecimenItem[] = [
       "Source Indian Certificate Reference (Form No. IV Marriage Certificate — Pre-Translation)",
     badge: "Source Document Reference",
     image:
-      "/assets/aistudio/Screenshot_2026-11-01-20-27-39-70_439a3fec0400f8974d35eed09a31f914_2_42250226.jpg?v=2",
+      "/assets/media/indian-marriage-certificate-source-specimen.webp?v=2",
     privacyLabel: "Source Format Reference — Compare with Arabic Translation",
     destinationOrUse:
       "Compare Original Indian Certificate Layout with Target Arabic Translation",
@@ -549,7 +554,7 @@ export const DOCUMENT_TRANSLATION_FAQS: FAQItem[] = [
     question:
       "When does a translated document require Notary, SDM, MEA Apostille, or Embassy attestation?",
     answer:
-      "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Germany, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled, or attested alongside the original certificate.",
+      "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled (Hague), or embassy-attested alongside the original certificate (while Germany requires Sworn German Translation without an Indian MEA Apostille under HCCH Art. 12).",
   },
   {
     question:
@@ -567,7 +572,7 @@ export const DOCUMENT_TRANSLATION_FAQS: FAQItem[] = [
     question:
       "Which international and Indian regional languages do you translate?",
     answer:
-      "We provide professional document translation for 14 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, and Serbian) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
+      "We provide professional document translation for 15 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, Serbian, and Greek) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
   },
   {
     question:
@@ -585,7 +590,7 @@ export const DOCUMENT_TRANSLATION_FAQS: FAQItem[] = [
     question:
       "Do you provide embassy-approved Arabic translation for Middle East attestation?",
     answer:
-      "Yes. For UAE, Saudi Arabia, Qatar, Kuwait, Oman, and Bahrain, we coordinate certified and embassy-accepted Arabic translations of Indian degrees, marriage certificates, birth certificates, Legal Heir (Warisa) records, and Wakala Powers of Attorney. Our Arabic translation stamps and legal formatting are aligned for MEA attestation, Gulf embassy legalization in New Delhi, and final MOFA counters abroad.",
+      "Yes. For UAE, Saudi Arabia, Qatar, Kuwait, Oman, and Bahrain, we coordinate certified and embassy-accepted Arabic translations of Indian degrees, marriage certificates, birth certificates, Legal Heir (Warisa) records, and Wakala Powers of Attorney. Our Arabic translation stamps and legal formatting are aligned for MEA Hague Apostille (for Oman & Bahrain) or MEA Normal Attestation, Gulf embassy legalization in New Delhi, and final MOFA counters abroad (for UAE, Saudi Arabia, Qatar, and Kuwait).",
   },
   {
     question:
@@ -822,16 +827,30 @@ export const DocumentTranslationPage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiTransWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {selectedTransDocTitles.length > 0 ? (
+        <a
+          href={getWhatsAppUrl(multiTransWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors shrink-0"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
@@ -885,10 +904,10 @@ export const DocumentTranslationPage: React.FC<
 
               <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                 Accurate, A4 mirror-formatted language conversion across{" "}
-                <strong className="text-white">14 International Languages</strong>{" "}
-                (Arabic, German, French, Spanish, Italian &amp; more) and{" "}
+                <strong className="text-white">{INTERNATIONAL_LANGUAGE_PAGES.length} International Languages</strong>{" "}
+                (Arabic, German, French, Spanish, Italian, Greek &amp; more) and{" "}
                 <strong className="text-white">
-                  12 Indian Regional Languages to English
+                  {REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.length} Indian Regional Languages to English
                 </strong>{" "}
                 prepared by certified &amp; sworn translators with official
                 Certificate of Accuracy, translator seal, and Notary Public
@@ -943,7 +962,7 @@ export const DocumentTranslationPage: React.FC<
                   />
                 </div>
                 <figcaption className="px-3.5 py-2.5 text-[11px] text-slate-300 text-center border-t border-slate-800 leading-snug">
-                  Embassy-accepted certified &amp; sworn translations across 14 global and 12 Indian regional languages.
+                  Embassy-accepted certified &amp; sworn translations across {INTERNATIONAL_LANGUAGE_PAGES.length} global and {REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.length} Indian regional languages.
                 </figcaption>
               </figure>
             </div>
@@ -962,11 +981,11 @@ export const DocumentTranslationPage: React.FC<
               className="text-left p-4 rounded-xl bg-white/8 hover:bg-white/12 border border-white/15 hover:border-teal-400 transition-all cursor-pointer group"
             >
               <div className="flex items-center justify-between text-xs font-bold text-teal-300 mb-1">
-                <span>01. GCC &amp; Global Languages (14)</span>
+                <span>01. GCC &amp; Global Languages ({INTERNATIONAL_LANGUAGE_PAGES.length})</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
               <div className="text-sm sm:text-base font-bold text-white mb-1">
-                Arabic, German, French, Spanish, Italian &amp; More
+                Arabic, German, French, Spanish, Italian, Greek &amp; More
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 For Saudi Wakala/Iqama, UAE MOFA, Europe Study/Work Visas, and Commercial Exports (1–3 Working Days).
@@ -1068,16 +1087,16 @@ export const DocumentTranslationPage: React.FC<
                 </a>
                 {onNavigate && (
                   <a
-                    href="/guides/documentation-problems-solutions#translation-sequence"
+                    href="/guides/pre-submission-checklists#translation-sequence"
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate(
-                        "/guides/documentation-problems-solutions#translation-sequence"
+                        "/guides/pre-submission-checklists#translation-sequence"
                       );
                     }}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#0A192F] text-sm font-bold transition-colors"
                   >
-                    <span>Full Problems &amp; Sequence Guide</span>
+                    <span>Quick Pre-Submission Checklist</span>
                     <ArrowRight className="w-4 h-4 text-[#0F766E] shrink-0" />
                   </a>
                 )}
@@ -1222,11 +1241,11 @@ export const DocumentTranslationPage: React.FC<
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Switch between{" "}
                 <strong className="text-[#0A192F]">
-                  International Languages (14)
+                  International Languages ({INTERNATIONAL_LANGUAGE_PAGES.length})
                 </strong>
                 ,{" "}
                 <strong className="text-[#0A192F]">
-                  Indian Regional to English (12)
+                  Indian Regional to English ({REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.length})
                 </strong>
                 , and{" "}
                 <strong className="text-[#0A192F]">
@@ -1250,7 +1269,7 @@ export const DocumentTranslationPage: React.FC<
                     : "text-slate-600 hover:text-[#0A192F]"
                 }`}
               >
-                International Languages (14)
+                International Languages ({INTERNATIONAL_LANGUAGE_PAGES.length})
               </button>
               <button
                 type="button"
@@ -1406,6 +1425,30 @@ export const DocumentTranslationPage: React.FC<
                 ))}
               </div>
 
+              {displayedInternational.length === 0 && (
+                <div
+                  role={isBlockedDestinationQuery(searchQuery) ? "alert" : "status"}
+                  className={`rounded-xl border p-6 text-center space-y-2.5 ${
+                    isBlockedDestinationQuery(searchQuery)
+                      ? "bg-red-50/70 border-red-200 text-red-800"
+                      : "bg-slate-50 border-slate-200 text-slate-600"
+                  }`}
+                >
+                  <p className="text-sm font-bold">
+                    {isBlockedDestinationQuery(searchQuery)
+                      ? BLOCKED_DESTINATION_MESSAGE
+                      : `No international language matched "${searchQuery.trim()}".`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#0A192F] hover:bg-slate-100 cursor-pointer"
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              )}
+
               {q.length === 0 && (
                 <div className="flex justify-center pt-1">
                   <button
@@ -1503,6 +1546,30 @@ export const DocumentTranslationPage: React.FC<
                   </div>
                 ))}
               </div>
+
+              {displayedRegional.length === 0 && (
+                <div
+                  role={isBlockedDestinationQuery(searchQuery) ? "alert" : "status"}
+                  className={`rounded-xl border p-6 text-center space-y-2.5 ${
+                    isBlockedDestinationQuery(searchQuery)
+                      ? "bg-red-50/70 border-red-200 text-red-800"
+                      : "bg-slate-50 border-slate-200 text-slate-600"
+                  }`}
+                >
+                  <p className="text-sm font-bold">
+                    {isBlockedDestinationQuery(searchQuery)
+                      ? BLOCKED_DESTINATION_MESSAGE
+                      : `No regional Indian language matched "${searchQuery.trim()}".`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#0A192F] hover:bg-slate-100 cursor-pointer"
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              )}
 
               {q.length === 0 && (
                 <div className="flex justify-center pt-1">
@@ -1615,6 +1682,30 @@ export const DocumentTranslationPage: React.FC<
                 })}
               </div>
 
+              {displayedCountryRules.length === 0 && (
+                <div
+                  role={isBlockedDestinationQuery(searchQuery) ? "alert" : "status"}
+                  className={`rounded-xl border p-6 text-center space-y-2.5 ${
+                    isBlockedDestinationQuery(searchQuery)
+                      ? "bg-red-50/70 border-red-200 text-red-800"
+                      : "bg-slate-50 border-slate-200 text-slate-600"
+                  }`}
+                >
+                  <p className="text-sm font-bold">
+                    {isBlockedDestinationQuery(searchQuery)
+                      ? BLOCKED_DESTINATION_MESSAGE
+                      : `No country translation rule matched "${searchQuery.trim()}".`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#0A192F] hover:bg-slate-100 cursor-pointer"
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              )}
+
               {q.length === 0 && (
                 <div className="flex justify-center pt-1">
                   <button
@@ -1644,10 +1735,10 @@ export const DocumentTranslationPage: React.FC<
           )}
           </div>
 
-          {/* Complete Direct SEO Link Strip for All 26 Dedicated Language Pages */}
+          {/* Complete Direct SEO Link Strip for All Dedicated Language Pages */}
           <div className="pt-5 border-t border-slate-100 space-y-3">
             <div className="text-xs font-bold text-[#0A192F]">
-              Quick-Jump All 26 Dedicated Language Translation Guides:
+              Quick-Jump All {ALL_LANGUAGE_TRANSLATION_PAGES.length} Dedicated Language Translation Guides:
             </div>
             <div className="flex flex-wrap gap-1.5">
               {INTERNATIONAL_LANGUAGE_PAGES.map((lang) => (

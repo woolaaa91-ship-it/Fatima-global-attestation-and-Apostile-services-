@@ -38,7 +38,7 @@ export const MOFA_VERIFICATION_FAQS: FAQItem[] = [
     question:
       "Why does my certificate say 'Issue Date' while the portal asks for 'Attested Date'?",
     answer:
-      "On your UAE MOFA certificate, the date is labelled 'Issue Date' under Attestation Details (for example, 24-Sep-2027). When verifying online at verify.mofa.gov.ae, enter that same Issue Date into the portal's 'Attested Date' field.",
+      "On your UAE MOFA certificate, the date is labelled 'Issue Date' under Attestation Details (for example, 24-Sep-2026). When verifying online at verify.mofa.gov.ae, enter that same Issue Date into the portal's 'Attested Date' field.",
   },
   {
     question:
@@ -230,7 +230,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                   MEA INDIA
                 </div>
                 <span className="text-[10px] font-mono font-bold text-indigo-800 block">
-                  21 SEP 2027
+                  21 SEP 2026
                 </span>
                 <span className="text-[9.5px] font-semibold text-slate-600 block">
                   Ministry Stamp
@@ -260,7 +260,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
             <p className="font-bold text-[#0B2545]">Attestation Details</p>
             <p>
               • <strong>Issue Date:</strong>{" "}
-              <span className="font-semibold">24-Sep-2027</span>
+              <span className="font-semibold">24-Sep-2026</span>
             </p>
             <p className="break-all">
               • <strong>Reference Number:</strong>{" "}
@@ -280,7 +280,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
               <RedactedDigits digits="94543" />
             </div>
             <div className="px-2 py-1 rounded-full border border-emerald-500/70 bg-emerald-50 text-[9.5px] font-bold text-emerald-900 shrink-0">
-              UAE Embassy · 24-SEP-2027
+              UAE Embassy · 24-SEP-2026
             </div>
           </div>
 
@@ -312,7 +312,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
             >
               <span className="font-bold text-[#0B2545]">• Issue Date:</span>
               <span className="font-mono font-bold text-[#0B2545]">
-                24-Sep-2027
+                24-Sep-2026
               </span>
             </div>
             {highlight === "date" && (
@@ -383,7 +383,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
     );
 
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 text-slate-800 pb-16">
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 text-slate-800 pb-16">
         {/* Breadcrumb Bar */}
         <div className="bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3">
@@ -553,7 +553,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                       content: (
                         <div className="relative inline-block w-full bg-white rounded-lg p-2">
                           <img
-                            src="/assets/aistudio/mofa_portal_home_crop.jpg"
+                            src="/assets/media/mofa_portal_home_crop.webp"
                             alt="Fatima Global UAE MOFA Verification - Enlarged portal homepage modal highlighting the Document Status option"
                             width={1080}
                             height={690}
@@ -569,7 +569,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                 >
                   <div className="relative p-2 bg-white">
                     <img
-                      src="/assets/aistudio/mofa_portal_home_crop.jpg"
+                      src="/assets/media/mofa_portal_home_crop.webp"
                       alt="Fatima Global UAE MOFA Verification - Official MOFA Verify portal homepage displaying Document Status, Verify Document, and Application Status"
                       width={1080}
                       height={690}
@@ -630,7 +630,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                       title: "Step 3 — Document Verification Popup Form",
                       content: (
                         <img
-                          src="/assets/aistudio/mofa_popup_crop.jpg"
+                          src="/assets/media/mofa_popup_crop.webp"
                           alt="Fatima Global UAE MOFA Verification - Enlarged Document Verification form modal showing Attestation Number, Attested Date, and CAPTCHA"
                           width={600}
                           height={570}
@@ -645,7 +645,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                 >
                   <div className="p-2 bg-slate-100 flex items-center justify-center">
                     <img
-                      src="/assets/aistudio/mofa_popup_crop.jpg"
+                      src="/assets/media/mofa_popup_crop.webp"
                       alt="Fatima Global UAE MOFA Verification - Inline Document Verification popup showing Attestation Number, Attested Date, and Select Image CAPTCHA fields"
                       width={600}
                       height={570}
@@ -802,7 +802,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                           "Live Portal Example — Select Image [Palm tree] CAPTCHA",
                         content: (
                           <img
-                            src="/assets/aistudio/mofa_captcha_crop.jpg"
+                            src="/assets/media/mofa_captcha_crop.webp"
                             alt="Fatima Global UAE MOFA Verification - Actual UAE MOFA Select Image Palm tree security CAPTCHA challenge screen"
                             width={560}
                             height={260}
@@ -815,7 +815,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                     }
                     className="w-full rounded-lg border border-slate-200 bg-slate-50 hover:border-[#0F766E] px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 hover:text-[#0F766E] cursor-pointer transition-colors"
                   >
-                    <span className="truncate">
+                    <span className="text-left leading-snug">
                       View Real Portal CAPTCHA Screenshot ([Palm tree] example)
                     </span>
                     <ZoomIn className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" />
@@ -926,7 +926,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                           Request Number
                         </span>
                         <span className="font-mono font-bold text-[#0B2545] text-right">
-                          AEDAO4252986857428
+                          AEDA04252965657428
                           <RedactedDigits digits="94543" />
                         </span>
                       </div>
@@ -935,7 +935,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                           Reference Number
                         </span>
                         <span className="font-mono font-semibold text-[#0B2545] text-right">
-                          ATS-202708321624
+                          ATS-202608321624
                           <RedactedDigits digits="06832" />
                         </span>
                       </div>
@@ -944,7 +944,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                           Attested On
                         </span>
                         <span className="font-semibold text-[#0B2545]">
-                          24-Sep-2027
+                          24-Sep-2026
                         </span>
                       </div>
                       <div className="flex justify-between gap-2">
@@ -966,7 +966,7 @@ export const MofaVerificationPage: React.FC<MofaVerificationPageProps> =
                           Created On
                         </span>
                         <span className="font-semibold text-[#0B2545]">
-                          25-Sep-2027
+                          25-Sep-2026
                         </span>
                       </div>
                       <div className="flex justify-between gap-2">

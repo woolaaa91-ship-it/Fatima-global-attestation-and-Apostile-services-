@@ -13,7 +13,6 @@ import {
   MapPin,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   TableProperties,
   Users,
   Briefcase,
@@ -413,7 +412,7 @@ export const CountryRecentActivityCard: React.FC<
   return (
     <div className="rounded-xl bg-[#0A192F] text-white border border-slate-800 px-4 py-3 sm:px-5 sm:py-3.5 flex items-start gap-3 shadow-2xs">
       <div className="w-7 h-7 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-300 flex items-center justify-center shrink-0 mt-0.5">
-        <Sparkles className="w-3.5 h-3.5" />
+        <CheckCircle2 className="w-3.5 h-3.5" />
       </div>
       <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">

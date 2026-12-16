@@ -215,9 +215,9 @@ export const DEFAULT_STATIC_SERVICE_MESSAGES: StaticServiceMessages = {
   saudiClaimFooter: "Professional Guidance · Confidential Support",
   translationTitle: "CERTIFIED TRANSLATION DESK · NEW DELHI",
   translationBody:
-    "Our Delhi team provides professional document translation services across international and regional languages, including Arabic, Urdu, English, French, German and Italian.",
+    "Our Delhi team provides professional document translation services across 27+ international and Indian regional languages, including Arabic, German, Italian, French, Spanish, Greek, Urdu, and Hindi to English.",
   translationFooter: "Educational · Personal · Legal · Commercial Documents",
-  updatedAt: "2026-11-29T00:00:00.000Z",
+  updatedAt: "2026-12-15T00:00:00.000Z",
 };
 
 export function getStaticServiceMessages(): StaticServiceMessages {
@@ -426,7 +426,7 @@ const COUNTRY_SPECIFIC_VISA_DESK_MESSAGES: Record<
   },
   canada: {
     student:
-      "Our New Delhi desk personally helps Canada Study Permit & SDS students prepare WES academic verification sets, degree & birth certificate MEA Apostille, and sponsorship affidavits.",
+      "Our New Delhi desk personally helps Canada Study Permit (IRCC) students prepare WES academic verification sets, degree & birth certificate MEA Apostille, and sponsorship affidavits.",
     work:
       "Our New Delhi desk personally assists Canada LMIA Work Permit and Express Entry professionals with degree, experience letter, marriage certificate, and PCC MEA Apostille.",
   },
@@ -434,7 +434,7 @@ const COUNTRY_SPECIFIC_VISA_DESK_MESSAGES: Record<
     student:
       "Our New Delhi desk personally guides Australia Subclass 500 student visa applicants through genuine academic degree, transcript, and financial sponsorship verification and MEA Apostille.",
     work:
-      "Our New Delhi desk personally assists Australia TSS 482 & Skilled Migration professionals (VETASSESS / Engineers Australia) with degree, employment reference, and PCC MEA Apostille.",
+      "Our New Delhi desk personally assists Australia Skills in Demand (SID) 482 & Skilled Migration professionals (VETASSESS / Engineers Australia) with degree, employment reference, and PCC MEA Apostille.",
   },
   uae: {
     student:
@@ -538,6 +538,12 @@ const COUNTRY_SPECIFIC_VISA_DESK_MESSAGES: Record<
     work:
       "Our New Delhi desk personally assists Mainland China Z-Visa work permit professionals with degree, Police Clearance (PCC), and experience letter MEA Normal Attestation and CVASC / Chinese Embassy New Delhi Legalization (Indian MEA Apostille is NOT accepted for Mainland China).",
   },
+  greece: {
+    student:
+      "Our New Delhi desk personally assists Greece Type D student visa & DOATAP academic recognition applicants with State HRD / Delhi SDM verification, MEA Hague QR Apostille, and certified Greek translation (completed after Apostille).",
+    work:
+      "Our New Delhi desk personally helps Greece Metaklisi Work Visa & Golden Visa applicants complete RPO Police Clearance (PCC), degree, birth, and marriage certificate MEA Hague Apostille plus certified Greek translation before VFS submission.",
+  },
 };
 
 export function getCountryVisaLiveAssistanceMessage(options?: {
@@ -601,7 +607,7 @@ export function getCountryVisaLiveAssistanceMessage(options?: {
   return {
     badgeTitle: "VERIFIED NEW DELHI STUDENT & WORK VISA DOCUMENT DESK",
     bodyText:
-      "Our Mayur Vihar Phase 1, New Delhi team personally reviews student and work visa checklists across 64 countries—helping you confirm whether your university or employer requires State HRD, fast-track Delhi SDM, MEA Hague Apostille, Sworn Translation, or Embassy legalization.",
+      "Our Mayur Vihar Phase 1, New Delhi team personally reviews student and work visa checklists across 100 countries—helping you confirm whether your university or employer requires State HRD, fast-track Delhi SDM, MEA Hague Apostille, Sworn Translation, or Embassy legalization.",
     footerText:
       "WhatsApp Scan Pre-Check · Zero Middlemen · PAN-India Insured Courier",
   };

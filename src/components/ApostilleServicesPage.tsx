@@ -31,9 +31,11 @@ import {
   scrollToRouteResult,
 } from "../utils/modalHistory";
 import { applyRouteSEO } from "../utils/seo";
+import { triggerCheckboxHaptic } from "../utils/haptics";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { DocumentSafetyTrustSection } from "./DocumentSafetyTrustSection";
@@ -78,7 +80,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     id: "apostille-degree-specimen",
     title: "MEA Apostille Sticker on Degree Certificate",
     badge: "Official MEA Apostille Specimen",
-    image: "/assets/aistudio/apostille_specimen_clean.jpg",
+    image: "/assets/media/apostille_specimen_clean.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
       "Hague Convention Countries (UK, USA, Italy, France, Austria, Netherlands, Australia)",
@@ -97,7 +99,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     id: "apostille-sdm-specimen",
     title: "SDM Verification + MEA Hague Apostille Certificate",
     badge: "SDM + MEA Apostille",
-    image: "/samples/sample_sdm_apostille_qr.jpg",
+    image: "/samples/sample_sdm_apostille_qr.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
       "Hague Member Nations (Europe, USA, Canada, Oman, Bahrain, Australia)",
@@ -116,7 +118,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     id: "apostille-marriage-specimen",
     title: "Marriage Certificate SDM Verification & MEA Apostille",
     badge: "Personal Certificate Apostille",
-    image: "/samples/sample_marriage_certificate_apostille.jpg",
+    image: "/samples/sample_marriage_certificate_apostille.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse: "Spouse & Family Reunion Visas in Hague Countries",
     description:
@@ -134,7 +136,7 @@ const APOSTILLE_SPECIMENS: ApostilleSpecimenItem[] = [
     id: "apostille-pcc-specimen",
     title: "Police Clearance Certificate (PCC) MEA Apostille",
     badge: "PCC Apostille",
-    image: "/samples/sample_pcc_mea_apostille.jpg",
+    image: "/samples/sample_pcc_mea_apostille.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse: "European Work Permits & Residency Visas",
     description:
@@ -593,40 +595,71 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
     markInteracted: markFinderInteracted,
   } = useSequentialBoxShine(3);
 
-  // Interactive Covered Documents Selection State (inline "Ask now" bar directly under tapped item)
-  const [selectedCoveredByCat, setSelectedCoveredByCat] = useState<
-    Record<string, string[]>
-  >({
-    ACADEMIC: ["Degrees, certificates and Diplomas"],
-    PERSONAL: ["Birth and Marriage Certificates"],
-    COMMERCIAL: ["Power of Attorney (PoA)"],
-  });
-  const [activeCoveredAnchorByCat, setActiveCoveredAnchorByCat] = useState<
-    Record<string, string>
-  >({
-    ACADEMIC: "Degrees, certificates and Diplomas",
-    PERSONAL: "Birth and Marriage Certificates",
-    COMMERCIAL: "Power of Attorney (PoA)",
-  });
+  // Interactive Covered Documents Selection State (zero pre-selection; inline "Ask now" bar follows active selection across all categories)
+  const [coveredSelection, setCoveredSelection] = useState<{
+    ids: string[];
+    lastId: string | null;
+  }>({ ids: [], lastId: null });
+  const selectedCoveredDocs = coveredSelection.ids;
+  const lastSelectedCoveredDocId = coveredSelection.lastId;
 
   const handleToggleCoveredDocItem = (badge: string, docItem: string) => {
-    setSelectedCoveredByCat((prev) => {
-      const current = prev[badge] || [];
-      const exists = current.includes(docItem);
-      const next = exists
-        ? current.filter((d) => d !== docItem)
-        : [...current, docItem];
-      setActiveCoveredAnchorByCat((anchorPrev) => ({
-        ...anchorPrev,
-        [badge]: !exists
-          ? docItem
-          : next.length > 0
-          ? next[next.length - 1]
-          : docItem,
-      }));
-      return { ...prev, [badge]: next };
+    const docId = `${badge}::${docItem}`;
+    const isCurrentlySelected = coveredSelection.ids.includes(docId);
+    triggerCheckboxHaptic(!isCurrentlySelected);
+
+    setCoveredSelection((prev) => {
+      const exists = prev.ids.includes(docId);
+      const nextIds = exists
+        ? prev.ids.filter((id) => id !== docId)
+        : [...prev.ids, docId];
+      const nextLastId = !exists
+        ? docId
+        : nextIds.length === 0
+        ? null
+        : prev.lastId === docId
+        ? nextIds[nextIds.length - 1]
+        : prev.lastId;
+      return { ids: nextIds, lastId: nextLastId };
     });
   };
+
+  const handleClearAllCoveredDocs = () => {
+    setCoveredSelection({ ids: [], lastId: null });
+  };
+
+  const buildCombinedApostilleCoveredWhatsAppMsg = () => {
+    const groupedSections = DOCUMENT_CATEGORY_BREAKDOWNS.map((cat) => {
+      const items = cat.coveredDocuments.filter((docItem) =>
+        selectedCoveredDocs.includes(`${cat.badge}::${docItem}`)
+      );
+      return items.length > 0
+        ? { title: cat.title, routeSummary: cat.routeSummary, items }
+        : null;
+    }).filter(
+      (
+        group
+      ): group is { title: string; routeSummary: string; items: string[] } =>
+        group !== null
+    );
+
+    if (groupedSections.length === 1) {
+      const only = groupedSections[0];
+      return `Hello ${BUSINESS_CONFIG.shortName}, I need ${only.title} (${only.routeSummary}) assistance for:\n• ${only.items.join(
+        "\n• "
+      )}\n\nPlease share the process, timeline, and fee breakdown.`;
+    }
+
+    const multiBody = groupedSections
+      .map((g) => `${g.title}:\n• ${g.items.join("\n• ")}`)
+      .join("\n\n");
+
+    return `Hello ${BUSINESS_CONFIG.shortName}, I need MEA Apostille assistance for:\n\n${multiBody}\n\nPlease share the process, timeline, and fee breakdown.`;
+  };
+
+  const selectedCoveredDocLabels = selectedCoveredDocs.map((id) =>
+    id.includes("::") ? id.split("::").slice(1).join("::") : id
+  );
 
   // Specimen Lightbox State
   const [selectedSpecimen, setSelectedSpecimen] =
@@ -1236,7 +1269,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                       <p className="text-[11px] sm:text-xs text-slate-200">
                         Required Chain:{" "}
                         <strong className="text-amber-300">
-                          APS Certificate (Academic) / German Mission Consular Verification + Certified German Translation
+                          APS India / Anabin H+ / ZAB (Academic) or Standesamt Amtshilfe / German Notar (Civil/POA) + Sworn German Translation (Routine German Embassy legalization suspended since 2000)
                         </strong>
                       </p>
                     </>
@@ -1260,7 +1293,20 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                       <p className="text-[11px] sm:text-xs text-slate-200">
                         Required Chain:{" "}
                         <strong className="text-amber-300">
-                          State HRD / SDM / Chamber → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization in New Delhi
+                          State HRD / SDM / Chamber → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy / CVASC Legalization in New Delhi
+                        </strong>
+                      </p>
+                    </>
+                  ) : checkedResolvedRoute.countryCode?.toUpperCase() === "OM" &&
+                    checkedResolvedRoute.isHagueConventionApplicable === false ? (
+                    <>
+                      <p className="text-xs sm:text-sm font-extrabold text-amber-200 pt-0.5">
+                        HCCH Art. 1(3) Trade Exception: Oman IS a Hague Country, but Commercial Invoices &amp; COO Require Full Embassy Legalization.
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-slate-200">
+                        Required Chain:{" "}
+                        <strong className="text-amber-300">
+                          Indian Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Embassy of Oman (New Delhi) → Oman MOFA
                         </strong>
                       </p>
                     </>
@@ -1374,17 +1420,33 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
               </p>
             </div>
 
+            <div className="text-center">
+              <p className="text-xs sm:text-sm text-slate-600">
+                {selectedCoveredDocs.length === 0 ? (
+                  <>
+                    <strong className="text-[#0A192F]">
+                      Tap the documents you have
+                    </strong>{" "}
+                    across Academic, Personal, or Commercial categories to unlock your instant WhatsApp quote.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-[#0F766E] tabular-nums">
+                      {selectedCoveredDocs.length}{" "}
+                      {selectedCoveredDocs.length === 1
+                        ? "document"
+                        : "documents"}{" "}
+                      selected
+                    </strong>{" "}
+                    — tap more documents across any category or click{" "}
+                    <strong className="text-[#0A192F]">Ask now</strong> below your active selection.
+                  </>
+                )}
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-3 items-start">
               {DOCUMENT_CATEGORY_BREAKDOWNS.map((cat) => {
-                const selectedInCat = selectedCoveredByCat[cat.badge] || [];
-                const activeAnchorDoc =
-                  activeCoveredAnchorByCat[cat.badge] ||
-                  cat.coveredDocuments[0];
-                const catWhatsAppMsg =
-                  selectedInCat.length > 0
-                    ? `Hello ${BUSINESS_CONFIG.shortName}, I need ${cat.title} (${cat.routeSummary}) assistance for:\n• ${selectedInCat.join("\n• ")}\n\nPlease share the process, timeline, and fee breakdown.`
-                    : `Hello ${BUSINESS_CONFIG.shortName}, I need assistance with ${cat.title} (${cat.routeSummary}). Please guide me.`;
-
                 return (
                   <div
                     key={cat.badge}
@@ -1422,8 +1484,15 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
 
                       <ul className="space-y-2 pt-1">
                         {cat.coveredDocuments.map((docItem, idx) => {
-                          const isChecked = selectedInCat.includes(docItem);
-                          const isAnchorForBar = activeAnchorDoc === docItem;
+                          const docId = `${cat.badge}::${docItem}`;
+                          const isChecked = selectedCoveredDocs.includes(docId);
+                          const isDefaultUnselectedAnchor =
+                            selectedCoveredDocs.length === 0 && idx === 0;
+                          const isActiveCtaAnchor =
+                            isChecked && lastSelectedCoveredDocId === docId;
+                          const showAskNowBar =
+                            isDefaultUnselectedAnchor || isActiveCtaAnchor;
+
                           return (
                             <li key={idx} className="flex flex-col">
                               <div
@@ -1478,32 +1547,39 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                                 )}
                               </div>
 
-                              {/* Inline WhatsApp Action Bar Directly Underneath the Selected / Active Document Row */}
-                              {isAnchorForBar && (
-                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                              {/* Smart Floating Inline WhatsApp Action Bar: default unselected on all 3 cards until user selects a doc, then follows only the active selected doc */}
+                              {showAskNowBar && (
+                                <div
+                                  className={`mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border transition-all duration-200 ${
+                                    selectedCoveredDocs.length > 0
+                                      ? "border-teal-400/45"
+                                      : "border-white/15"
+                                  }`}
+                                >
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <button
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setSelectedCoveredByCat((prev) => ({
-                                          ...prev,
-                                          [cat.badge]:
-                                            selectedInCat.length > 0
-                                              ? []
-                                              : [docItem],
-                                        }));
+                                        if (selectedCoveredDocs.length > 0) {
+                                          handleClearAllCoveredDocs();
+                                        } else {
+                                          handleToggleCoveredDocItem(
+                                            cat.badge,
+                                            docItem
+                                          );
+                                        }
                                       }}
                                       aria-label={
-                                        selectedInCat.length > 0
-                                          ? "Clear selected documents"
-                                          : "Select active document"
+                                        selectedCoveredDocs.length > 0
+                                          ? "Clear all selected documents"
+                                          : `Select ${docItem}`
                                       }
                                       className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                                     >
                                       <span
                                         className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
-                                          selectedInCat.length > 0
+                                          selectedCoveredDocs.length > 0
                                             ? "bg-white text-[#0A192F]"
                                             : "bg-white/15 border border-white/40 text-transparent"
                                         }`}
@@ -1512,32 +1588,53 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                                       </span>
                                     </button>
                                     <div className="min-w-0">
-                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
-                                        {selectedInCat.length === 0
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight tabular-nums">
+                                        {selectedCoveredDocs.length === 0
                                           ? "Tap the documents you have"
-                                          : `${selectedInCat.length} ${
-                                              selectedInCat.length === 1
+                                          : `${selectedCoveredDocs.length} ${
+                                              selectedCoveredDocs.length === 1
                                                 ? "document"
                                                 : "documents"
                                             } selected`}
                                       </span>
-                                      {selectedInCat.length > 0 && (
+                                      {selectedCoveredDocs.length > 0 && (
                                         <span className="text-[10px] text-teal-300 truncate block mt-0.5">
-                                          {selectedInCat.join(", ")}
+                                          {selectedCoveredDocLabels.join(", ")}
                                         </span>
                                       )}
                                     </div>
                                   </div>
-                                  <a
-                                    href={getWhatsAppUrl(catWhatsAppMsg)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
-                                  >
-                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                                    <span>Ask now</span>
-                                  </a>
+                                  {selectedCoveredDocs.length > 0 ? (
+                                    <a
+                                      href={getWhatsAppUrl(
+                                        buildCombinedApostilleCoveredWhatsAppMsg()
+                                      )}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      aria-label={`${selectedCoveredDocs.length} ${
+                                        selectedCoveredDocs.length === 1
+                                          ? "document"
+                                          : "documents"
+                                      } selected - Ask now`}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                      <span>Ask now</span>
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      aria-disabled="true"
+                                      title="Select a document first to ask on WhatsApp"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                      <span>Ask now</span>
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </li>
@@ -1919,7 +2016,7 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                       </h4>
                       <p className="text-xs text-slate-600 leading-relaxed">
                         Accepted directly in UK, USA, Italy, France, Austria,
-                        Netherlands, Australia, Canada, Oman, Saudi Arabia &amp;
+                        Netherlands, Australia, Canada, Oman, Bahrain &amp;
                         Israel. No foreign embassy stamp needed.
                       </p>
                     </div>
@@ -1934,9 +2031,12 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
                         Embassy Legalization / Bilateral Route
                       </h4>
                       <p className="text-xs text-slate-600 leading-relaxed">
-                        UAE, Qatar, Kuwait &amp; Mainland China require MEA normal
-                        attestation + Embassy legalization; Germany requires APS /
-                        consular verification due to its Article 12 objection.
+                        UAE, Saudi Arabia (Hague member since Dec 2022, but full
+                        Embassy &amp; MOFA legalization is still required in
+                        practice for visas/employment), Qatar, Kuwait &amp; Mainland China require
+                        MEA normal attestation + Embassy legalization; Germany
+                        maintains an Article 12 objection and uses APS / Anabin
+                        / ZAB / Amtshilfe rules.
                       </p>
                     </div>
                   </div>
@@ -2093,6 +2193,13 @@ export const ApostilleServicesPage: React.FC<ApostilleServicesPageProps> = ({
             <div className="bg-slate-50/80 rounded-xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
               <DocumentSafetyTrustSection onNavigate={onNavigate} isEmbedded={true} />
             </div>
+
+            {/* Standard Required Documents & MEA Working-Days Holiday Notice */}
+            <RequiredDocumentsAndHolidayNotice
+              variant="general"
+              contextLabel="MEA Apostille in India"
+              onNavigate={onNavigate}
+            />
 
             {/* FAQs Accordion (Comprehensive FAQs matching JSON-LD FAQPage Schema) */}
             <div id="apostille-faqs" className="scroll-mt-28">

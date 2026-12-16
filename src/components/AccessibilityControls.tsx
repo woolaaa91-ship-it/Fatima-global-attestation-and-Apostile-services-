@@ -65,6 +65,7 @@ interface AccessibilityControlsProps {
    * "floating": Legacy bottom-left floating circular button (opens upward).
    */
   variant?: "header" | "floating";
+  compact?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -78,6 +79,7 @@ interface AccessibilityControlsProps {
  */
 export const AccessibilityControls: React.FC<AccessibilityControlsProps> = ({
   variant = "floating",
+  compact = false,
   onOpenChange,
 }) => {
   const isHeaderVariant = variant === "header";
@@ -566,7 +568,7 @@ export const AccessibilityControls: React.FC<AccessibilityControlsProps> = ({
         }
         className={
           isHeaderVariant
-            ? `group relative flex items-center justify-center w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] xl:w-[32px] xl:h-[32px] 2xl:w-[34px] 2xl:h-[34px] rounded-lg transition-all duration-150 cursor-pointer border shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+            ? `group relative flex items-center justify-center w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] xl:w-[32px] xl:h-[32px] 2xl:w-[34px] 2xl:h-[34px] rounded-lg transition-colors duration-150 origin-center will-change-transform cursor-pointer border shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
                 isOpen || hasActiveCustomization
                   ? "bg-[#0B2545] text-[#F5B82E] border-[#F5B82E] shadow-xs"
                   : "bg-slate-50 hover:bg-slate-100 text-[#0B2545] border-slate-300/90 hover:border-[#0B2545]/40"
@@ -577,7 +579,16 @@ export const AccessibilityControls: React.FC<AccessibilityControlsProps> = ({
                   : "bg-[#0B2545]/95 hover:bg-[#0B2545] text-white border-white/85"
               }`
         }
-        style={{ fontSize: isHeaderVariant ? "12.5px" : "15px" }}
+        style={
+          isHeaderVariant
+            ? {
+                fontSize: "12.5px",
+                transform: compact
+                  ? "scale(0.92)"
+                  : "scale(calc(1 - var(--hp, 0) * 0.08))",
+              }
+            : { fontSize: "15px" }
+        }
       >
         <span
           className="font-extrabold tracking-tight leading-none select-none"

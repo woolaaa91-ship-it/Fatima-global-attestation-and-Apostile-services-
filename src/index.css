@@ -29,7 +29,6 @@ body,
   background-color: #FFFFFF;
   color-scheme: light only;
   overscroll-behavior-x: none !important;
-  overscroll-behavior: none;
   touch-action: pan-y pinch-zoom;
 }
 
@@ -1626,6 +1625,105 @@ body,
   transform: translate3d(0, 0, 0);
 }
 
+/* ============================================================================
+   Tell Us About Your Need — Continuous Luminous Search Bar Animation
+   ============================================================================ */
+@keyframes fgaNeedBorderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes fgaNeedBoxGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(45, 212, 191, 0.35),
+      0 6px 20px -4px rgba(15, 118, 110, 0.35),
+      0 0 14px 0 rgba(37, 211, 102, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(45, 212, 191, 0.65),
+      0 10px 26px -4px rgba(20, 184, 166, 0.48),
+      0 0 24px 2px rgba(37, 211, 102, 0.3);
+  }
+}
+
+@keyframes fgaNeedSheenSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  42% {
+    opacity: 0.5;
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+  43%, 100% {
+    opacity: 0;
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes fgaNeedIconPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes fgaNeedCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.fga-need-search-shell {
+  background: linear-gradient(
+    115deg,
+    #2dd4bf 0%,
+    #25d366 28%,
+    #38bdf8 54%,
+    #fbbf24 78%,
+    #2dd4bf 100%
+  );
+  background-size: 260% 260%;
+  animation:
+    fgaNeedBorderFlow 4s ease-in-out infinite,
+    fgaNeedBoxGlow 3.2s ease-in-out infinite;
+  will-change: background-position, box-shadow;
+}
+
+.fga-need-search-sheen {
+  animation: fgaNeedSheenSweep 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fga-need-search-icon-pulse {
+  animation: fgaNeedIconPulse 2.4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.fga-need-caret {
+  animation: fgaNeedCaretBlink 0.9s steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fga-cta-subtle-glow,
   .fga-cta-subtle-glow::after,
@@ -1678,7 +1776,11 @@ body,
   .fga-padlock-click-3x,
   .fga-padlock-shackle-3x,
   .fga-shield-pop-3x,
-  .fga-live-doc-float {
+  .fga-live-doc-float,
+  .fga-need-search-shell,
+  .fga-need-search-sheen,
+  .fga-need-search-icon-pulse,
+  .fga-need-caret {
     animation: none !important;
   }
 
@@ -2477,51 +2579,29 @@ body.dark-mode.high-contrast .fga-hero-light-zone .fga-hero-mini-card span {
   color: #000000 !important;
 }
 
+
+
 /* ============================================================================
-   A4 Single-Page Print Styles — DocumentRouteFinder Personalized PDF Checklist
+   Universal Popup / Modal Background Scroll Lock (Mobile + Desktop)
    ============================================================================ */
-@page {
-  size: A4 portrait;
-  margin: 6mm;
+html.fga-scroll-locked,
+body.fga-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
 }
 
-@media print {
-  html,
-  body {
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
-  }
-
-  /* Isolate ONLY the personalized A4 checklist when triggered from RouteFinder */
-  body.fga-printing-checklist #root {
-    display: none !important;
-  }
-
-  body.fga-printing-checklist #fga-printable-checklist-portal {
-    display: block !important;
-    width: 100% !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    background: #FFFFFF !important;
-  }
-
-  .fga-print-sheet {
-    page-break-after: avoid;
-    break-after: avoid;
-    break-inside: avoid;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .fga-print-section {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
+[aria-modal="true"],
+[data-fga-scroll-lock="true"] {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
+
+[aria-modal="true"] .overflow-y-auto,
+[aria-modal="true"] .overflow-auto,
+[data-fga-scroll-lock="true"] .overflow-y-auto,
+[data-fga-scroll-lock="true"] .overflow-auto {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 

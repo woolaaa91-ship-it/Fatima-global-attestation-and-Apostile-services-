@@ -34,7 +34,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Italian",
     translationPath: "/translation/italian-translation",
-    countryGuidePath: "/countries/italy",
+    countryGuidePath: "/countries/italy-attestation",
     submissionChannel: "VFS Global India (Embassy of Italy / Consulates in Mumbai, Kolkata & Bengaluru)",
     studentVisaCode: "Type D National Study Visa · Universitaly, DOV & CIMEA",
     workVisaCode: "Type D Work Visa · Nulla Osta (Decreto Flussi) & EU Blue Card",
@@ -68,7 +68,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "German",
     translationPath: "/translation/german-translation",
-    countryGuidePath: "/countries/germany",
+    countryGuidePath: "/countries/germany-attestation",
     submissionChannel: "VFS Global India & Consular Services Portal (German Missions in India)",
     studentVisaCode: "National D Student Visa · APS India & Sperrkonto",
     workVisaCode: "Opportunity Card (Chancenkarte), EU Blue Card & Skilled Worker Visa",
@@ -102,7 +102,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Hebrew",
     translationPath: "/translation/hebrew-translation",
-    countryGuidePath: "/countries/israel",
+    countryGuidePath: "/countries/israel-attestation",
     submissionChannel: "Israel Visa Application Centre (IVP / VFS India — New Delhi, Mumbai, Bengaluru)",
     studentVisaCode: "A/2 Student Visa · Recognized Israeli Academic Institution",
     workVisaCode: "B/1 Work Visa (Caregiver, Construction, Agriculture & Expert Visa)",
@@ -136,7 +136,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/united-kingdom",
+    countryGuidePath: "/countries/uk-attestation",
     submissionChannel: "VFS Global India (UK Visas and Immigration — UKVI)",
     studentVisaCode: "UK Student Visa (CAS Route) · UKVI & VFS India",
     workVisaCode: "UK Skilled Worker & Health and Care Worker Visa (CoS Route)",
@@ -170,7 +170,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/usa",
+    countryGuidePath: "/countries/usa-attestation",
     submissionChannel: "U.S. Embassy & Consulates in India (USTravelDocs / VAC Biometrics & Consular Interview)",
     studentVisaCode: "F-1 Academic & M-1 Vocational Student Visa · Form I-20 & SEVIS",
     workVisaCode: "H-1B Specialty Occupation, L-1 Intracompany & O-1 Work Visas · Form I-797",
@@ -204,7 +204,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/canada",
+    countryGuidePath: "/countries/canada-attestation",
     submissionChannel: "IRCC Online Portal & VFS Global India (Canada Visa Application Centre)",
     studentVisaCode: "Canada Study Permit · DLI LOA, PAL/TAL & GIC",
     workVisaCode: "LMIA Work Permit, Francophone Mobility & Global Talent Stream",
@@ -241,27 +241,27 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     countryGuidePath: "/countries/uae-mofa-attestation",
     submissionChannel: "UAE Embassy New Delhi / Consulate Mumbai & UAE ICP / MOHRE / GDRFA Channels",
     studentVisaCode: "UAE Student Residence Visa · Dubai KHDA / Abu Dhabi ADEK University Sponsor",
-    workVisaCode: "UAE Employment Visa, Green Visa & Golden Visa · MOHRE & MOFAIC",
+    workVisaCode: "UAE Employment Visa, Green Visa & Golden Visa · MOHRE & UAE MOFA",
     studentImportantRule:
-      "The UAE is a Non-Hague country. An Apostille sticker is NOT valid for the UAE. Educational and personal documents require full Embassy legalization: State HRD/SDM → MEA Normal Attestation → UAE Embassy in India → UAE MOFAIC.",
+      "The UAE is a Non-Hague country. An Apostille sticker is NOT valid for the UAE. Educational and personal documents require full Embassy legalization: State HRD/SDM → MEA Normal Attestation → UAE Embassy in India → UAE MOFA (formerly MOFAIC).",
     workImportantRule:
-      "Non-Hague countries like the UAE require full Embassy legalization after MEA Attestation (State HRD/SDM → MEA New Delhi → UAE Embassy Legalization → UAE MOFAIC) for work permits, Golden Visas, and family sponsorship.",
+      "Non-Hague countries like the UAE require full Embassy legalization after MEA Attestation (State HRD/SDM → MEA New Delhi → UAE Embassy Legalization → UAE MOFA) for work permits, Golden Visas, and family sponsorship.",
     studentAcademicRule:
-      "Original Degree Certificate or Class 12 Transfer/Mark Sheet attested via State HRD/SDM → MEA Normal Attestation → UAE Embassy in India → UAE MOFAIC (mandatory for Ministry of Education Equivalency).",
+      "Original Degree Certificate or Class 12 Transfer/Mark Sheet attested via State HRD/SDM → MEA Normal Attestation → UAE Embassy in India → UAE MOFA (mandatory for Ministry of Education Equivalency).",
     workAcademicRule:
-      "Original Degree or Diploma Certificate attested via State HRD/SDM → MEA Normal Attestation → UAE Embassy in New Delhi → UAE MOFAIC (mandatory for MOHRE managerial/skilled designations and Golden Visa).",
+      "Original Degree or Diploma Certificate attested via State HRD/SDM → MEA Normal Attestation → UAE Embassy in New Delhi → UAE MOFA (mandatory for MOHRE managerial/skilled designations and Golden Visa).",
     studentPersonalRule:
-      "Original Birth Certificate attested by SDM/Home → MEA → UAE Embassy → UAE MOFAIC, passport copy, and Emirates ID medical screening upon arrival.",
+      "Original Birth Certificate attested by SDM/Home → MEA → UAE Embassy → UAE MOFA, passport copy, and Emirates ID medical screening upon arrival.",
     workPersonalRule:
-      "Original Marriage Certificate and Children's Birth Certificates attested by SDM → MEA → UAE Embassy → UAE MOFAIC (mandatory for UAE family residence visa sponsorship).",
+      "Original Marriage Certificate and Children's Birth Certificates attested by SDM → MEA → UAE Embassy → UAE MOFA (mandatory for UAE family residence visa sponsorship).",
     studentFinancialRule:
       "University Offer Letter, Tuition Fee Receipt, Sponsor Bank Statements, and Notarized Parental Consent / Sponsorship Undertaking.",
     workFinancialRule:
       "MOHRE Offer Letter / Employment Entry Permit, Commercial Power of Attorney (Chamber/Notary → SDM → MEA → UAE Embassy), and Certified Arabic Translation for legal/court filings.",
-    studentBadgeAcademic: "Requires HRD/SDM → MEA → UAE Embassy → MOFAIC",
-    workBadgeAcademic: "Mandatory UAE Embassy + MOFAIC Attestation",
-    studentBadgePersonal: "Requires MEA + UAE Embassy + MOFAIC",
-    workBadgePersonal: "Family Visa Docs Need UAE Embassy + MOFAIC",
+    studentBadgeAcademic: "Requires HRD/SDM → MEA → UAE Embassy → MOFA",
+    workBadgeAcademic: "Mandatory UAE Embassy + UAE MOFA Attestation",
+    studentBadgePersonal: "Requires MEA + UAE Embassy + MOFA",
+    workBadgePersonal: "Family Visa Docs Need UAE Embassy + MOFA",
     studentBadgeFinancial: "Parental Undertaking Needs Notary + Embassy",
     workBadgeFinancial: "POA & Affidavits Need UAE Embassy + Arabic Translation",
   },
@@ -306,7 +306,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
-    countryGuidePath: "/countries/qatar",
+    countryGuidePath: "/countries/qatar-attestation",
     submissionChannel: "Qatar Visa Center (QVC India) & Embassy of the State of Qatar, New Delhi",
     studentVisaCode: "Qatar University / Education City Student Residence Permit",
     workVisaCode: "Qatar Employment Visa & Family Residence Permit · QVC & MOFA Doha",
@@ -315,9 +315,9 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     workImportantRule:
       "Qatar is a Non-Hague country. For Qatar Embassy degree attestation in New Delhi, you MUST submit 3 documents together: Original Degree Certificate, Final Year Marksheet, and an Original University Bonafide Certificate.",
     studentAcademicRule:
-      "Original Degree or High School Certificate + Final Marksheet + Bonafide Certificate attested by State HRD/SDM → MEA New Delhi → Qatar Embassy → MOFA Qatar.",
+      "Original Degree or High School Certificate + Final Marksheet + University Bonafide Certificate strictly verified via Issuing-State HRD (Delhi SDM is rejected for Qatar degrees) → MEA New Delhi → Qatar Embassy → MOFA Qatar.",
     workAcademicRule:
-      "Complete 3-document set (Original Degree + Final Year Marksheet + Original University Bonafide Certificate) attested via HRD/SDM → MEA → Qatar Embassy New Delhi → MOFA Doha.",
+      "Complete 3-document set (Original Degree + Final Year Marksheet + Original University Bonafide Certificate) strictly verified via Issuing-State HRD (no Delhi SDM) → MEA Normal Attestation → Qatar Embassy New Delhi → MOFA Doha.",
     studentPersonalRule:
       "Birth Certificate and Police Clearance Certificate (PCC) attested via SDM → MEA → Qatar Embassy → MOFA Qatar.",
     workPersonalRule:
@@ -326,8 +326,8 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
       "Education City / Qatar University Admission & Scholarship Letter, Sponsor Bank Statements, and Notarized Sponsorship Undertaking.",
     workFinancialRule:
       "Qatar Ministry of Interior (MOI) Visa Approval, QVC India Biometrics & Medical Appointment, Employment Contract, and Arabic Translation where required.",
-    studentBadgeAcademic: "Requires HRD/SDM → MEA → Qatar Embassy → MOFA",
-    workBadgeAcademic: "Degree + Marksheet + Bonafide → Qatar Embassy",
+    studentBadgeAcademic: "Mandatory State HRD → MEA → Qatar Embassy → MOFA",
+    workBadgeAcademic: "State HRD + Marksheet + Bonafide → Qatar Embassy",
     studentBadgePersonal: "Requires MEA + Qatar Embassy + MOFA",
     workBadgePersonal: "PCC & Family Docs Need Qatar Embassy + MOFA",
     studentBadgeFinancial: "Sponsorship Docs Need Embassy Legalization",
@@ -340,18 +340,18 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
-    countryGuidePath: "/countries/kuwait",
+    countryGuidePath: "/countries/kuwait-attestation",
     submissionChannel: "Embassy of the State of Kuwait (New Delhi) / Consulate (Mumbai) & Outsourced Agencies",
     studentVisaCode: "Kuwait Student Visa · Academic Admission & Embassy Legalization",
     workVisaCode: "Kuwait Article 18 Work Visa & Article 22 Family Visa · PAM & MOFA Kuwait",
     studentImportantRule:
-      "Kuwait is a Non-Hague country. All Indian educational and personal certificates must be legalized through State HRD/SDM, MEA New Delhi, the Embassy of Kuwait, and MOFA in Kuwait.",
+      "Kuwait is a Non-Hague country. Educational degrees require mandatory Issuing-State HRD (no Delhi SDM), while personal certificates use State Home/SDM, followed by MEA Normal Attestation, Embassy of Kuwait, and MOFA Kuwait.",
     workImportantRule:
-      "Kuwait is a Non-Hague country. Work Visa (Article 18) and Family Dependent Visa (Article 22) require State HRD/SDM → MEA Normal Attestation → Kuwait Embassy Legalization → MOFA Kuwait, plus an attested PCC and GAMCA/Wafid medical report.",
+      "Kuwait is a Non-Hague country. Work Visa (Article 18) degrees strictly require Issuing-State HRD (no Delhi SDM) → MEA Normal Attestation → Kuwait Embassy Legalization → MOFA Kuwait, while Family Visa (Article 22) personal docs use Home/SDM plus attested PCC and GAMCA/Wafid medical.",
     studentAcademicRule:
-      "Original Degree/School Certificates attested by State HRD/SDM → MEA Normal Attestation → Kuwait Embassy in India → MOFA Kuwait + Certified Arabic Translation.",
+      "Original Degree/School Certificates attested by Issuing-State HRD (Delhi SDM not accepted for degrees) → MEA Normal Attestation → Kuwait Embassy in India → MOFA Kuwait + Certified Arabic Translation.",
     workAcademicRule:
-      "Original University Degree / Engineering or Healthcare Diploma attested via State HRD → MEA Normal Attestation → Kuwait Embassy (mandatory for Kuwait Society of Engineers / MOH licensing).",
+      "Original University Degree / Engineering or Healthcare Diploma attested via Issuing-State HRD (no Delhi SDM) → MEA Normal Attestation → Kuwait Embassy (mandatory for Kuwait Society of Engineers / MOH licensing).",
     studentPersonalRule:
       "Original Birth Certificate and PSK Police Clearance Certificate (PCC) attested by MEA and the Embassy of Kuwait.",
     workPersonalRule:
@@ -360,8 +360,8 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
       "Institutional Acceptance Letter, Financial Sponsorship Undertaking (Notarized + MEA + Kuwait Embassy), and GAMCA/Wafid Medical Report.",
     workFinancialRule:
       "Original Kuwait Visa Copy (No Objection Certificate / Work Permit issued by PAM), GAMCA/Wafid Medical Fitness Certificate, and Arabic Translation.",
-    studentBadgeAcademic: "Requires HRD/SDM → MEA → Kuwait Embassy",
-    workBadgeAcademic: "Mandatory HRD → MEA → Kuwait Embassy → MOFA",
+    studentBadgeAcademic: "Mandatory State HRD → MEA → Kuwait Embassy",
+    workBadgeAcademic: "Mandatory State HRD → MEA → Kuwait Embassy → MOFA",
     studentBadgePersonal: "PCC & Birth Cert Need Kuwait Embassy Stamp",
     workBadgePersonal: "PCC & Marriage Cert Need Kuwait Embassy Stamp",
     studentBadgeFinancial: "Wafid Medical + Embassy Attested Affidavits",
@@ -374,7 +374,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
-    countryGuidePath: "/countries/oman",
+    countryGuidePath: "/countries/oman-attestation",
     submissionChannel: "Royal Oman Police (ROP eVisa) & Embassy of the Sultanate of Oman, New Delhi",
     studentVisaCode: "Oman Student Visa · Ministry of Higher Education & ROP eVisa",
     workVisaCode: "Oman Employment Visa & Family Joining Visa · Ministry of Labour & ROP",
@@ -408,7 +408,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
-    countryGuidePath: "/countries/bahrain",
+    countryGuidePath: "/countries/bahrain-attestation",
     submissionChannel: "LMRA Bahrain Portal, Embassy of the Kingdom of Bahrain (New Delhi) & VFS India",
     studentVisaCode: "Bahrain Student Residence Permit · Higher Education Council (HEC)",
     workVisaCode: "Bahrain LMRA Work Visa & Dependent Residence Permit",
@@ -442,7 +442,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "French",
     translationPath: "/translation/french-translation",
-    countryGuidePath: "/countries/france",
+    countryGuidePath: "/countries/france-attestation",
     submissionChannel: "France-Visas Portal, Campus France India & VFS Global India",
     studentVisaCode: "VLS-TS Long-Stay Student Visa · Campus France (Études en France)",
     workVisaCode: "Passeport Talent (EU Blue Card), Salarié Work Permit & Family Visa",
@@ -476,7 +476,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Spanish",
     translationPath: "/translation/spanish-translation",
-    countryGuidePath: "/countries/spain",
+    countryGuidePath: "/countries/spain-attestation",
     submissionChannel: "BLS International India (National Visa) & Embassy/Consulate of Spain (New Delhi / Mumbai)",
     studentVisaCode: "Type D Long-Stay Study Visa (>180 Days) · BLS Spain India",
     workVisaCode: "Type D Highly Qualified Professional, Employee & EU Blue Card Visa",
@@ -510,7 +510,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Portuguese",
     translationPath: "/translation/portuguese-translation",
-    countryGuidePath: "/countries/portugal",
+    countryGuidePath: "/countries/portugal-attestation",
     submissionChannel: "VFS Global India & Embassy of Portugal in New Delhi / Consulate General in Goa",
     studentVisaCode: "Portugal D4 Higher Education Student Visa · VFS India",
     workVisaCode: "Portugal D1 Subordinate Work, D2 Entrepreneur, D3 Highly Qualified & Job Seeker Visa",
@@ -544,7 +544,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Polish",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/poland",
+    countryGuidePath: "/countries/poland-attestation",
     submissionChannel: "e-Konsulat / VFS Global India (Embassy of Poland in New Delhi & Consulate in Mumbai)",
     studentVisaCode: "Poland Type D National Student Visa · NAWA Recognition",
     workVisaCode: "Poland Type D National Work Visa · Voivodeship Work Permit (Zezwolenie na pracę)",
@@ -578,7 +578,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Dutch",
     translationPath: "/translation/dutch-translation",
-    countryGuidePath: "/countries/netherlands",
+    countryGuidePath: "/countries/netherlands-attestation",
     submissionChannel: "IND (TEV / MVV Procedure) & VFS Global India (Embassy of the Kingdom of the Netherlands)",
     studentVisaCode: "MVV Study Residence Permit · Dutch University & Nuffic",
     workVisaCode: "Highly Skilled Migrant (Kennismigrant), EU Blue Card & Orientation Year (Zoekjaar)",
@@ -612,7 +612,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "German",
     translationPath: "/translation/german-translation",
-    countryGuidePath: "/countries/austria",
+    countryGuidePath: "/countries/austria-attestation",
     submissionChannel: "VFS Global India & Austrian Embassy in New Delhi",
     studentVisaCode: "Residence Permit – Student (Aufenthaltsbewilligung Studierender) & Visa D",
     workVisaCode: "Red-White-Red Card (Rot-Weiß-Rot-Karte) & EU Blue Card Austria",
@@ -646,7 +646,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "German",
     translationPath: "/translation/german-translation",
-    countryGuidePath: "/countries/switzerland",
+    countryGuidePath: "/countries/switzerland-attestation",
     submissionChannel: "VFS Global India & Embassy of Switzerland in New Delhi / Consulate in Mumbai",
     studentVisaCode: "Swiss National Type D Study Visa · Cantonal Migration Approval",
     workVisaCode: "Swiss Type D National Work Visa · Cantonal Work Permit & SEM Approval",
@@ -680,7 +680,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "French",
     translationPath: "/translation/french-translation",
-    countryGuidePath: "/countries/belgium",
+    countryGuidePath: "/countries/belgium-attestation",
     submissionChannel: "VFS Global India (Embassy of Belgium in New Delhi & Consulate General in Mumbai)",
     studentVisaCode: "Belgium Long-Stay Type D Student Visa · Annex 32 / Blocked Account",
     workVisaCode: "Belgium Single Permit (Permis Unique / Gecombineerde Vergunning) & EU Blue Card",
@@ -714,7 +714,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Swedish",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/sweden",
+    countryGuidePath: "/countries/sweden-attestation",
     submissionChannel: "Swedish Migration Agency (Migrationsverket) & VFS Global India / Embassy of Sweden New Delhi",
     studentVisaCode: "Residence Permit for Higher Education · Migrationsverket",
     workVisaCode: "Swedish Work Permit & EU Blue Card · Migrationsverket",
@@ -748,7 +748,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/ireland",
+    countryGuidePath: "/countries/ireland-attestation",
     submissionChannel: "AVATS Online Portal & VFS Global India (Embassy of Ireland in New Delhi)",
     studentVisaCode: "Ireland Long-Stay 'D' Study Visa · Electronic Transfer of Funds (ETF) / Fee Proof",
     workVisaCode: "Critical Skills Employment Permit (CSEP) & General Employment Permit · DETE",
@@ -782,7 +782,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/australia",
+    countryGuidePath: "/countries/australia-attestation",
     submissionChannel: "Department of Home Affairs (ImmiAccount) & VFS Global India (Biometrics)",
     studentVisaCode: "Subclass 500 Student Visa · CoE, Genuine Student (GS) & OSHC",
     workVisaCode: "Skills in Demand / TSS (Subclass 482), ENS (186) & Skilled Independent (189/190)",
@@ -816,7 +816,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/new-zealand",
+    countryGuidePath: "/countries/new-zealand-attestation",
     submissionChannel: "Immigration New Zealand (INZ Online) & VFS Global India (VAC)",
     studentVisaCode: "Fee Paying Student Visa · NZQA Offer of Place & FTS",
     workVisaCode: "Accredited Employer Work Visa (AEWV) & Straight to Residence Visa",
@@ -850,7 +850,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Japanese",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/japan",
+    countryGuidePath: "/countries/japan-attestation",
     submissionChannel: "VFS Global India (Embassy of Japan in New Delhi & Consulates in Mumbai, Chennai, Kolkata, Bengaluru)",
     studentVisaCode: "Japan Student Visa · Certificate of Eligibility (COE)",
     workVisaCode: "Engineer / Specialist in Humanities / International Services & SSW Visa (COE)",
@@ -884,7 +884,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Korean",
     translationPath: "/translation/korean-translation",
-    countryGuidePath: "/countries/south-korea",
+    countryGuidePath: "/countries/south-korea-attestation",
     submissionChannel: "Korea Visa Application Center (KVAC / VFS India — New Delhi, Mumbai, Chennai, Kolkata)",
     studentVisaCode: "D-2 University Degree & D-4 Language Training Student Visa · Certificate of Admission",
     workVisaCode: "E-7 Specific Activities (Skilled Engineer/IT) & E-3 Research Work Visa · CCVI",
@@ -920,7 +920,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
       "Special Treaty Exception: Although China joined the Hague Convention in 2023, the Convention is NOT in force between India and Mainland China. Do NOT get an Apostille for Mainland China—Indian documents require MEA Normal Attestation + Chinese Embassy Legalization.",
     primaryLanguage: "Chinese (Mandarin)",
     translationPath: "/translation/chinese-translation",
-    countryGuidePath: "/countries/china",
+    countryGuidePath: "/countries/china-attestation",
     submissionChannel: "Chinese Visa Application Service Center (CVASC — New Delhi, Mumbai, Kolkata)",
     studentVisaCode: "X1 (>180 Days) & X2 Study Visa · JW201 / JW202 Form",
     workVisaCode: "Z Work Visa · Notification Letter of Foreigner's Work Permit",
@@ -954,7 +954,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Russian",
     translationPath: "/translation/russian-translation",
-    countryGuidePath: "/countries/russia",
+    countryGuidePath: "/countries/russia-attestation",
     submissionChannel: "Russian Visa Center (IFS / VFS India) & Embassy of the Russian Federation (New Delhi, Mumbai, Chennai, Kolkata)",
     studentVisaCode: "Russian Student Visa (MBBS & Engineering) · GUVM MIA Invitation",
     workVisaCode: "Russian Work Visa & Highly Qualified Specialist (HQS) · MVD Work Invitation",
@@ -988,7 +988,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Czech",
     translationPath: "/translation/czech-translation",
-    countryGuidePath: "/countries/czech-republic",
+    countryGuidePath: "/countries/czech-republic-attestation",
     submissionChannel: "VFS Global India & Embassy of the Czech Republic in New Delhi",
     studentVisaCode: "Czech Long-Term Study Visa (Type D) / Residence Permit · Nostrification",
     workVisaCode: "Czech Employee Card (Zaměstnanecká karta) & EU Blue Card",
@@ -1157,7 +1157,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isoCode: "CY",
     isHagueMember: true,
     primaryLanguage: "Greek",
-    translationPath: "/services/document-translation",
+    translationPath: "/translation/greek-translation",
     countryGuidePath: "/countries",
     submissionChannel: "VFS Global India & High Commission of the Republic of Cyprus in New Delhi",
     studentVisaCode: "Cyprus Student Entry Permit · Ministry of Education & Migration Department",
@@ -1191,8 +1191,8 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isoCode: "GR",
     isHagueMember: true,
     primaryLanguage: "Greek",
-    translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/greece",
+    translationPath: "/translation/greek-translation",
+    countryGuidePath: "/countries/greece-attestation",
     submissionChannel: "Global Visa Center World (GVCW) / VFS India & Embassy of Greece in New Delhi",
     studentVisaCode: "Greece National Type D Student Visa · Greek Ministry of Education",
     workVisaCode: "Greece Type D National Work Visa · Decentralized Administration Approval",
@@ -1226,7 +1226,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Danish",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/denmark",
+    countryGuidePath: "/countries/denmark-attestation",
     submissionChannel: "SIRI (Ny i Danmark) & VFS Global India (Embassy of Denmark in New Delhi)",
     studentVisaCode: "Denmark Higher Education Residence Permit (ST1 Form) · SIRI",
     workVisaCode: "Denmark Pay Limit Scheme, Positive List & Fast-Track Work Permit (AR1/AR6) · SIRI",
@@ -1260,7 +1260,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Norwegian",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/norway",
+    countryGuidePath: "/countries/norway-attestation",
     submissionChannel: "UDI Application Portal & VFS Global India (Royal Norwegian Embassy in New Delhi)",
     studentVisaCode: "Norway Study Permit · UDI & Norwegian Deposit Account",
     workVisaCode: "Norway Skilled Worker Residence Permit · UDI & HK-dir (NOKUT)",
@@ -1294,7 +1294,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Finnish",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/finland",
+    countryGuidePath: "/countries/finland-attestation",
     submissionChannel: "Enter Finland (Migri) & VFS Global India (Embassy of Finland in New Delhi)",
     studentVisaCode: "Finland Residence Permit for Studies · Enter Finland (Migri)",
     workVisaCode: "Finland Specialist & Employed Person Residence Permit (TTOL) · Migri",
@@ -1328,7 +1328,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/singapore",
+    countryGuidePath: "/countries/singapore-attestation",
     submissionChannel: "ICA SOLAR Portal (Student's Pass) & Ministry of Manpower MOM (Employment Pass / S Pass)",
     studentVisaCode: "Singapore Student's Pass (STP) · ICA SOLAR (Form 16 & V36)",
     workVisaCode: "Singapore Employment Pass (EP) & S Pass · MOM COMPASS Verification",
@@ -1362,7 +1362,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/malaysia",
+    countryGuidePath: "/countries/malaysia-attestation",
     submissionChannel: "EMGS Portal (Education Malaysia), ESD Portal & VFS Global India (High Commission of Malaysia)",
     studentVisaCode: "Malaysia Student Pass · EMGS Visa Approval Letter (VAL) & Single Entry Visa",
     workVisaCode: "Malaysia Employment Pass (EP Category I/II/III) & Professional Visit Pass · ESD / MDEC",
@@ -1377,7 +1377,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentPersonalRule:
       "Original Birth Certificate (attested by SDM → MEA → Malaysia High Commission), Pre-Arrival EMGS Medical Screening Report, and Valid Passport (18+ months validity).",
     workPersonalRule:
-      "Original Marriage Certificate, Children's Birth Certificates, and PSK Police Clearance Certificate attested via SDM → MEA Normal Attestation → High Commission of Malaysia (mandatory for Dependent Pass).",
+      "Original Marriage Certificate and Children's Birth Certificates (Notary + SDM/State Home → MEA Normal) plus PSK Police Clearance Certificate (Direct MEA Normal) → High Commission of Malaysia (mandatory for Dependent Pass).",
     studentFinancialRule:
       "Tuition Fee Receipt, Personal Bond fee, Sponsor Bank Statements, and Notarized Sponsorship Undertaking.",
     workFinancialRule:
@@ -1396,7 +1396,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/south-africa",
+    countryGuidePath: "/countries/south-africa-attestation",
     submissionChannel: "VFS Global India (High Commission of South Africa in New Delhi & Consulate in Mumbai)",
     studentVisaCode: "South Africa Study Visa (Section 13) · VFS South Africa India",
     workVisaCode: "South Africa Critical Skills Work Visa & General Work Visa · SAQA Evaluation",
@@ -1430,7 +1430,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Turkish",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/turkey",
+    countryGuidePath: "/countries/turkey-attestation",
     submissionChannel: "Gateway International (Official Visa Agency) & Embassy of the Republic of Türkiye in New Delhi",
     studentVisaCode: "Türkiye Education / Student Visa · YÖK Denklik Equivalency",
     workVisaCode: "Türkiye Work Visa & Employment Permit · Ministry of Labour and Social Security",
@@ -1702,7 +1702,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/mauritius",
+    countryGuidePath: "/countries/mauritius-attestation",
     submissionChannel: "Passport and Immigration Office (PIO Mauritius) & High Commission of Mauritius in New Delhi",
     studentVisaCode: "Mauritius Student Visa · Higher Education Commission (HEC) & PIO",
     workVisaCode: "Mauritius Occupation Permit (Professional) & Work Permit · EDB Mauritius",
@@ -1736,7 +1736,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "Thai",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/thailand",
+    countryGuidePath: "/countries/thailand-attestation",
     submissionChannel: "Thai e-Visa / VFS Global India & Royal Thai Embassy (New Delhi) / Consulates (Mumbai, Chennai, Kolkata)",
     studentVisaCode: "Thailand Non-Immigrant 'ED' Student Visa · Ministry of Education Thailand",
     workVisaCode: "Thailand Non-Immigrant 'B' Work Visa & BOI Smart Visa · WP.3 / BOI Approval",
@@ -1770,7 +1770,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Vietnamese",
     translationPath: "/translation/vietnamese-translation",
-    countryGuidePath: "/countries/vietnam",
+    countryGuidePath: "/countries/vietnam-attestation",
     submissionChannel: "Ministry of External Affairs (MEA) India Apostille & Vietnamese Immigration / DOLISA",
     studentVisaCode: "Vietnam DH Student Visa · Vietnamese Immigration Approval Letter",
     workVisaCode: "Vietnam LD1 / LD2 Work Visa & TRC · Department of Labour (DOLISA) Work Permit",
@@ -1872,7 +1872,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Russian",
     translationPath: "/translation/russian-translation",
-    countryGuidePath: "/countries/uzbekistan",
+    countryGuidePath: "/countries/uzbekistan-attestation",
     submissionChannel: "Embassy of the Republic of Uzbekistan in New Delhi",
     studentVisaCode: "Uzbekistan A-2 Student Visa (MBBS & Higher Education) · MFA Telex Confirmation",
     workVisaCode: "Uzbekistan E Work Visa · Agency for External Labor Migration Permit",
@@ -1974,7 +1974,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "English",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/philippines",
+    countryGuidePath: "/countries/philippines-attestation",
     submissionChannel: "Embassy of the Philippines in New Delhi & Consulates (Mumbai, Chennai, Kolkata)",
     studentVisaCode: "Philippines 9(f) Student Visa (BS-MD / Aviation / University) · CHED & Bureau of Immigration",
     workVisaCode: "Philippines 9(g) Pre-Arranged Employment Visa & Alien Employment Permit (AEP)",
@@ -2008,7 +2008,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Indonesian",
     translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/indonesia",
+    countryGuidePath: "/countries/indonesia-attestation",
     submissionChannel: "Molina / Directorate General of Immigration e-Visa & Embassy of the Republic of Indonesia in New Delhi",
     studentVisaCode: "Indonesia C316 Student Limited Stay Visa (KITAS) · Ministry of Education Study Permit",
     workVisaCode: "Indonesia C312 Work Visa (Working KITAS) · Ministry of Manpower RPTKA",
@@ -2042,7 +2042,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: false,
     primaryLanguage: "Arabic",
     translationPath: "/translation/arabic-translation",
-    countryGuidePath: "/countries/egypt",
+    countryGuidePath: "/countries/egypt-attestation",
     submissionChannel: "Embassy of the Arab Republic of Egypt in New Delhi & Consulate General in Mumbai",
     studentVisaCode: "Egypt Student Residence Visa (Al-Azhar / Medical / University) · Cultural Office",
     workVisaCode: "Egypt Work Visa & Foreign Employee Work Permit · Ministry of Manpower Egypt",
@@ -2076,7 +2076,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Spanish",
     translationPath: "/translation/spanish-translation",
-    countryGuidePath: "/countries/mexico",
+    countryGuidePath: "/countries/mexico-attestation",
     submissionChannel: "Embassy of Mexico in New Delhi (Consular Appointment via MiConsulado)",
     studentVisaCode: "Mexico Temporary Resident Student Visa (>180 Days)",
     workVisaCode: "Mexico Temporary Resident Visa with Work Permission · INM NUT Number",
@@ -2110,7 +2110,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isHagueMember: true,
     primaryLanguage: "Portuguese",
     translationPath: "/translation/portuguese-translation",
-    countryGuidePath: "/countries/brazil",
+    countryGuidePath: "/countries/brazil-attestation",
     submissionChannel: "e-Consular Portal & Embassy of Brazil in New Delhi / Consulate General in Mumbai",
     studentVisaCode: "Brazil VITEM IV Temporary Student Visa · e-Consular",
     workVisaCode: "Brazil VITEM V Temporary Work Visa · MigranteWeb Ministry of Justice Approval",
@@ -2143,15 +2143,15 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     isoCode: "TW",
     isHagueMember: false,
     primaryLanguage: "Chinese (Traditional)",
-    translationPath: "/services/document-translation",
-    countryGuidePath: "/countries/taiwan",
+    translationPath: "/translation/chinese-translation",
+    countryGuidePath: "/countries/taiwan-attestation",
     submissionChannel: "Taipei Economic and Cultural Center in India (TECC New Delhi & TECC Chennai)",
     studentVisaCode: "Taiwan Resident Visa for Degree Study / Huayu Scholarship · TECC India",
     workVisaCode: "Taiwan Resident Visa for White-Collar Employment & Employment Gold Card · Workforce Development Agency",
     studentImportantRule:
-      "Taiwan is a Non-Hague jurisdiction. An Apostille sticker is NOT accepted by TECC India. Indian Degree Certificates, Transcripts, and Health Certificates MUST undergo State HRD/SDM → MEA Normal Attestation → TECC New Delhi/Chennai Authentication.",
+      "Taiwan is a Non-Hague jurisdiction. An Apostille sticker is NOT accepted by TECC India. Indian Degree Certificates, Transcripts, and Health Certificates MUST undergo State HRD/SDM → MEA Normal Attestation → TECC New Delhi/Chennai/Mumbai Authentication.",
     workImportantRule:
-      "Taiwan is a Non-Hague jurisdiction. For Taiwan Work Permits and Dependent Visas, your Indian Degree Certificate, Marriage Certificate, Birth Certificate, and PCC require State HRD/SDM → MEA Normal Attestation → TECC Authentication.",
+      "Taiwan is a Non-Hague jurisdiction. For Taiwan Work Permits and Dependent Visas, your Indian Degree Certificate, Marriage Certificate, Birth Certificate, and PCC require State HRD/SDM (or Direct MEA for RPO/PSK PCC) → MEA Normal Attestation → TECC Authentication.",
     studentAcademicRule:
       "Taiwanese University Admission Letter and original Highest Indian Degree + Transcripts attested via State HRD/SDM → MEA Normal Attestation → TECC Authentication.",
     workAcademicRule:
@@ -2159,7 +2159,7 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentPersonalRule:
       "Health Certificate for Residence Application (Form B) from a TECC-approved hospital, attested by Notary → SDM → MEA → TECC.",
     workPersonalRule:
-      "Original Marriage Certificate, Birth Certificates, and PSK Police Clearance Certificate attested via SDM → MEA Normal Attestation → TECC Authentication.",
+      "Original Marriage Certificate & Birth Certificates (Notary + SDM/State Home → MEA Normal) and PSK Police Clearance Certificate (Direct MEA Normal) → TECC Authentication.",
     studentFinancialRule:
       "6-month Bank Statement (minimum USD $6,500+ balance) or Taiwan Government/University Scholarship Certificate, plus Notarized Sponsorship Undertaking.",
     workFinancialRule:
@@ -2205,5 +2205,1230 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentBadgeFinancial: "HKD Financial Proof + Apostilled Sponsorship",
     workBadgeFinancial: "Form ID 990A/B + Hong Kong Employment Contract",
   },
+  {
+    countrySlug: "kyrgyzstan",
+    countryName: "Kyrgyzstan",
+    isoCode: "KG",
+    isHagueMember: true,
+    primaryLanguage: "Russian",
+    translationPath: "/translation/russian-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Kyrgyzstan e-Visa Portal & Embassy of the Kyrgyz Republic, New Delhi",
+    studentVisaCode: "Type S Study Visa · MBBS & Medical University Admission",
+    workVisaCode: "Type W1/W2 Work Visa · Ministry of Labor Work Permit",
+    studentImportantRule:
+      "Kyrgyzstan is a Hague Convention member and a top MBBS destination for Indian students. Class 10/12 mark sheets, NEET scorecard (where requested), and Birth Certificate require MEA Hague Apostille plus Russian translation.",
+    workImportantRule:
+      "Kyrgyzstan is a Hague Convention member. Work permit applicants require an MEA Hague Apostille on Indian University Degrees, Police Clearance Certificate (PCC), and civil documents.",
+    studentAcademicRule:
+      "Original Class 10 & Class 12 Mark Sheets, Passing Certificates, and University Invitation Letter legalized with SDM/HRD + MEA Hague Apostille + Certified Russian translation.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate (for minor consent/sponsorship), valid Passport, and HIV/Medical certificate as per Kyrgyz medical university admission rules.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "University Tuition Payment Receipt, Parental Sponsorship Affidavit (Notarized + Apostille), and 6-month bank statement.",
+    workFinancialRule:
+      "Approved Kyrgyz Work Permit, signed employment contract, and Name Discrepancy Affidavit (if applicable).",
+    studentBadgeAcademic: "MBBS Class 10/12 Docs Need MEA Apostille + Russian",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth Cert & Consent Affidavit Need MEA Apostille",
+    workBadgePersonal: "PCC & Family Civil Docs Need MEA Apostille",
+    studentBadgeFinancial: "University Invitation + Sponsorship Affidavit",
+    workBadgeFinancial: "Kyrgyz Work Permit + Signed Contract",
+  },
+  {
+    countrySlug: "ukraine",
+    countryName: "Ukraine",
+    isoCode: "UA",
+    isHagueMember: true,
+    primaryLanguage: "Ukrainian",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/ukraine-attestation",
+    submissionChannel: "Embassy of Ukraine in New Delhi / VFS Global India",
+    studentVisaCode: "Type D-13 Study Visa · Official Ministry of Education Invitation",
+    workVisaCode: "Type D-04 Employment Visa · State Employment Center Work Permit",
+    studentImportantRule:
+      "Ukraine is a Hague Convention member. Educational certificates (Class 10/12 or Degree) and Birth Certificates for Ukrainian study visas require MEA Hague Apostille and certified Ukrainian translation.",
+    workImportantRule:
+      "Ukraine is a Hague Convention member. Employment visas require a Ukrainian Work Permit alongside MEA Apostilled Degree Certificates, PCC, and family civil certificates.",
+    studentAcademicRule:
+      "Original Class 10/12 Mark Sheets or Bachelor's Degree + Transcripts authenticated via SDM/HRD + MEA Hague Apostille + Certified Ukrainian translation.",
+    workAcademicRule:
+      "Original Degree/Diploma authenticated via SDM/HRD + MEA Hague Apostille for employer and migration registration.",
+    studentPersonalRule:
+      "Original Birth Certificate, Medical Fitness Certificate, and valid Passport with MEA Hague Apostille where required by the university.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "Official Ukrainian Study Invitation, Parental Financial Sponsorship Affidavit (Notarized + Apostille), and bank statements.",
+    workFinancialRule:
+      "Ukrainian Work Permit, Employment Contract, and Health Insurance covering the visa period.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Translation",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth & Medical Certs Need MEA Apostille",
+    workBadgePersonal: "PCC & Family Docs Need MEA Apostille",
+    studentBadgeFinancial: "Study Invitation + Apostilled Sponsorship",
+    workBadgeFinancial: "Ukrainian Work Permit + Contract",
+  },
+  {
+    countrySlug: "bangladesh",
+    countryName: "Bangladesh",
+    isoCode: "BD",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/bangladesh-attestation",
+    submissionChannel: "Bangladesh High Commission New Delhi & Deputy High Commissions (Kolkata, Mumbai, Agartala, Guwahati)",
+    studentVisaCode: "Student Visa (S) · MBBS & University Equivalence (DGME / UGC)",
+    workVisaCode: "Employment Visa (E) · BIDA / BEPZA Work Permit",
+    studentImportantRule:
+      "Bangladesh officially entered the 1961 Hague Apostille Convention on March 30, 2025. Indian Class 10/12 certificates, Degrees, and civil documents now accept an MEA Hague Apostille QR sticker instead of High Commission legalization.",
+    workImportantRule:
+      "Bangladesh is an active Hague Convention member (since March 2025). Indian Degrees, Experience Letters, and PCCs for BIDA/BEPZA work permits accept an MEA Hague Apostille sticker.",
+    studentAcademicRule:
+      "Original Class 10 & Class 12 Mark Sheets, Passing Certificates, and DGME/University Equivalence documents authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma authenticated via SDM/HRD + MEA Hague Apostille for BIDA/BEPZA registration.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Parental Sponsorship documents with MEA Hague Apostille.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille for family accompaniment.",
+    studentFinancialRule:
+      "Bangladesh University Admission Letter, Bank Solvency Certificate, and Notarized Parental Sponsorship Affidavit.",
+    workFinancialRule:
+      "BIDA / BEPZA Recommendation Letter, Signed Employment Contract, and Company Incorporation papers.",
+    studentBadgeAcademic: "Hague Active (Mar 2025) · MEA Apostille Accepted",
+    workBadgeAcademic: "Hague Active (Mar 2025) · MEA Apostille Accepted",
+    studentBadgePersonal: "Birth Cert & Sponsorship Need MEA Apostille",
+    workBadgePersonal: "PCC & Dependent Civil Docs Need MEA Apostille",
+    studentBadgeFinancial: "Admission Letter + Bank Solvency Proof",
+    workBadgeFinancial: "BIDA / BEPZA Approval + Work Contract",
+  },
+  {
+    countrySlug: "nepal",
+    countryName: "Nepal",
+    isoCode: "NP",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/nepal-attestation",
+    submissionChannel: "Embassy of Nepal, New Delhi & Consulate General Kolkata (Indian citizens enjoy visa-free entry; document legalization is required for institutional/registration filings)",
+    studentVisaCode: "Academic Registration · Tribhuvan / Kathmandu University & MEC Equivalence",
+    workVisaCode: "Corporate / Professional Registration · Department of Labor & Company Filings",
+    studentImportantRule:
+      "Nepal is a Non-Hague country. While Indian citizens do not need a visa to enter Nepal, Indian academic degrees, Class 12 mark sheets, and medical/engineering credentials submitted for institutional equivalence require MEA Normal Attestation and Embassy of Nepal legalization.",
+    workImportantRule:
+      "Nepal is a Non-Hague country. Indian degrees, corporate Power of Attorney, commercial contracts, and civil registration certificates require MEA Normal Attestation + Embassy of Nepal legalization.",
+    studentAcademicRule:
+      "Original Class 12 Mark Sheets, Degree Certificate, and Migration Certificate attested via State HRD/SDM → MEA Normal Attestation → Embassy of Nepal (where institutional attestation is mandated).",
+    workAcademicRule:
+      "Original Degree Certificate or Corporate Credentials attested via State HRD/SDM (or Chamber) → MEA Normal Attestation → Embassy of Nepal.",
+    studentPersonalRule:
+      "Original Birth Certificate, Indian Passport/Voter ID, and Medical Registration papers.",
+    workPersonalRule:
+      "Marriage Certificate, Birth Certificates, and Police Clearance Certificate attested via SDM → MEA Normal → Embassy of Nepal (when requested by Nepalese authorities).",
+    studentFinancialRule:
+      "University Admission Letter, MEC Equivalence paperwork, and Tuition Fee receipt.",
+    workFinancialRule:
+      "Appointment Letter, Company Registration / Board Resolution, and Tax Registration records.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Nepal Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Nepal Embassy",
+    studentBadgePersonal: "Civil Docs Need MEA + Nepal Embassy Stamp",
+    workBadgePersonal: "Civil & PCC Docs Need MEA + Nepal Embassy Stamp",
+    studentBadgeFinancial: "University Admission + MEC Equivalence",
+    workBadgeFinancial: "Employer Appointment + Corporate Records",
+  },
+  {
+    countrySlug: "sri-lanka",
+    countryName: "Sri Lanka",
+    isoCode: "LK",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/sri-lanka-attestation",
+    submissionChannel: "High Commission of Sri Lanka, New Delhi & Deputy High Commission Chennai / Consulate Mumbai",
+    studentVisaCode: "Residence Visa (Student Category) · Department of Immigration & Emigration",
+    workVisaCode: "Residence Visa (Employment Category) · BOI / Line Ministry Approval",
+    studentImportantRule:
+      "Sri Lanka is a Non-Hague country. Indian educational certificates and personal records submitted to Sri Lankan universities or immigration authorities require MEA Normal Attestation followed by Sri Lanka High Commission legalization.",
+    workImportantRule:
+      "Sri Lanka is a Non-Hague country. Employment and BOI Residence Visa files require MEA Normal Attestation + High Commission of Sri Lanka legalization on Degrees, PCC, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Mark Sheets attested via State HRD/SDM → MEA Normal Attestation → High Commission of Sri Lanka.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Sri Lanka.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Medical Clearance report attested via SDM → MEA → High Commission of Sri Lanka.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → High Commission of Sri Lanka.",
+    studentFinancialRule:
+      "University Acceptance Letter, Bank Statements, and Sponsorship Affidavit.",
+    workFinancialRule:
+      "BOI / Line Ministry Approval Letter, Signed Employment Contract, and Company Registration.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Sri Lanka HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Sri Lanka HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Sri Lanka HC Stamp",
+    workBadgePersonal: "PCC & Family Docs Need MEA + Sri Lanka HC Stamp",
+    studentBadgeFinancial: "Admission Letter + Sponsorship Proof",
+    workBadgeFinancial: "BOI / Ministry Approval + Contract",
+  },
+  {
+    countrySlug: "maldives",
+    countryName: "Maldives",
+    isoCode: "MV",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/maldives-attestation",
+    submissionChannel: "High Commission of the Republic of Maldives, New Delhi & Xpat Online System",
+    studentVisaCode: "Maldives Student Visa · Maldives Immigration & MQA",
+    workVisaCode: "Maldives Employment Approval (Work Visa) · Resort, Healthcare & Education Sectors",
+    studentImportantRule:
+      "Maldives is a Non-Hague country. Academic certificates submitted to the Maldives Qualifications Authority (MQA) require MEA Normal Attestation followed by High Commission of Maldives legalization.",
+    workImportantRule:
+      "Maldives is a Non-Hague country. Indian doctors, nurses, teachers, engineers, and hospitality professionals require MEA Normal Attestation + Maldives High Commission legalization on Degrees and PSK PCC.",
+    studentAcademicRule:
+      "Original Degree / Diploma & Mark Sheets attested via State HRD/SDM → MEA Normal Attestation → High Commission of Maldives (for MQA validation).",
+    workAcademicRule:
+      "Original Degree / Nursing / Teaching / Hospitality Diploma attested via State HRD/SDM → MEA Normal Attestation → High Commission of Maldives.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Medical Clearance Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → High Commission of Maldives.",
+    studentFinancialRule:
+      "Maldivian Institution Admission Letter and Financial Support Undertaking.",
+    workFinancialRule:
+      "Approved Xpat Employment Approval (EA), Signed Resort/Hospital/School Contract, and Medical Fitness Report.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Maldives HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Maldives HC",
+    studentBadgePersonal: "Civil Docs Need MEA + Maldives HC Stamp",
+    workBadgePersonal: "PCC & Family Docs Need MEA + Maldives HC",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Xpat Employment Approval + Contract",
+  },
+  {
+    countrySlug: "jordan",
+    countryName: "Jordan",
+    isoCode: "JO",
+    isHagueMember: false,
+    primaryLanguage: "Arabic",
+    translationPath: "/translation/arabic-translation",
+    countryGuidePath: "/countries/jordan-attestation",
+    submissionChannel: "Embassy of the Hashemite Kingdom of Jordan, New Delhi",
+    studentVisaCode: "Jordan Student Residence Permit · Ministry of Higher Education",
+    workVisaCode: "Jordan Work Permit & Residence Visa · Ministry of Labor",
+    studentImportantRule:
+      "Jordan is a Non-Hague country. Indian educational and civil documents require State HRD/SDM → MEA Normal Attestation → Embassy of Jordan in New Delhi → Jordan MOFA.",
+    workImportantRule:
+      "Jordan is a Non-Hague country. Indian engineers, textile/garment managers, IT specialists, and healthcare workers require MEA Normal Attestation + Jordan Embassy + Jordan MOFA legalization.",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts attested via State HRD/SDM → MEA Normal Attestation → Embassy of Jordan New Delhi → Jordan MOFA.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma attested via State HRD/SDM → MEA Normal → Embassy of Jordan → Jordan MOFA.",
+    studentPersonalRule:
+      "Original Birth Certificate, Medical Fitness Report, and valid Passport attested via SDM → MEA → Jordan Embassy.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Jordan Embassy → Jordan MOFA.",
+    studentFinancialRule:
+      "Jordanian University Admission Letter, Bank Statements, and Sponsorship Affidavit.",
+    workFinancialRule:
+      "Ministry of Labor Work Permit Approval, Signed Contract, and Approved Medical Report.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Jordan Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Jordan Embassy + MOFA",
+    studentBadgePersonal: "Birth & Medical Certs Need Jordan Embassy Stamp",
+    workBadgePersonal: "PCC & Civil Docs Need Jordan Embassy + MOFA",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Ministry of Labor Approval + Contract",
+  },
+  {
+    countrySlug: "lebanon",
+    countryName: "Lebanon",
+    isoCode: "LB",
+    isHagueMember: false,
+    primaryLanguage: "Arabic",
+    translationPath: "/translation/arabic-translation",
+    countryGuidePath: "/countries/lebanon-attestation",
+    submissionChannel: "Embassy of Lebanon, New Delhi",
+    studentVisaCode: "Lebanon Study Residence Visa · Lebanese University / General Security",
+    workVisaCode: "Lebanon Work Permit & Residence Visa · Ministry of Labor & General Security",
+    studentImportantRule:
+      "Lebanon is a Non-Hague country. Indian Degrees, Transcripts, and Birth Certificates require MEA Normal Attestation + Embassy of Lebanon New Delhi legalization + Lebanon MOFA.",
+    workImportantRule:
+      "Lebanon is a Non-Hague country. Work permits and commercial/family certificates require MEA Normal Attestation + Embassy of Lebanon New Delhi + Lebanon MOFA.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → Embassy of Lebanon New Delhi.",
+    workAcademicRule:
+      "Original University Degree / Skill Certificate attested via State HRD/SDM → MEA Normal → Embassy of Lebanon New Delhi → Lebanon MOFA.",
+    studentPersonalRule:
+      "Original Birth Certificate and Medical Clearance attested via SDM → MEA → Embassy of Lebanon.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA → Embassy of Lebanon.",
+    studentFinancialRule:
+      "University Admission Letter, Bank Proof, and Sponsorship Declaration.",
+    workFinancialRule:
+      "Pre-Approval from Lebanese General Security / Ministry of Labor and Signed Contract.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Lebanon Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Lebanon Embassy",
+    studentBadgePersonal: "Birth Cert Needs MEA + Lebanon Embassy Stamp",
+    workBadgePersonal: "PCC & Family Docs Need Lebanon Embassy Stamp",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "General Security Approval + Contract",
+  },
+  {
+    countrySlug: "morocco",
+    countryName: "Morocco",
+    isoCode: "MA",
+    isHagueMember: true,
+    primaryLanguage: "French",
+    translationPath: "/translation/french-translation",
+    countryGuidePath: "/countries/morocco-attestation",
+    submissionChannel: "Embassy of the Kingdom of Morocco, New Delhi & VFS Global India",
+    studentVisaCode: "Long-Stay Study Visa (Type D) · Moroccan University Admission",
+    workVisaCode: "Long-Stay Work Visa · ANAPEC Employment Contract Approval",
+    studentImportantRule:
+      "Morocco is a Hague Convention member. Indian degrees, transcripts, Birth Certificates, and PCCs require an MEA Hague Apostille sticker plus certified French/Arabic translation.",
+    workImportantRule:
+      "Morocco is a Hague Convention member. Work visa files require an ANAPEC-approved employment contract alongside MEA Hague Apostille on Indian Degrees, PCC, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates & Transcripts legalized with SDM/HRD + MEA Hague Apostille + Certified French translation.",
+    workAcademicRule:
+      "Original University Degree & Experience Letters authenticated via SDM/HRD + MEA Hague Apostille + Certified French translation.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK PCC with MEA Hague Apostille + French translation.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille + French translation.",
+    studentFinancialRule:
+      "University Enrollment Letter, Bank Statements, and Apostilled Parental Sponsorship Affidavit.",
+    workFinancialRule:
+      "Ministry of Labor / ANAPEC Visa-Stamped Employment Contract and Accommodation Proof.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + French",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + French",
+    studentBadgePersonal: "Birth Cert & PCC Need MEA Apostille + French",
+    workBadgePersonal: "PCC & Civil Docs Need MEA Apostille + French",
+    studentBadgeFinancial: "Enrollment Letter + Apostilled Sponsorship",
+    workBadgeFinancial: "ANAPEC Contract + Accommodation Proof",
+  },
+  {
+    countrySlug: "argentina",
+    countryName: "Argentina",
+    isoCode: "AR",
+    isHagueMember: true,
+    primaryLanguage: "Spanish",
+    translationPath: "/translation/spanish-translation",
+    countryGuidePath: "/countries/argentina-attestation",
+    submissionChannel: "Embassy of the Argentine Republic, New Delhi & Consulate General Mumbai",
+    studentVisaCode: "Argentina Student Residence Visa · RENURE Registered Institution",
+    workVisaCode: "Argentina Temporary Work Visa (Article 23a) · Migraciones Permit",
+    studentImportantRule:
+      "Argentina is a Hague Convention member. Indian academic records, Birth Certificates, and PSK Police Clearance Certificates require an MEA Hague Apostille sticker plus Spanish translation.",
+    workImportantRule:
+      "Argentina is a Hague Convention member. Work visas require Migraciones entry permit (Permiso de Ingreso) plus MEA Hague Apostille and Spanish translation on Indian PCC, Degree, and family civil records.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates & Transcripts authenticated with SDM/HRD + MEA Hague Apostille + Certified Spanish translation.",
+    workAcademicRule:
+      "Original University Degree authenticated with SDM/HRD + MEA Hague Apostille + Certified Spanish translation.",
+    studentPersonalRule:
+      "PSK Police Clearance Certificate (for applicants aged 16+) and Birth Certificate with MEA Hague Apostille + Spanish translation.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille + Spanish translation.",
+    studentFinancialRule:
+      "Electronic Enrollment Proof from RENURE-registered university, Bank Statements, and Apostilled Sponsorship Affidavit.",
+    workFinancialRule:
+      "Migraciones Permiso de Ingreso, Signed Argentine Employment Contract, and Employer RENURE registration.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille + Spanish",
+    workBadgePersonal: "Mandatory MEA Apostille + Spanish on PCC & Civil",
+    studentBadgeFinancial: "RENURE Enrollment + Bank Proof",
+    workBadgeFinancial: "Permiso de Ingreso + Signed Contract",
+  },
+  {
+    countrySlug: "kenya",
+    countryName: "Kenya",
+    isoCode: "KE",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/kenya-attestation",
+    submissionChannel: "High Commission of the Republic of Kenya, New Delhi & eFNS Portal",
+    studentVisaCode: "Kenya Student Pass · Directorate of Immigration Services (eFNS)",
+    workVisaCode: "Kenya Class D Employment Permit · Directorate of Immigration Services",
+    studentImportantRule:
+      "Kenya is a Non-Hague country. Indian Degrees, Class 12 certificates, and civil records submitted for Kenyan Student Pass or CUE equivalence require MEA Normal Attestation + Kenya High Commission legalization.",
+    workImportantRule:
+      "Kenya is a Non-Hague country. Class D Work Permit and Dependant Pass applications require MEA Normal Attestation + High Commission of Kenya legalization on Degrees, PCC, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Kenya New Delhi.",
+    workAcademicRule:
+      "Original University Degree & Professional Licenses attested via State HRD/SDM → MEA Normal Attestation → High Commission of Kenya New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Yellow Fever Vaccination Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Kenya High Commission (for Dependant Pass).",
+    studentFinancialRule:
+      "Kenyan Institution Admission Letter, Bank Statements, and Sponsorship Letter.",
+    workFinancialRule:
+      "Employer Cover Letter, Signed Contract, Company Tax Compliance Certificate, and Form 25.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Kenya HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Kenya HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Kenya HC Stamp",
+    workBadgePersonal: "PCC & Dependant Docs Need MEA + Kenya HC",
+    studentBadgeFinancial: "Admission Letter + Financial Proof",
+    workBadgeFinancial: "Class D Employer Filing + Contract",
+  },
+  {
+    countrySlug: "nigeria",
+    countryName: "Nigeria",
+    isoCode: "NG",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/nigeria-attestation",
+    submissionChannel: "High Commission of the Federal Republic of Nigeria, New Delhi & OIS Services",
+    studentVisaCode: "Nigeria Student Visa (STR-Student) · Nigerian Immigration Service",
+    workVisaCode: "Nigeria STR (Subject to Regularization) Expatriate Work Visa · Expatriate Quota",
+    studentImportantRule:
+      "Nigeria is a Non-Hague country. Indian educational and personal certificates for Nigerian universities require MEA Normal Attestation + High Commission of Nigeria legalization.",
+    workImportantRule:
+      "Nigeria is a Non-Hague country. Nigeria STR Work Visas (Expatriate Quota) strictly require MEA Normal Attestation + High Commission of Nigeria legalization on your original Indian Degree, Transcripts, and Marriage/Birth certificates for family regularization (CERPAC).",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Nigeria New Delhi.",
+    workAcademicRule:
+      "Original University Degree & Academic Transcripts attested via State HRD/SDM → MEA Normal Attestation → High Commission of Nigeria (mandatory for STR Visa).",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Yellow Fever Vaccination Certificate.",
+    workPersonalRule:
+      "Original Marriage Certificate & Children's Birth Certificates (Notary + SDM/State Home → MEA Normal) and PSK PCC (Direct MEA Normal) → High Commission of Nigeria (for accompanying spouse/dependants).",
+    studentFinancialRule:
+      "University Admission Letter, Bank Statements, and Sponsorship Undertaking.",
+    workFinancialRule:
+      "Valid Expatriate Quota Approval, Letter of Offer & Acceptance, Employer CAC Certificate, and CV.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Nigeria HC",
+    workBadgeAcademic: "Mandatory for STR · HRD/SDM → MEA → Nigeria HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Nigeria HC Stamp",
+    workBadgePersonal: "Marriage/Birth & PCC Need MEA + Nigeria HC",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Expatriate Quota + Employment Offer",
+  },
+  {
+    countrySlug: "tanzania",
+    countryName: "Tanzania",
+    isoCode: "TZ",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/tanzania-attestation",
+    submissionChannel: "High Commission of the United Republic of Tanzania, New Delhi",
+    studentVisaCode: "Tanzania Student Pass · Tanzania Immigration Services",
+    workVisaCode: "Tanzania Class B Residence & Work Permit · Ministry of Labor",
+    studentImportantRule:
+      "Tanzania is a Non-Hague country. Educational documents and civil records require MEA Normal Attestation + High Commission of Tanzania New Delhi legalization.",
+    workImportantRule:
+      "Tanzania is a Non-Hague country. Class B Work Permits require MEA Normal Attestation + High Commission of Tanzania legalization on Indian Degrees, Professional Certificates, and family civil documents.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Tanzania.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Tanzania.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Yellow Fever Vaccination Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → High Commission of Tanzania.",
+    studentFinancialRule:
+      "Tanzanian Institution Admission Letter and Financial Sponsorship Proof.",
+    workFinancialRule:
+      "Ministry of Labor Work Permit, Signed Employment Contract, and Employer BRELA Registration.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Tanzania HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Tanzania HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Tanzania HC",
+    workBadgePersonal: "PCC & Dependant Docs Need Tanzania HC",
+    studentBadgeFinancial: "Admission Letter + Sponsorship",
+    workBadgeFinancial: "Class B Work Permit + Contract",
+  },
+  {
+    countrySlug: "uganda",
+    countryName: "Uganda",
+    isoCode: "UG",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/uganda-attestation",
+    submissionChannel: "High Commission of the Republic of Uganda, New Delhi & Uganda e-Immigration",
+    studentVisaCode: "Uganda Student Pass · Directorate of Citizenship & Immigration Control",
+    workVisaCode: "Uganda Class G2 Employment Work Permit · DCIC e-Portal",
+    studentImportantRule:
+      "Uganda is a Non-Hague country. Academic certificates and civil records require MEA Normal Attestation + High Commission of Uganda legalization.",
+    workImportantRule:
+      "Uganda is a Non-Hague country. Class G2 Work Permits require MEA Normal Attestation + High Commission of Uganda legalization on Degrees, PSK PCC, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Uganda.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma attested via State HRD/SDM → MEA Normal Attestation → High Commission of Uganda.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Yellow Fever Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (Interpol/RPO), Marriage Certificate, and Birth Certificates attested via SDM → MEA → Uganda High Commission.",
+    studentFinancialRule:
+      "Admission Letter and Financial Sponsorship Undertaking.",
+    workFinancialRule:
+      "Employer Appointment Letter, Uganda Investment Authority / Company Registration, and Security Bond.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Uganda HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Uganda HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Uganda HC",
+    workBadgePersonal: "PCC & Civil Docs Need MEA + Uganda HC",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Class G2 Permit + Appointment Letter",
+  },
+  {
+    countrySlug: "ethiopia",
+    countryName: "Ethiopia",
+    isoCode: "ET",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/ethiopia-attestation",
+    submissionChannel: "Embassy of the Federal Democratic Republic of Ethiopia, New Delhi",
+    studentVisaCode: "Ethiopia Student Visa · Immigration and Citizenship Service (ICS)",
+    workVisaCode: "Ethiopia Employment Visa (WV) · Ministry of Labor & Skills Work Permit",
+    studentImportantRule:
+      "Ethiopia is a Non-Hague country. Indian degrees, transcripts, and civil records require MEA Normal Attestation + Embassy of Ethiopia New Delhi legalization.",
+    workImportantRule:
+      "Ethiopia is a Non-Hague country. Indian professors, engineers, and corporate specialists require MEA Normal Attestation + Embassy of Ethiopia legalization on original University Degrees and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → Embassy of Ethiopia New Delhi.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates attested via State HRD/SDM → MEA Normal Attestation → Embassy of Ethiopia New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Yellow Fever Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Embassy of Ethiopia.",
+    studentFinancialRule:
+      "University Admission Letter and Sponsorship Proof.",
+    workFinancialRule:
+      "Ministry of Labor Work Permit Support Letter, Signed Contract, and Employer Investment License.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Ethiopia Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Ethiopia Embassy",
+    studentBadgePersonal: "Birth Cert Needs MEA + Ethiopia Embassy",
+    workBadgePersonal: "PCC & Family Docs Need Ethiopia Embassy",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Ministry Support Letter + Contract",
+  },
+  {
+    countrySlug: "iceland",
+    countryName: "Iceland",
+    isoCode: "IS",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Directorate of Immigration (Útlendingastofnun) & VFS Global India (via Denmark/Iceland representation)",
+    studentVisaCode: "Iceland Residence Permit for Students · University of Iceland / Reykjavik",
+    workVisaCode: "Iceland Residence Permit for Qualified Professionals · Directorate of Labour",
+    studentImportantRule:
+      "Iceland is a Hague Convention member. Indian Police Clearance Certificates (PCC), Degrees, and civil records require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Iceland is a Hague Convention member. Qualified Professional work permits require an MEA Hague Apostille on your RPO/PSK Police Clearance Certificate (criminal record), Degree Certificate, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "University Acceptance Letter and original Degree / Class 12 Transcripts legalized with SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Specialist Qualification authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Recent RPO/PSK Criminal Record Certificate (PCC) and Birth Certificate with mandatory MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent RPO/PSK Criminal Record Certificate (PCC), Marriage Certificate, and Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "Proof of Support (ISK 247,572+/month), Health Insurance, and Housing Confirmation.",
+    workFinancialRule:
+      "Signed Icelandic Employment Contract, Directorate of Labour Approval, and Health Insurance.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Criminal Record (PCC) Needs MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PCC & Civil Docs",
+    studentBadgeFinancial: "Proof of Support + Health Insurance",
+    workBadgeFinancial: "Employment Contract + Labour Permit",
+  },
+  {
+    countrySlug: "chile",
+    countryName: "Chile",
+    isoCode: "CL",
+    isHagueMember: true,
+    primaryLanguage: "Spanish",
+    translationPath: "/translation/spanish-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Servicio Nacional de Migraciones (Online Portal) & Embassy of Chile, New Delhi",
+    studentVisaCode: "Chile Temporary Residence Permit (Student Subcategory)",
+    workVisaCode: "Chile Temporary Residence Permit (Remunerated Activity / Work)",
+    studentImportantRule:
+      "Chile is a Hague Convention member. Indian academic certificates, PSK Police Clearance Certificates, and Birth Certificates require an MEA Hague Apostille sticker plus Spanish translation.",
+    workImportantRule:
+      "Chile is a Hague Convention member. Work residence permits require an MEA Hague Apostille on your RPO/PSK Police Clearance Certificate (issued within 60 days), Degree Certificate, and family civil certificates.",
+    studentAcademicRule:
+      "Chilean University Acceptance Letter and original Degree/Class 12 records legalized with SDM/HRD + MEA Hague Apostille + Spanish translation.",
+    workAcademicRule:
+      "Original University Degree authenticated with SDM/HRD + MEA Hague Apostille + Certified Spanish translation.",
+    studentPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Birth Certificate with MEA Hague Apostille + Spanish translation.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille + Spanish translation.",
+    studentFinancialRule:
+      "Bank Statements, Scholarship Letter, or Notarized & Apostilled Parental Financial Support Declaration.",
+    workFinancialRule:
+      "Notarized Chilean Employment Contract / Job Offer and Employer Tax ID (RUT).",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille + Spanish",
+    workBadgePersonal: "Mandatory MEA Apostille + Spanish on PCC & Civil",
+    studentBadgeFinancial: "Financial Solvency + Apostilled Sponsorship",
+    workBadgeFinancial: "Notarized Chilean Contract + Employer RUT",
+  },
+  {
+    countrySlug: "colombia",
+    countryName: "Colombia",
+    isoCode: "CO",
+    isHagueMember: true,
+    primaryLanguage: "Spanish",
+    translationPath: "/translation/spanish-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Cancillería de Colombia (Online Visa Portal) & Embassy of Colombia, New Delhi",
+    studentVisaCode: "Colombia Type V Student Visa · Accredited Colombian Institution",
+    workVisaCode: "Colombia Type M Migrant Work Visa · Employer Sponsorship",
+    studentImportantRule:
+      "Colombia is a Hague Convention member. Indian Degrees, Transcripts, Birth Certificates, and PCCs require an MEA Hague Apostille sticker and certified Spanish translation.",
+    workImportantRule:
+      "Colombia is a Hague Convention member. Migrant Work (Type M) visas require an MEA Hague Apostille + official Spanish translation on your University Degree (for regulated professions), PCC, and family certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates & Transcripts authenticated via SDM/HRD + MEA Hague Apostille + Spanish translation.",
+    workAcademicRule:
+      "Original University Degree authenticated via SDM/HRD + MEA Hague Apostille + Official Spanish translation.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK PCC with MEA Hague Apostille + Spanish translation.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille + Spanish translation.",
+    studentFinancialRule:
+      "Institution Admission Certificate, 6-Month Bank Statements, and Apostilled Sponsorship Letter.",
+    workFinancialRule:
+      "Employer Summary Contract (Form), Employer Bank Statements, and Chamber of Commerce Certificate.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    studentBadgePersonal: "Birth Cert & PCC Need MEA Apostille + Spanish",
+    workBadgePersonal: "PCC & Civil Docs Need MEA Apostille + Spanish",
+    studentBadgeFinancial: "6-Month Bank Statements + Sponsorship",
+    workBadgeFinancial: "Colombian Contract Form + Employer Docs",
+  },
+  {
+    countrySlug: "tajikistan",
+    countryName: "Tajikistan",
+    isoCode: "TJ",
+    isHagueMember: true,
+    primaryLanguage: "Russian",
+    translationPath: "/translation/russian-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Tajikistan e-Visa Portal & Embassy of Tajikistan, New Delhi",
+    studentVisaCode: "Type T (Student) Visa · MBBS & Higher Education",
+    workVisaCode: "Type M (Work) Visa · Employer Migration Service Invitation",
+    studentImportantRule:
+      "Tajikistan is a Hague Convention member and a growing MBBS destination for Indian medical students. Class 10/12 mark sheets and Birth Certificates accept an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Tajikistan is a Hague Convention member. Work visas require an MEA Hague Apostille on Indian Degrees, Police Clearance Certificates, and civil documents.",
+    studentAcademicRule:
+      "Original Class 10 & Class 12 Mark Sheets and Passing Certificates authenticated via SDM/HRD + MEA Hague Apostille + Certified Russian translation.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and HIV/Medical Fitness report.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "University Admission Invitation, Tuition Fee Proof, and Parental Sponsorship Affidavit.",
+    workFinancialRule:
+      "Official Migration Service Work Permit Invitation and Signed Employment Contract.",
+    studentBadgeAcademic: "MBBS Class 10/12 Docs Need MEA Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth Cert Needs MEA Apostille",
+    workBadgePersonal: "PCC & Family Civil Docs Need MEA Apostille",
+    studentBadgeFinancial: "University Invitation + Sponsorship",
+    workBadgeFinancial: "Tajikistan Work Permit + Contract",
+  },
+  {
+    countrySlug: "azerbaijan",
+    countryName: "Azerbaijan",
+    isoCode: "AZ",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of the Republic of Azerbaijan, New Delhi & State Migration Service",
+    studentVisaCode: "Azerbaijan Education Visa & Temporary Residence Permit (TRP)",
+    workVisaCode: "Azerbaijan Labor Visa & Work Permit · State Migration Service",
+    studentImportantRule:
+      "Azerbaijan is a Hague Convention member. Indian academic certificates (Class 12 / Degree), Birth Certificates, and medical/civil records submitted to Azerbaijani universities require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Azerbaijan is a Hague Convention member. Work Permit and TRP filings require an MEA Hague Apostille on Indian University Degrees, Experience Certificates, and family civil records.",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Technical Qualification authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Medical Certificate (HIV/Hepatitis).",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "Azerbaijan University Admission Letter, Bank Statements, and Tuition Receipt.",
+    workFinancialRule:
+      "State Migration Service Work Permit Approval and Signed Employment Contract.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth Cert Needs MEA Hague Apostille",
+    workBadgePersonal: "PCC & Family Civil Docs Need MEA Apostille",
+    studentBadgeFinancial: "Admission Letter + Tuition Receipt",
+    workBadgeFinancial: "Migration Service Work Permit + Contract",
+  },
+  {
+    countrySlug: "belarus",
+    countryName: "Belarus",
+    isoCode: "BY",
+    isHagueMember: true,
+    primaryLanguage: "Russian",
+    translationPath: "/translation/russian-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of the Republic of Belarus, New Delhi",
+    studentVisaCode: "Type D Study Visa · Belarus MBBS & State University Admission",
+    workVisaCode: "Type D Work Visa · Citizenship & Migration Department Special Permit",
+    studentImportantRule:
+      "Belarus is a Hague Convention member. Indian MBBS and university applicants require MEA Hague Apostille + Certified Russian translation on Class 10/12 certificates, Degrees, and Birth Certificates.",
+    workImportantRule:
+      "Belarus is a Hague Convention member. Work visa applicants require a Special Work Permit alongside MEA Hague Apostille + Russian translation on Indian Degrees and PCC.",
+    studentAcademicRule:
+      "Original Class 10/12 Mark Sheets or Degree Certificate authenticated via SDM/HRD + MEA Hague Apostille + Certified Russian translation.",
+    workAcademicRule:
+      "Original University Degree / Diploma authenticated via SDM/HRD + MEA Hague Apostille + Russian translation.",
+    studentPersonalRule:
+      "Original Birth Certificate and Medical Fitness Certificate (with HIV-negative test) legalized with MEA Apostille + Russian translation.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with MEA Hague Apostille + Russian translation.",
+    studentFinancialRule:
+      "Official Migration-Approved Study Invitation, Bank Proof, and Medical Insurance.",
+    workFinancialRule:
+      "Special Work Permit issued to Belarusian employer, Employment Contract, and Health Insurance.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Russian",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Russian",
+    studentBadgePersonal: "Birth & Medical Certs Need MEA Apostille + Russian",
+    workBadgePersonal: "PCC & Family Docs Need MEA Apostille + Russian",
+    studentBadgeFinancial: "Study Invitation + Medical Insurance",
+    workBadgeFinancial: "Special Work Permit + Contract",
+  },
+  {
+    countrySlug: "bosnia-and-herzegovina",
+    countryName: "Bosnia and Herzegovina",
+    isoCode: "BA",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of Bosnia and Herzegovina, New Delhi",
+    studentVisaCode: "Type D Long-Stay Study Visa · University & Medical Studies",
+    workVisaCode: "Type D Long-Stay Work Visa · Employment Agency Work Permit",
+    studentImportantRule:
+      "Bosnia and Herzegovina is a Hague Convention member. Indian Class 12/Degree certificates, Birth Certificates, and PCCs require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Bosnia and Herzegovina is a Hague Convention member. Work visas require an approved Bosnian Work Permit plus MEA Hague Apostille on your RPO/PSK Police Clearance Certificate (PCC) and educational/skill certificates.",
+    studentAcademicRule:
+      "Original Class 12 Mark Sheets / Degree Certificate & Transcripts authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original Degree / Vocational Skill Certificate authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK Police Clearance Certificate (PCC) with MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent RPO/PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "Verified Letter of Guarantee / Admission Letter, Bank Statements, and Health Insurance.",
+    workFinancialRule:
+      "Approved Bosnian Work Permit, Verified Letter of Guarantee from Employer, and Employment Contract.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PCC & Civil Docs",
+    studentBadgeFinancial: "Admission + Verified Letter of Guarantee",
+    workBadgeFinancial: "Work Permit + Letter of Guarantee",
+  },
+  {
+    countrySlug: "albania",
+    countryName: "Albania",
+    isoCode: "AL",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Albania e-Visa Portal (e-visa.al) · Ministry for Europe and Foreign Affairs",
+    studentVisaCode: "Type D/ST Study Visa · Albania e-Visa Portal",
+    workVisaCode: "Type D/AP & Unique Permit (Work Visa) · Albania e-Visa Portal",
+    studentImportantRule:
+      "Albania is a Hague Convention member. Indian academic credentials, Birth Certificates, and PSK Police Clearance Certificates submitted on e-visa.al require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Albania is a Hague Convention member. Albania Unique Work Permit / Type D Work Visa applications strictly require an MEA Hague Apostille sticker on your recent RPO/PSK Police Clearance Certificate (PCC) and Degree/Qualification certificates.",
+    studentAcademicRule:
+      "Albanian University Admission Letter and original Degree / Class 12 Transcripts with SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Vocational Qualification authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Birth Certificate with MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent RPO/PSK Police Clearance Certificate (PCC — issued within 6 months) and Marriage/Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "Bank Statements, Accommodation Contract, and Health Insurance.",
+    workFinancialRule:
+      "Signed Albanian Employment Contract, Employer Registration (QKB), and Accommodation Proof.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PSK PCC",
+    studentBadgeFinancial: "Bank Proof + Accommodation Contract",
+    workBadgeFinancial: "Albanian Contract + QKB Registration",
+  },
+  {
+    countrySlug: "macao",
+    countryName: "Macao SAR",
+    isoCode: "MO",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Public Security Police Force (CPSP) Macao Immigration",
+    studentVisaCode: "Macao Special Authorization to Stay (Study) · Higher Education Institution",
+    workVisaCode: "Macao Non-Resident Worker Authorization (Blue Card / TNW)",
+    studentImportantRule:
+      "Macao SAR is a Hague Convention member (unlike Mainland China, Indian MEA Hague Apostilles ARE legally valid in Macao SAR). Degrees, Birth Certificates, and PCCs accept an MEA Apostille sticker.",
+    workImportantRule:
+      "Macao SAR accepts Indian MEA Hague Apostille stickers (unlike Mainland China). Hospitality, gaming, engineering, and corporate workers require MEA Apostille on Degrees, PCC, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Macao University Admission Letter and original Indian Degree / Class 12 records with SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original Degree / Diploma authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK PCC with MEA Hague Apostille.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "Bank Statements and Financial Support Undertaking.",
+    workFinancialRule:
+      "Labour Affairs Bureau (DSAL) Non-Resident Worker Quota Approval and Signed Contract.",
+    studentBadgeAcademic: "Hague Active (Unlike Mainland China) · MEA Apostille",
+    workBadgeAcademic: "Hague Active (Unlike Mainland China) · MEA Apostille",
+    studentBadgePersonal: "Birth Cert & PCC Need MEA Apostille",
+    workBadgePersonal: "PCC & Dependant Docs Need MEA Apostille",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "DSAL Quota Approval + Contract",
+  },
+  {
+    countrySlug: "brunei",
+    countryName: "Brunei",
+    isoCode: "BN",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "High Commission of Brunei Darussalam, New Delhi & Immigration Department",
+    studentVisaCode: "Brunei Student Pass · Ministry of Education Approval",
+    workVisaCode: "Brunei Employment Visa & Pass · Department of Labour (LPA)",
+    studentImportantRule:
+      "Brunei Darussalam is a Hague Convention member. Indian academic and personal certificates require an MEA Hague Apostille sticker — no Brunei High Commission legalization is needed for Apostille-eligible public documents.",
+    workImportantRule:
+      "Brunei Darussalam is a Hague Convention member. Indian oil & gas, engineering, healthcare, and teaching professionals require MEA Hague Apostille on University Degrees, Experience Certificates, and family civil records.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates & Transcripts authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Professional Qualification authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Medical Fitness report.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "University Admission Letter, Scholarship / Bank Statements, and Sponsorship Proof.",
+    workFinancialRule:
+      "Department of Labour Foreign Worker Licence (LPA), Signed Contract, and Medical Clearance.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth Cert Needs MEA Hague Apostille",
+    workBadgePersonal: "PCC & Family Docs Need MEA Apostille",
+    studentBadgeFinancial: "Admission Letter + Financial Proof",
+    workBadgeFinancial: "Brunei LPA Licence + Work Contract",
+  },
+  {
+    countrySlug: "fiji",
+    countryName: "Fiji",
+    isoCode: "FJ",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "High Commission of the Republic of Fiji, New Delhi & Fiji Immigration",
+    studentVisaCode: "Fiji Study Permit · University of the South Pacific / FNU",
+    workVisaCode: "Fiji Long-Term Work Permit · Department of Immigration",
+    studentImportantRule:
+      "Fiji is a Hague Convention member. Indian academic records, Birth Certificates, and PSK Police Clearance Certificates accept an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Fiji is a Hague Convention member. Work permit applicants require MEA Hague Apostille on Indian University Degrees, PSK Police Clearance Certificate (PCC), and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "PSK Police Clearance Certificate (for applicants 18+), Birth Certificate, and Medical Report with MEA Apostille.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille.",
+    studentFinancialRule:
+      "Institution Offer Letter, Bank Statements, and Sponsorship Undertaking.",
+    workFinancialRule:
+      "Signed Employment Contract, Employer Training & Localization Plan, and Medical Clearance.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille",
+    workBadgePersonal: "PCC & Family Civil Docs Need MEA Apostille",
+    studentBadgeFinancial: "Offer Letter + Bank Statements",
+    workBadgeFinancial: "Fiji Work Contract + Employer Approval",
+  },
+  {
+    countrySlug: "ghana",
+    countryName: "Ghana",
+    isoCode: "GH",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/services/embassy-legalization",
+    submissionChannel: "High Commission of the Republic of Ghana, New Delhi & Ghana Immigration Service",
+    studentVisaCode: "Ghana Student Residence Permit · Ghana Immigration Service",
+    workVisaCode: "Ghana Work & Residence Permit · GIPC Quota / Ghana Immigration",
+    studentImportantRule:
+      "Ghana is a Non-Hague country. Indian academic and civil certificates require MEA Normal Attestation + High Commission of Ghana legalization.",
+    workImportantRule:
+      "Ghana is a Non-Hague country. Expatriate Work Permits require MEA Normal Attestation + High Commission of Ghana legalization on Indian Degrees, PSK PCC, and family certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Ghana New Delhi.",
+    workAcademicRule:
+      "Original University Degree & Professional Qualifications attested via State HRD/SDM → MEA Normal Attestation → High Commission of Ghana New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, Yellow Fever Certificate, and Medical Report.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → High Commission of Ghana.",
+    studentFinancialRule:
+      "University Admission Letter and Financial Sponsorship Proof.",
+    workFinancialRule:
+      "GIPC Quota / GIS Work Permit Approval, Signed Contract, and Company Tax Clearance.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Ghana HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Ghana HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Ghana HC",
+    workBadgePersonal: "PCC & Family Docs Need MEA + Ghana HC",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "GIPC Quota / Work Permit + Contract",
+  },
+  {
+    countrySlug: "cambodia",
+    countryName: "Cambodia",
+    isoCode: "KH",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/services/embassy-legalization",
+    submissionChannel: "Royal Embassy of Cambodia, New Delhi & Cambodia e-Visa / MLVT",
+    studentVisaCode: "Type E (ES) Student Extension Visa · Accredited Institution",
+    workVisaCode: "Type E (EB) Business / Employment Visa & MLVT Foreign Work Permit",
+    studentImportantRule:
+      "Cambodia is a Non-Hague country. Indian degrees and civil documents submitted for official institutional or government filings require MEA Normal Attestation + Royal Embassy of Cambodia legalization.",
+    workImportantRule:
+      "Cambodia is a Non-Hague country. Employment visas and MLVT Foreign Work Permits require MEA Normal Attestation + Royal Embassy of Cambodia legalization on Degrees, PCC, and Marriage/Birth certificates when requested.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → Royal Embassy of Cambodia New Delhi.",
+    workAcademicRule:
+      "Original University Degree / Teaching Qualification attested via State HRD/SDM → MEA Normal Attestation → Royal Embassy of Cambodia New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate and valid Passport attested via SDM → MEA → Embassy of Cambodia.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA → Embassy of Cambodia.",
+    studentFinancialRule:
+      "Cambodian Institution Admission Letter and Financial Support Proof.",
+    workFinancialRule:
+      "MLVT Foreign Quota Approval, Signed Employment Contract, and Employer Patent Tax Certificate.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Cambodia Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Cambodia Embassy",
+    studentBadgePersonal: "Birth Cert Needs MEA + Cambodia Embassy",
+    workBadgePersonal: "PCC & Family Docs Need Cambodia Embassy",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "MLVT Work Permit + Contract",
+  },
+  {
+    countrySlug: "algeria",
+    countryName: "Algeria",
+    isoCode: "DZ",
+    isHagueMember: true,
+    primaryLanguage: "French",
+    translationPath: "/translation/french-translation",
+    countryGuidePath: "/countries/algeria-attestation",
+    submissionChannel: "Embassy of Algeria, New Delhi",
+    studentVisaCode: "Algeria Study Visa · Algerian University / Scholarship Admission",
+    workVisaCode: "Algeria Work Visa · Temporary Work Authorization (APT)",
+    studentImportantRule:
+      "Algeria is an active Hague Apostille Convention member with India (entered into force July 9, 2026, with no India objection). Indian degrees and civil records require State HRD/SDM → MEA Hague Apostille sticker + certified French/Arabic translation, eliminating routine Algerian Embassy legalization.",
+    workImportantRule:
+      "Algeria's Hague Apostille Convention accession entered into force on July 9, 2026 (mutually active with India). Work visa applications require Temporary Work Authorization (APT) alongside MEA-apostilled Degrees, PCC (Direct MEA), and certified French/Arabic translation.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates authenticated via SDM/HRD + MEA Apostille + Certified French/Arabic translation.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates authenticated via SDM/HRD + MEA Apostille + Certified French translation.",
+    studentPersonalRule:
+      "Original Birth Certificate and Medical Certificate with MEA Apostille + French translation.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Apostille + French translation.",
+    studentFinancialRule:
+      "University Admission Certificate and Financial Sponsorship Proof.",
+    workFinancialRule:
+      "Temporary Work Authorization (APT), Signed Employment Contract, and Repatriation Guarantee.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + French",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + French",
+    studentBadgePersonal: "Birth Cert Needs MEA Apostille + French",
+    workBadgePersonal: "PCC & Civil Docs Need MEA Apostille + French",
+    studentBadgeFinancial: "Admission Proof + Sponsorship",
+    workBadgeFinancial: "APT Authorization + Signed Contract",
+  },
+  {
+    countrySlug: "zambia",
+    countryName: "Zambia",
+    isoCode: "ZM",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/zambia-attestation",
+    submissionChannel: "High Commission of the Republic of Zambia, New Delhi & Zambia e-Services",
+    studentVisaCode: "Zambia Study Permit · Department of Immigration",
+    workVisaCode: "Zambia Employment Permit · Department of Immigration",
+    studentImportantRule:
+      "Zambia is a Non-Hague country. Indian academic and personal documents require MEA Normal Attestation + High Commission of Zambia New Delhi legalization.",
+    workImportantRule:
+      "Zambia is a Non-Hague country. Employment Permits require MEA Normal Attestation + High Commission of Zambia legalization on Indian Degrees, Professional Certificates, and PSK PCC.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → High Commission of Zambia.",
+    workAcademicRule:
+      "Original University Degree / Engineering / Medical License attested via State HRD/SDM → MEA Normal Attestation → High Commission of Zambia.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Medical Report.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA → Zambia High Commission.",
+    studentFinancialRule:
+      "Institution Acceptance Letter and Financial Support Proof.",
+    workFinancialRule:
+      "Signed Employment Contract, Employer Registration (PACRA), and Tax Clearance.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Zambia HC",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Zambia HC",
+    studentBadgePersonal: "Birth Cert Needs MEA + Zambia HC",
+    workBadgePersonal: "PCC & Civil Docs Need MEA + Zambia HC",
+    studentBadgeFinancial: "Acceptance Letter + Bank Proof",
+    workBadgeFinancial: "Employment Permit + PACRA Docs",
+  },
+  {
+    countrySlug: "zimbabwe",
+    countryName: "Zimbabwe",
+    isoCode: "ZW",
+    isHagueMember: false,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/zimbabwe-attestation",
+    submissionChannel: "Embassy of the Republic of Zimbabwe, New Delhi",
+    studentVisaCode: "Zimbabwe Student Permit · Department of Immigration",
+    workVisaCode: "Zimbabwe Temporary Employment Permit (TEP) · Department of Immigration",
+    studentImportantRule:
+      "Zimbabwe is a Non-Hague country. Indian Degrees and civil certificates require MEA Normal Attestation + Embassy of Zimbabwe New Delhi legalization.",
+    workImportantRule:
+      "Zimbabwe is a Non-Hague country. Temporary Employment Permits (TEP) require MEA Normal Attestation + Embassy of Zimbabwe legalization on Indian Degrees, PSK PCC, and family certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Certificates attested via State HRD/SDM → MEA Normal Attestation → Embassy of Zimbabwe New Delhi.",
+    workAcademicRule:
+      "Original University Degree & Experience Certificates attested via State HRD/SDM → MEA Normal Attestation → Embassy of Zimbabwe New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, valid Passport, and Radiological/Medical Certificate.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA → Embassy of Zimbabwe.",
+    studentFinancialRule:
+      "University Admission Letter and Sponsorship Proof.",
+    workFinancialRule:
+      "Signed Offer of Employment, Employer Justification Letter, and Company Registration.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Zimbabwe Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Zimbabwe Embassy",
+    studentBadgePersonal: "Birth Cert Needs MEA + Zimbabwe Embassy",
+    workBadgePersonal: "PCC & Family Docs Need Zimbabwe Embassy",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "TEP Employer Filing + Offer Letter",
+  },
+  {
+    countrySlug: "costa-rica",
+    countryName: "Costa Rica",
+    isoCode: "CR",
+    isHagueMember: true,
+    primaryLanguage: "Spanish",
+    translationPath: "/translation/spanish-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of Costa Rica, New Delhi & DGME Migration",
+    studentVisaCode: "Costa Rica Special Category — Student",
+    workVisaCode: "Costa Rica Temporary Residence / Special Work Category",
+    studentImportantRule:
+      "Costa Rica is a Hague Convention member. Birth Certificates, PSK Police Clearance Certificates, and Degrees require an MEA Hague Apostille sticker plus Spanish translation.",
+    workImportantRule:
+      "Costa Rica is a Hague Convention member. Work residence filings require an MEA Hague Apostille + official Spanish translation on your PSK Police Clearance Certificate, Birth Certificate, and Degree.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Transcripts authenticated via SDM/HRD + MEA Hague Apostille + Spanish translation.",
+    workAcademicRule:
+      "Original University Degree authenticated via SDM/HRD + MEA Hague Apostille + Official Spanish translation.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK Police Clearance Certificate (issued within 6 months) with MEA Apostille + Spanish translation.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Birth Certificate, and Marriage Certificate with MEA Apostille + Spanish translation.",
+    studentFinancialRule:
+      "University Acceptance Letter and Financial Solvency Proof.",
+    workFinancialRule:
+      "Employer Job Offer, Ministry of Labor Clearance, and CCSS Registration.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    studentBadgePersonal: "Birth & PCC Need MEA Apostille + Spanish",
+    workBadgePersonal: "Mandatory MEA Apostille + Spanish on PCC & Birth",
+    studentBadgeFinancial: "Acceptance Letter + Solvency Proof",
+    workBadgeFinancial: "Job Offer + Ministry of Labor Clearance",
+  },
+  {
+    countrySlug: "panama",
+    countryName: "Panama",
+    isoCode: "PA",
+    isHagueMember: true,
+    primaryLanguage: "Spanish",
+    translationPath: "/translation/spanish-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of Panama, New Delhi & Servicio Nacional de Migración",
+    studentVisaCode: "Panama Student Residence Permit",
+    workVisaCode: "Panama SEM (Multinational HQ) & Professional Work Permit",
+    studentImportantRule:
+      "Panama is a Hague Convention member. Indian academic records, Birth Certificates, and PSK Police Clearance Certificates require an MEA Hague Apostille sticker + Spanish translation.",
+    workImportantRule:
+      "Panama is a Hague Convention member. Multinational (SEM), maritime, and corporate work permits require MEA Hague Apostille + Spanish translation on PSK PCC, Degrees, and Marriage/Birth certificates.",
+    studentAcademicRule:
+      "Original Degree / Class 12 Transcripts authenticated via SDM/HRD + MEA Hague Apostille + Spanish translation.",
+    workAcademicRule:
+      "Original University Degree authenticated via SDM/HRD + MEA Hague Apostille + Official Spanish translation.",
+    studentPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Birth Certificate with MEA Hague Apostille + Spanish translation.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates with MEA Hague Apostille + Spanish translation.",
+    studentFinancialRule:
+      "University Enrollment Proof and Bank Solvency Letter.",
+    workFinancialRule:
+      "SEM / Employer Sponsorship Letter, Signed Employment Contract, and Health Certificate.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Apostille + Spanish",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille + Spanish",
+    workBadgePersonal: "Mandatory MEA Apostille + Spanish on PCC & Civil",
+    studentBadgeFinancial: "Enrollment Proof + Bank Solvency",
+    workBadgeFinancial: "SEM / Employer Sponsorship + Contract",
+  },
+  {
+    countrySlug: "moldova",
+    countryName: "Moldova",
+    isoCode: "MD",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Moldova e-Visa Portal & Embassy of Moldova, New Delhi",
+    studentVisaCode: "Type D/S Study Visa · Medical & State Universities",
+    workVisaCode: "Type D/AM Work Visa · General Inspectorate for Migration (IGM)",
+    studentImportantRule:
+      "Moldova is a Hague Convention member. Indian Class 12/Degree certificates, Birth Certificates, and PSK PCCs require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Moldova is a Hague Convention member. Work visa applicants require an IGM Work Right decision plus MEA Hague Apostille on Indian Degrees and recent PSK Police Clearance Certificate (PCC).",
+    studentAcademicRule:
+      "Original Class 10/12 Mark Sheets or Degree authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Vocational Certificate authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Original Birth Certificate and PSK PCC with MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "Ministry of Education Study Acceptance, Bank Statements, and Health Insurance.",
+    workFinancialRule:
+      "IGM Decision Granting Right to Work, Signed Employment Contract, and Accommodation Proof.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "Birth Cert & PCC Need MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PSK PCC",
+    studentBadgeFinancial: "Study Acceptance + Bank Proof",
+    workBadgeFinancial: "IGM Work Decision + Contract",
+  },
+  {
+    countrySlug: "montenegro",
+    countryName: "Montenegro",
+    isoCode: "ME",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Ministry of Foreign Affairs Montenegro & Honorary Consulates / VFS Channels",
+    studentVisaCode: "Type D Long-Stay Study Visa · Montenegrin University",
+    workVisaCode: "Type D Work Visa & Temporary Residence/Work Permit",
+    studentImportantRule:
+      "Montenegro is a Hague Convention member. Indian Degrees, Birth Certificates, and PSK Police Clearance Certificates require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "Montenegro is a Hague Convention member. Seasonal hospitality, construction, and skilled work permits strictly require an MEA Hague Apostille on your recent RPO/PSK Police Clearance Certificate (PCC) and Degree/Skill Certificate.",
+    studentAcademicRule:
+      "Original Class 12 / Degree Certificates authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original Degree / Vocational Qualification authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Birth Certificate with MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent RPO/PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "University Admission Letter, Bank Statements, and Accommodation Proof.",
+    workFinancialRule:
+      "Signed Montenegrin Employment Offer, Employer Tax/Registration Docs, and Medical Certificate.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PSK PCC",
+    studentBadgeFinancial: "Admission Letter + Bank Proof",
+    workBadgeFinancial: "Montenegro Job Offer + Medical Cert",
+  },
+  {
+    countrySlug: "north-macedonia",
+    countryName: "North Macedonia",
+    isoCode: "MK",
+    isHagueMember: true,
+    primaryLanguage: "English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/guides/hague-convention-apostille-countries-list",
+    submissionChannel: "Embassy of the Republic of North Macedonia, New Delhi",
+    studentVisaCode: "Type D Long-Stay Study Visa",
+    workVisaCode: "Type D Long-Stay Work Visa · Employment Service Agency Approval",
+    studentImportantRule:
+      "North Macedonia is a Hague Convention member. Indian academic records, Birth Certificates, and PSK Police Clearance Certificates require an MEA Hague Apostille sticker.",
+    workImportantRule:
+      "North Macedonia is a Hague Convention member. Work permits require an MEA Hague Apostille on your recent RPO/PSK Police Clearance Certificate (PCC) and educational/vocational certificates.",
+    studentAcademicRule:
+      "Original Class 12 / Degree Certificates authenticated via SDM/HRD + MEA Hague Apostille.",
+    workAcademicRule:
+      "Original University Degree / Vocational Diploma authenticated via SDM/HRD + MEA Hague Apostille.",
+    studentPersonalRule:
+      "Recent PSK Police Clearance Certificate (PCC) and Birth Certificate with MEA Hague Apostille.",
+    workPersonalRule:
+      "Recent RPO/PSK Police Clearance Certificate (PCC) and Marriage/Birth Certificates with mandatory MEA Hague Apostille.",
+    studentFinancialRule:
+      "University Admission Letter, Bank Proof, and Health Insurance.",
+    workFinancialRule:
+      "Employment Service Agency Positive Opinion, Signed Contract, and Accommodation Proof.",
+    studentBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    workBadgeAcademic: "Requires SDM/HRD + MEA Hague Apostille",
+    studentBadgePersonal: "PCC & Birth Cert Need MEA Apostille",
+    workBadgePersonal: "Mandatory MEA Apostille on PSK PCC",
+    studentBadgeFinancial: "Admission Proof + Health Insurance",
+    workBadgeFinancial: "ESA Work Approval + Contract",
+  },
 ];
+
 

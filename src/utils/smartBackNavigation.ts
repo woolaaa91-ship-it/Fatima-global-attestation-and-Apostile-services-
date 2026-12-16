@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, SetStateAction, Dispatch } from "reac
 import { getDocumentByPath } from "../data/documentCatalog";
 import { getProblemGuideByPath } from "../data/problemGuides";
 import { clearIgnoreAppPopState } from "./modalHistory";
+import { isBodyScrollLocked, getLockedBodyScrollY } from "./bodyScrollLock";
 import {
   saveScrollPositionForUrl,
   commitScrollStateToCurrentHistoryEntry,
@@ -87,6 +88,9 @@ export function normalizeFullInternalUrl(rawUrl: string): string {
 
 export function getCurrentBrowserScrollY(): number {
   if (typeof window === "undefined") return 0;
+  if (isBodyScrollLocked()) {
+    return Math.max(0, Math.round(getLockedBodyScrollY()));
+  }
   return Math.max(
     0,
     Math.round(
@@ -578,22 +582,33 @@ export function pushSmartNavigationState(
   });
 
   const activeEntry = nextStack.entries[nextStack.activeCursor];
+  const currentHistoryState =
+    window.history.state && typeof window.history.state === "object"
+      ? (window.history.state as Record<string, unknown>)
+      : null;
+  // If user navigated directly from an open modal/mobile drawer/dropdown, overwrite that
+  // temporary overlay history entry (#popup) instead of leaving a dead #popup entry behind on Back.
+  const isReplacingOverlayEntry = Boolean(
+    currentHistoryState && currentHistoryState.__fgaOverlayToken
+  );
+
+  const nextRouteHistoryState = {
+    __fgaHistoryIndex: activeEntry.index,
+    __fgaPath: targetPathname,
+    __fgaUrl: normalizedTargetUrl,
+    __fgaRouteScrollY: 0,
+    __fgaScrollSaved: false,
+    __fgaAnchor: hashPart || null,
+    __fgaInternalNav: true,
+    __fgaHomeScrollSentinel: false,
+  };
 
   try {
-    window.history.pushState(
-      {
-        __fgaHistoryIndex: activeEntry.index,
-        __fgaPath: targetPathname,
-        __fgaUrl: normalizedTargetUrl,
-        __fgaRouteScrollY: 0,
-        __fgaScrollSaved: false,
-        __fgaAnchor: hashPart || null,
-        __fgaInternalNav: true,
-        __fgaHomeScrollSentinel: false,
-      },
-      "",
-      normalizedTargetUrl
-    );
+    if (isReplacingOverlayEntry) {
+      window.history.replaceState(nextRouteHistoryState, "", normalizedTargetUrl);
+    } else {
+      window.history.pushState(nextRouteHistoryState, "", normalizedTargetUrl);
+    }
   } catch {}
 
   writeStoredNavStack(nextStack);
@@ -1050,6 +1065,32 @@ export function getReadablePageLabel(pathname: string): string {
   if (clean === "/countries/saudi-arabia-attestation")
     return "Saudi Arabia Attestation";
   if (clean === "/guides/e-sanad") return "e-Sanad Guide";
+  if (
+    clean === "/guides/state-rac-hrd-directory" ||
+    clean === "/state-hrd-directory" ||
+    clean === "/rac-directory"
+  )
+    return "State-Wise RAC & HRD Directory";
+  if (
+    clean === "/guides/hague-convention-apostille-countries-list" ||
+    clean === "/hague-apostille-countries" ||
+    clean === "/hague-convention-countries" ||
+    clean === "/non-hague-countries"
+  )
+    return "Hague Apostille Countries List";
+  if (
+    clean === "/guides/ugc-fake-universities-hrd-attestation-india" ||
+    clean === "/ugc-fake-universities" ||
+    clean === "/fake-universities-india"
+  )
+    return "UGC Fake Universities & HRD Checker";
+  if (
+    clean === "/guides/gulf-pcc-and-kuwait-visa-stamping-india" ||
+    clean === "/gulf-pcc-from-india" ||
+    clean === "/kuwait-visa-stamping" ||
+    clean === "/kuwait-visa-stamping-india"
+  )
+    return "Gulf PCC & Kuwait Visa Stamping";
   if (clean === "/blog") return "Knowledge Centre";
   if (clean === "/track-and-verify") return "Track & Verify";
   if (clean === "/track-document" || clean === "/track")
@@ -1069,11 +1110,54 @@ export function getReadablePageLabel(pathname: string): string {
     return "UAE MOFA Verification";
   if (clean === "/contact-us") return "Contact Us";
   if (clean === "/about-us") return "About Us";
+  if (clean === "/corporate-hr-services") return "Corporate & B2B HR Services";
+  if (clean === "/book-pickup" || clean === "/schedule-pickup")
+    return "Schedule Doorstep Pickup";
+  if (clean === "/nri-services") return "NRI Document Services";
+  if (clean === "/mea-embassy-holidays" || clean === "/embassy-holidays")
+    return "2026 MEA & Embassy Holidays";
+  if (clean === "/downloads") return "Downloads & Templates";
+  if (clean === "/services/dataflow-wes-transcript-verification")
+    return "DataFlow PSV & WES Transcripts";
+  if (clean === "/services/affidavit-single-status-magistrate")
+    return "Single Status & Magistrate Affidavits";
+  if (clean === "/services/saudi-visa-stamping-wakala")
+    return "Saudi Visa Stamping & Wakala";
+  if (
+    clean === "/b2b-partners" ||
+    clean === "/b2b" ||
+    clean === "/corporate-partners" ||
+    clean === "/agency-partners"
+  )
+    return "B2B & Agency Partners";
   if (clean === "/careers") return "Careers";
   if (clean === "/faqs") return "FAQs";
   if (clean === "/admin") return "Admin Portal";
   if (clean === "/admin/tracking-manage" || clean === "/tracking-admin")
     return "Document Tracking Management";
+
+  if (clean === "/guides/pre-submission-checklists") {
+    return "Quick Pre-Submission Checklists";
+  }
+
+  if (
+    clean === "/pricing" ||
+    clean === "/fees" ||
+    clean === "/attestation-charges" ||
+    clean === "/apostille-fees"
+  ) {
+    return "Pricing & Fee Breakdown";
+  }
+
+  if (
+    clean === "/apostille-attestation-cost-calculator" ||
+    clean === "/cost-calculator" ||
+    clean === "/attestation-cost-calculator" ||
+    clean === "/apostille-cost-calculator" ||
+    clean === "/processing-time-calculator"
+  ) {
+    return "Cost & Time Calculator";
+  }
 
   if (
     clean === "/guides/documentation-problems-solutions" ||

@@ -1,6 +1,6 @@
 /**
  * FATIMA GLOBAL ATTESTATION — Dedicated Language Translation Services Data
- * Strictly covers the 14 approved International Language Translation services
+ * Strictly covers the 15 approved International Language Translation services
  * and 12 approved Indian Regional Language to English Translation services.
  * Complies with all SEO, content, and business accuracy guidelines:
  * - No unapproved reverse regional pairs
@@ -101,7 +101,7 @@ interface RawLanguageSeed {
 
 const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
   // ============================================================================
-  // SECTION 2: 14 INTERNATIONAL LANGUAGE TRANSLATION SERVICES
+  // SECTION 2: 15 INTERNATIONAL LANGUAGE TRANSLATION SERVICES
   // ============================================================================
   {
     id: "czech-translation",
@@ -599,6 +599,53 @@ const RAW_LANGUAGE_SEEDS: RawLanguageSeed[] = [
     commonDestinations: ["Serbia", "Montenegro", "Bosnia and Herzegovina"],
     apostilleAttestationNote:
       "Serbia is a Hague Apostille Convention member. We assist with obtaining State HRD/SDM authentication and MEA Apostille on your Indian documents together with professional Serbian translation.",
+  },
+  {
+    id: "greek-translation",
+    slug: "/translation/greek-translation",
+    category: "international",
+    cardTitle: "Greek Translation",
+    languageName: "Greek",
+    shortCardDescription:
+      "Professional Greek document translation for Greece Type D work/study visas (Metaklisi), Golden Visa, Cyprus permits, PCC, degrees, medical, and civil records.",
+    directionBadge: "International Language • Greek",
+    seoTitle:
+      "Greek Translation Services in India | Greek Document Translation | Fatima Global Attestation",
+    metaDescription:
+      "Professional Greek translation services in India for PCC, medical, degree, birth, marriage & legal records for Greece & Cyprus visas with MEA apostille.",
+    h1: "Greek Translation Services in India",
+    heroBadge: "International Language Translation • Greece & Cyprus Visa Submissions",
+    introParagraphs: [
+      "Fatima Global Attestation provides professional Greek translation services in India for individuals, students, families, and companies preparing documents for Greece and the Republic of Cyprus. Whether you need English to Greek translation or Greek to English translation for Greece National Type D Work Visas (Metaklisi), Student Visas, Golden Visa applications, DOATAP academic recognition, or Cyprus residency filings, we prepare clean, mirror-formatted translations aligned with consular standards.",
+      "Every Greek document translation is formatted line-by-line to match your original Indian certificate while cross-checking all personal names, parent names, and passport details for accurate Greek script transliteration. Because both Greece and Cyprus are 1961 Hague Apostille Convention members, we also coordinate prerequisite State HRD/SDM authentication and MEA Hague Apostille in New Delhi before translating both the document and the Apostille sticker.",
+    ],
+    targetKeywords: [
+      "Greek translation services in India",
+      "Greek document translation",
+      "Greek to English translation",
+      "English to Greek translation",
+      "document translation for Greece visa",
+      "certified Greek translation for apostille",
+    ],
+    primaryUseCases:
+      "Greece Type D National Work Visa (Metaklisi), Greek Student Visa, Greece Golden Visa & family reunification, DOATAP academic equivalency, and Cyprus employment/student permits.",
+    commonDestinations: ["Greece", "Cyprus", "European Union"],
+    apostilleAttestationNote:
+      "Both Greece (Hague member since 1985) and the Republic of Cyprus (Hague member since 1973) are parties to the 1961 Hague Apostille Convention. Indian PCCs, medical certificates, degrees, birth, and marriage certificates must receive an MEA Hague Apostille sticker FIRST, followed by certified Greek translation so both the source certificate and the MEA Apostille details are accurately translated.",
+    customFaqs: [
+      {
+        question:
+          "Should I complete MEA Apostille before or after Greek translation for a Greece Type D visa?",
+        answer:
+          "Always complete MEA Hague Apostille FIRST on your original Indian RPO Police Clearance Certificate (PCC), Medical Fitness Certificate, Degree, or Birth/Marriage Certificate. Once the MEA Apostille sticker is affixed, the certified Greek translation is prepared so that both the original document text and the official MEA Apostille endorsement are translated together.",
+      },
+      {
+        question:
+          "Do Cyprus visa filings also require Greek translation like Greece?",
+        answer:
+          "For Greece (Embassy of Greece New Delhi / GVCW / Greek ministries and municipalities), certified Greek translation is routinely required for Type D work/study visas, Metaklisi approvals, Golden Visa, and civil registrations. For the Republic of Cyprus, MEA-apostilled English Indian documents are often accepted directly in English by the High Commission/VFS, while certified Greek translation is used when specifically requested by a Cypriot court, municipality, or ministry.",
+      },
+    ],
   },
 
   // ============================================================================
@@ -1143,7 +1190,11 @@ function buildLanguagePageData(seed: RawLanguageSeed): LanguageTranslationPageDa
     },
   ];
 
-  const optimizedTitle = `${seed.cardTitle} in India | Fatima Global Attestation`;
+  const rawTitle = `${seed.cardTitle} in India | Fatima Global Attestation`;
+  const optimizedTitle =
+    rawTitle.length <= 62
+      ? rawTitle
+      : `${seed.cardTitle} in India | Fatima Global`;
   const optimizedDescription = seed.metaDescription
     .replace(/\s*Coordinate\s.*$/i, " Coordinate translation with MEA apostille & attestation.")
     .replace(" for educational, personal, legal, visa and commercial documents", " for educational, personal, legal & commercial records")

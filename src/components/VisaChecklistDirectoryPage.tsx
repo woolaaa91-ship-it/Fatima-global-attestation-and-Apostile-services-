@@ -20,7 +20,10 @@ import {
 import {
   VISA_CHECKLIST_COUNTRIES,
   VISA_CHECKLIST_PAGES,
+  VISA_COUNTRY_SEARCH_ALIASES,
   getRotatingPopularItems,
+  getVisaCountryRouteLabel,
+  getVisaCountryRouteTone,
   type VisaTypeSlug,
 } from "../data/visaChecklists";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
@@ -28,6 +31,7 @@ import { VISA_HUB_FAQS } from "../data/consultantFaqs";
 import { applyRouteSEO } from "../utils/seo";
 import { trackWhatsAppClick, trackPhoneClick } from "../utils/analytics";
 import { usePersistedPageState } from "../utils/smartBackNavigation";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import {
   anchorElementAfterCollapse,
   dismissKeyboardAndScrollToResults,
@@ -41,6 +45,11 @@ import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { QuoteForm } from "./QuoteForm";
 import { FAQAccordion, type FAQItem } from "./FAQAccordion";
 import { DisclaimerBox } from "./DisclaimerBox";
+import { VisaCountryCombobox } from "./VisaCountryCombobox";
+import {
+  BLOCKED_DESTINATION_MESSAGE,
+  isBlockedDestinationQuery,
+} from "../utils/countryRestrictions";
 
 interface VisaChecklistDirectoryPageProps {
   onNavigate: (path: string) => void;
@@ -149,6 +158,14 @@ export const VisaChecklistDirectoryPage: React.FC<
     });
   }, []);
 
+  const selectedCountryMeta = useMemo(
+    () =>
+      VISA_CHECKLIST_COUNTRIES.find(
+        (c) => c.countrySlug === selectedCountrySlug
+      ) || VISA_CHECKLIST_COUNTRIES[0],
+    [selectedCountrySlug]
+  );
+
   const filteredDirectoryPages = useMemo(() => {
     const query = directorySearch.trim().toLowerCase();
     return sortedChecklistPages.filter((item) => {
@@ -166,12 +183,18 @@ export const VisaChecklistDirectoryPage: React.FC<
         return false;
       }
       if (!query) return true;
+      const aliases = VISA_COUNTRY_SEARCH_ALIASES[item.countrySlug] || [];
       return (
         item.countryName.toLowerCase().includes(query) ||
+        item.countrySlug.toLowerCase().includes(query) ||
         item.visaSubtypeNote.toLowerCase().includes(query) ||
         item.visaTypeDisplay.toLowerCase().includes(query) ||
         item.isoCode.toLowerCase().includes(query) ||
-        item.importantInfoText.toLowerCase().includes(query)
+        item.importantInfoText.toLowerCase().includes(query) ||
+        getVisaCountryRouteLabel(item.countrySlug, item.isHagueMember)
+          .toLowerCase()
+          .includes(query) ||
+        aliases.some((alias) => alias.includes(query))
       );
     });
   }, [sortedChecklistPages, directorySearch, directoryFilter]);
@@ -267,7 +290,7 @@ export const VisaChecklistDirectoryPage: React.FC<
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#D49B27]/55 text-[#F3C969] text-[11px] sm:text-xs font-bold uppercase tracking-wider">
               <Globe2 className="w-3.5 h-3.5 text-[#D49B27] shrink-0" />
               <span>
-                Country-Wise Student &amp; Work Visa Checklist Directory (64 Countries · 128 Guides)
+                Country-Wise Student &amp; Work Visa Checklist Directory ({VISA_CHECKLIST_COUNTRIES.length} Countries · {VISA_CHECKLIST_PAGES.length} Guides)
               </span>
             </div>
 
@@ -297,17 +320,17 @@ export const VisaChecklistDirectoryPage: React.FC<
               <div className="p-4 sm:p-5 rounded-xl bg-white/10 border border-teal-400/35 backdrop-blur-xs space-y-1.5">
                 <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-300">
                   <GraduationCap className="w-4 h-4 shrink-0" />
-                  <span>1. Student Visa Document Legalization Route (64 Countries)</span>
+                  <span>1. Student Visa Document Legalization Route ({VISA_CHECKLIST_COUNTRIES.length} Countries)</span>
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">
-                  For overseas university admissions in Italy (DOV/CIMEA), Germany (APS &amp; Uni-Assist), UK, USA, Canada, France, Spain, Australia &amp; more. Covers Degree/Diploma, Marksheets, Transcripts, Birth Certificate, and Bank Sponsorship legalization via State HRD or Delhi SDM + MEA Hague Apostille.
+                  For overseas university admissions in Italy (DOV/CIMEA), Germany (APS &amp; Uni-Assist), UK, USA, Canada, France, Spain, Australia, Kyrgyzstan/MBBS destinations &amp; more. Covers Degree/Diploma, Marksheets, Transcripts, Birth Certificate, and Bank Sponsorship legalization via State HRD or Delhi SDM + MEA Hague Apostille.
                 </p>
               </div>
 
               <div className="p-4 sm:p-5 rounded-xl bg-white/10 border border-[#D49B27]/45 backdrop-blur-xs space-y-1.5">
                 <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#F3C969]">
                   <Briefcase className="w-4 h-4 shrink-0" />
-                  <span>2. Work &amp; Employment Visa Legalization Route (64 Countries)</span>
+                  <span>2. Work &amp; Employment Visa Legalization Route ({VISA_CHECKLIST_COUNTRIES.length} Countries)</span>
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">
                   For work permits in UAE, Saudi Arabia (QVP), Qatar, Kuwait, Germany (Opportunity Card / EU Blue Card), Portugal, Poland, Israel (B/1) &amp; more. Covers Degree/Diploma, Police Clearance Certificate (PCC), Experience Letters, MEA Apostille, or Foreign Embassy + MOFA attestation.
@@ -322,7 +345,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                   Quick Jump: Open Dedicated Country Visa Checklist Page
                 </span>
                 <span className="text-[11px] text-teal-300 font-semibold">
-                  128 Indexable Country × Visa URLs
+                  {VISA_CHECKLIST_PAGES.length} Indexable Country × Visa URLs
                 </span>
               </div>
 
@@ -332,27 +355,16 @@ export const VisaChecklistDirectoryPage: React.FC<
                     htmlFor="hub-country-select"
                     className="block text-xs font-semibold text-slate-300 mb-1.5"
                   >
-                    1. Choose Destination Country (64 Countries)
+                    1. Choose Destination Country ({VISA_CHECKLIST_COUNTRIES.length} Countries)
                   </label>
-                  <div className="relative">
-                    <select
-                      id="hub-country-select"
-                      value={selectedCountrySlug}
-                      onChange={(e) => setSelectedCountrySlug(e.target.value)}
-                      className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-xs sm:text-sm font-bold px-3.5 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
-                    >
-                      {sortedCountries.map((c) => (
-                        <option key={c.countrySlug} value={c.countrySlug}>
-                          {c.countryName} (
-                          {c.isHagueMember
-                            ? "Hague Apostille"
-                            : "Embassy + MOFA"}
-                          )
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-teal-300 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
-                  </div>
+                  <VisaCountryCombobox
+                    id="hub-country-select"
+                    value={selectedCountrySlug}
+                    onChange={setSelectedCountrySlug}
+                    countries={sortedCountries}
+                    theme="dark"
+                    ariaLabel={`Choose Destination Country (${VISA_CHECKLIST_COUNTRIES.length} Countries)`}
+                  />
                 </div>
 
                 <div className="sm:col-span-4">
@@ -369,7 +381,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                       onChange={(e) =>
                         setSelectedVisaType(e.target.value as VisaTypeSlug)
                       }
-                      className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-xs sm:text-sm font-bold px-3.5 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
+                      className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-xs sm:text-sm font-bold px-3.5 py-3 pr-10 min-h-[46px] focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
                     >
                       <option value="student-visa">
                         Student Visa / Study Permit
@@ -386,13 +398,42 @@ export const VisaChecklistDirectoryPage: React.FC<
                   <button
                     type="button"
                     onClick={handleOpenSelectedChecklist}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#0D9488] hover:to-[#14B8A6] text-white text-xs sm:text-sm font-extrabold shadow-md transition-all cursor-pointer"
+                    className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0D9488] hover:from-[#0D9488] hover:to-[#14B8A6] text-white text-xs sm:text-sm font-extrabold shadow-md transition-all cursor-pointer"
                   >
                     <span>Open Checklist</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               </div>
+
+              {/* Instant Live Route Preview Strip (reduces uncertainty before clicking) */}
+              {selectedCountryMeta && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/90 text-xs text-slate-300">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <CountryFlag
+                      isoCode={selectedCountryMeta.isoCode}
+                      countryName={selectedCountryMeta.countryName}
+                      size="sm"
+                      className="!w-4 !h-3 rounded-xs shrink-0"
+                    />
+                    <span className="font-bold text-white">
+                      {selectedCountryMeta.countryName}:
+                    </span>
+                    <span className="text-teal-300 font-semibold">
+                      {selectedCountryMeta.routeLabel}
+                    </span>
+                    <span className="text-slate-500 hidden sm:inline">•</span>
+                    <span className="text-slate-300 truncate max-w-md">
+                      {selectedVisaType === "student-visa"
+                        ? selectedCountryMeta.studentVisaCode
+                        : selectedCountryMeta.workVisaCode}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    Type city or code (e.g. Dubai, KSA, APS, MBBS) to filter
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Hero Primary Action Buttons */}
@@ -435,7 +476,7 @@ export const VisaChecklistDirectoryPage: React.FC<
         tabs={[
           {
             id: "all-visa-checklists",
-            label: "All 128 Checklists",
+            label: `All ${VISA_CHECKLIST_PAGES.length} Checklists`,
             icon: "finder",
           },
           {
@@ -619,8 +660,16 @@ export const VisaChecklistDirectoryPage: React.FC<
                       <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
                         <span
                           className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded text-[9.5px] sm:text-[10px] font-bold ${
-                            item.isHagueMember
+                            getVisaCountryRouteTone(
+                              item.countrySlug,
+                              item.isHagueMember
+                            ) === "teal"
                               ? "bg-teal-50 text-teal-900 border border-teal-200/80"
+                              : getVisaCountryRouteTone(
+                                  item.countrySlug,
+                                  item.isHagueMember
+                                ) === "navy"
+                              ? "bg-slate-100 text-[#0B2545] border border-slate-300/80"
                               : "bg-amber-50 text-amber-950 border border-amber-200/80"
                           }`}
                         >
@@ -630,9 +679,10 @@ export const VisaChecklistDirectoryPage: React.FC<
                             <Landmark aria-hidden="true" className="w-2.5 h-2.5 text-amber-700 shrink-0" />
                           )}
                           <span className="truncate">
-                            {item.isHagueMember
-                              ? "MEA Apostille"
-                              : "Embassy + MOFA"}
+                            {getVisaCountryRouteLabel(
+                              item.countrySlug,
+                              item.isHagueMember
+                            )}
                           </span>
                         </span>
 
@@ -689,22 +739,26 @@ export const VisaChecklistDirectoryPage: React.FC<
           ) : (
             <div className="p-6 sm:p-8 text-center rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <p className="text-sm font-bold text-[#0B2545]">
-                No matching country or visa checklist found for &ldquo;{directorySearch}&rdquo;.
+                {isBlockedDestinationQuery(directorySearch)
+                  ? BLOCKED_DESTINATION_MESSAGE
+                  : `No matching country or visa checklist found for “${directorySearch}”.`}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <a
-                  href={getWhatsAppUrl(
-                    directorySearch.trim()
-                      ? `Hello ${BUSINESS_CONFIG.shortName},\n\nI am looking for visa document attestation requirements for "${directorySearch.trim()}".\n\nPlease share the required checklist and process.\n\nThank you.`
-                      : `Hello ${BUSINESS_CONFIG.shortName},\n\nI need visa document checklist guidance. Please assist.\n\nThank you.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-2xs transition-colors"
-                >
-                  <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Ask on WhatsApp</span>
-                </a>
+                {!isBlockedDestinationQuery(directorySearch) && (
+                  <a
+                    href={getWhatsAppUrl(
+                      directorySearch.trim()
+                        ? `Hello ${BUSINESS_CONFIG.shortName},\n\nI am looking for visa document attestation requirements for "${directorySearch.trim()}".\n\nPlease share the required checklist and process.\n\nThank you.`
+                        : `Hello ${BUSINESS_CONFIG.shortName},\n\nI need visa document checklist guidance. Please assist.\n\nThank you.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-2xs transition-colors"
+                  >
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                    <span>Ask on WhatsApp</span>
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -713,7 +767,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                   }}
                   className="px-4 py-2 rounded-lg bg-[#0B2545] text-white text-xs font-bold cursor-pointer"
                 >
-                  Show All 128 Visa Checklists
+                  Show All {VISA_CHECKLIST_PAGES.length} Visa Checklists
                 </button>
               </div>
             </div>
@@ -772,12 +826,23 @@ export const VisaChecklistDirectoryPage: React.FC<
 
                       <span
                         className={`hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
-                          guide.isHagueMember
+                          getVisaCountryRouteTone(
+                            guide.countrySlug,
+                            guide.isHagueMember
+                          ) === "teal"
                             ? "bg-teal-50 text-teal-900 border border-teal-200"
+                            : getVisaCountryRouteTone(
+                                guide.countrySlug,
+                                guide.isHagueMember
+                              ) === "navy"
+                            ? "bg-slate-100 text-[#0B2545] border border-slate-300"
                             : "bg-amber-50 text-amber-950 border border-amber-200"
                         }`}
                       >
-                        {guide.isHagueMember ? "Hague Apostille" : "Embassy + MOFA"}
+                        {getVisaCountryRouteLabel(
+                          guide.countrySlug,
+                          guide.isHagueMember
+                        )}
                       </span>
                     </div>
 
@@ -841,85 +906,126 @@ export const VisaChecklistDirectoryPage: React.FC<
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0B2545] text-white">
-                  <th className="p-3.5 sm:p-4 font-extrabold">Document Category</th>
-                  <th className="p-3.5 sm:p-4 font-extrabold">Hague Countries (Italy, Austria, UK, Portugal, Spain, Oman, Bahrain)</th>
-                  <th className="p-3.5 sm:p-4 font-extrabold">Embassy &amp; Special Routes (UAE, Saudi Arabia, Qatar, Kuwait, China; Germany APS/Consular)</th>
-                  <th className="p-3.5 sm:p-4 font-extrabold">Certified Translation Rule</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr>
-                  <td className="p-3.5 sm:p-4 font-bold text-[#0B2545]">
-                    Degree, Diploma &amp; Marksheets (Student &amp; Work Visas)
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    State HRD (mandatory for Italy DOV &amp; select EU universities) OR Delhi SDM →{" "}
-                    <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    State HRD / Delhi SDM → MEA Normal Attestation →{" "}
-                    <strong className="text-amber-900">Embassy Legalization in New Delhi → Destination MOFA</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-600">
-                    Italian, German, Spanish, French, or Arabic translation after Apostille/MEA stamp
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="p-3.5 sm:p-4 font-bold text-[#0B2545]">
-                    Police Clearance Certificate (PCC) for Work &amp; Long-Stay Visas
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Delhi SDM / RPO Verification →{" "}
-                    <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>{" "}
-                    (Valid 90–180 days)
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Delhi SDM → MEA Attestation →{" "}
-                    <strong className="text-amber-900">Foreign Embassy Attestation</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-600">
-                    Required for Portugal, Spain, Italy, Germany &amp; Gulf work permits
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 sm:p-4 font-bold text-[#0B2545]">
-                    Birth, Marriage &amp; Single Status Certificates (Family / Dependent / Study)
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Notary + Delhi SDM (or State Home Dept) →{" "}
-                    <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Notary + SDM / Home Dept → MEA →{" "}
-                    <strong className="text-amber-900">Embassy Stamp → Destination MOFA</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-600">
-                    Hindi/Regional certificates must be translated into English first, plus target language
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="p-3.5 sm:p-4 font-bold text-[#0B2545]">
-                    Experience Certificates, Sponsorship Affidavits &amp; Bank Statements
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Notary + Delhi SDM →{" "}
-                    <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-700">
-                    Notary + SDM → MEA →{" "}
-                    <strong className="text-amber-900">Embassy Attestation</strong>
-                  </td>
-                  <td className="p-3.5 sm:p-4 text-slate-600">
-                    Translated into destination embassy language where required (e.g. Italy DOV financial docs)
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            caption="Official Indian document authentication matrix by visa document category"
+            columns={[
+              { header: "Document Category" },
+              { header: "Hague Countries (Italy, Austria, UK, Portugal, Spain, Oman, Bahrain)" },
+              { header: "Embassy & Special Routes (UAE, Saudi Arabia, Qatar, Kuwait, China; Germany APS/Consular)" },
+              { header: "Certified Translation Rule" },
+            ]}
+            rows={[
+              {
+                id: "edu-visa",
+                title: "Degree, Diploma & Marksheets (Student & Work Visas)",
+                mobileSummary: "State HRD / SDM → MEA Apostille or Embassy + MOFA",
+                cells: [
+                  {
+                    content: (
+                      <>
+                        State HRD (mandatory for Italy DOV &amp; select EU universities) OR Delhi SDM →{" "}
+                        <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content: (
+                      <>
+                        State HRD / Delhi SDM → MEA Normal Attestation →{" "}
+                        <strong className="text-amber-900">Embassy Legalization in New Delhi → Destination MOFA</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content:
+                      "Italian, German, Spanish, French, or Arabic translation after Apostille/MEA stamp",
+                  },
+                ],
+              },
+              {
+                id: "pcc-visa",
+                title: "Police Clearance Certificate (PCC) for Work & Long-Stay Visas",
+                mobileSummary: "RPO / SDM → MEA Apostille or Embassy (90–180 days)",
+                cells: [
+                  {
+                    content: (
+                      <>
+                        Delhi SDM / RPO Verification →{" "}
+                        <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>{" "}
+                        (Valid 90–180 days)
+                      </>
+                    ),
+                  },
+                  {
+                    content: (
+                      <>
+                        Delhi SDM → MEA Attestation →{" "}
+                        <strong className="text-amber-900">Foreign Embassy Attestation</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content:
+                      "Required for Portugal, Spain, Italy, Germany & Gulf work permits",
+                  },
+                ],
+              },
+              {
+                id: "civil-visa",
+                title: "Birth, Marriage & Single Status Certificates (Family / Dependent / Study)",
+                mobileSummary: "Notary + SDM / Home Dept → MEA Apostille or MOFA",
+                cells: [
+                  {
+                    content: (
+                      <>
+                        Notary + Delhi SDM (or State Home Dept) →{" "}
+                        <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content: (
+                      <>
+                        Notary + SDM / Home Dept → MEA →{" "}
+                        <strong className="text-amber-900">Embassy Stamp → Destination MOFA</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content:
+                      "Hindi/Regional certificates must be translated into English first, plus target language",
+                  },
+                ],
+              },
+              {
+                id: "exp-visa",
+                title: "Experience Certificates, Sponsorship Affidavits & Bank Statements",
+                mobileSummary: "Notary + Delhi SDM → MEA Apostille or Embassy",
+                cells: [
+                  {
+                    content: (
+                      <>
+                        Notary + Delhi SDM →{" "}
+                        <strong className="text-[#0F766E]">MEA Hague Apostille Sticker</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content: (
+                      <>
+                        Notary + SDM → MEA →{" "}
+                        <strong className="text-amber-900">Embassy Attestation</strong>
+                      </>
+                    ),
+                  },
+                  {
+                    content:
+                      "Translated into destination embassy language where required (e.g. Italy DOV financial docs)",
+                  },
+                ],
+              },
+            ]}
+          />
 
           {/* Direct Links to Core Services */}
           <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 list-none m-0 p-0">
@@ -932,10 +1038,10 @@ export const VisaChecklistDirectoryPage: React.FC<
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FileCheck2 aria-hidden="true" className="w-5 h-5 text-[#0F766E] shrink-0" />
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block leading-snug">
                       MEA Apostille Services
                     </span>
-                    <span className="text-[11px] text-slate-600 block truncate">
+                    <span className="text-[11px] text-slate-600 block leading-snug">
                       2–3 Days SDM &amp; State HRD Routes
                     </span>
                   </div>
@@ -955,10 +1061,10 @@ export const VisaChecklistDirectoryPage: React.FC<
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Landmark aria-hidden="true" className="w-5 h-5 text-amber-800 shrink-0" />
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block leading-snug">
                       Embassy &amp; MOFA Attestation
                     </span>
-                    <span className="text-[11px] text-slate-600 block truncate">
+                    <span className="text-[11px] text-slate-600 block leading-snug">
                       UAE, Qatar, Kuwait, Saudi &amp; China
                     </span>
                   </div>
@@ -978,11 +1084,11 @@ export const VisaChecklistDirectoryPage: React.FC<
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Languages aria-hidden="true" className="w-5 h-5 text-[#0B2545] shrink-0" />
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#0B2545] block leading-snug">
                       Certified Visa Translation
                     </span>
-                    <span className="text-[11px] text-slate-600 block truncate">
-                      Italian, German, Spanish, Arabic &amp; 26 Languages
+                    <span className="text-[11px] text-slate-600 block leading-snug">
+                      Italian, German, Spanish, Greek, Arabic &amp; 27 Languages
                     </span>
                   </div>
                 </div>
@@ -1009,7 +1115,7 @@ export const VisaChecklistDirectoryPage: React.FC<
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Applicants often lose weeks searching scattered VFS PDFs and embassy portals. Our hub brings all{" "}
-              <strong className="text-[#0B2545]">64 countries&apos; Student &amp; Work Visa checklists into one place</strong>{" "}
+              <strong className="text-[#0B2545]">{VISA_CHECKLIST_COUNTRIES.length} countries&apos; Student &amp; Work Visa checklists into one place</strong>{" "}
               and completes the mandatory Indian pre-visa authentication (MEA Apostille, State HRD/SDM, Foreign Embassy Attestation &amp; Certified Translation) so your file is 100% ready before your VFS appointment.
             </p>
           </div>
@@ -1025,7 +1131,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                   01
                 </span>
                 <h4 className="text-sm font-extrabold text-[#0B2545] font-display">
-                  64 Country Checklists in One Place
+                  {VISA_CHECKLIST_COUNTRIES.length} Country Checklists in One Place
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Structured Academic, Employment, PCC, Financial, and Civil document checklists for Student &amp; Work Visas without confusing embassy jargon.
@@ -1040,7 +1146,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                   MEA Apostille &amp; State HRD / SDM
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Complete Hague Convention QR Apostille stickers, State HRD verification (for Italy DOV, Germany APS, EU), and fast-track Delhi SDM routing.
+                  Complete Hague Convention QR Apostille stickers, State HRD verification (for Italy DOV, Saudi/Qatar degrees, EU), and fast-track Delhi SDM routing.
                 </p>
               </div>
 
@@ -1064,7 +1170,7 @@ export const VisaChecklistDirectoryPage: React.FC<
                   Certified Embassy Translations
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Sworn &amp; certified translations in Italian, German, Spanish, French, Portuguese, Arabic, and 26 languages formatted for VFS submission.
+                  Sworn &amp; certified translations in Italian, German, Spanish, French, Portuguese, Greek, Arabic, and 27 languages formatted for VFS submission.
                 </p>
               </div>
             </div>
@@ -1150,7 +1256,7 @@ export const VisaChecklistDirectoryPage: React.FC<
             <DirectWhatsAppConsultationBox
               subjectName="Student & Work Visa Document Legalization"
               shortName="Visa Checklist"
-              routeBadge="64 Countries · Apostille, Embassy & Translation"
+              routeBadge={`${VISA_CHECKLIST_COUNTRIES.length} Countries · Apostille, Embassy & Translation`}
               kickerText="Direct Visa Documentation Desk"
             />
           </div>

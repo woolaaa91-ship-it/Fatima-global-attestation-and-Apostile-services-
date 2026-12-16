@@ -33,10 +33,12 @@ import {
   scrollToSectionById,
   scrollToRouteResult,
 } from "../utils/modalHistory";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
@@ -64,7 +66,7 @@ const PRE_EMBASSY_ROUTES = [
     badge: "Route 1 • Educational Certificates",
     title: "State HRD or Delhi SDM → MEA → Embassy",
     description:
-      "For university degrees, diplomas, and mark sheets needed for work visas in UAE, Qatar, Kuwait, Saudi Arabia, Vietnam, or China. Verified by State HRD or Delhi SDM, stamped by MEA, and legalized by the destination Embassy.",
+      "For university degrees, diplomas, and mark sheets needed for work visas in UAE, Qatar, Kuwait, Saudi Arabia, Egypt, Malaysia, or Mainland China. Verified by State HRD or Delhi SDM, stamped by MEA, and legalized by the destination Embassy.",
   },
   {
     badge: "Route 2 • Personal & Civil Certificates",
@@ -84,13 +86,13 @@ const OFFICIAL_EMBASSY_FEES_AND_TIMELINES = [
   {
     title: "Pre-Embassy MEA Government Fee",
     description:
-      "₹0 (Gratis) statutory MEA government fee for Physical Normal Attestation (₹40 for e-Sanad digital Normal Attestation; ₹50 applies only to Physical Hague Apostille stickers), plus nominal authorized RAC agency handling fee.",
+      "₹0 (Gratis) statutory MEA government fee for Physical Normal Attestation (₹40 for e-Sanad digital Normal Attestation; ₹50 applies only to Physical Hague Apostille stickers), plus nominal authorized MEA outsourcing center handling fee.",
     icon: <Stamp className="w-5 h-5 text-[#0F766E]" />,
   },
   {
     title: "Foreign Embassy Consular Fee",
     description:
-      "Each Embassy in New Delhi (UAE, Qatar, Kuwait, Saudi, Egypt, Vietnam) sets its own consular fee in INR/USD/AED based on document category or invoice value.",
+      "Each Embassy in New Delhi (UAE, Qatar, Kuwait, Saudi, Egypt, Malaysia, Mainland China) sets its own consular fee in INR/USD/AED based on document category or invoice value.",
     icon: <Landmark className="w-5 h-5 text-[#0F766E]" />,
   },
   {
@@ -172,8 +174,8 @@ const EMBASSY_MISSIONS_IN_DELHI = [
   "Embassy of the State of Kuwait, New Delhi",
   "Royal Embassy of Saudi Arabia, New Delhi",
   "Embassy of Egypt / Iraq / Jordan, New Delhi",
-  "Embassy of Vietnam / Thailand / Malaysia / Indonesia",
-  "Embassy of China / Taipei (TECC Taiwan) / Philippines",
+  "Embassy of Thailand / Malaysia / Sri Lanka / Nepal",
+  "Embassy of China (Mainland Art. 12) / Taipei (TECC Taiwan)",
   "Other Diplomatic Mission / High Commission in New Delhi",
 ];
 
@@ -559,7 +561,7 @@ const EMBASSY_SPECIMENS: EmbassySpecimenItem[] = [
     title: "Foreign Embassy Legalization & MOFA Attestation Specimen",
     badge: "Embassy + MOFA Legalization",
     image:
-      "/assets/aistudio/Screenshot_2026-10-30-02-34-57-68_40deb401b9ffe8e1df2f1cc5ba480b12_2_c9e36b53.jpg",
+      "/assets/media/uae-embassy-mofa-attestation-specimen.webp",
     privacyLabel: "Illustrative Sample — Reference & Verification Codes Masked",
     destinationOrUse:
       "UAE, Qatar, Kuwait, Saudi Arabia & Middle East Work / Family Visas",
@@ -578,7 +580,7 @@ const EMBASSY_SPECIMENS: EmbassySpecimenItem[] = [
     id: "embassy-sdm-mea-specimen",
     title: "Delhi SDM + MEA Normal Attestation Stamp (Mandatory Pre-Embassy Step)",
     badge: "Pre-Embassy MEA Stamp",
-    image: "/samples/sample_sdm_mea_attestation.jpg",
+    image: "/samples/sample_sdm_mea_attestation.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
       "Required on All Documents Before Submitting to Any Foreign Embassy in India",
@@ -670,7 +672,7 @@ const POPULAR_EMBASSY_COUNTRIES = [
   { name: "Kuwait Embassy", slug: "/countries/kuwait-attestation" },
   { name: "Oman", slug: "/countries/oman-attestation" },
   { name: "Bahrain", slug: "/countries/bahrain-attestation" },
-  { name: "Malaysia", slug: "/countries/malaysia" },
+  { name: "Malaysia", slug: "/countries/malaysia-attestation" },
   { name: "All Countries Directory", slug: "/countries" },
 ];
 
@@ -735,7 +737,7 @@ export const EMBASSY_LEGALIZATION_FAQS: FAQItem[] = [
     question:
       "Can NRIs living in the Gulf or Asia get Indian documents legalized by an embassy in New Delhi without visiting India?",
     answer:
-      "Yes. Expatriates residing in the UAE, Qatar, Kuwait, Saudi Arabia, Vietnam, Malaysia, or elsewhere can dispatch their original Indian certificates via international courier (or through a family member in India). Fatima Global Attestation completes the SDM/HRD, MEA, and Foreign Embassy legalization in New Delhi and couriers the legalized originals back safely.",
+      "Yes. Expatriates residing in the UAE, Qatar, Kuwait, Saudi Arabia, Thailand, Malaysia, or elsewhere can dispatch their original Indian certificates via international courier (or through a family member in India). Fatima Global Attestation completes the SDM/HRD, MEA, and Foreign Embassy legalization in New Delhi and couriers the legalized originals back safely.",
   },
   {
     question: "Do I need to send the original document, or can I send a color copy?",
@@ -988,7 +990,7 @@ export const EmbassyLegalizationPage: React.FC<
   const computedEmbassyChain = !checkedResolvedRoute
     ? ""
     : checkedResolvedRoute.isGermany
-    ? "Germany HCCH Art. 12 Objection: Academic requires APS Certificate; Personal/Commercial requires German Mission Consular Verification (NO Indian MEA Apostille)"
+    ? "Germany HCCH Art. 12 Objection & 2000 Legalization Suspension: Students require APS India; Work uses Anabin H+ / ZAB; Civil uses Standesamt Amtshilfe; POA uses Consular Signature Certification (NO Indian MEA Apostille or routine Embassy stamping)"
     : checkedResolvedRoute.isSaudi
     ? `${checkedDocObj.preMeaStep.replace(/Foreign Embassy.*/i, "MEA Normal Attestation (₹0 Govt Fee) → Saudi Cultural Attaché / Royal Saudi Embassy → Saudi MOFA (NO MEA Apostille)")}`
     : checkedResolvedRoute.isChina
@@ -1050,16 +1052,30 @@ export const EmbassyLegalizationPage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiEmbWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {selectedEmbTitles.length > 0 ? (
+        <a
+          href={getWhatsAppUrl(multiEmbWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
@@ -1174,7 +1190,7 @@ export const EmbassyLegalizationPage: React.FC<
                 Important Consular Rule:
               </strong>{" "}
               Foreign Embassies in New Delhi (including UAE, Qatar, Kuwait,
-              Saudi Arabia, Egypt, Vietnam, China, and Malaysia) will{" "}
+              Saudi Arabia, Egypt, Malaysia, Thailand, and Mainland China) will{" "}
               <strong>not</strong> accept any Indian document directly. Every
               document must first receive preliminary verification (State HRD,
               Delhi SDM, or Chamber of Commerce) followed by the{" "}
@@ -1219,7 +1235,7 @@ export const EmbassyLegalizationPage: React.FC<
                 </div>
               </div>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                For Hague Convention partner countries accepting Indian Apostilles (e.g., USA, UK, Italy, France, Netherlands, Australia). A single MEA Apostille sticker is sufficient. (Note: Germany &amp; China have active Article 12 objections and do not accept Indian Apostilles.)
+                For Hague Convention partner countries accepting Indian Apostilles (e.g., USA, UK, Canada, Italy, France, Netherlands, Australia, Oman, Bahrain, and Vietnam since Sep 2026). A single MEA Apostille sticker is sufficient. (Note: Germany &amp; Mainland China have active Article 12 objections and do not accept Indian Apostilles.)
               </p>
             </div>
 
@@ -1239,7 +1255,7 @@ export const EmbassyLegalizationPage: React.FC<
                 </div>
               </div>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                For Non-Hague Countries (e.g., UAE, Saudi Arabia, Qatar, Kuwait, Egypt, Vietnam) and HCCH Article 12 objection partners (China, Germany). Requires MEA Normal Attestation (₹0 government fee) followed by physical consular stamping at the destination country&apos;s Embassy in India and destination MOFA.
+                For Non-Hague Countries (e.g., UAE, Qatar, Kuwait, Egypt, Malaysia, Taiwan, and Thailand until Feb 28, 2027) and bilateral-exception partners (Mainland China and Saudi Arabia — where Indian MEA Apostilles are not accepted). Requires MEA Normal Attestation (₹0 physical government fee) followed by physical consular stamping at the destination country&apos;s Embassy in India and destination MOFA. (Note: Germany suspended routine consular legalization in 2000 and uses APS India / Anabin H+ / ZAB / Standesamt Amtshilfe instead.)
               </p>
             </div>
           </div>
@@ -1707,87 +1723,58 @@ export const EmbassyLegalizationPage: React.FC<
             pre-verification rules before stamping Indian certificates:
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0A192F] text-white">
-                  <th className="py-3 px-3.5 font-extrabold">
-                    Foreign Embassy
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-teal-300">
-                    Pre-MEA Requirement
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-amber-300">
-                    Special Supporting Documents
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold">
-                    Post-Embassy Step Abroad
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    UAE Embassy, New Delhi
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Delhi SDM / State HRD / Chamber + MEA Stamp
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Original Certificate + Clear Passport Copy
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    UAE MOFA Attestation (Coordinated by us)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Qatar Embassy, New Delhi
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    State HRD / Delhi SDM / Chamber + MEA Stamp
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    For Degrees: Degree + Final Marksheet + University Bonafide
-                    Set
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Qatar MOFA Attestation in Doha
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Kuwait Embassy, New Delhi
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    State HRD / Delhi SDM / Chamber + MEA Stamp
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Original Certificate + Passport Copy (+ Arabic Translation
-                    where applicable)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Kuwait MOFA Attestation
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Saudi Arabia / Egypt / Vietnam / China
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    State HRD / SDM / Chamber + MEA Attestation
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Passport Copy, Offer Letter / Visa Copy or Commercial Invoice
-                    Set
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Destination Ministry of Foreign Affairs (MOFA)
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            className="mt-2"
+            caption="Embassy-wise legalization rules in New Delhi comparison"
+            columns={[
+              { header: "Foreign Embassy" },
+              { header: "Pre-MEA Requirement", headerClassName: "text-teal-300" },
+              { header: "Special Supporting Documents", headerClassName: "text-amber-300" },
+              { header: "Post-Embassy Step Abroad" },
+            ]}
+            rows={[
+              {
+                id: "uae",
+                title: "UAE Embassy, New Delhi",
+                mobileSummary: "SDM/HRD/Chamber + MEA → UAE MOFA",
+                cells: [
+                  { content: "Delhi SDM / State HRD / Chamber + MEA Stamp" },
+                  { content: "Original Certificate + Clear Passport Copy" },
+                  { content: "UAE MOFA Attestation (Coordinated by us)" },
+                ],
+              },
+              {
+                id: "qatar",
+                title: "Qatar Embassy, New Delhi",
+                mobileSummary: "State HRD (Degrees) + 3-Doc Set → Qatar MOFA",
+                cells: [
+                  { content: "Issuing-State HRD (Mandatory for Degrees) / Home Dept or SDM (Personal) / Chamber + MEA Normal" },
+                  { content: "For Degrees: Original Degree + Final Marksheets + University Bonafide Set (No SDM)" },
+                  { content: "Qatar MOFA Attestation in Doha" },
+                ],
+              },
+              {
+                id: "kuwait",
+                title: "Kuwait Embassy, New Delhi",
+                mobileSummary: "State HRD (Degrees) / SDM (Personal) → Kuwait MOFA",
+                cells: [
+                  { content: "Issuing-State HRD (Mandatory for Degrees) / Home Dept or SDM (Personal) / Chamber + MEA Normal" },
+                  { content: "Original Certificate + Passport Copy (+ Arabic Translation where applicable)" },
+                  { content: "Kuwait MOFA Attestation" },
+                ],
+              },
+              {
+                id: "other-embassies",
+                title: "Saudi Arabia / Egypt / Malaysia / Mainland China",
+                mobileSummary: "State HRD / SDM / Chamber + MEA → Destination MOFA",
+                cells: [
+                  { content: "State HRD / SDM / Chamber + MEA Attestation" },
+                  { content: "Passport Copy, Offer Letter / Visa Copy or Commercial Invoice Set" },
+                  { content: "Destination Ministry of Foreign Affairs (MOFA)" },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* NEW EMBASSY ADDITION 6: REQUIRED DOCUMENTS CHECKLIST FOR EMBASSY SUBMISSION */}
@@ -1813,8 +1800,9 @@ export const EmbassyLegalizationPage: React.FC<
               <strong className="text-[#0A192F]">
                 not members of the Hague Convention of 1961
               </strong>{" "}
-              (such as the UAE, Qatar, Kuwait, Bahrain, Egypt, Vietnam, and
-              Malaysia), Indian educational, personal, and commercial
+              (such as the UAE, Qatar, Kuwait, Egypt, Malaysia, Thailand, and
+              Taiwan — plus Mainland China under India&apos;s HCCH Article 12
+              objection), Indian educational, personal, and commercial
               certificates must pass through three mandatory authentication
               levels in India before the destination Embassy in New Delhi affixes
               its consular legalization seal:
@@ -2106,6 +2094,13 @@ export const EmbassyLegalizationPage: React.FC<
             </div>
           </div>
         </section>
+
+        {/* Standard Required Documents & Embassy Working-Days Holiday Notice */}
+        <RequiredDocumentsAndHolidayNotice
+          variant="country"
+          contextLabel="Foreign Embassy Legalization in India"
+          onNavigate={onNavigate}
+        />
 
         {/* 7. FAQs Section (Using Reusable FAQAccordion — Kept Intact + Expanded) */}
         <FAQAccordion

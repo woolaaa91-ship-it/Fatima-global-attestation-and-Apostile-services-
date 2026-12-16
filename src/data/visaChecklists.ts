@@ -59,16 +59,171 @@ export interface VisaChecklistData {
   ctaWhatsappMessage: string;
 }
 
+export type VisaRouteTone = "teal" | "amber" | "navy";
+
+const EMBASSY_MOFA_SLUGS = new Set<string>([
+  "uae",
+  "saudi-arabia",
+  "qatar",
+  "kuwait",
+  "egypt",
+  "jordan",
+  "lebanon",
+]);
+
+/**
+ * Returns the factually accurate legalization pathway label for a destination
+ * country, preventing misleading "Embassy + MOFA" badges on HCCH Article 12
+ * exception states (Germany, Mainland China), TECC (Taiwan), or non-MOFA
+ * embassy-legalization countries (Malaysia, Thailand, Kenya, Nepal, etc.).
+ */
+export function getVisaCountryRouteLabel(
+  countrySlug: string,
+  isHagueMember: boolean
+): string {
+  const slug = (countrySlug || "").trim().toLowerCase();
+  if (slug === "germany") return "APS / Consular (Art. 12)";
+  if (slug === "china") return "Embassy / CVASC (Art. 12)";
+  if (slug === "taiwan") return "TECC Legalization";
+  if (isHagueMember) return "Hague Apostille";
+  if (EMBASSY_MOFA_SLUGS.has(slug)) return "Embassy + MOFA";
+  return "Embassy Legalization";
+}
+
+export function getVisaCountryRouteTone(
+  countrySlug: string,
+  isHagueMember: boolean
+): VisaRouteTone {
+  const slug = (countrySlug || "").trim().toLowerCase();
+  if (slug === "germany") return "navy";
+  if (isHagueMember) return "teal";
+  return "amber";
+}
+
+export const VISA_COUNTRY_SEARCH_ALIASES: Record<string, string[]> = {
+  uae: ["dubai", "abu dhabi", "sharjah", "emirates", "united arab emirates", "gulf", "gcc", "mofa"],
+  "saudi-arabia": ["ksa", "riyadh", "jeddah", "dammam", "saudi", "sacm", "gulf", "gcc", "mofa"],
+  uk: ["united kingdom", "london", "britain", "england", "scotland", "manchester", "skilled worker"],
+  usa: ["united states", "america", "us", "new york", "california", "h1b", "f1", "opt"],
+  canada: ["toronto", "vancouver", "montreal", "wes", "iqas", "pr", "express entry", "sds"],
+  germany: ["deutschland", "berlin", "munich", "aps", "chancenkarte", "opportunity card", "blue card", "anabin", "zab"],
+  italy: ["rome", "milan", "dov", "cimea", "universitaly", "nulla osta", "schengen"],
+  qatar: ["doha", "gulf", "gcc", "mofa", "qatar embassy"],
+  kuwait: ["kuwait city", "gulf", "gcc", "mofa"],
+  oman: ["muscat", "gulf", "gcc", "apostille"],
+  bahrain: ["manama", "gulf", "gcc", "apostille"],
+  israel: ["tel aviv", "jerusalem", "b1", "caregiver", "construction"],
+  australia: ["sydney", "melbourne", "subclass 500", "subclass 482"],
+  "new-zealand": ["auckland", "wellington", "nz", "aewv"],
+  france: ["paris", "lyon", "campus france", "passeport talent", "schengen"],
+  spain: ["madrid", "barcelona", "schengen"],
+  portugal: ["lisbon", "porto", "d7", "job seeker", "schengen"],
+  poland: ["warsaw", "krakow", "schengen"],
+  netherlands: ["holland", "amsterdam", "rotterdam", "mvv", "schengen"],
+  ireland: ["dublin", "cork", "critical skills"],
+  malta: ["valletta", "identita", "schengen"],
+  austria: ["vienna", "red white red", "schengen"],
+  switzerland: ["zurich", "geneva", "swiss", "schengen"],
+  sweden: ["stockholm", "schengen"],
+  denmark: ["copenhagen", "schengen"],
+  norway: ["oslo", "schengen"],
+  finland: ["helsinki", "schengen"],
+  belgium: ["brussels", "antwerp", "schengen"],
+  greece: ["athens", "schengen"],
+  "czech-republic": ["czechia", "prague", "schengen"],
+  hungary: ["budapest", "schengen"],
+  lithuania: ["vilnius", "schengen"],
+  latvia: ["riga", "schengen"],
+  estonia: ["tallinn", "schengen"],
+  luxembourg: ["schengen"],
+  croatia: ["zagreb", "schengen"],
+  romania: ["bucharest", "schengen"],
+  bulgaria: ["sofia", "schengen"],
+  slovakia: ["bratislava", "schengen"],
+  slovenia: ["ljubljana", "schengen"],
+  cyprus: ["nicosia", "limassol"],
+  china: ["prc", "beijing", "shanghai", "cvasc", "z visa", "x1", "mbbs"],
+  "hong-kong": ["hksar", "hk", "apostille"],
+  macao: ["macau", "macao sar", "apostille"],
+  taiwan: ["taipei", "tecc", "roc"],
+  japan: ["tokyo", "osaka", "coe"],
+  "south-korea": ["seoul", "korea", "d2", "e7"],
+  singapore: ["sg", "ep", "s pass", "mom"],
+  malaysia: ["kuala lumpur", "kl", "emgs", "esd"],
+  thailand: ["bangkok", "non-b", "non-ed"],
+  vietnam: ["hanoi", "ho chi minh", "apostille"],
+  philippines: ["manila", "mbbs"],
+  indonesia: ["jakarta", "bali", "kitas"],
+  russia: ["moscow", "saint petersburg", "mbbs"],
+  kyrgyzstan: ["bishkek", "osh", "mbbs"],
+  kazakhstan: ["almaty", "astana", "mbbs"],
+  uzbekistan: ["tashkent", "samarkand", "mbbs"],
+  georgia: ["tbilisi", "mbbs"],
+  armenia: ["yerevan", "mbbs"],
+  ukraine: ["kyiv", "mbbs"],
+  bangladesh: ["dhaka", "mbbs", "apostille"],
+  nepal: ["kathmandu", "mbbs"],
+  "sri-lanka": ["colombo"],
+  maldives: ["male", "resort", "hospitality"],
+  egypt: ["cairo", "mofa", "mbbs"],
+  jordan: ["amman", "mofa"],
+  lebanon: ["beirut", "mofa"],
+  morocco: ["rabat", "casablanca"],
+  algeria: ["algiers"],
+  kenya: ["nairobi"],
+  nigeria: ["lagos", "abuja"],
+  "south-africa": ["johannesburg", "cape town", "saqa"],
+  turkey: ["turkiye", "istanbul", "ankara"],
+  brazil: ["sao paulo", "rio"],
+  mexico: ["mexico city"],
+  argentina: ["buenos aires"],
+  chile: ["santiago"],
+  colombia: ["bogota"],
+  mauritius: ["port louis"],
+  serbia: ["belgrade"],
+  "bosnia-and-herzegovina": ["bosnia", "sarajevo"],
+  "north-macedonia": ["macedonia", "skopje"],
+  azerbaijan: ["baku"],
+  tajikistan: ["dushanbe", "mbbs"],
+  belarus: ["minsk", "mbbs"],
+  brunei: ["bandar seri begawan"],
+  fiji: ["suva"],
+};
+
 export interface VisaCountryMeta {
   countrySlug: string;
   countryName: string;
   isoCode: string;
   isHagueMember: boolean;
+  routeLabel: string;
+  routeTone: VisaRouteTone;
   primaryLanguage: string;
   translationPath: string;
   countryGuidePath: string;
   submissionChannel: string;
+  studentVisaCode: string;
+  workVisaCode: string;
+  searchAliases: string[];
 }
+
+export const POPULAR_VISA_COUNTRY_SLUGS: string[] = [
+  "uae",
+  "saudi-arabia",
+  "italy",
+  "germany",
+  "uk",
+  "usa",
+  "canada",
+  "australia",
+  "qatar",
+  "kuwait",
+  "israel",
+  "france",
+  "poland",
+  "ireland",
+  "singapore",
+  "kyrgyzstan",
+];
 
 const PRIORITY_COUNTRY_SLUGS: string[] = [
   "italy",
@@ -87,6 +242,7 @@ const PRIORITY_COUNTRY_SLUGS: string[] = [
   "qatar",
   "kuwait",
   "oman",
+  "bahrain",
   "netherlands",
   "ireland",
   "malta",
@@ -98,6 +254,10 @@ const PRIORITY_COUNTRY_SLUGS: string[] = [
   "south-korea",
   "singapore",
   "malaysia",
+  "kyrgyzstan",
+  "russia",
+  "georgia",
+  "vietnam",
 ];
 
 const SORTED_COUNTRY_VISA_SPECS: CountryVisaSpec[] = [...COUNTRY_VISA_SPECS].sort(
@@ -117,10 +277,15 @@ export const VISA_CHECKLIST_COUNTRIES: VisaCountryMeta[] =
     countryName: spec.countryName,
     isoCode: spec.isoCode,
     isHagueMember: spec.isHagueMember,
+    routeLabel: getVisaCountryRouteLabel(spec.countrySlug, spec.isHagueMember),
+    routeTone: getVisaCountryRouteTone(spec.countrySlug, spec.isHagueMember),
     primaryLanguage: spec.primaryLanguage,
     translationPath: spec.translationPath,
     countryGuidePath: spec.countryGuidePath,
     submissionChannel: spec.submissionChannel,
+    studentVisaCode: spec.studentVisaCode,
+    workVisaCode: spec.workVisaCode,
+    searchAliases: VISA_COUNTRY_SEARCH_ALIASES[spec.countrySlug] || [],
   }));
 
 const STANDARD_DISCLAIMER =
@@ -294,7 +459,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       },
       {
         label: "Italy Country Apostille Guide",
-        path: "/countries/italy",
+        path: "/countries/italy-attestation",
         description:
           "Complete document legalization guide for Indian citizens travelling to Italy.",
       },
@@ -385,7 +550,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
         weProvideService: true,
         ourServiceSummary:
           "We assist with State HRD / university document preparation, sworn German translation, and pre-verification checks for Germany.",
-        ourServiceLinkPath: "/countries/germany",
+        ourServiceLinkPath: "/countries/germany-attestation",
         ourServiceLinkLabel: "Read Full Germany Legalization Guide",
         whatsappCtaLabel: "Verify Germany Degree Checklist on WhatsApp",
       },
@@ -432,7 +597,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
     relatedServiceLinks: [
       {
         label: "Germany Attestation & APS Guide",
-        path: "/countries/germany",
+        path: "/countries/germany-attestation",
         description:
           "Official guide to Germany's HCCH Article 12 objection, APS India, Embassy verification & sworn translation.",
       },
@@ -640,7 +805,7 @@ const CURATED_CHECKLISTS: Record<string, VisaChecklistData> = {
       {
         question: "How fast can you complete MEA Apostille on my Israel PCC and ₹100 Family Affidavit?",
         answer:
-          "We complete Notary, SDM authentication, and official MEA Hague Apostille on your RPO Police Clearance Certificate (PCC), ₹100 Family Details Affidavit, and Marriage Certificate within 2 to 3 working days at our New Delhi desk.",
+          "We complete direct MEA Hague Apostille on your RPO Police Clearance Certificate (PCC) and Notary + Delhi SDM + MEA Hague Apostille on your ₹100 Family Details Affidavit and Marriage Certificate within 2 to 3 working days at our New Delhi desk.",
       },
       {
         question: "Which medical centers in India are approved for the Israel B/1 Work Visa?",
@@ -760,11 +925,17 @@ function buildSpecChecklist(
     const shortDocList = isStudent
       ? "degrees, PCC & birth docs"
       : "degrees, PCC & civil docs";
+    const isStrictStateHrdCountry =
+      spec.countrySlug === "saudi-arabia" ||
+      spec.countrySlug === "qatar" ||
+      spec.countrySlug === "kuwait";
     const compact = spec.isHagueMember
       ? `${shortCountryName} ${visaTypeDisplay} checklist from India. Check SDM/HRD, MEA Apostille${
           needsTranslation ? ` & ${spec.primaryLanguage} translation` : ""
         } for ${shortDocList}.`
-      : `${shortCountryName} ${visaTypeDisplay} checklist from India. Check HRD/SDM, MEA & Embassy attestation${
+      : `${shortCountryName} ${visaTypeDisplay} checklist from India. Check ${
+          isStrictStateHrdCountry ? "State HRD" : "HRD/SDM"
+        }, MEA & Embassy attestation${
           needsTranslation ? ` + ${spec.primaryLanguage} translation` : ""
         } for ${shortDocList}.`;
 
@@ -837,6 +1008,12 @@ function buildSpecChecklist(
           academicRuleText,
           isGermany
             ? "Do NOT pay for an Indian MEA Apostille sticker—Germany maintains an HCCH Article 12 objection; students use APS India (aps-india.de) while work routes use Anabin/ZAB."
+            : spec.countrySlug === "saudi-arabia"
+            ? "Strictly authenticated via Issuing-State HRD (Delhi SDM is rejected for regular degrees), MEA Normal Attestation, Saudi Cultural Attaché (SACM), Royal Saudi Embassy, and Saudi MOFA."
+            : spec.countrySlug === "qatar"
+            ? "Strictly authenticated via Issuing-State HRD (Delhi SDM is rejected for Qatar degrees) along with Final Marksheets and University Bonafide Letter, followed by MEA Normal Attestation, Qatar Embassy, and Qatar MOFA."
+            : spec.countrySlug === "kuwait"
+            ? "Strictly authenticated via Issuing-State HRD (Delhi SDM is not accepted for Kuwait degrees), followed by MEA Normal Attestation, Embassy of Kuwait legalization, and Kuwait MOFA."
             : spec.isHagueMember
             ? `Authenticated via issuing State HRD or SDM followed by an official MEA Hague Apostille sticker.`
             : `Authenticated via issuing State HRD or SDM, MEA Normal Attestation, and ${spec.countryName} Embassy/Consulate legalization.`,
@@ -846,16 +1023,20 @@ function buildSpecChecklist(
         ],
         weProvideService: true,
         ourServiceSummary: isGermany
-          ? "We assist with Sworn German Translation, Name Discrepancy Affidavits, and pre-verification document checks for Germany student & academic files."
+          ? isStudent
+            ? "We assist with Sworn German Translation, Name Discrepancy Affidavits, and pre-verification document checks for Germany student & APS academic files."
+            : "We assist with Sworn German Translation, Name Discrepancy Affidavits, and Anabin/ZAB & consular document readiness for Germany EU Blue Card & work visa files."
           : `We handle complete ${legalizationMethod}${translationPhrase} for Indian degrees, diplomas, and mark sheets.`,
         ourServiceLinkPath: isGermany
-          ? "/countries/germany"
+          ? "/countries/germany-attestation"
           : "/services/degree-certificate-apostille",
         ourServiceLinkLabel: isGermany
           ? "Read Full Germany APS & Legalization Guide"
           : "View Degree Attestation & Apostille Guide",
         whatsappCtaLabel: isGermany
-          ? "Check Germany Student Docs on WhatsApp"
+          ? isStudent
+            ? "Check Germany Student Docs on WhatsApp"
+            : "Check Germany Work Docs on WhatsApp"
           : `Get Degree Legalized for ${spec.countryName}`,
       },
       {
@@ -872,7 +1053,7 @@ function buildSpecChecklist(
             ? "Indian civil certificates do NOT use an MEA Apostille sticker for Germany; German Missions or Standesamt offices may initiate Urkundenüberprüfung if required."
             : spec.isHagueMember
             ? `Original civil certificates and RPO/PSK PCC receive an MEA Hague Apostille sticker.`
-            : `Original civil certificates and PCC undergo SDM/State Home verification, MEA Attestation, and ${spec.countryName} Embassy legalization.`,
+            : `Original civil certificates undergo SDM/State Home verification (RPO/PSK PCC submits directly to MEA), followed by MEA Attestation and ${spec.countryName} Embassy legalization.`,
           needsTranslation
             ? `Certified ${spec.primaryLanguage} translation of ${isGermany ? "civil and personal" : "apostilled/attested personal"} documents.`
             : "Ensure passport has at least 2 blank pages and meets minimum validity rules.",
@@ -934,7 +1115,7 @@ function buildSpecChecklist(
           ? "MEA Apostille Services"
           : "Embassy Legalization & MOFA",
         path: isGermany
-          ? "/countries/germany"
+          ? "/countries/germany-attestation"
           : spec.isHagueMember
           ? "/services/apostille"
           : "/services/embassy-legalization",
@@ -971,6 +1152,10 @@ function buildSpecChecklist(
                 ? ` and certified ${spec.primaryLanguage} translation`
                 : ""
             }.`
+          : spec.countrySlug === "qatar"
+          ? "No—because Qatar is a Non-Hague country, an Apostille sticker is not valid. Qatar Embassy New Delhi strictly mandates Issuing-State HRD (Delhi SDM is NOT accepted for degrees) along with your Final Marksheet and University Bonafide Letter, followed by MEA Normal Attestation, Qatar Embassy legalization, and Qatar MOFA."
+          : spec.countrySlug === "kuwait"
+          ? "No—because Kuwait is a Non-Hague country, an Apostille sticker is not valid. Kuwait Embassy mandates Issuing-State HRD authentication (Delhi SDM is NOT accepted for educational degrees), followed by MEA Normal Attestation, Embassy of Kuwait legalization, and Kuwait MOFA."
           : `No—because ${spec.countryName} is a Non-Hague country, an Apostille sticker is not valid. Your degree must go through State HRD/SDM verification, MEA Normal Attestation, and ${spec.countryName} Embassy legalization.`,
       },
       {
@@ -1043,12 +1228,37 @@ export function getVisaChecklistBySlug(
   );
 }
 
+const VISA_CHECKLIST_COUNTRY_ALIASES: Record<string, string> = {
+  "united-arab-emirates": "uae",
+  "uae-mofa-attestation": "uae",
+  "uae-attestation": "uae",
+  "united-kingdom": "uk",
+  "uk-attestation": "uk",
+  "united-states": "usa",
+  "united-states-of-america": "usa",
+  "usa-attestation": "usa",
+  "saudi-arabia-attestation": "saudi-arabia",
+};
+
 export function getVisaChecklistByCountryAndType(
   countrySlug: string,
   visaType: VisaTypeSlug
 ): VisaChecklistData | undefined {
+  const raw = (countrySlug || "").trim().toLowerCase();
+  const stripped = raw.replace(
+    /-(?:mofa-attestation|attestation|apostille|legalization)$/i,
+    ""
+  );
+  const normalized =
+    VISA_CHECKLIST_COUNTRY_ALIASES[raw] ||
+    VISA_CHECKLIST_COUNTRY_ALIASES[stripped] ||
+    stripped ||
+    raw;
+
   return VISA_CHECKLIST_PAGES.find(
-    (item) => item.countrySlug === countrySlug && item.visaType === visaType
+    (item) =>
+      (item.countrySlug === raw || item.countrySlug === normalized) &&
+      item.visaType === visaType
   );
 }
 

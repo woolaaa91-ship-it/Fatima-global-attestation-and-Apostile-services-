@@ -21,10 +21,12 @@ const ResilientBrandMark: React.FC<{ size: "sm" | "md" }> = ({ size }) => {
   if (!logoImgFailed) {
     return (
       <img
-        src="/assets/aistudio/logo_transparent.png"
+        src="/assets/media/logo_transparent.webp"
         alt="Fatima Global Attestation"
         width={size === "md" ? 176 : 112}
         height={size === "md" ? 32 : 20}
+        loading="lazy"
+        decoding="async"
         onError={() => setLogoImgFailed(true)}
         className={`w-auto object-contain select-none opacity-90 ${
           size === "md" ? "h-6 sm:h-8 max-w-[190px]" : "h-3.5 sm:h-4.5 max-w-[116px] sm:max-w-[144px]"

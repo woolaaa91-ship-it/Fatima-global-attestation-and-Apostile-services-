@@ -392,6 +392,15 @@ function getContextProfile(
             keywords: ["french", "france", "spanish", "spain", "portuguese", "portugal", "dutch", "netherlands", "polish"],
           },
           {
+            label: "Greek ↔ English Certified Translation (Greece / Cyprus)",
+            value: "Greek to/from English Certified Translation",
+            shortTag: "Greek ↔ English",
+            group: "European Languages",
+            badge: "Greece / Cyprus",
+            badgeTone: "indigo",
+            keywords: ["greek", "greece", "cyprus", "athens", "metaklisi", "doatap", "golden visa"],
+          },
+          {
             label: "Hindi ↔ English Certified Translation (MEA / Embassy / Visa)",
             value: "Hindi to/from English Certified Translation",
             shortTag: "Hindi ↔ English",
@@ -1405,6 +1414,7 @@ export const DirectWhatsAppConsultationBox: React.FC<
     return (
       <section
         ref={sectionRef}
+        data-fga-hide-quick-enquiry="true"
         className="w-full max-w-full min-w-0 box-border rounded-[26px] border-2 border-[#2AA198]/45 bg-gradient-to-b from-[#071D34] via-[#0E515E] to-[#D8EFECE8] shadow-xl"
       >
         {/* 1 & 2. Deep Navy-to-Teal Gradient Header Section */}
@@ -1778,6 +1788,7 @@ export const DirectWhatsAppConsultationBox: React.FC<
   return (
     <section
       ref={sectionRef}
+      data-fga-hide-quick-enquiry="true"
       className="w-full max-w-full min-w-0 box-border rounded-2xl border-2 border-[#0F766E]/25 bg-white shadow-md"
     >
       {/* Executive Navy-Teal Header Banner (rounded-t + overflow-hidden so decorative orbs clip cleanly while body dropdowns float freely) */}

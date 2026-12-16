@@ -149,7 +149,7 @@ export const WHY_CHOOSE_US_COMPARISON_ROWS: ComparisonRowItem[] = [
     fatimaGlobalTitle:
       "Dedicated Expert Team (Germany APS, Saudi Claims)",
     fatimaGlobalDetail:
-      "Hands-on New Delhi specialists personally supervised by Azad K—handling Germany APS & ZAB rules, Saudi Warisa/Wakala death claims, 26+ language translations, and multi-state HRD.",
+      "Hands-on New Delhi specialists personally supervised by Azad K—handling Germany APS & ZAB rules, Saudi Warisa/Wakala death claims, 27+ language translations, and multi-state HRD.",
     relatedLink: {
       label: "Explore Common Problems & Solutions",
       href: "/guides/documentation-problems-solutions",

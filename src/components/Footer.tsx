@@ -20,6 +20,7 @@ import { CountryFlag } from "./CountryFlag";
 import { WavingIndianFlag } from "./WavingIndianFlag";
 import { COMPANY_IDENTITY_FAQ } from "../data/consultantFaqs";
 import { trackWhatsAppClick, trackPhoneClick } from "../utils/analytics";
+import { OfficialVerificationNotice } from "./OfficialVerificationNotice";
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -34,6 +35,10 @@ const FOOTER_CORE_SERVICES = [
   {
     label: "State HRD & Home Dept Attestation",
     href: "/services/state-hrd-home-department-attestation",
+  },
+  {
+    label: "State-Wise RAC & HRD Directory",
+    href: "/guides/state-rac-hrd-directory",
   },
   {
     label: "Personal Document Attestation",
@@ -90,6 +95,22 @@ const FOOTER_CORE_SERVICES = [
     label: "MOFA Attestation Services",
     href: "/services/mofa-attestation",
   },
+  {
+    label: "Hague Apostille Countries List",
+    href: "/guides/hague-convention-apostille-countries-list",
+  },
+  {
+    label: "UGC Fake Universities & HRD Checker",
+    href: "/guides/ugc-fake-universities-hrd-attestation-india",
+  },
+  {
+    label: "Gulf PCC & Kuwait Visa Stamping",
+    href: "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
+  },
+  {
+    label: "Cost & Processing Time Calculator",
+    href: "/apostille-attestation-cost-calculator",
+  },
 ];
 
 const FEATURED_15_INDIAN_LOCATIONS: Array<{
@@ -100,7 +121,27 @@ const FEATURED_15_INDIAN_LOCATIONS: Array<{
   {
     name: "Delhi NCR",
     href: "/locations/delhi",
-    subLabel: "DU, JNU, IPU & Delhi SDM",
+    subLabel: "Mayur Vihar HQ · DU, JNU & SDM",
+  },
+  {
+    name: "Noida",
+    href: "/locations/noida",
+    subLabel: "15-Min Pickup · Amity & Sec 62",
+  },
+  {
+    name: "Gurugram",
+    href: "/locations/gurugram",
+    subLabel: "Cyber City, DLF & Golf Course Rd",
+  },
+  {
+    name: "Faridabad",
+    href: "/locations/faridabad",
+    subLabel: "NIT, Sec 15–21 & YMCA HRD",
+  },
+  {
+    name: "Ghaziabad",
+    href: "/locations/ghaziabad",
+    subLabel: "Indirapuram, Vaishali & AKTU",
   },
   {
     name: "Punjab",
@@ -232,7 +273,7 @@ const POPULAR_VISA_CHECKLISTS: Array<{
     label: "Canada Study Permit",
     href: "/visa-checklist/canada-student-visa",
     isoCode: "CA",
-    routeTag: "SDS & Apostille",
+    routeTag: "IRCC, WES & Apostille",
   },
   {
     label: "France Student Visa",
@@ -319,10 +360,31 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                 </li>
               ))}
             </ul>
+
+            {/* Unlisted City Assistance Banner */}
+            <div className="rounded-xl bg-white border border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <p className="text-xs sm:text-sm font-semibold text-[#0A192F] leading-snug min-w-0">
+                Your city isn&apos;t listed? No worries — we may still be able to assist you.
+              </p>
+              <Link
+                href="/contact-us"
+                onClick={() => onNavigate("/contact-us")}
+                className="w-full lg:w-auto max-w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0A192F] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold text-center leading-snug whitespace-normal transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
+              >
+                <span className="break-words">
+                  Have Questions? Get in Touch for Expert Assistance.
+                </span>
+                <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+              </Link>
+            </div>
           </div>
 
           {/* 2. Popular Visa Checklists Section */}
-          <div className="pt-8 border-t border-slate-200/90 space-y-4">
+          <div
+            data-fga-hide-quick-enquiry="true"
+            data-fga-hide-quick-enquiry-below="true"
+            className="pt-8 border-t border-slate-200/90 space-y-4"
+          >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] flex items-center gap-1.5">
@@ -338,7 +400,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                 onClick={() => onNavigate("/visa-checklist")}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[#0F766E] hover:text-[#0A192F] transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
               >
-                <span>View All 64 Countries</span>
+                <span>View All 100 Countries</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -376,7 +438,10 @@ export const Footer: React.FC<FooterProps> = React.memo(({
         </div>
       </section>
 
-      <footer className="print:hidden bg-slate-950 text-slate-300 border-t border-slate-800">
+      <footer
+        data-fga-hide-quick-enquiry="true"
+        className="print:hidden bg-slate-950 text-slate-300 border-t border-slate-800"
+      >
         {/* Short Legal Disclaimer Line */}
         <div className="bg-slate-900 border-b border-slate-800 py-2.5 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-start gap-2 text-[11px] sm:text-xs text-slate-300 text-center sm:text-left">
@@ -400,7 +465,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                     className="cursor-pointer inline-block min-w-0 shrink rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     <img
-                      src="/assets/aistudio/logo_inverted.png"
+                      src="/assets/media/logo_inverted.webp"
                       alt="Fatima Global Attestation & Apostille Services - New Delhi Brand Logo"
                       width={260}
                       height={44}
@@ -471,7 +536,12 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                  <span className="break-all">{BUSINESS_CONFIG.email}</span>
+                  <a
+                    href={`mailto:${BUSINESS_CONFIG.email}`}
+                    className="hover:text-teal-300 transition-colors break-all"
+                  >
+                    {BUSINESS_CONFIG.email}
+                  </a>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-3.5 h-3.5 text-teal-400 shrink-0 mt-0.5" />
@@ -549,7 +619,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                     onClick={() => onNavigate("/visa-checklist")}
                     className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 flex items-center gap-1 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
-                    <span>Visa Checklists (All 64 Countries)</span>
+                    <span>Visa Checklists (All 100 Countries)</span>
                   </Link>
                 </li>
                 <li>
@@ -743,6 +813,102 @@ export const Footer: React.FC<FooterProps> = React.memo(({
                 </li>
                 <li>
                   <Link
+                    href="/book-pickup"
+                    onClick={() => onNavigate("/book-pickup")}
+                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Schedule Doorstep Pickup
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/nri-services"
+                    onClick={() => onNavigate("/nri-services")}
+                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    NRI Document Services (From Abroad)
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/corporate-hr-services"
+                    onClick={() => onNavigate("/corporate-hr-services")}
+                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Corporate &amp; B2B HR Services
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/mea-embassy-holidays"
+                    onClick={() => onNavigate("/mea-embassy-holidays")}
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    2026 MEA &amp; Embassy Holidays
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/downloads"
+                    onClick={() => onNavigate("/downloads")}
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Downloads, Forms &amp; Templates
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/services/dataflow-wes-transcript-verification"
+                    onClick={() =>
+                      onNavigate("/services/dataflow-wes-transcript-verification")
+                    }
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    DataFlow PSV &amp; WES Transcripts
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/services/affidavit-single-status-magistrate"
+                    onClick={() =>
+                      onNavigate("/services/affidavit-single-status-magistrate")
+                    }
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Single Status &amp; Magistrate Affidavits
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/services/saudi-visa-stamping-wakala"
+                    onClick={() =>
+                      onNavigate("/services/saudi-visa-stamping-wakala")
+                    }
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Saudi Visa Stamping &amp; Wakala
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/#urgent-fast-track"
+                    onClick={() => onNavigate("/#urgent-fast-track")}
+                    className="hover:text-teal-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Urgent / Fast-Track Attestation
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/b2b-partners"
+                    onClick={() => onNavigate("/b2b-partners")}
+                    className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    B2B &amp; Agency Partners Desk
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/about-us"
                     onClick={() => onNavigate("/about-us")}
                     className="hover:text-teal-300 transition-colors font-semibold text-teal-300/90 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
@@ -836,8 +1002,51 @@ export const Footer: React.FC<FooterProps> = React.memo(({
             </nav>
           </div>
 
+          {/* MEA Compliance: Suggestions & Complaints (Grievance Officer) + What We Do Not Do */}
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 rounded-xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 text-xs">
+            <div className="lg:col-span-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-amber-300 font-bold uppercase tracking-wider text-[11px]">
+                <ShieldAlert aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
+                <span>Suggestions &amp; Complaints · Grievance Officer (MEA Guidelines)</span>
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                For formal service feedback, escalations, or complaints regarding document handling, write directly to our designated Grievance Officer at{" "}
+                <a
+                  href="mailto:grievance@fatimaglobalattestation.com?subject=Suggestions%20%26%20Complaints%20%E2%80%94%20Fatima%20Global%20Attestation"
+                  className="font-semibold text-teal-300 hover:text-white underline underline-offset-2 break-all"
+                >
+                  grievance@fatimaglobalattestation.com
+                </a>
+                . All escalations are acknowledged within 1 working day.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 lg:border-l lg:border-slate-800 lg:pl-5 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-slate-200 font-bold uppercase tracking-wider text-[11px]">
+                  Compliance Boundaries · What We Do NOT Do
+                </span>
+                <Link
+                  href="/about-us#what-we-do-not-do"
+                  onClick={() => onNavigate("/about-us#what-we-do-not-do")}
+                  className="text-teal-300 hover:text-white font-semibold whitespace-nowrap"
+                >
+                  Read full policy →
+                </Link>
+              </div>
+              <p className="text-slate-400 leading-relaxed">
+                We are <strong className="text-slate-200">NOT</strong> a government department or embassy. We do{" "}
+                <strong className="text-slate-200">NOT</strong> guarantee visa approval. We do{" "}
+                <strong className="text-slate-200">NOT</strong> process fake or unverifiable documents.
+              </p>
+            </div>
+          </div>
+
+          {/* Official Channel & Anti-Fraud Verification Strip */}
+          <OfficialVerificationNotice variant="footer" />
+
           {/* Bottom Bar: Copyright & Legal */}
-          <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 pr-12 sm:pr-0">
+          <div className="mt-6 pt-6 border-t border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 pr-12 sm:pr-0">
             <p className="text-center md:text-left">
               © {new Date().getFullYear()} FATIMA GLOBAL ATTESTATION. All rights reserved.
             </p>

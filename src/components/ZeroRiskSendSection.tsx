@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
+  Clock,
   Camera,
   Lock,
   Truck,
@@ -24,8 +24,9 @@ export interface ZeroRiskSendSectionProps {
   cityName?: string;
 }
 
-const DIRECT_PRECHECK_SCAN_WHATSAPP_URL =
-  "https://wa.me/919310862661?text=Hi,%20I%20want%20to%20send%20a%20scan%20for%20pre-submission%20audit.";
+const DIRECT_PRECHECK_SCAN_WHATSAPP_URL = getWhatsAppUrl(
+  "Hi, I want to send a scan for pre-submission audit."
+);
 
 export const ZeroRiskSendSection: React.FC<ZeroRiskSendSectionProps> = ({
   onNavigate,
@@ -347,7 +348,7 @@ export const ZeroRiskSendSection: React.FC<ZeroRiskSendSectionProps> = ({
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-medium text-slate-600">
           <span className="inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
             <span>Exact Reply in 30 Mins</span>
           </span>
           <span className="text-slate-300 hidden sm:inline">•</span>

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { getWhatsAppUrl, BUSINESS_CONFIG } from "../config/business";
 import {
   X,
@@ -22,7 +23,17 @@ import {
   validateCustomTextInput,
 } from "../utils/routeInputValidation";
 import { useOverlayBackHandler } from "../utils/overlayBackStack";
+import { useBodyScrollLock } from "../utils/bodyScrollLock";
 import { formatPriorityCallAutoNote } from "../utils/documentPhrase";
+import { trackBookPriorityCall } from "../utils/analytics";
+import {
+  saveEnquiryReceipt,
+  dispatchAppNavigate,
+} from "../utils/enquiryReceipt";
+import {
+  isBlockedDestinationQuery,
+  BLOCKED_DESTINATION_MESSAGE,
+} from "../utils/countryRestrictions";
 
 export interface BookPriorityCallModalProps {
   isOpen: boolean;
@@ -48,37 +59,134 @@ function clampCustomNote(raw: string): string {
   return boundedLines.join("\n").slice(0, MAX_NOTE_CHARS);
 }
 
-const TIME_SLOTS = [
-  {
-    id: "today-2-4",
-    label: "Today 2 PM - 4 PM",
-    sublabel: "Afternoon · IST",
-    badge: "Fastest",
-  },
-  {
-    id: "today-5-7",
-    label: "Today 5 PM - 7 PM",
-    sublabel: "Evening · IST",
-    badge: "Popular",
-  },
-  {
-    id: "tomorrow-11-1",
-    label: "Tomorrow 11 AM - 1 PM",
-    sublabel: "Morning · IST",
-    badge: "Priority",
-  },
-  {
+interface CallbackTimeSlot {
+  id: string;
+  label: string;
+  messageLabel?: string;
+  sublabel: string;
+  badge: string;
+}
+
+function getIstClockNow(): { weekday: string; minutesOfDay: number } {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const weekday = parts.find((p) => p.type === "weekday")?.value ?? "Mon";
+    const rawHour = Number(parts.find((p) => p.type === "hour")?.value ?? "10");
+    const hour = rawHour === 24 ? 0 : rawHour;
+    const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+    return { weekday, minutesOfDay: hour * 60 + minute };
+  } catch {
+    return { weekday: "Mon", minutesOfDay: 10 * 60 };
+  }
+}
+
+function buildDynamicCallbackSlots(): {
+  slots: CallbackTimeSlot[];
+  customDays: string[];
+} {
+  const { weekday, minutesOfDay } = getIstClockNow();
+  const isSunday = weekday === "Sun";
+  const isSaturday = weekday === "Sat";
+  const nextWorkingDayLabel = isSaturday || isSunday ? "Monday" : "Tomorrow";
+
+  const anytimeSlot: CallbackTimeSlot = {
     id: "anytime-office",
     label: "Any Time (Office Hours)",
     messageLabel: "Any Time during Office Hours (9:30 AM - 6:30 PM IST)",
     sublabel: "Mon–Sat · 9:30 AM – 6:30 PM",
     badge: "Flexible",
-  },
-] as const;
+  };
+
+  // Sunday or after 4:30 PM IST on Mon–Sat -> no expired "Today" slots
+  if (isSunday || minutesOfDay >= 16 * 60 + 30) {
+    return {
+      slots: [
+        {
+          id: "next-day-10-12",
+          label: `${nextWorkingDayLabel} 10 AM - 12 PM`,
+          sublabel: "First Morning Queue · IST",
+          badge: "First Priority",
+        },
+        {
+          id: "next-day-2-4",
+          label: `${nextWorkingDayLabel} 2 PM - 4 PM`,
+          sublabel: "Afternoon · IST",
+          badge: "Popular",
+        },
+        {
+          id: "next-day-430-630",
+          label: `${nextWorkingDayLabel} 4:30 PM - 6:30 PM`,
+          sublabel: "Late Afternoon · IST",
+          badge: "Priority",
+        },
+        anytimeSlot,
+      ],
+      customDays: isSaturday || isSunday ? ["Monday", "Tuesday", "Next Working Day"] : ["Tomorrow", "Next Working Day"],
+    };
+  }
+
+  // Mon–Sat between 2:00 PM and 4:30 PM IST -> Today 2–4 PM already started/passing, prioritize 4:30–6:30 PM
+  if (minutesOfDay >= 14 * 60) {
+    return {
+      slots: [
+        {
+          id: "today-430-630",
+          label: "Today 4:30 PM - 6:30 PM",
+          sublabel: "Late Afternoon · IST",
+          badge: "Fastest",
+        },
+        {
+          id: "next-day-10-12",
+          label: `${nextWorkingDayLabel} 10 AM - 12 PM`,
+          sublabel: "Morning · IST",
+          badge: "Priority",
+        },
+        {
+          id: "next-day-2-4",
+          label: `${nextWorkingDayLabel} 2 PM - 4 PM`,
+          sublabel: "Afternoon · IST",
+          badge: "Popular",
+        },
+        anytimeSlot,
+      ],
+      customDays: ["Today", nextWorkingDayLabel, "Next Working Day"],
+    };
+  }
+
+  // Mon–Sat before 2:00 PM IST -> both Today slots available
+  return {
+    slots: [
+      {
+        id: "today-2-4",
+        label: "Today 2 PM - 4 PM",
+        sublabel: "Afternoon · IST",
+        badge: "Fastest",
+      },
+      {
+        id: "today-430-630",
+        label: "Today 4:30 PM - 6:30 PM",
+        sublabel: "Late Afternoon · IST",
+        badge: "Popular",
+      },
+      {
+        id: "next-day-11-1",
+        label: `${nextWorkingDayLabel} 11 AM - 1 PM`,
+        sublabel: "Morning · IST",
+        badge: "Priority",
+      },
+      anytimeSlot,
+    ],
+    customDays: ["Today", nextWorkingDayLabel, "Next Working Day"],
+  };
+}
 
 const CUSTOM_SLOT_ID = "custom-office-time";
-
-const CUSTOM_DAYS = ["Today", "Tomorrow", "Next Working Day"] as const;
 
 const OFFICE_HOUR_TIMES = [
   "9:30 AM",
@@ -113,19 +221,26 @@ const QUICK_DOCUMENTS = [
 
 export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
   React.memo(({ isOpen, onClose, defaultDocument = "", defaultNote = "" }) => {
-    const [selectedSlotId, setSelectedSlotId] = useState<string>(TIME_SLOTS[0].id);
-    const [customDay, setCustomDay] = useState<string>(CUSTOM_DAYS[0]);
+    const [slotConfig, setSlotConfig] = useState(() => buildDynamicCallbackSlots());
+    const [selectedSlotId, setSelectedSlotId] = useState<string>(
+      () => slotConfig.slots[0].id
+    );
+    const [customDay, setCustomDay] = useState<string>(
+      () => slotConfig.customDays[0]
+    );
     const [customTime, setCustomTime] = useState<string>("11:30 AM");
     const [documentName, setDocumentName] = useState<string>(defaultDocument);
     const [customNote, setCustomNote] = useState<string>("");
     const [isCustomNote, setIsCustomNote] = useState<boolean>(false);
 
-    // Sync contextual document & note cleanly whenever modal opens
+    // Sync real-time IST slots, document & note cleanly whenever modal opens
     useEffect(() => {
       if (!isOpen) return;
-      if (defaultDocument) {
-        setDocumentName(defaultDocument);
-      }
+      const freshSlots = buildDynamicCallbackSlots();
+      setSlotConfig(freshSlots);
+      setSelectedSlotId(freshSlots.slots[0].id);
+      setCustomDay(freshSlots.customDays[0]);
+      setDocumentName(defaultDocument || "");
       if (defaultNote && defaultNote.trim()) {
         setCustomNote(clampCustomNote(defaultNote.trim()));
         setIsCustomNote(true);
@@ -145,28 +260,30 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
       level: "modal",
     });
 
+    const noteTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+    // Universal mobile + desktop background scroll lock
+    useBodyScrollLock(isOpen);
+
     useEffect(() => {
       if (!isOpen) return;
-      const previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = previousOverflow;
-      };
-    }, [isOpen]);
+      const el = noteTextareaRef.current;
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${Math.max(el.scrollHeight, 68)}px`;
+    }, [isOpen, customNote, isCustomNote, documentName, defaultNote]);
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === "undefined") return null;
 
     const resolvedDoc =
       documentName.trim() || "Degree / Personal Certificate";
-    const matchedPreset = TIME_SLOTS.find((s) => s.id === selectedSlotId);
+    const matchedPreset = slotConfig.slots.find((s) => s.id === selectedSlotId);
     const resolvedSlotLabel =
       selectedSlotId === CUSTOM_SLOT_ID
         ? `${customDay} at ${customTime} IST`
         : matchedPreset
-        ? "messageLabel" in matchedPreset
-          ? matchedPreset.messageLabel
-          : matchedPreset.label
-        : TIME_SLOTS[0].label;
+        ? matchedPreset.messageLabel || matchedPreset.label
+        : slotConfig.slots[0].label;
 
     const fixedPrefix = `Hi, I want to book a priority call for ${resolvedSlotLabel}.`;
     const autoNote = clampCustomNote(
@@ -181,8 +298,11 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
     const noteValidation = isCustomNote
       ? validateCustomTextInput(displayedNote, "details")
       : null;
+    const isNoteBlocked = isBlockedDestinationQuery(displayedNote);
+    const isDocNameBlocked = isBlockedDestinationQuery(documentName);
     const isNoteInvalid = Boolean(
-      (isCustomNote && noteValidation && noteValidation.status === "invalid") ||
+      isNoteBlocked ||
+        (isCustomNote && noteValidation && noteValidation.status === "invalid") ||
         displayedNote.length > MAX_NOTE_CHARS ||
         noteWordCount > MAX_NOTE_WORDS
     );
@@ -190,7 +310,8 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
       ? validateCustomTextInput(documentName, "details")
       : null;
     const isDocNameInvalid = Boolean(
-      docNameValidation && docNameValidation.status === "invalid"
+      isDocNameBlocked ||
+        (docNameValidation && docNameValidation.status === "invalid")
     );
     const isSubmitBlocked = isNoteInvalid || isDocNameInvalid;
 
@@ -210,20 +331,20 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
       setCustomNote("");
     };
 
-    return (
+    const modalContent = (
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="priority-call-modal-title"
-        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#0A192F]/75 backdrop-blur-xs"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#0A192F]/75 backdrop-blur-xs overscroll-none touch-none"
         onClick={onClose}
       >
         <div
-          className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl text-left"
+          className="relative w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-2xl text-left touch-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Navy & Gold Header */}
-          <div className="bg-gradient-to-r from-[#0A192F] via-[#0B2545] to-[#0F4C5C] px-4 sm:px-6 py-4 sm:py-5 text-white border-b border-[#D49B27]/40">
+          {/* Sticky Navy & Gold Header */}
+          <div className="shrink-0 bg-gradient-to-r from-[#0A192F] via-[#0B2545] to-[#0F4C5C] px-4 sm:px-6 py-4 sm:py-5 text-white border-b border-[#D49B27]/40">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#D49B27]/20 border border-[#D49B27]/60 flex items-center justify-center shrink-0 mt-0.5">
@@ -257,8 +378,8 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
             </div>
           </div>
 
-          {/* Modal Body */}
-          <div className="p-4 sm:p-6 space-y-5">
+          {/* Independently Scrollable Modal Body (Zero Background Scroll Bleed) */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-6 space-y-5">
             {/* Step 1: Select Time Slot */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -273,7 +394,7 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
 
               <div className="space-y-2" role="radiogroup" aria-label="Preferred callback time slot">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {TIME_SLOTS.map((slot) => {
+                  {slotConfig.slots.map((slot) => {
                     const isSelected = selectedSlotId === slot.id;
                     return (
                       <button
@@ -303,7 +424,7 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                             <span className="text-xs sm:text-[13px] font-extrabold text-[#0B2545] block leading-tight">
                               {slot.label}
                             </span>
-                            <span className="text-[10.5px] text-slate-500 block mt-0.5 truncate">
+                            <span className="text-[10.5px] text-slate-500 block mt-0.5 leading-snug">
                               {slot.sublabel}
                             </span>
                           </div>
@@ -386,7 +507,7 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                             onChange={(e) => setCustomDay(e.target.value)}
                             className="w-full rounded-lg bg-white border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 px-2.5 py-2 text-xs font-bold text-[#0B2545] outline-none cursor-pointer"
                           >
-                            {CUSTOM_DAYS.map((day) => (
+                            {slotConfig.customDays.map((day) => (
                               <option key={day} value={day}>
                                 {day}
                               </option>
@@ -435,10 +556,30 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                 id="priority-call-doc-input"
                 type="text"
                 value={documentName}
+                aria-invalid={isDocNameInvalid}
                 onChange={(e) => setDocumentName(e.target.value)}
-                placeholder="e.g., B.Tech Degree for UAE / Marriage Certificate for Italy"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none transition-all bg-white"
+                placeholder="e.g., Degree for UAE / Marriage for Italy"
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-[#0B2545] placeholder:text-slate-400 outline-none transition-all ${
+                  isDocNameInvalid
+                    ? "border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    : "border-slate-300 bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20"
+                }`}
               />
+
+              {isDocNameInvalid &&
+                (isDocNameBlocked || docNameValidation?.errorMessage) && (
+                <p
+                  role="alert"
+                  className="text-[11px] font-semibold text-red-700 flex items-start gap-1 leading-snug"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
+                  <span>
+                    {isDocNameBlocked
+                      ? BLOCKED_DESTINATION_MESSAGE
+                      : docNameValidation?.errorMessage}
+                  </span>
+                </p>
+              )}
 
               {/* Quick Tap Chips */}
               <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -449,7 +590,11 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                     <button
                       key={doc}
                       type="button"
-                      onClick={() => setDocumentName(doc)}
+                      onClick={() => {
+                        setDocumentName(doc);
+                        setIsCustomNote(false);
+                        setCustomNote("");
+                      }}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                         isActive
                           ? "bg-[#0F766E] text-white border-[#0F766E]"
@@ -496,15 +641,16 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
 
               {/* Editable Document / Details Note */}
               <textarea
+                ref={noteTextareaRef}
                 id="priority-call-whatsapp-message"
-                rows={MAX_NOTE_LINES}
+                rows={3}
                 maxLength={MAX_NOTE_CHARS}
                 value={displayedNote}
                 aria-invalid={isNoteInvalid}
                 onChange={handleNoteChange}
                 onKeyDown={handleNoteKeyDown}
                 placeholder={autoNote}
-                className={`w-full rounded-lg bg-white border px-2.5 py-2 text-xs text-[#0B2545] font-medium leading-relaxed resize-none outline-none placeholder:text-slate-400 ${
+                className={`w-full rounded-lg bg-white border px-2.5 py-2 text-xs text-[#0B2545] font-medium leading-relaxed resize-none overflow-hidden outline-none placeholder:text-slate-400 ${
                   isNoteInvalid
                     ? "border-red-400 bg-red-50/40 focus:border-red-500"
                     : "border-slate-200/90 focus:border-[#0F766E]"
@@ -518,8 +664,10 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                 >
                   <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
                   <span>
-                    {noteValidation?.errorMessage ||
-                      `Please keep your message within ${MAX_NOTE_WORDS} words and ${MAX_NOTE_CHARS} characters.`}
+                    {isNoteBlocked
+                      ? BLOCKED_DESTINATION_MESSAGE
+                      : noteValidation?.errorMessage ||
+                        `Please keep your message within ${MAX_NOTE_WORDS} words and ${MAX_NOTE_CHARS} characters.`}
                   </span>
                 </p>
               )}
@@ -558,7 +706,29 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={onClose}
+                  data-analytics-label="Confirm Priority Call on WhatsApp"
+                  onClick={() => {
+                    const sourcePage =
+                      typeof window !== "undefined"
+                        ? window.location.pathname
+                        : "/";
+                    trackBookPriorityCall(
+                      {
+                        slotLabel: resolvedSlotLabel,
+                        documentName: resolvedDoc,
+                      },
+                      sourcePage
+                    );
+                    saveEnquiryReceipt({
+                      leadType: "priority_call",
+                      sourcePage,
+                      callbackSlot: resolvedSlotLabel,
+                      documentDetails: resolvedDoc,
+                      whatsappUrl: whatsappHref,
+                    });
+                    onClose();
+                    dispatchAppNavigate("/thank-you");
+                  }}
                   className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-extrabold shadow-sm transition-colors"
                 >
                   <WhatsAppIcon className="w-4.5 h-4.5 text-white shrink-0" aria-hidden="true" />
@@ -567,11 +737,11 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
                 </a>
               )}
 
-              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
+              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 text-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
                 <span>
-                  Free pre-submission route check · Official Desk:{" "}
-                  <strong className="text-[#0B2545]">{BUSINESS_CONFIG.displayPhone}</strong>
+                  Pre-submission route check · Official Desk:{" "}
+                  <strong className="text-[#0B2545] whitespace-nowrap">{BUSINESS_CONFIG.displayPhone}</strong>
                 </span>
               </div>
             </div>
@@ -579,6 +749,8 @@ export const BookPriorityCallModal: React.FC<BookPriorityCallModalProps> =
         </div>
       </div>
     );
+
+    return createPortal(modalContent, document.body);
   });
 
 BookPriorityCallModal.displayName = "BookPriorityCallModal";

@@ -127,7 +127,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     documentCategory: "educational",
     documentType: "Bachelor's / Master's Degree Certificate",
     authenticationRouteTitle:
-      "Bilateral Embassy Legalization Route (MEA + UAE Embassy + UAE MOFAIC)",
+      "Bilateral Embassy Legalization Route (MEA + UAE Embassy + UAE MOFA)",
     stepByStepSequence: [
       {
         stepNumber: 1,
@@ -162,7 +162,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
       {
         stepNumber: 5,
-        authority: "UAE Ministry of Foreign Affairs (MOFAIC) — Post-Arrival",
+        authority: "UAE Ministry of Foreign Affairs (MOFA) — Post-Arrival",
         description:
           "Final counter-attestation inside the UAE before submission to MOHRE/GDRFA/ICP.",
         isMandatory: true,
@@ -174,7 +174,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Original degree certificate (without lamination on the back) is required for physical ink stamping.",
     ],
     itemsRequiringConfirmation: [
-      "Confirm with your UAE employer or licensing authority (e.g., DHA, DOH, MOE, MOHRE) whether SDM authentication is accepted or if State HRD + Equational Equivalency (MOE) is strictly mandated.",
+      "Confirm with your UAE employer or licensing authority (e.g., DHA, DOH, MOE, MOHRE) whether SDM authentication is accepted or if State HRD + Educational Equivalency (MOE) is strictly mandated.",
       "Check whether consolidated marksheets must be attested alongside the degree certificate.",
     ],
     translationRequirement: {
@@ -183,11 +183,11 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
         "English degrees issued by recognized Indian universities are generally accepted in the UAE; legal Arabic translation is only required if requested by specific local courts or ministries.",
     },
     specialCountryRequirements: [
-      "UAE MOFAIC digital/counter-attestation is required inside the UAE after New Delhi UAE Embassy attestation.",
+      "UAE MOFA (formerly MOFAIC) digital/counter-attestation is required inside the UAE after New Delhi UAE Embassy attestation.",
       "UAE Ministry of Education (MOE) Equivalency Certificate is required for specific regulated roles and Golden Visa categories.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Degree Certificate (un-laminated reverse side for ink stamps)",
@@ -216,7 +216,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
       notes: "Core high-volume route verified against MEA CPV and UAE MOFA guidelines.",
     },
   },
@@ -262,7 +262,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
       {
         stepNumber: 5,
-        authority: "UAE MOFAIC (Inside UAE)",
+        authority: "UAE MOFA (Inside UAE)",
         description:
           "Final attestation in the UAE for dependent/family residence visa processing.",
         isMandatory: true,
@@ -284,7 +284,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Passport copies of both parents and the child are required as supporting documents for UAE Embassy submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Municipal Corporation / Sub-Registrar Birth Certificate (un-laminated reverse)",
@@ -311,7 +311,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -353,7 +353,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
       {
         stepNumber: 5,
-        authority: "UAE MOFAIC",
+        authority: "UAE MOFA",
         description:
           "Final counter-attestation inside the UAE for spouse visa sponsorship.",
         isMandatory: true,
@@ -374,7 +374,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Clear passport copies of both husband and wife are required during UAE Embassy submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Government / Sub-Registrar Marriage Certificate (un-laminated reverse; religious certificates must be registered first)",
@@ -396,7 +396,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -434,7 +434,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
       {
         stepNumber: 4,
-        authority: "UAE MOFAIC",
+        authority: "UAE MOFA",
         description:
           "Final commercial attestation in the UAE for mainland/free-zone branch or bank setup.",
         isMandatory: true,
@@ -456,7 +456,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Company covering letter on official letterhead and signatory passport/PAN copy are required for Chamber and Embassy submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Accredited Chamber of Commerce + MEA New Delhi)",
     requiredSupportingDocuments: [
       "Original Certificate of Incorporation (COI) printed on official Indian company letterhead with seal & signature",
@@ -479,7 +479,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -488,7 +488,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     countryCode: "SA",
     isHagueConventionApplicable: false,
     treatyStatusNote:
-      "IMPORTANT BILATERAL NOTICE: Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do NOT have a bilateral agreement for Apostille. An Indian MEA Apostille sticker is NOT valid for Saudi Arabia—all Indian educational degrees require full 5-step Embassy Legalization & Saudi MOFA ratification.",
+      "IMPORTANT CONSULAR NOTICE: Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work visa filings, Cultural Attaché (Mosadaqa/QVP), and the Royal Saudi Embassy New Delhi still require full 5-step Embassy Legalization & Saudi MOFA ratification rather than an Indian MEA Apostille sticker.",
     documentCategory: "educational",
     documentType: "Bachelor's / Master's Degree Certificate",
     authenticationRouteTitle:
@@ -531,7 +531,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
     ],
     verifiedStatutoryRules: [
-      "India and Saudi Arabia do not have a bilateral Apostille agreement—Indian MEA Apostille stickers are NOT accepted in Saudi Arabia.",
+      "Although Saudi Arabia is a Hague member (effective Dec 7, 2022, with no HCCH Article 12 objection from India), Saudi visa, Cultural Attaché (Mosadaqa), and Embassy workflows still require full consular legalization rather than an Indian MEA Apostille.",
       "State HRD verification is mandatory for Saudi educational degrees; Delhi SDM is not accepted.",
       "Saudi Cultural Attaché strictly requires regular, full-time degrees and generally rejects distance or online degrees.",
       "Official Saudi MOFA ratification fee is SAR 30 per attestation (approx. ₹650–700).",
@@ -639,7 +639,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Original passport copy and application form for Consular Legalization are mandatory for Chinese Embassy submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Degree Certificate (un-laminated reverse; DO NOT apply MEA Apostille sticker)",
@@ -649,7 +649,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/china",
+    applicableServicePage: "/countries/china-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -661,7 +661,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       {
         title:
           "Embassy of the People's Republic of China in India — Notice on Consular Legalization",
-        url: "http://in.china-embassy.gov.cn/eng/",
+        url: "https://in.china-embassy.gov.cn/eng/",
         authorityType: "EMBASSY_CONSULATE",
       },
     ],
@@ -669,7 +669,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -686,9 +686,9 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     stepByStepSequence: [
       {
         stepNumber: 1,
-        authority: "Notary Public & State HRD / SDM (India)",
+        authority: "Issuing-State HRD Verification (Mandatory — SDM Not Accepted for Qatar Degrees)",
         description:
-          "Authentication of Degree Certificate, Final/Consolidated Marksheets, and University Bonafide Letter.",
+          "Mandatory State HRD authentication of the Degree Certificate, accompanied by Final/Consolidated Marksheets and the Original University Bonafide Letter.",
         isMandatory: true,
       },
       {
@@ -729,8 +729,8 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Mandatory 3-document rule for Qatar educational attestation: Degree + Marksheets + Original Bonafide Certificate.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
-    issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
+    lastVerifiedDate: "2026-11-19",
+    issuingState: "All 36 Indian States & UTs (Issuing-State HRD Mandatory for Qatar Degrees)",
     requiredSupportingDocuments: [
       "Original Degree Certificate (un-laminated reverse side)",
       "Final / Consolidated Marksheet & All Semester Marksheets",
@@ -752,7 +752,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -765,18 +765,18 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     documentCategory: "educational",
     documentType: "Bachelor's / Master's Degree Certificate",
     authenticationRouteTitle:
-      "Bilateral Kuwait Embassy Legalization Route (Notary → HRD/SDM → MEA → Kuwait Embassy)",
+      "Bilateral Kuwait Embassy Legalization Route (Issuing-State HRD → MEA Normal → Kuwait Embassy)",
     stepByStepSequence: [
       {
         stepNumber: 1,
         authority: "Notary Public (India)",
-        description: "Primary notarial verification.",
+        description: "Primary notarial verification where required by issuing state.",
         isMandatory: true,
       },
       {
         stepNumber: 2,
-        authority: "State HRD Department or SDM",
-        description: "State HRD or SDM authentication.",
+        authority: "Issuing-State HRD Department (Mandatory — SDM Not Accepted for Kuwait Degrees)",
+        description: "Mandatory Issuing-State Higher Education / HRD authentication after university verification.",
         isMandatory: true,
       },
       {
@@ -794,9 +794,10 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     verifiedStatutoryRules: [
       "Kuwait is not a Hague Apostille member; MEA Normal Attestation + Kuwait Embassy Legalization is required.",
+      "Embassy of Kuwait mandates Issuing-State HRD authentication (not Delhi SDM) on educational degrees prior to MEA Normal Attestation.",
     ],
     itemsRequiringConfirmation: [
-      "Engineering and technical professionals moving to Kuwait should verify Kuwait Society of Engineers (KSE) and State HRD requirements.",
+      "Engineering and technical professionals moving to Kuwait should verify Kuwait Society of Engineers (KSE) accreditation alongside mandatory State HRD.",
     ],
     translationRequirement: {
       required: "conditional",
@@ -807,13 +808,13 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Marksheets and passport copy are required as supporting documents for Kuwait Embassy attestation.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
-    issuingState: "All 36 Indian States & UTs (Issuing-State HRD Recommended for KSE/Embassy or Delhi SDM where permitted)",
+    lastVerifiedDate: "2026-12-16",
+    issuingState: "All 36 Indian States & UTs (Issuing-State HRD Mandatory for Kuwait Degrees)",
     requiredSupportingDocuments: [
       "Original Bachelor's / Master's Degree Certificate (clean un-laminated reverse side for official stamps/stickers)",
       "All Semester / Consolidated Marksheets Copy",
       "Applicant Passport Copy (Front & Back pages)",
-      "University Admission Offer / Employer Verification Note (to confirm State HRD vs. Delhi SDM)",
+      "Kuwait Offer Letter / Visa Copy (for State HRD & KSE compliance check)",
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
@@ -830,7 +831,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -897,7 +898,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/germany",
+    applicableServicePage: "/countries/germany-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -971,7 +972,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Declaration of Value (DOV) applications require the original Apostilled degree, Apostilled transcripts, and certified Italian translations.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD often required for University/DOV, or Delhi SDM where accepted)",
     requiredSupportingDocuments: [
       "Original Degree Certificate & All Semester Marksheets (un-laminated reverse)",
@@ -999,7 +1000,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1049,7 +1050,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Distinguish between MEA Apostille (for employers/courts/provincial licensing) and ECA (WES/IQAS direct university transcript verification for IRCC immigration).",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Bachelor's / Master's Degree Certificate (clean un-laminated reverse side for official stamps/stickers)",
@@ -1078,7 +1079,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1129,7 +1130,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Spouse passport copies should match the exact names on the Marriage Certificate.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Government / Sub-Registrar Marriage Certificate (un-laminated reverse; religious certificates must be registered first)",
@@ -1151,7 +1152,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1202,7 +1203,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "USCIS requires a complete certified English translation for any document containing non-English text or stamps.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Municipal Corporation / Sub-Registrar Birth Certificate (un-laminated reverse)",
@@ -1229,7 +1230,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1277,7 +1278,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     },
     specialCountryRequirements: [],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Bachelor's / Master's Degree Certificate (clean un-laminated reverse side for official stamps/stickers)",
@@ -1300,7 +1301,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1352,7 +1353,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Ensure the PCC is Apostilled promptly after issuance due to the 90-day validity window.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Regional Passport Office / PSK Direct to MEA, or State Police + Home Dept)",
     requiredSupportingDocuments: [
       "Original Police Clearance Certificate (PCC) issued by Regional Passport Office (PSK/RPO) or State Police",
@@ -1374,7 +1375,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1425,7 +1426,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Always complete the MEA Apostille on the original English document FIRST so the Apostille sticker itself is included in the Spanish translation.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Regional Passport Office / PSK Direct to MEA, or State Police + Home Dept)",
     requiredSupportingDocuments: [
       "Original Police Clearance Certificate (PCC) issued by Regional Passport Office (PSK/RPO) or State Police",
@@ -1447,7 +1448,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1499,7 +1500,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Chamber of Commerce stamp is a strict prerequisite before MEA and Embassy of Egypt submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Accredited Chamber of Commerce + MEA New Delhi)",
     requiredSupportingDocuments: [
       "Original Commercial Export Invoice printed on official Indian company letterhead with seal & signature",
@@ -1522,7 +1523,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1576,7 +1577,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Original degree certificate (without lamination) and clear passport copy are required for MEA Apostille submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State HRD or Fast-Track Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Bachelor's / Master's Degree Certificate (clean un-laminated reverse side for official stamps/stickers)",
@@ -1604,7 +1605,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1656,7 +1657,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Complete the MEA Apostille on the original Indian certificate first so the translator translates the Apostille stamp as well.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Municipal Corporation / Sub-Registrar Birth Certificate (un-laminated reverse)",
@@ -1678,7 +1679,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1723,7 +1724,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Company covering letter on letterhead and authorized signatory ID are required for Chamber + MEA submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Accredited Chamber of Commerce + MEA New Delhi)",
     requiredSupportingDocuments: [
       "Original Commercial Export Invoice printed on official Indian company letterhead with seal & signature",
@@ -1746,7 +1747,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1800,7 +1801,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Original physical certificate (without plastic lamination) and clear passport copies of the applicant/parents are required.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Issuing-State Home Dept / GAD or Delhi SDM)",
     requiredSupportingDocuments: [
       "Original Municipal Corporation / Sub-Registrar Birth Certificate (un-laminated reverse)",
@@ -1827,7 +1828,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1879,7 +1880,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       "Company covering letter and signatory passport copy are required for Chamber and MEA submission.",
     ],
     verificationStatus: "verified",
-    lastVerifiedDate: "2025-02-15",
+    lastVerifiedDate: "2026-11-19",
     issuingState: "All 36 Indian States & UTs (Accredited Chamber of Commerce + MEA New Delhi)",
     requiredSupportingDocuments: [
       "Original Commercial Power of Attorney (Export Representation) printed on official Indian company letterhead with seal & signature",
@@ -1902,7 +1903,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       modelUsed: "curated_official_seed",
       groundedSearchUsed: false,
       confidenceScore: "high",
-      researchedAt: "2025-02-15T00:00:00Z",
+      researchedAt: "2026-11-19T00:00:00Z",
     },
   },
   {
@@ -1966,7 +1967,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/germany",
+    applicableServicePage: "/countries/germany-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -2046,7 +2047,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/germany",
+    applicableServicePage: "/countries/germany-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -2121,7 +2122,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/china",
+    applicableServicePage: "/countries/china-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -2196,7 +2197,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     ],
     nextReviewDate: "2027-05-29",
     contentReviewer: "Azad K — Founder & Lead Consular Specialist, Fatima Global Attestation",
-    applicableServicePage: "/countries/china",
+    applicableServicePage: "/countries/china-attestation",
     applicableLocationPage: "/locations/delhi",
     officialSources: [
       {
@@ -2370,7 +2371,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     countryCode: "SA",
     isHagueConventionApplicable: false,
     treatyStatusNote:
-      "IMPORTANT BILATERAL NOTICE: Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do NOT have a bilateral agreement for Apostille. Indian personal documents (Marriage, Birth, PCC, Wakala) require full Embassy Legalization & Saudi MOFA ratification.",
+      "IMPORTANT CONSULAR NOTICE: Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi family residence (Iqama), court, and Embassy workflows still require full Embassy Legalization & Saudi MOFA ratification for Indian personal documents (Marriage, Birth, PCC, Wakala).",
     documentCategory: "personal",
     documentType: "Marriage Certificate",
     authenticationRouteTitle:
@@ -2406,7 +2407,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
       },
     ],
     verifiedStatutoryRules: [
-      "India and Saudi Arabia do not have a bilateral Apostille agreement—Indian MEA Apostille stickers are NOT accepted in Saudi Arabia.",
+      "Although Saudi Arabia is a Hague member (effective Dec 7, 2022, with no HCCH Article 12 objection from India), Saudi family visa, court, and Embassy workflows still require full consular legalization rather than an Indian MEA Apostille.",
       "Personal documents require State Home Department verification, MEA Normal Attestation, Royal Saudi Embassy legalization, and Saudi MOFA ratification (SAR 30 official fee).",
     ],
     itemsRequiringConfirmation: [
@@ -2453,7 +2454,7 @@ export const INITIAL_KNOWLEDGE_RECORDS: KnowledgeRecord[] = [
     countryCode: "SA",
     isHagueConventionApplicable: false,
     treatyStatusNote:
-      "IMPORTANT BILATERAL NOTICE: Indian MEA Apostille stickers are NOT valid for Saudi Arabia due to the absence of an India–Saudi bilateral Apostille agreement. Commercial invoices, Certificates of Origin, and Corporate POAs require Chamber of Commerce → MEA Normal Attestation → Royal Saudi Embassy → Saudi MOFA.",
+      "IMPORTANT CONSULAR NOTICE: Although Saudi Arabia acceded to the Hague Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi commercial ministries, Chambers, and the Royal Saudi Embassy New Delhi still require full consular legalization rather than an Indian MEA Apostille. Commercial invoices, Certificates of Origin, and Corporate POAs require Chamber of Commerce → MEA Normal Attestation → Royal Saudi Embassy → Saudi MOFA.",
     documentCategory: "commercial",
     documentType: "Commercial Invoice / Certificate of Origin",
     authenticationRouteTitle:

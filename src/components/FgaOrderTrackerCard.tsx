@@ -106,14 +106,18 @@ export const FgaOrderTrackerCard: React.FC<FgaOrderTrackerCardProps> = ({
     const query = (rawValue ?? fgaIdInput).trim();
     if (!query) {
       setTrackedOrder(null);
-      setOrderError("Invalid FGA ID format.");
+      setOrderError(
+        "Please enter your FGA Tracking ID (for example: FGA-2026-1234) from your WhatsApp confirmation or receipt."
+      );
       return;
     }
 
     const normalized = normalizeFgaIdInput(query);
     if (!isValidFgaIdFormat(normalized)) {
       setTrackedOrder(null);
-      setOrderError("Invalid FGA ID format.");
+      setOrderError(
+        "Please check the ID format — FGA Tracking IDs look like FGA-2026-1234 (letters, numbers, and hyphens only)."
+      );
       return;
     }
 
@@ -129,11 +133,15 @@ export const FgaOrderTrackerCard: React.FC<FgaOrderTrackerCardProps> = ({
         setOrderError(null);
       } else {
         setTrackedOrder(null);
-        setOrderError("Tracking ID not found. Contact us on WhatsApp.");
+        setOrderError(
+          "Tracking ID not found yet. Newly received files can take up to 24 hours to activate — message us on WhatsApp for an instant desk update."
+        );
       }
     } catch {
       setTrackedOrder(null);
-      setOrderError("Tracking ID not found. Contact us on WhatsApp.");
+      setOrderError(
+        "Unable to reach the live tracking server right now. Please check your internet connection and retry, or message your FGA ID on WhatsApp."
+      );
     } finally {
       setIsLoadingOrder(false);
     }

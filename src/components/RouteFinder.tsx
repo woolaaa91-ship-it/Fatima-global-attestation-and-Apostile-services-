@@ -54,6 +54,7 @@ import {
   FileCheck2,
   ShieldCheck,
 } from "lucide-react";
+import { trackRouteFinderEvent } from "../utils/analytics";
 import {
   resolveDestinationRoute,
   resolvePurposeGuidance,
@@ -931,6 +932,10 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
     effectiveActiveRecord?.countryCode === "KW" ||
     effectiveCountry.toLowerCase().includes("kuwait");
 
+  const isQatarSelected =
+    effectiveActiveRecord?.countryCode === "QA" ||
+    effectiveCountry.toLowerCase().includes("qatar");
+
   const stateLocalGuidance = useMemo(() => {
     if (!activeStateContext) return null;
 
@@ -962,12 +967,20 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
           pickupLine,
         };
       }
-      if (isSaudiSelected || isKuwaitSelected) {
+      if (isSaudiSelected || isKuwaitSelected || isQatarSelected) {
+        const missionLabel = isSaudiSelected
+          ? "Saudi Arabia (SACM)"
+          : isQatarSelected
+          ? "Qatar Embassy (3-Document Rule)"
+          : "Kuwait Embassy";
+        const qatarExtra = isQatarSelected
+          ? " Qatar Embassy also strictly requires the 3-Document Bundle together (Original Degree + Final/Consolidated Marksheets + Original University Bonafide Letter confirming regular full-time mode)."
+          : "";
         return {
           badge: `Mandatory ${activeStateContext.nodalCity} State HRD`,
           tone: "amber" as const,
           title: `${activeStateContext.cityName} State HRD Required (No SDM Shortcut)`,
-          summary: `For ${isSaudiSelected ? "Saudi Arabia (SACM)" : "Kuwait Embassy"} degree attestation, ${activeStateContext.hrdAuthorityName} (${activeStateContext.hrdTimeline}) is strictly mandatory. Fast-track Delhi SDM is NOT accepted for regular degree work visas.`,
+          summary: `For ${missionLabel} degree attestation, ${activeStateContext.hrdAuthorityName} (${activeStateContext.hrdTimeline}) is strictly mandatory. Fast-track Delhi SDM is NOT accepted for regular degree work visas.${qatarExtra}`,
           issuersLabel: `${activeStateContext.cityName} Universities Covered:`,
           issuersValue: activeStateContext.majorUniversities,
           pickupLine,
@@ -977,7 +990,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
         badge: "Delhi SDM (2–3 Days) or State HRD",
         tone: "teal" as const,
         title: `${activeStateContext.cityName} Degree Pre-Authentication`,
-        summary: `Most Hague Apostille & UAE/Qatar/Oman employers accept the fast-track Delhi SDM route (2–3 working days). If your foreign university or visa office specifically mandates State HRD, we coordinate directly with ${activeStateContext.hrdAuthorityName} (${activeStateContext.hrdTimeline}).`,
+        summary: `Most Hague Apostille & UAE/Oman employers accept the fast-track Delhi SDM route (2–3 working days). If your foreign university or visa office specifically mandates State HRD, we coordinate directly with ${activeStateContext.hrdAuthorityName} (${activeStateContext.hrdTimeline}).`,
         issuersLabel: `${activeStateContext.cityName} Universities Covered:`,
         issuersValue: activeStateContext.majorUniversities,
         pickupLine,
@@ -1024,6 +1037,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
     isGermanySelected,
     isSaudiSelected,
     isKuwaitSelected,
+    isQatarSelected,
   ]);
 
   const purposeGuidance = useMemo(
@@ -1035,6 +1049,8 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
         countryName: resolvedRoute.recognizedCountryName || effectiveCountry,
         isGermany: isGermanySelected,
         isSaudi: isSaudiSelected,
+        isQatar: isQatarSelected,
+        isKuwait: isKuwaitSelected,
       }),
     [
       effectivePurpose,
@@ -1044,6 +1060,8 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
       effectiveCountry,
       isGermanySelected,
       isSaudiSelected,
+      isQatarSelected,
+      isKuwaitSelected,
     ]
   );
 
@@ -1089,6 +1107,12 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
         return `For Saudi Arabia, Indian MEA Apostille is NOT valid. ${secondPersonDocCap} ${requireVerb}: Chamber of Commerce → MEA Normal Attestation → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA ratification (official fee: SAR 30 per attestation).`;
       }
       return `For Saudi Arabia, Indian MEA Apostille is NOT accepted. ${secondPersonDocCap} ${requireVerb}: Notary + State Home Department → MEA Normal Attestation → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA ratification (SAR 30 official fee; certified Arabic translation required for Wakala/legal/court filings).`;
+    }
+    if (isQatarSelected && doc.category === "educational") {
+      return `For Qatar, NEVER use Delhi SDM for educational degrees. ${secondPersonDocCap} ${requireVerb}: Issuing-State HRD (mandatory 3-Document Bundle: Original Degree + Final/Consolidated Marksheets + Original University Bonafide Letter confirming full-time regular mode) → MEA Normal Attestation → Embassy of Qatar (New Delhi) → Qatar MOFA (Doha).`;
+    }
+    if (isKuwaitSelected && doc.category === "educational") {
+      return `For Kuwait, NEVER use Delhi SDM for educational degrees. ${secondPersonDocCap} ${requireVerb}: Issuing-State HRD (mandatory; Delhi SDM is rejected) → MEA Normal Attestation → Embassy of Kuwait (New Delhi) → Kuwait MOFA.`;
     }
     if (record) {
       return record.isHagueConventionApplicable
@@ -1155,15 +1179,16 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
         countryLower.includes("qatar") ||
         countryLower.includes("kuwait") ||
         countryLower.includes("egypt") ||
-        countryLower.includes("china");
+        countryLower.includes("china") ||
+        countryLower.includes("oman");
       return isNonHague
         ? {
-            slug: "/chamber-of-commerce-mea-attestation",
-            label: "Chamber of Commerce + MEA Attestation",
+            slug: "/services/commercial-document-attestation",
+            label: "Chamber of Commerce + MEA Embassy Attestation",
           }
         : {
-            slug: "/chamber-of-commerce-apostille",
-            label: "Chamber of Commerce + Apostille",
+            slug: "/services/commercial-document-attestation",
+            label: "Chamber of Commerce + MEA Commercial Apostille",
           };
     }
     if (docCategory === "educational") {
@@ -1198,7 +1223,35 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
         timestamp: Date.now(),
       });
     }
+    trackRouteFinderEvent("prefill_quote", {
+      country: displayCountry,
+      documentType: displayDocType,
+      documentCategory: docCategory,
+      issuingState: effectiveIssuingState,
+      purpose: displayPurpose,
+    });
     scrollToSectionById(stateContext?.quoteSectionId || "home-quote", "smooth");
+  };
+
+  const handleResetFinder = (scrollToSelector = false) => {
+    setDocumentType("");
+    setCustomDocumentType("");
+    setDestinationCountry("");
+    setCustomCountry("");
+    setPurpose("");
+    setCustomPurpose("");
+    setIssuingState(stateContext?.cityName || "");
+    setDocumentCondition("Original Physical");
+    setDocSearchQuery("");
+    setCountrySearchQuery("");
+    setIsDocDropdownOpen(false);
+    setIsCountryDropdownOpen(false);
+    setValidationMessage("");
+    setSubmittedRouteSignature("");
+    triggerGuidedNextBox(2);
+    if (scrollToSelector) {
+      scrollToSectionById("route-finder", "smooth");
+    }
   };
 
   const HeadingTag = isStandalonePage ? "h1" : "h2";
@@ -1473,6 +1526,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
   return (
     <section
       id={sectionId}
+      data-fga-hide-quick-enquiry="true"
       className={`print:hidden ${
         isEmbeddedCard
           ? "py-6 sm:py-9 px-3.5 sm:px-6 lg:px-8 rounded-2xl sm:rounded-3xl shadow-lg border border-slate-800 scroll-mt-28"
@@ -1925,7 +1979,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                         }
                       }}
                       onChange={(e) => setCustomDocumentType(e.target.value)}
-                      placeholder="Enter valid document name (letters & spaces only, max 30 chars)..."
+                      placeholder="Enter document name (max 30 chars)..."
                       className={`w-full min-h-[44px] pl-3.5 pr-14 py-2.5 text-base sm:text-sm bg-slate-900/90 rounded-xl text-white placeholder:text-slate-400 focus:outline-none transition-colors border-2 ${
                         isCustomDocInvalid
                           ? "border-red-500 focus:ring-2 focus:ring-red-400/50 bg-red-950/30"
@@ -2218,7 +2272,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                       if (blockedCountryNotice) setBlockedCountryNotice("");
                       setCustomCountry(val);
                     }}
-                    placeholder="Type any country e.g. Israel, China, Vietnam, Thailand, Switzerland..."
+                    placeholder="Type country (e.g., Italy, UAE, Germany)..."
                     aria-label="Enter custom destination country"
                     className={`w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
                       isCustomCountryInvalid
@@ -2459,7 +2513,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                         });
                       }}
                       onChange={(e) => setCustomPurpose(e.target.value)}
-                      placeholder="Type e.g. Nursing License, Marriage Abroad, Property POA..."
+                      placeholder="e.g., Nursing License, Marriage, POA..."
                       aria-label="Enter custom purpose of submission"
                       className={`w-full min-h-[44px] pl-3.5 pr-14 py-2.5 text-base sm:text-sm bg-slate-900/90 rounded-xl text-white placeholder:text-slate-500 focus:outline-none transition-colors border-2 ${
                         isCustomPurposeInvalid
@@ -2609,23 +2663,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  setDocumentType("");
-                  setCustomDocumentType("");
-                  setDestinationCountry("");
-                  setCustomCountry("");
-                  setPurpose("");
-                  setCustomPurpose("");
-                  setIssuingState(stateContext?.cityName || "");
-                  setDocumentCondition("Original Physical");
-                  setDocSearchQuery("");
-                  setCountrySearchQuery("");
-                  setIsDocDropdownOpen(false);
-                  setIsCountryDropdownOpen(false);
-                  setValidationMessage("");
-                  setSubmittedRouteSignature("");
-                  triggerGuidedNextBox(2);
-                }}
+                onClick={() => handleResetFinder(false)}
                 className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-700/80 hover:border-slate-500 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors shrink-0 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 <RotateCcw className="w-4 h-4 shrink-0" />
@@ -2838,10 +2876,10 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                         <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div className="space-y-1 min-w-0">
                           <p className="text-xs sm:text-sm font-extrabold text-amber-950 leading-snug">
-                            Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia
+                            Important Notice: Full Embassy Legalization Required for Saudi Arabia Visas
                           </p>
                           <p className="text-xs text-amber-900 leading-relaxed">
-                            Although Saudi Arabia joined the Hague Convention in Dec 2022, India and Saudi Arabia have <strong>no bilateral Apostille agreement</strong>. All Indian documents require <strong>full Embassy Legalization + Saudi MOFA (SAR 30 fee)</strong>. For degrees, <strong>State HRD</strong> (no SDM) and <strong>Saudi Cultural Attaché</strong> (regular full-time courses only) are mandatory.
+                            Although Saudi Arabia acceded to the Hague Convention effective Dec 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa filings, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require <strong>full Embassy Legalization + Saudi MOFA (SAR 30 fee)</strong> rather than an Indian MEA Apostille. For degrees, <strong>State HRD</strong> (no SDM) and <strong>Saudi Cultural Attaché</strong> (regular full-time courses only) are mandatory.
                           </p>
                         </div>
                       </div>
@@ -3421,12 +3459,21 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                 </div>
               )}
 
-              {/* Prominent WhatsApp CTA Button + Download PDF Checklist + Pre-Fill Quote & Service Link */}
+              {/* Prominent WhatsApp CTA Button + Pre-Fill Quote, Reset & Service Link */}
               <div className="pt-1 space-y-2.5">
                 <a
                   href={getWhatsAppUrl(generateWhatsAppInquiry())}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackRouteFinderEvent("whatsapp_enquiry", {
+                      country: displayCountry,
+                      documentType: displayDocType,
+                      documentCategory: docCategory,
+                      issuingState: effectiveIssuingState,
+                      purpose: displayPurpose,
+                    })
+                  }
                   className="w-full min-h-[48px] flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm sm:text-base font-bold text-white bg-[#25D366] hover:bg-[#20bd5a] active:scale-98 rounded-xl shadow-md transition-all select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                 >
                   <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
@@ -3447,7 +3494,14 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          trackRouteFinderEvent("priority_call", {
+                            country: displayCountry,
+                            documentType: displayDocType,
+                            documentCategory: docCategory,
+                            issuingState: effectiveIssuingState,
+                            purpose: displayPurpose,
+                          });
                           openGlobalPriorityCallModal({
                             defaultDocument: displayDocType || "",
                             defaultNote: displayCountry
@@ -3457,8 +3511,8 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                                   displayPurpose
                                 )
                               : "",
-                          })
-                        }
+                          });
+                        }}
                         className="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#0B2545] hover:bg-[#103563] border border-[#0B2545] rounded-xl transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                       >
                         <Phone className="w-4 h-4 text-teal-300 shrink-0" />
@@ -3474,6 +3528,15 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                         <ArrowRight className="w-4 h-4 text-teal-700 shrink-0" />
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleResetFinder(true)}
+                      className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#0B2545] bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                    >
+                      <RotateCcw className="w-4 h-4 text-teal-700 shrink-0" />
+                      <span>Reset &amp; Check Another Route</span>
+                    </button>
 
                     {onSelectService && (
                       <a
@@ -3494,7 +3557,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                       <div className="space-y-0.5 min-w-0">
                         <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-teal-300">
                           <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                          <span>Free New Delhi Desk Pre-Check</span>
+                          <span>New Delhi Desk Pre-Check</span>
                         </span>
                         <p className="text-xs sm:text-[13px] font-bold text-white leading-snug">
                           Have a Laminated Degree or Name Mismatch? Send a Scan for Pre-Check.
@@ -3504,7 +3567,7 @@ export const RouteFinder: React.FC<RouteFinderProps> = ({
                         href={getWhatsAppUrl(
                           `Hello Fatima Global Attestation, I have a ${documentCondition} ${displayDocType}${
                             effectiveIssuingState ? ` (Issued in ${effectiveIssuingState})` : ""
-                          } for ${displayCountry} and would like a free scan pre-check for lamination removal or name-mismatch compliance before couriering.`
+                          } for ${displayCountry} and would like a pre-submission scan pre-check for lamination removal or name-mismatch compliance before couriering.`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"

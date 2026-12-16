@@ -88,7 +88,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "What is the difference between MEA Apostille and Embassy Attestation?",
     answer:
-      "The difference depends entirely on your destination country:\n• MEA Apostille (Sticker): Accepted in 125+ Hague Convention member countries mutually in force with India (such as Italy, Austria, France, Netherlands, Spain, UK, USA, Canada, Australia, Oman, Bahrain, and Vietnam — effective Sept 11, 2026).\n• MEA Normal Attestation + Embassy Legalization (Ink Stamps): Required for Non-Hague & bilateral-exception countries (such as the UAE, Saudi Arabia, Qatar, Kuwait, Mainland China, Egypt, Malaysia, and Taiwan) where the destination Embassy in New Delhi (and MOFA abroad for Gulf states) must stamp the document.\n• Germany Exception (HCCH Article 12 Objection): Germany does not accept Indian MEA Apostilles; students require mandatory APS India verification, while civil/legal records follow German Mission verification rules.",
+      "The difference depends entirely on your destination country:\n• MEA Apostille (Sticker): Accepted in 125+ Hague Convention member countries mutually in force with India (such as Italy, Austria, France, Netherlands, Spain, UK, USA, Canada, Australia, Bahrain, Oman for personal/educational records, Algeria since Jul 9, 2026, and Vietnam since Sept 11, 2026).\n• MEA Normal Attestation + Embassy Legalization (Ink Stamps): Required for Non-Hague & bilateral-exception countries (such as the UAE, Saudi Arabia, Qatar, Kuwait, Mainland China, Egypt, Malaysia, Thailand until Feb 28, 2027, Taiwan, and Oman commercial/customs invoices & COO under HCCH Art. 1(3)) where the destination Embassy in New Delhi (and MOFA abroad for Gulf states) must stamp the document.\n• Germany Exception (HCCH Article 12 Objection): Germany does not accept Indian MEA Apostilles; students require mandatory APS India verification, while civil/legal records follow German Mission verification rules.",
   },
   {
     id: "faq-sdm-vs-hrd",
@@ -104,7 +104,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How do I get my Indian University Degree Certificate and Marksheets apostilled for study or work abroad?",
     answer:
-      "To apostille a Degree Certificate, Diploma, or Transcripts from India:\n1) Share a clear scan of your degree and passport copy on WhatsApp for a pre-submission audit.\n2) Depending on your destination country's rule, your degree undergoes either Delhi SDM verification (fast 2–4 working days) or State HRD / e-Sanad university verification.\n3) The Ministry of External Affairs (MEA) affixes the official QR-coded Hague Apostille sticker on the reverse of the original degree.\n4) If your destination is Italy, Germany, Spain, or France, we also coordinate required Sworn/Certified Translations after the Apostille.",
+      "To apostille a Degree Certificate, Diploma, or Transcripts from India:\n1) Share a clear scan of your degree and passport copy on WhatsApp for a pre-submission audit.\n2) Depending on your destination country's rule, your degree undergoes either Delhi SDM verification (fast 2–4 working days) or State HRD / e-Sanad university verification.\n3) The Ministry of External Affairs (MEA) affixes the official QR-coded Hague Apostille sticker on the reverse of the original degree.\n4) If your destination is Italy, Spain, France, or Portugal, we also coordinate required Sworn/Certified Translations after the Apostille (for Germany, which does not accept Indian MEA Apostille under HCCH Art. 12, we guide you on APS India / Anabin / ZAB & Sworn German Translations).",
   },
   {
     id: "faq-5",
@@ -156,7 +156,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "Does Saudi Arabia accept an MEA Apostille sticker, or is Saudi Embassy Attestation still required?",
     answer:
-      "No — do NOT pay for an MEA Apostille sticker for Saudi Arabia without checking first. Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not operate a bilateral Apostille arrangement for standard Indian visa and embassy filings. Regular educational degrees require the full 5-step chain: State HRD (SDM is not accepted) → MEA Normal Attestation → Saudi Cultural Attaché → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA (SAR 30). Personal certificates (Marriage, Birth, PCC), Legal Heir (Warisana), Wakala POA, and commercial files also follow MEA Normal Attestation + Royal Saudi Embassy legalization + Saudi MOFA.",
+      "No — do NOT pay for an MEA Apostille sticker for Saudi Arabia without checking first. Although Saudi Arabia joined the Hague Apostille Convention in December 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa filings, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require full Embassy Legalization + Saudi MOFA (SAR 30) rather than an Indian MEA Apostille. Regular educational degrees require the full 5-step chain: State HRD (SDM is not accepted) → MEA Normal Attestation → Saudi Cultural Attaché → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA (SAR 30). Personal certificates (Marriage, Birth, PCC), Legal Heir (Warisana), Wakala POA, and commercial files also follow MEA Normal Attestation + Royal Saudi Embassy legalization + Saudi MOFA.",
   },
   {
     id: "faq-10",
@@ -165,7 +165,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How does Embassy Legalization and MOFA Attestation work for Qatar, Kuwait, Egypt, Malaysia, and Taiwan?",
     answer:
-      "For Non-Hague destinations such as Qatar, Kuwait, Egypt, Malaysia, and Taiwan (as well as UAE, Saudi Arabia, and Mainland China), an Apostille sticker is not valid. Your original document must first receive SDM / State HRD / Chamber authentication and an MEA Normal Attestation ink stamp in New Delhi (₹0 statutory MEA fee), after which our consular desk submits it to the respective Foreign Embassy in New Delhi for final consular legalization. (Note: Bahrain and Vietnam are Hague Apostille Convention members and accept an MEA Apostille sticker.)",
+      "For Non-Hague destinations such as Qatar, Kuwait, Egypt, Malaysia, and Taiwan (as well as UAE, Saudi Arabia, and Mainland China), an Apostille sticker is not valid. Your original document must first receive Issuing-State HRD (strictly mandatory for Qatar, Kuwait, and Saudi educational degrees — Delhi SDM is rejected; Qatar also enforces the 3-Document Bundle of Degree + Final Marksheets + University Bonafide Letter), Home Dept / SDM (for personal documents), or Chamber authentication (for commercial documents), followed by an MEA Normal Attestation ink stamp in New Delhi (₹0 statutory MEA fee) and Foreign Embassy legalization. (Note: Bahrain, Algeria, and Vietnam are Hague Apostille Convention members and accept an MEA Apostille sticker.)",
   },
 
   // === 4. SAUDI ARABIA DEATH CLAIM, LEGAL HEIR (WARISA), WAKALA POA & GOSI ===
@@ -196,7 +196,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How does Commercial Document Attestation work through the Chamber of Commerce and MEA?",
     answer:
-      "All business, corporate, and export documents—such as Commercial Invoices, Certificates of Origin (COO), Packing Lists, Board Resolutions, Certificates of Incorporation (COI), Memorandum & Articles of Association (MOA/AOA), Agency Agreements, and Corporate Powers of Attorney—must first be verified and stamped by a recognized Indian Chamber of Commerce (such as PHDCCI, FICCI, ASSOCHAM, or FIEO). After Chamber endorsement, the document is submitted to the MEA for either a Commercial Hague Apostille sticker (for Hague countries) or MEA Normal Attestation + Foreign Embassy Legalization (for UAE, Saudi Arabia, Qatar, Kuwait, Egypt, etc.).",
+      "All business, corporate, and export documents—such as Commercial Invoices, Certificates of Origin (COO), Packing Lists, Board Resolutions, Certificates of Incorporation (COI), Memorandum & Articles of Association (MOA/AOA), Agency Agreements, and Corporate Powers of Attorney—must first be verified and stamped by a recognized Indian Chamber of Commerce (such as PHDCCI, FICCI, ASSOCHAM, or FIEO). After Chamber endorsement, the document is submitted to the MEA for either a Commercial Hague Apostille sticker (for Hague countries) or MEA Normal Attestation + Foreign Embassy Legalization (for UAE, Saudi Arabia, Qatar, Kuwait, Egypt, and Oman customs/trade Invoices & COO excluded from Apostille under HCCH Art. 1(3)).",
   },
   {
     id: "faq-14",
@@ -236,7 +236,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How do your Country Student Visa and Work Visa Document Checklists help Indian applicants?",
     answer:
-      "Our Visa Checklists hub (/visa-checklist) provides country-by-country document preparation guides for 30+ major destinations—including Italy Student Visa (DOV / CIMEA), Germany Student & Opportunity Card / EU Blue Card, Israel B/1 Work Visa (PCC & Medical rules), France Campus France, Spain BLS, Poland, Lithuania, Portugal, UK, USA, UAE, and Saudi Arabia. Note that we are a document authentication, apostille, attestation, and translation agency (not a visa grant agent or job recruiter)—we help you prepare, apostille, attest, and translate your mandatory civil, educational, and police clearance documents so your VFS or Embassy file is 100% compliant.",
+      "Our Visa Checklists hub (/visa-checklist) provides country-by-country document preparation guides for 100 countries (200 Student & Work Visa checklists)—including Italy Student Visa (DOV / CIMEA), Germany Student & Opportunity Card / EU Blue Card, Israel B/1 Work Visa (PCC & Medical rules), France Campus France, Spain BLS, Poland, Lithuania, Portugal, Greece, UK, USA, UAE, and Saudi Arabia. Note that we are a document authentication, apostille, attestation, and translation agency (not a visa grant agent or job recruiter)—we help you prepare, apostille, attest, and translate your mandatory civil, educational, and police clearance documents so your VFS or Embassy file is 100% compliant.",
   },
 
   // === 8. PROCESS, QUOTES, COURIER SAFETY & FGA LIVE ORDER TRACKING ===
@@ -278,7 +278,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "My VFS or Embassy visa appointment is in 5 to 7 days, and State HRD takes 3–4 weeks. What should I do?",
     answer:
-      "We know how stressful it is when your university admission letter or job contract arrives late and your VFS slot is right around the corner. For over 90% of destinations (including USA, UK, Germany, France, Spain, Netherlands, Poland, UAE, and Qatar), our fast-track New Delhi SDM + MEA Apostille/Attestation route completes in just 2 to 3 working days and is legally accepted in place of slow State HRD verification. Message us your destination country and appointment date on WhatsApp so we can prioritize your file immediately.",
+      "We know how stressful it is when your university admission letter or job contract arrives late and your VFS slot is right around the corner. For over 90% of standard Hague and corporate destinations (including USA, UK, Canada, France, Spain, Netherlands, Poland, Australia, Oman, Bahrain, and standard UAE corporate/personal visas), our fast-track New Delhi SDM + MEA Apostille/Attestation route completes in just 2 to 3 working days where State HRD is not mandated. (Note: Qatar Embassy degrees, Saudi Cultural Attaché degrees, Kuwait degrees, and strict Italy DOV degrees strictly mandate Issuing-State HRD, while Germany uses APS India / Anabin H+ / ZAB instead of Indian MEA Apostille.) Message us your destination country and appointment date on WhatsApp so we can confirm the fastest compliant route immediately.",
   },
   {
     id: "faq-23",
@@ -314,7 +314,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "What is the difference between Delhi SDM and State HRD attestation for Gulf countries?",
     answer:
-      "Both SDM (Sub-Divisional Magistrate, New Delhi) and State HRD (Higher Education Department of the degree-issuing state) serve as the pre-authentication step before MEA New Delhi stamping:\n• Delhi SDM Route (2–3 working days): Widely accepted for UAE (Dubai/Abu Dhabi), Qatar, Oman, and Bahrain employment & family visas when HRD is not strictly mandated by the employer.\n• State HRD Route (15–30 working days): Verified directly through the home state Education Department and the awarding university. State HRD is mandatory for Kuwait Embassy attestation, Saudi Cultural Attaché / Saudi QVP certain professional degree categories, and nursing/medical licensing authorities across the GCC.",
+      "Both SDM (Sub-Divisional Magistrate, New Delhi) and State HRD (Higher Education Department of the degree-issuing state) serve as the pre-authentication step before MEA New Delhi stamping:\n• Delhi SDM Route (2–3 working days): Widely accepted for UAE (Dubai/Abu Dhabi corporate visas where MOE equivalency is not demanded), Oman, Bahrain, and Qatar personal civil certificates (Birth/Marriage) when State HRD/Home is not strictly mandated.\n• State HRD Route (15–30 working days): Verified directly through the home state Education Department and the awarding university. State HRD is mandatory for Qatar Embassy educational degrees (along with University Bonafide Letter + Final Marksheet), Kuwait Embassy degree attestation, Saudi Cultural Attaché / Mosadaqa / QVP degree categories, UAE MOE Equivalency / Golden Visa, and nursing/medical licensing authorities across the GCC.",
   },
   {
     id: "faq-27",
@@ -341,7 +341,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How do I get my Indian Police Clearance Certificate (PCC) apostilled or attested for work or immigration visas?",
     answer:
-      "A Passport Seva Kendra (PSK) or Regional Passport Office (RPO) issued PCC is the cleanest and fastest format for international authentication:\n• For Hague Countries (Portugal, Poland, Italy, France, Spain, Netherlands, Israel, Australia, etc.): Completed via Delhi SDM + MEA Hague Apostille sticker in 2–3 working days.\n• For Non-Hague Gulf Countries (UAE, Saudi Arabia, Qatar, Kuwait): Completed via SDM + MEA Normal Attestation + Destination Embassy Legalization.\nNote: Most embassies treat PCCs as valid for only 3 to 6 months from the issue date, so we prioritize express turnaround once your original PSK PCC is received.",
+      "A Passport Seva Kendra (PSK) or Regional Passport Office (RPO) issued PCC is the cleanest and fastest format for international authentication—and because it is already issued by an MEA Central Government Passport Authority, it goes directly to MEA (no Notary or Delhi SDM required; only local State Police PCCs require State Home Dept / SDM):\n• For Hague Countries (Portugal, Poland, Italy, France, Spain, Netherlands, Israel, Australia, Oman, Vietnam, etc.): Completed via Direct MEA Hague Apostille sticker in 2–3 working days.\n• For Non-Hague & Embassy-Required Gulf Countries (UAE, Qatar, Kuwait, and Saudi Embassy filings): Completed via Direct MEA Normal Attestation + Destination Embassy Legalization.\nNote: Most embassies treat PCCs as valid for only 3 to 6 months from the issue date, so we prioritize express turnaround once your original PSK PCC is received.",
   },
   {
     id: "faq-30",
@@ -377,7 +377,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "Can you attest Commercial Invoices, Certificates of Origin (COO), and Free Sale Certificates urgently for export shipments?",
     answer:
-      "Yes. We coordinate fast-track Chamber of Commerce endorsement (PHDCCI / FICCI / ASSOCHAM / FIEO) followed by MEA Commercial Apostille (for Hague countries) or MEA Normal Attestation + Embassy Legalization (for UAE, Saudi Arabia, Qatar, Kuwait, Egypt, Jordan, and Iraq). For urgent customs clearance shipments, Delhi Chamber + MEA Commercial Apostille can often be completed in 2 to 3 working days once signed letterhead originals and director KYC copies are received.",
+      "Yes. We coordinate fast-track Chamber of Commerce endorsement (PHDCCI / FICCI / ASSOCHAM / FIEO) followed by MEA Commercial Apostille (for Hague countries) or MEA Normal Attestation + Embassy Legalization (for UAE, Saudi Arabia, Qatar, Kuwait, Egypt, Jordan, Iraq, and Oman Commercial Invoices / Certificates of Origin under HCCH Art. 1(3)). For urgent customs clearance shipments, Delhi Chamber + MEA Commercial Apostille can often be completed in 2 to 3 working days once signed letterhead originals and director KYC copies are received.",
   },
   {
     id: "faq-34",
@@ -386,7 +386,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "Why do MEA or Foreign Embassies reject Indian documents during apostille or attestation?",
     answer:
-      "The five most common causes of government or embassy rejection are:\n1) Plastic Lamination: The MEA and Embassies cannot affix stamps or stickers onto laminated paper—lamination must be safely removed from the reverse side first.\n2) Name or DOB Mismatches: Spelling differences between your Degree/Birth/Marriage Certificate and your Passport.\n3) Wrong Pre-Authentication Route: Using Delhi SDM when State HRD is mandatory (such as Saudi Arabia or Kuwait degrees).\n4) Plain Photocopies or Unclear Seals: Submitting Xerox copies or faded university/registrar signatures.\n5) Unverified Translations: Submitting non-sworn translations to European embassies (France, Germany, Italy, Spain).\nOur free Pre-Submission Scan Audit catches all five issues before you ever courier your original.",
+      "The five most common causes of government or embassy rejection are:\n1) Plastic Lamination: The MEA and Embassies cannot affix stamps or stickers onto laminated paper—lamination must be safely removed from the reverse side first.\n2) Name or DOB Mismatches: Spelling differences between your Degree/Birth/Marriage Certificate and your Passport.\n3) Wrong Pre-Authentication Route: Using Delhi SDM when State HRD is mandatory (such as Saudi Arabia, Qatar Embassy, or Kuwait degrees).\n4) Plain Photocopies or Unclear Seals: Submitting Xerox copies or faded university/registrar signatures.\n5) Unverified Translations: Submitting non-sworn translations to European embassies (France, Germany, Italy, Spain).\nOur free Pre-Submission Scan Audit catches all five issues before you ever courier your original.",
   },
   {
     id: "faq-35",

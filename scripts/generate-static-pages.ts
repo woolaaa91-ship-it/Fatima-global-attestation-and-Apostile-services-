@@ -6,7 +6,7 @@
  * - All Country Attestation & Apostille Pages (`/countries/[slug]`)
  * - All 26 Certified Language Translation Pages (`/translation/[slug]`)
  * - All Pan-India State & City Location Pages (`/locations/[state]`)
- * - All 128 Country Visa Checklist Pages (`/visa-checklist/[slug]`)
+ * - All 200 Country Visa Checklist Pages (`/visa-checklist/[slug]`)
  * - All Knowledge Centre / Blog Articles (`/blog/[slug]`)
  * - Static `dist/sitemap.xml` and `dist/robots.txt`
  */
@@ -16,8 +16,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import {
   resolveRouteSEO,
-  buildStaticRouteSeoNoscript,
+  buildStaticRouteRootHtml,
   generateRobotsTxt,
+  generateLlmsTxt,
+  generateLlmsFullTxt,
 } from "../src/utils/seo.ts";
 import {
   PUBLIC_INDEXABLE_ROUTES,
@@ -26,7 +28,6 @@ import {
 } from "../src/utils/generateSitemap.ts";
 import { generateStaticParams as generateVisaStaticParams } from "../src/data/visaChecklists.ts";
 import { generateLocationStaticParams } from "../src/data/dedicatedPages.ts";
-import { INDEXABLE_COUNTRIES } from "../src/data/countryDirectory.ts";
 import { generateDocumentStaticParams } from "../src/data/documentCatalog.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -106,7 +107,7 @@ function buildStaticHtmlForRoute(templateHtml: string, routePath: string): strin
 
   if (seo.path !== "/") {
     html = html.replace(
-      /<link\s+rel="preload"[^>]*href="\/assets\/aistudio\/hero_reference_illustration_clean\.webp"[^>]*\/?>\s*/i,
+      /<link\s+rel="preload"[^>]*href="\/assets\/media\/hero_reference_illustration_clean\.webp"[^>]*\/?>\s*/i,
       ""
     );
   }
@@ -132,9 +133,19 @@ function buildStaticHtmlForRoute(templateHtml: string, routePath: string): strin
     /<noscript\s+id="fga-static-seo-snapshot">[\s\S]*?<\/noscript>/gi,
     ""
   );
-  const staticNoscriptSnapshot = buildStaticRouteSeoNoscript(routePath);
-  if (staticNoscriptSnapshot) {
-    html = html.replace(/<\/body>/i, `${staticNoscriptSnapshot}</body>`);
+  const staticRootHtml = buildStaticRouteRootHtml(routePath);
+  if (staticRootHtml) {
+    if (html.includes("<!--FGA_SSR_ROOT_START-->")) {
+      html = html.replace(
+        /<!--FGA_SSR_ROOT_START-->[\s\S]*?<!--FGA_SSR_ROOT_END-->/i,
+        staticRootHtml
+      );
+    } else {
+      html = html.replace(
+        /<div\s+id="root"([^>]*)><\/div>/i,
+        `<div id="root"$1>${staticRootHtml}</div>`
+      );
+    }
   }
 
   return html;
@@ -162,7 +173,7 @@ function runStaticGeneration() {
 
   const templateHtml = fs.readFileSync(distIndexPath, "utf-8");
 
-  // 1. Statically generate all 128 `/visa-checklist/[slug]` pages via generateStaticParams()
+  // 1. Statically generate all 200 `/visa-checklist/[slug]` pages via generateStaticParams()
   const staticVisaSlugs = generateVisaStaticParams();
   let generatedVisaCount = 0;
 
@@ -173,11 +184,13 @@ function runStaticGeneration() {
     generatedVisaCount += 1;
   }
 
-  // 2. Statically generate all `/locations/[state]` pages via generateLocationStaticParams()
+  // 2. Statically generate all canonical `/locations/[state]` pages via generateLocationStaticParams()
   const staticLocationStates = generateLocationStaticParams();
   let generatedLocationCount = 0;
 
   for (const { state } of staticLocationStates) {
+    // Skip legacy apostille-agent-* aliases (301 redirected in server.ts)
+    if (state.startsWith("apostille-agent-")) continue;
     const routePath = `/locations/${state}`;
     const pageHtml = buildStaticHtmlForRoute(templateHtml, routePath);
     writeStaticRouteFiles(routePath, pageHtml);
@@ -195,7 +208,7 @@ function runStaticGeneration() {
     generatedDocumentCount += 1;
   }
 
-  // 3. Statically generate all other indexable routes (Services, Countries, Translations, Blog)
+  // 3. Statically generate all other canonical indexable routes (Services, Countries, Translations, Blog)
   let totalRoutesGenerated =
     generatedVisaCount + generatedLocationCount + generatedDocumentCount;
   for (const route of PUBLIC_INDEXABLE_ROUTES) {
@@ -212,16 +225,6 @@ function runStaticGeneration() {
     totalRoutesGenerated += 1;
   }
 
-  // 3b. Also generate static HTML files for short country alias slugs (e.g. /countries/germany -> canonical /countries/germany-apostille)
-  for (const country of INDEXABLE_COUNTRIES) {
-    if (country.slug !== country.canonicalSlug) {
-      const aliasRoutePath = `/countries/${country.slug}`;
-      const pageHtml = buildStaticHtmlForRoute(templateHtml, aliasRoutePath);
-      writeStaticRouteFiles(aliasRoutePath, pageHtml);
-      totalRoutesGenerated += 1;
-    }
-  }
-
   // 4. Enrich root dist/index.html with Homepage (/) static SEO snapshot & JSON-LD after sub-routes are built
   const homePageHtml = buildStaticHtmlForRoute(templateHtml, "/");
   fs.writeFileSync(distIndexPath, homePageHtml, "utf-8");
@@ -230,23 +233,25 @@ function runStaticGeneration() {
   const notFoundHtml = buildStaticHtmlForRoute(templateHtml, "/404");
   fs.writeFileSync(path.join(distDir, "404.html"), notFoundHtml, "utf-8");
 
-  // 5. Write static sitemap.xml (synced to both dist/ and public/) and robots.txt into dist/
+  // 5. Write static sitemap.xml, llms.txt, llms-full.txt, and robots.txt synced to both dist/ and public/
   const sitemapXml = generateSitemapXml();
   const crawlStats = crawlSiteRoutes();
+  const robotsTxt = generateRobotsTxt();
+  const llmsTxt = generateLlmsTxt();
+  const llmsFullTxt = generateLlmsFullTxt();
+  const publicDir = path.resolve(__dirname, "../public");
+
   fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf-8");
-  fs.writeFileSync(
-    path.resolve(__dirname, "../public/sitemap.xml"),
-    sitemapXml,
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(distDir, "robots.txt"),
-    generateRobotsTxt(),
-    "utf-8"
-  );
+  fs.writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf-8");
+  fs.writeFileSync(path.join(distDir, "robots.txt"), robotsTxt, "utf-8");
+  fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt, "utf-8");
+  fs.writeFileSync(path.join(distDir, "llms.txt"), llmsTxt, "utf-8");
+  fs.writeFileSync(path.join(publicDir, "llms.txt"), llmsTxt, "utf-8");
+  fs.writeFileSync(path.join(distDir, "llms-full.txt"), llmsFullTxt, "utf-8");
+  fs.writeFileSync(path.join(publicDir, "llms-full.txt"), llmsFullTxt, "utf-8");
 
   console.log(
-    `[SSG] Pre-generated ${generatedVisaCount} /visa-checklist/[slug] + ${generatedLocationCount} /locations/[state] + ${generatedDocumentCount} /documents/[slug] pages (${totalRoutesGenerated} total static SEO pages) + Homepage index.html + sitemap.xml (${crawlStats.totalUrls} canonical URLs across ${crawlStats.deepLinksScanned} deep links) & robots.txt.`
+    `[SSG] Pre-generated ${generatedVisaCount} /visa-checklist/[slug] + ${generatedLocationCount} /locations/[state] + ${generatedDocumentCount} /documents/[slug] pages (${totalRoutesGenerated} total static SEO pages) + Homepage index.html + sitemap.xml (${crawlStats.totalUrls} canonical URLs across ${crawlStats.deepLinksScanned} deep links), robots.txt & llms.txt.`
   );
 }
 

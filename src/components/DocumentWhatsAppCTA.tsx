@@ -30,14 +30,16 @@ const SLUG_TO_SMART_SUBJECT: Record<string, string> = {
   "/services/birth-certificate-apostille": "Birth Certificate Attestation",
   "/documents/marriage-certificate-apostille": "Marriage Certificate Attestation",
   "/services/marriage-certificate-apostille": "Marriage Certificate Attestation",
-  "/documents/police-clearance-certificate-pcc-apostille":
+  "/documents/pcc-passport-office-rpo-apostille":
     "Police Clearance Certificate (PCC) Apostille",
+  "/documents/pcc-state-police-sp-office-apostille":
+    "State Police Clearance Certificate (PCC) Apostille",
   "/services/pcc-apostille": "Police Clearance Certificate (PCC) Apostille",
-  "/documents/single-status-bachelorhood-certificate-apostille":
+  "/documents/single-status-unmarried-certificate-apostille":
     "Single Status Certificate Apostille",
   "/services/single-status-certificate-apostille":
     "Single Status Certificate Apostille",
-  "/documents/power-of-attorney-personal-apostille":
+  "/documents/personal-power-of-attorney-poa-apostille":
     "Power of Attorney Attestation",
   "/services/power-of-attorney-apostille": "Power of Attorney Attestation",
   "/documents/death-certificate-apostille": "Death Certificate Attestation",
@@ -391,7 +393,7 @@ export const DocumentWhatsAppCTA: React.FC<DocumentWhatsAppCTAProps> = ({
                       onChange={(e) =>
                         setOtherDocNote(e.target.value.slice(0, MAX_OTHER_NOTE_CHARS))
                       }
-                      placeholder="Or type another document (letters & spaces only, max 30 chars)..."
+                      placeholder="Type another document (max 30 chars)..."
                       aria-label="Specify other documents"
                       className={`w-full rounded-lg bg-slate-950 border px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
                         isOtherDocNoteInvalid

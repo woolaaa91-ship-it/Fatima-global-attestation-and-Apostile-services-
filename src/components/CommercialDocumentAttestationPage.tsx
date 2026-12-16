@@ -33,10 +33,12 @@ import {
   scrollToSectionById,
   scrollToRouteResult,
 } from "../utils/modalHistory";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { QuoteForm } from "./QuoteForm";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
@@ -65,13 +67,13 @@ const COMMERCIAL_ROUTES_OVERVIEW = [
     badge: "Route 1 • Hague Member Countries",
     title: "Chamber of Commerce + MEA Apostille",
     description:
-      "For Hague Convention countries (e.g., Italy, USA, UK, France, Netherlands, Spain, Oman, Canada). Your corporate document is first verified by a recognized Chamber of Commerce and then receives the ₹50 MEA Commercial Apostille sticker. (Note: Germany maintains an HCCH Article 12 objection and requires German Mission certification for commercial POAs.)",
+      "For Hague Convention countries (e.g., Italy, USA, UK, France, Netherlands, Spain, Bahrain, Canada, Vietnam since Sep 2026, and non-customs corporate records for Oman). Your corporate document is first verified by a recognized Chamber of Commerce and then receives the ₹50 MEA Commercial Apostille sticker. (Note: Germany and Mainland China maintain HCCH Article 12 objections and do not accept Indian MEA Apostilles.)",
   },
   {
     badge: "Route 2 • Gulf, Middle East & Non-Hague",
     title: "Chamber of Commerce + MEA + Embassy",
     description:
-      "Mandatory for UAE, Qatar, Kuwait, Egypt, Iraq, Vietnam, China, and commercial export shipments to Saudi Arabia. After Chamber of Commerce and MEA attestation, the document is legalized by the destination Embassy in New Delhi.",
+      "Mandatory for UAE, Qatar, Kuwait, Egypt, Iraq, Malaysia, Thailand, Mainland China (Art. 12), Saudi Arabia commercial exports, and Oman Commercial Invoices / Certificates of Origin (excluded from Apostille under HCCH Art. 1(3)). After Chamber of Commerce and MEA attestation, the document is legalized by the destination Embassy in New Delhi.",
   },
   {
     badge: "Route 3 • Export Shipment Origin",
@@ -89,9 +91,9 @@ const OFFICIAL_COMMERCIAL_FEES_AND_TIMELINES = [
     icon: <Stamp className="w-5 h-5 text-[#0F766E]" />,
   },
   {
-    title: "Chamber of Commerce & RAC Fee",
+    title: "Chamber of Commerce & MEA Center Fee",
     description:
-      "The MEA does not accept business documents directly. Chamber of Commerce endorsement fees and outsourced RAC agency fees apply per document.",
+      "The MEA does not accept business documents directly. Chamber of Commerce endorsement fees and authorized MEA outsourcing center handling fees (~₹84–₹90/doc + ~₹3/page scan) apply per document.",
     icon: <Building2 className="w-5 h-5 text-[#0F766E]" />,
   },
   {
@@ -213,10 +215,11 @@ const COMMERCIAL_DESTINATIONS = [
   "Qatar / Kuwait (Chamber + MEA Normal + GCC Embassy + MOFA)",
   "Italy / France / Netherlands / Spain / Austria (Chamber + MEA Apostille)",
   "United States (USA) / United Kingdom (UK) (Chamber + MEA Apostille)",
-  "Egypt / Iraq / Jordan / Algeria (Chamber + MEA Normal + Arab Embassy)",
-  "China / Thailand / Philippines (Asian Trade Embassy Legalization)",
-  "Oman / Bahrain / Poland / Other Hague Convention Country (MEA Apostille)",
-  "Germany (HCCH Art. 12 Objection — German Mission / Consular Certification)",
+  "Egypt / Iraq / Jordan (Chamber + MEA Normal + Arab Embassy)",
+  "China / Malaysia / Thailand (until Feb 28, 2027) (Asian Trade Embassy Legalization)",
+  "Bahrain / Philippines / Algeria / Poland / Other Hague Country (MEA Apostille)",
+  "Oman (Non-Customs Corporate → MEA Apostille | Commercial Invoices & COO → Oman Embassy)",
+  "Germany (HCCH Art. 12 — No Indian Apostille / German Notar & Sworn Translation)",
 ];
 
 interface InteractiveCommDocCard {
@@ -583,7 +586,7 @@ const COMMERCIAL_SPECIMENS: CommercialSpecimenItem[] = [
     id: "comm-chamber-apostille-specimen",
     title: "Chamber of Commerce + MEA Commercial Apostille Specimen",
     badge: "Chamber + MEA Apostille",
-    image: "/samples/sample_chamber_apostille_commercial.jpg",
+    image: "/samples/sample_chamber_apostille_commercial.webp",
     privacyLabel: "Illustrative Sample — Corporate Details Protected",
     destinationOrUse:
       "Hague Convention Countries (Italy, Austria, USA, UK, France, Netherlands, Oman, Bahrain)",
@@ -602,7 +605,7 @@ const COMMERCIAL_SPECIMENS: CommercialSpecimenItem[] = [
     id: "comm-chamber-stamp-specimen",
     title: "Recognized Chamber of Commerce Authentication Stamp Layout",
     badge: "Chamber of Commerce Seal",
-    image: "/samples/sample_chamber_of_commerce_attestation.jpg",
+    image: "/samples/sample_chamber_of_commerce_attestation.webp",
     privacyLabel: "Illustrative Sample — Corporate Details Protected",
     destinationOrUse:
       "Mandatory Pre-Verification Step Before MEA & Foreign Embassy Legalization",
@@ -642,7 +645,7 @@ const COMMERCIAL_PROCESS_STEPS = [
     step: 4,
     title: "Foreign Embassy Legalization (If Required)",
     description:
-      "For non-Hague destinations or countries requiring consular legalization for trade documents (such as UAE, Saudi Arabia, Qatar, Kuwait, Egypt, or Vietnam), the document is legalized by the respective Embassy in New Delhi.",
+      "For non-Hague destinations or countries requiring consular legalization for trade documents (such as UAE, Saudi Arabia, Qatar, Kuwait, Egypt, Malaysia, Thailand, or Mainland China), the document is legalized by the respective Embassy in New Delhi.",
   },
 ];
 
@@ -688,7 +691,7 @@ const COMMERCIAL_TRUST_FACTORS = [
   {
     icon: <Receipt className="w-5 h-5 text-teal-700" />,
     title: "Exact Embassy Invoice Slab Check",
-    desc: "Embassies like UAE, Qatar, Kuwait & Egypt charge commercial fees by invoice slab or document type. We share the exact official consular fee upfront.",
+    desc: "Qatar, Kuwait & Egypt charge commercial fees by invoice slab or document tier, while UAE MOFA (eDAS) applies a flat AED 150 fee for export invoices ≥ AED 10,000 (AED 2,000 for general corporate docs like POA/MOA). We share the exact official consular fee upfront.",
   },
   {
     icon: <Truck className="w-5 h-5 text-teal-700" />,
@@ -777,7 +780,7 @@ export const COMMERCIAL_ATTESTATION_FAQS: FAQItem[] = [
     question:
       "What is the official MEA government fee for commercial document apostille?",
     answer:
-      "As per official Ministry of External Affairs (MEA) guidelines, the government fee for an MEA Apostille sticker on a commercial document is ₹50 per document (plus nominal outsourced RAC agency charges). Chamber of Commerce verification fees, foreign embassy consular fees, and our coordination charges are separate.",
+      "As per official Ministry of External Affairs (MEA) guidelines, the government fee for an MEA Apostille sticker on a commercial document is ₹50 per document (plus nominal authorized MEA outsourcing center charges). Chamber of Commerce verification fees, foreign embassy consular fees, and our coordination charges are separate.",
   },
   {
     question:
@@ -1005,20 +1008,40 @@ export const CommercialDocumentAttestationPage: React.FC<
       })
     : null;
 
+  const isOmanCommercialExport = Boolean(
+    checkedResolvedRoute &&
+      (checkedResolvedRoute.countryCode?.toUpperCase() === "OM" ||
+        checkedRoute.country.toLowerCase().includes("oman")) &&
+      /(invoice|certificate of origin|\bcoo\b|packing list|bill of lading|customs|export shipment|free sale|\bfsc\b|shipping)/i.test(
+        checkedDocObj.label
+      )
+  );
+
+  const isGermanPoaDoc = /(power of attorney|\bpoa\b|board resolution)/i.test(
+    checkedDocObj.label
+  );
+
   const computedCommercialChain = !checkedResolvedRoute
     ? ""
     : checkedResolvedRoute.isGermany
-    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → German Mission Consular Legalization (NO Indian MEA Apostille — HCCH Art. 12)"
+    ? isGermanPoaDoc
+      ? "German Consular Signature Certification (Unterschriftsbeglaubigung) at German Mission in India — NO Indian MEA Apostille (HCCH Art. 12; routine German Embassy legalization suspended since 2000)"
+      : "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) + Sworn German Translation (Beeidigter Übersetzer) — NO Indian MEA Apostille (HCCH Art. 12; routine German Embassy legalization suspended since 2000)"
     : checkedResolvedRoute.isSaudi
     ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Royal Saudi Embassy → Saudi MOFA (NO MEA Apostille)"
     : checkedResolvedRoute.isChina
-    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization (HCCH Art. 12 Objection)"
+    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy / CVASC Legalization (HCCH Art. 12 Objection)"
+    : isOmanCommercialExport
+    ? "Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → Embassy of Oman (New Delhi) → Oman MOFA (Oman excludes Commercial Invoices & COO from Hague Apostille under HCCH Art. 1(3))"
     : checkedResolvedRoute.isHagueConventionApplicable === false
     ? `Chamber of Commerce → MEA Normal Attestation (₹0 Govt Fee) → ${checkedRoute.country} Embassy → Destination MOFA`
     : `Chamber of Commerce → MEA Hague Apostille (₹50 Statutory Fee — No Embassy Needed for ${checkedRoute.country})`;
 
   const computedCommercialMeaFeeNote =
-    checkedResolvedRoute?.isHagueConventionApplicable === false
+    checkedResolvedRoute?.isGermany && isGermanPoaDoc
+      ? "German Mission Consular Signature Fee applies directly (confirm wording with your German Notar before signing)"
+      : checkedResolvedRoute?.isHagueConventionApplicable === false ||
+        isOmanCommercialExport
       ? "Official MEA Normal Attestation Fee: ₹0 Govt Fee (Chamber + Embassy fees separate)"
       : "Official MEA Apostille Fee: ₹50/document (Chamber fee separate)";
 
@@ -1075,16 +1098,30 @@ export const CommercialDocumentAttestationPage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiCommWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {selectedCommTitles.length > 0 ? (
+        <a
+          href={getWhatsAppUrl(multiCommWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
@@ -1190,9 +1227,10 @@ export const CommercialDocumentAttestationPage: React.FC<
               through SDM or State HRD. The Ministry of External Affairs (MEA)
               strictly requires{" "}
               <strong>Chamber of Commerce authentication first</strong>. For
-              Hague countries (Italy, USA, UK, France, Netherlands), Chamber +
-              MEA Apostille is valid; for Gulf &amp; non-Hague nations (UAE,
-              Saudi Arabia, Qatar, Kuwait, Egypt, Vietnam), full{" "}
+              Hague countries (Italy, USA, UK, France, Netherlands, Vietnam),
+              Chamber + MEA Apostille is valid; for Gulf, Non-Hague &amp;
+              Article 12 nations (UAE, Saudi Arabia, Qatar, Kuwait, Egypt,
+              Malaysia, Mainland China), full{" "}
               <strong>Chamber + MEA + Foreign Embassy Legalization</strong> is
               mandatory.
             </p>
@@ -1674,87 +1712,61 @@ export const CommercialDocumentAttestationPage: React.FC<
             Convention country or a Non-Hague / GCC nation:
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0A192F] text-white">
-                  <th className="py-3 px-3.5 font-extrabold">Feature</th>
-                  <th className="py-3 px-3.5 font-extrabold text-teal-300">
-                    Chamber + MEA Apostille
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-amber-300">
-                    Chamber + MEA + Embassy
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold">
-                    Certificate of Origin (e-COO)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Authentication Chain
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Company Seal → Chamber of Commerce → MEA Apostille Sticker
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Company Seal → Chamber of Commerce → MEA Stamp → Foreign
-                    Embassy
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    DGFT / Chamber COO Issuance → MEA → Destination Embassy
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Estimated Timeline
-                  </td>
-                  <td className="py-3 px-3.5 font-semibold text-emerald-800">
-                    2–3 Working Days
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    4–8 Working Days (varies by destination Embassy)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    2–5 Working Days (matched with Commercial Invoice)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Target Destinations
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Italy, Austria, France, Spain, Netherlands, UK, USA, Poland,
-                    Oman, Bahrain (Germany uses German Mission consular rules)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    UAE, Qatar, Kuwait, Saudi Arabia, Egypt, Iraq, Mainland China
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    All Middle East, European, African, and Asian import customs
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Typical Documents
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Corporate POA, COI, MOA/AOA, Board Resolutions, Agency
-                    Agreements
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Commercial Invoices, Packing Lists, POA, Free Sale (FSC),
-                    WHO-GMP
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Non-Preferential Certificate of Origin &amp; Export Invoice
-                    Sets
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            className="mt-2"
+            caption="Comparison of Chamber + MEA Apostille, Chamber + MEA + Embassy, and Certificate of Origin (e-COO)"
+            columns={[
+              { header: "Feature" },
+              { header: "Chamber + MEA Apostille", headerClassName: "text-teal-300" },
+              { header: "Chamber + MEA + Embassy", headerClassName: "text-amber-300" },
+              { header: "Certificate of Origin (e-COO)" },
+            ]}
+            rows={[
+              {
+                id: "chain",
+                title: "Authentication Chain",
+                mobileSummary: "Chamber → MEA Apostille vs Embassy vs DGFT e-COO",
+                cells: [
+                  { content: "Company Seal → Chamber of Commerce → MEA Apostille Sticker" },
+                  { content: "Company Seal → Chamber of Commerce → MEA Stamp → Foreign Embassy" },
+                  { content: "DGFT / Chamber COO Issuance → MEA → Destination Embassy" },
+                ],
+              },
+              {
+                id: "timeline",
+                title: "Estimated Timeline",
+                mobileSummary: "Apostille: 2–3d • Embassy: 4–8d • e-COO: 2–5d",
+                cells: [
+                  { content: "2–3 Working Days", className: "font-semibold text-emerald-800" },
+                  { content: "4–8 Working Days (varies by destination Embassy)" },
+                  { content: "2–5 Working Days (matched with Commercial Invoice)" },
+                ],
+              },
+              {
+                id: "destinations",
+                title: "Target Destinations",
+                mobileSummary: "Hague EU/UK/USA/Oman vs UAE/Qatar/Kuwait/Saudi/China",
+                cells: [
+                  {
+                    content:
+                      "Italy, Austria, France, Spain, Netherlands, UK, USA, Poland, Oman, Bahrain (Germany uses German Mission consular rules)",
+                  },
+                  { content: "UAE, Qatar, Kuwait, Saudi Arabia, Egypt, Iraq, Mainland China" },
+                  { content: "All Middle East, European, African, and Asian import customs" },
+                ],
+              },
+              {
+                id: "documents",
+                title: "Typical Documents",
+                mobileSummary: "POA, COI, MOA/AOA vs Invoices, Packing List, FSC, COO",
+                cells: [
+                  { content: "Corporate POA, COI, MOA/AOA, Board Resolutions, Agency Agreements" },
+                  { content: "Commercial Invoices, Packing Lists, POA, Free Sale (FSC), WHO-GMP" },
+                  { content: "Non-Preferential Certificate of Origin & Export Invoice Sets" },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 4. Content Block 3: Commercial Documents We Process (3 Cards Grid — Kept Intact) */}
@@ -1967,6 +1979,28 @@ export const CommercialDocumentAttestationPage: React.FC<
               </div>
             </div>
           </div>
+
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
+                Recurring Export Batches, Law Firms &amp; Trade Consultants
+              </p>
+              <p className="text-xs sm:text-sm text-slate-700">
+                Managing monthly commercial or employee attestation batches? Request our confidential B2B corporate &amp; white-label partner rate card.
+              </p>
+            </div>
+            <a
+              href="/b2b-partners"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate("/b2b-partners");
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0A192F] hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0"
+            >
+              <span>Open B2B Partner Desk</span>
+              <ArrowRight className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+            </a>
+          </div>
         </section>
 
         {/* 5. Official Government Reference Link (Highlight Box — Kept Intact) */}
@@ -1997,6 +2031,13 @@ export const CommercialDocumentAttestationPage: React.FC<
             </div>
           </div>
         </section>
+
+        {/* Standard Required Documents & Chamber/Embassy Working-Days Holiday Notice */}
+        <RequiredDocumentsAndHolidayNotice
+          variant="commercial"
+          contextLabel="Commercial & Chamber of Commerce Attestation"
+          onNavigate={onNavigate}
+        />
 
         {/* 7. FAQs Section (Using Reusable FAQAccordion — Kept Intact + Expanded) */}
         <FAQAccordion

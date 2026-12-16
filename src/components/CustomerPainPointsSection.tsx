@@ -22,6 +22,7 @@ interface SmartProblemCard {
   id: string;
   number: string;
   tabLabel: string;
+  tabHint: string;
   title: string;
   question: string;
   solutionSummary: string;
@@ -43,7 +44,8 @@ const SMART_PROBLEM_CARDS: SmartProblemCard[] = [
   {
     id: "process-confusion",
     number: "01",
-    tabLabel: "Which Process?",
+    tabLabel: "Which Process Do I Need?",
+    tabHint: "Not sure which stamp is required",
     title: "Confused About Which Document Process to Choose?",
     question:
       "Do I need MEA Apostille, Embassy Attestation, State HRD, or Delhi SDM?",
@@ -70,8 +72,9 @@ const SMART_PROBLEM_CARDS: SmartProblemCard[] = [
   {
     id: "apostille-vs-attestation",
     number: "02",
-    tabLabel: "Apostille vs. Attestation",
-    title: "Apostille vs. Attestation?",
+    tabLabel: "Apostille or Embassy?",
+    tabHint: "Right stamp for your country",
+    title: "Apostille vs. Embassy Attestation",
     question: "Which process is actually required for my destination country?",
     solutionSummary:
       "It depends purely on your destination country. Choose the right path upfront so you never pay for the wrong stamp:",
@@ -103,8 +106,9 @@ const SMART_PROBLEM_CARDS: SmartProblemCard[] = [
   {
     id: "hrd-vs-sdm",
     number: "03",
-    tabLabel: "HRD vs. SDM",
-    title: "HRD vs. SDM Confusion",
+    tabLabel: "HRD or Delhi SDM?",
+    tabHint: "Degree verification step",
+    title: "State HRD vs. Delhi SDM — Which One?",
     question: "Which state authority is required to verify my degree?",
     solutionSummary:
       "Know clearly when issuing-state HRD authentication is strictly mandatory (such as Saudi Arabia, Italy DOV, or UAE MOE) versus when the faster 2–3 working day Delhi SDM + MEA pathway is officially accepted.",
@@ -129,8 +133,9 @@ const SMART_PROBLEM_CARDS: SmartProblemCard[] = [
   {
     id: "esanad-pending",
     number: "04",
-    tabLabel: "e-Sanad Pending",
-    title: "e-Sanad Verification Pending",
+    tabLabel: "e-Sanad Stuck?",
+    tabHint: "Online status still pending",
+    title: "e-Sanad Verification Stuck Pending?",
     question: "My online e-Sanad application is stuck with no update.",
     solutionSummary:
       "Many Indian universities and state boards are not digitally linked to the e-Sanad portal, leaving applications pending for weeks. Switch safely to our tracked physical SDM or State HRD + MEA route without losing more time.",
@@ -155,7 +160,8 @@ const SMART_PROBLEM_CARDS: SmartProblemCard[] = [
   {
     id: "deadline-panic",
     number: "05",
-    tabLabel: "Deadline Panic",
+    tabLabel: "Urgent Deadline?",
+    tabHint: "Visa or admission date near",
     title: "Urgent Visa or Admission Deadline?",
     question: "My submission date is close — will my documents be ready in time?",
     solutionSummary:
@@ -448,7 +454,6 @@ export const CustomerPainPointsSection: React.FC<
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const totalCards = SMART_PROBLEM_CARDS.length;
-  const nextCard = SMART_PROBLEM_CARDS[(activeIndex + 1) % totalCards];
 
   /**
    * Computes the total fixed/sticky top chrome height (global Header + StickyPageTabs bar)
@@ -663,7 +668,7 @@ export const CustomerPainPointsSection: React.FC<
                 aria-controls={`problem-panel-${card.id}`}
                 onClick={() => setActiveIndex(index)}
                 onKeyDown={handleTabKeyDown}
-                className={`flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl border text-left transition-colors cursor-pointer ${
+                className={`flex items-start gap-2 px-2.5 sm:px-3.5 py-2.5 min-h-[54px] rounded-xl border text-left transition-colors cursor-pointer ${
                   index === 0 ? "col-span-2 sm:col-span-1" : ""
                 } ${
                   isSelected
@@ -672,14 +677,23 @@ export const CustomerPainPointsSection: React.FC<
                 }`}
               >
                 <span
-                  className={`text-sm font-extrabold tabular-nums shrink-0 ${
+                  className={`text-xs sm:text-sm font-extrabold tabular-nums shrink-0 leading-snug pt-0.5 ${
                     isSelected ? "text-teal-300" : "text-[#0F766E]"
                   }`}
                 >
                   {card.number}
                 </span>
-                <span className="text-sm font-bold leading-snug truncate">
-                  {card.tabLabel}
+                <span className="min-w-0 flex flex-col gap-0.5">
+                  <span className="text-[13px] sm:text-sm font-bold leading-snug whitespace-normal">
+                    {card.tabLabel}
+                  </span>
+                  <span
+                    className={`text-[11px] font-medium leading-tight whitespace-normal ${
+                      isSelected ? "text-slate-300" : "text-slate-600"
+                    }`}
+                  >
+                    {card.tabHint}
+                  </span>
                 </span>
               </button>
             );
@@ -864,67 +878,74 @@ export const CustomerPainPointsSection: React.FC<
             );
           })}
 
-          {/* Tactile In-Place Stepper Footer — Smoothly Returns to Section Top on Next */}
-          <div className="border-t border-slate-200 bg-slate-50/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <ul
-              className="flex items-center gap-0.5 list-none m-0 p-0"
-              aria-label="Problem progress indicator"
-            >
-              {SMART_PROBLEM_CARDS.map((card, index) => {
-                const isCurrent = index === activeIndex;
-                return (
-                  <li key={card.id}>
-                    <button
-                      type="button"
-                      onClick={() => selectCard(index, "always")}
-                      aria-label={`View problem ${index + 1} of ${totalCards}: ${card.tabLabel}`}
-                      aria-current={isCurrent ? "step" : undefined}
-                      className="inline-flex items-center justify-center min-h-[36px] px-1.5 cursor-pointer group"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`block h-2.5 rounded-full transition-all ${
-                          isCurrent
-                            ? "w-8 bg-[#0F766E]"
-                            : "w-2.5 bg-slate-300 group-hover:bg-slate-400"
-                        }`}
-                      />
-                      <span className="sr-only">
-                        {isCurrent ? `Current: Problem ${index + 1}` : `Go to Problem ${index + 1}`}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="flex flex-wrap items-center gap-4">
-              {onNavigate && (
+          {/* Direct 1-Tap Access to High-Search Deep Guides (Replaces redundant Next: ... footer) */}
+          {onNavigate && (
+            <div className="border-t border-slate-200 bg-slate-50/70 px-4 sm:px-6 py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Popular Deep-Dive Guides (Fact-Checked)
+                </p>
                 <a
                   href="/guides/documentation-problems-solutions"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate("/guides/documentation-problems-solutions");
                   }}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] hover:underline min-h-[44px]"
+                  className="group w-full sm:w-auto sm:min-w-[260px] inline-flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-teal-50/90 border border-[#0F766E]/35 hover:border-[#0F766E] text-xs sm:text-sm font-extrabold text-[#0F766E] shadow-2xs active:scale-[0.99] transition-all"
                 >
-                  <span>More: PCC, POA, Name Mismatch, Photocopy &amp; Translation Order</span>
-                  <ArrowRight aria-hidden="true" className="w-4 h-4 shrink-0" />
+                  <span>View all 27+ guides</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform"
+                  />
                 </a>
-              )}
-
-              <button
-                type="button"
-                onClick={() => goNext("always")}
-                className="inline-flex items-center gap-2 text-sm font-bold text-[#0A192F] hover:text-[#0F766E] min-h-[44px] px-2 transition-colors cursor-pointer"
-              >
-                <span>
-                  Next: <span className="text-[#0F766E]">{nextCard.tabLabel}</span>
-                </span>
-                <ArrowRight aria-hidden="true" className="w-4 h-4 text-[#0F766E] shrink-0" />
-              </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {[
+                  {
+                    label: "Does Indian MEA Apostille Expire?",
+                    href: "/guides/does-indian-apostille-expire-validity",
+                  },
+                  {
+                    label: "UAE School TC Attestation (KHDA / ADEK)",
+                    href: "/guides/school-transfer-certificate-attestation-uae-khda-adek",
+                  },
+                  {
+                    label: "Provisional vs. Original Degree Rules",
+                    href: "/guides/provisional-degree-attestation-apostille-india",
+                  },
+                  {
+                    label: "Duplicate or Damaged Degree Attestation",
+                    href: "/guides/duplicate-damaged-degree-attestation-apostille",
+                  },
+                  {
+                    label: "NRI Power of Attorney (Abroad → India)",
+                    href: "/guides/nri-power-of-attorney-abroad-to-india-attestation",
+                  },
+                  {
+                    label: "Minor Child Travel NOC & Adoption Apostille",
+                    href: "/guides/minor-child-travel-consent-single-parent-noc-apostille",
+                  },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(item.href);
+                    }}
+                    className="group flex items-center justify-between gap-2 px-3 py-2.5 min-h-[42px] rounded-lg bg-white hover:bg-teal-50/70 border border-slate-200/90 hover:border-[#0F766E]/40 text-xs font-bold text-[#0A192F] hover:text-[#0F766E] transition-colors"
+                  >
+                    <span className="leading-snug">{item.label}</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0F766E] shrink-0 transition-colors"
+                    />
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

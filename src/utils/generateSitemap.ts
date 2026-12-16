@@ -45,7 +45,7 @@ import {
 } from "../data/problemGuides.ts";
 import { LEGAL_POLICY_LIST } from "../data/legalPolicies.ts";
 
-export const DEFAULT_LAST_VERIFIED_DATE = "2026-11-29";
+export const DEFAULT_LAST_VERIFIED_DATE = "2026-12-15";
 
 export type SitemapRouteCategory =
   | "core"
@@ -126,6 +126,16 @@ const ROUTE_ALIAS_TO_CANONICAL: Record<string, string> = {
   "/guides/mofa-verification": "/mofa-verification",
   "/remove-lamination-from-degree": "/guides/remove-lamination",
   "/lamination-removal-attestation": "/guides/remove-lamination",
+  "/state-hrd-directory": "/guides/state-rac-hrd-directory",
+  "/rac-directory": "/guides/state-rac-hrd-directory",
+  "/hague-apostille-countries": "/guides/hague-convention-apostille-countries-list",
+  "/hague-convention-countries": "/guides/hague-convention-apostille-countries-list",
+  "/non-hague-countries": "/guides/hague-convention-apostille-countries-list",
+  "/ugc-fake-universities": "/guides/ugc-fake-universities-hrd-attestation-india",
+  "/fake-universities-india": "/guides/ugc-fake-universities-hrd-attestation-india",
+  "/gulf-pcc-from-india": "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
+  "/kuwait-visa-stamping": "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
+  "/kuwait-visa-stamping-india": "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
   "/apostille-services-india": "/services/apostille",
   "/educational-document-attestation": "/services/degree-certificate-apostille",
   "/chamber-of-commerce-apostille": "/services/commercial-document-attestation",
@@ -157,6 +167,11 @@ const ROUTE_ALIAS_TO_CANONICAL: Record<string, string> = {
   "/regulatory-disclaimer": "/disclaimer",
   "/cancellation-policy": "/refund-policy",
   "/refund-and-cancellation-policy": "/refund-policy",
+  "/b2b": "/b2b-partners",
+  "/corporate-partners": "/b2b-partners",
+  "/agency-partners": "/b2b-partners",
+  "/schedule-pickup": "/book-pickup",
+  "/embassy-holidays": "/mea-embassy-holidays",
 };
 
 function isValidCanonicalHttpUrl(value: unknown): value is string {
@@ -554,11 +569,46 @@ export function crawlSiteRoutes(customBaseUrl?: string): CrawledSitemapResult {
     parentPath: "/document-safety",
   });
   registerRoute({
+    path: "/guides/state-rac-hrd-directory",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "guide",
+    parentPath: "/services/state-hrd-home-department-attestation",
+  });
+  registerRoute({
+    path: "/guides/hague-convention-apostille-countries-list",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "guide",
+    parentPath: "/services/apostille",
+  });
+  registerRoute({
+    path: "/guides/ugc-fake-universities-hrd-attestation-india",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "guide",
+    parentPath: "/services/degree-certificate-apostille",
+  });
+  registerRoute({
+    path: "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "guide",
+    parentPath: "/services/pcc-apostille",
+  });
+  registerRoute({
     path: "/guides/documentation-problems-solutions",
     changefreq: "weekly",
     priority: "0.95",
     category: "guide",
     parentPath: "/",
+  });
+  registerRoute({
+    path: "/guides/pre-submission-checklists",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "guide",
+    parentPath: "/guides/documentation-problems-solutions",
   });
   for (const problemGuide of PROBLEM_GUIDES) {
     registerRoute({
@@ -576,6 +626,76 @@ export function crawlSiteRoutes(customBaseUrl?: string): CrawledSitemapResult {
     priority: "0.95",
     category: "core",
     parentPath: "/",
+  });
+  registerRoute({
+    path: "/apostille-attestation-cost-calculator",
+    changefreq: "weekly",
+    priority: "0.95",
+    category: "core",
+    parentPath: "/pricing",
+  });
+  registerRoute({
+    path: "/b2b-partners",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "core",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/corporate-hr-services",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "core",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/book-pickup",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "core",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/nri-services",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "core",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/mea-embassy-holidays",
+    changefreq: "monthly",
+    priority: "0.85",
+    category: "guide",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/downloads",
+    changefreq: "monthly",
+    priority: "0.85",
+    category: "guide",
+    parentPath: "/",
+  });
+  registerRoute({
+    path: "/services/dataflow-wes-transcript-verification",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "service",
+    parentPath: "/services/degree-certificate-apostille",
+  });
+  registerRoute({
+    path: "/services/affidavit-single-status-magistrate",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "service",
+    parentPath: "/services/notary-public",
+  });
+  registerRoute({
+    path: "/services/saudi-visa-stamping-wakala",
+    changefreq: "weekly",
+    priority: "0.9",
+    category: "service",
+    parentPath: "/countries/saudi-arabia-attestation",
   });
   registerRoute({
     path: "/about-us",

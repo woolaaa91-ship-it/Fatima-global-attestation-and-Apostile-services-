@@ -8,10 +8,13 @@ import {
   Check,
   ArrowRight,
   AlertTriangle,
+  ExternalLink,
 } from "lucide-react";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { LiveActivityBadge } from "./LiveActivityBadge";
@@ -51,10 +54,10 @@ const SAUDI_PROCESS_STEPS = [
   },
   {
     step: 3,
-    title: "Saudi Cultural Attaché",
-    authority: "Saudi Cultural Attaché Office, New Delhi",
+    title: "Saudi Cultural Attaché & Mosadaqa",
+    authority: "Saudi Cultural Attaché / mosadaqa.sa",
     description:
-      "Mandatory for educational documents to verify the authenticity of your degree and confirm it is a regular, full-time course (distance/online degrees are generally rejected).",
+      "Mandatory for educational documents via the Saudi Cultural Attaché / Mosadaqa (mosadaqa.sa) verification workflow. Confirms university accreditation and verifies your degree is a regular, full-time on-campus course (distance/online degrees are generally rejected).",
   },
   {
     step: 4,
@@ -128,12 +131,22 @@ export const SAUDI_ATTESTATION_FAQS: FAQItem[] = [
   {
     question: "Does Saudi Arabia accept Indian MEA Apostille?",
     answer:
-      "No. Even though Saudi Arabia joined the Hague Apostille Convention in December 2022, India is not part of their bilateral agreement for Apostille. Therefore, an Indian MEA Apostille is not valid for Saudi Arabia—all Indian documents require full traditional Embassy Legalization and Saudi MOFA ratification.",
+      "Although Saudi Arabia joined the 1961 Hague Apostille Convention on December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa filings in India—including Royal Saudi Embassy New Delhi, Saudi Cultural Attaché (Mosadaqa / QVP), Tasheer, and most Saudi employers/ministries—still strictly mandate full traditional Embassy Legalization (State HRD/Home Dept → MEA Normal Attestation → Cultural Attaché for degrees → Royal Saudi Embassy → Saudi MOFA). Never assume a standalone MEA Apostille will be accepted for a Saudi visa without written confirmation from your Saudi sponsor.",
+  },
+  {
+    question: "What is Saudi Mosadaqa (mosadaqa.sa) and how is it connected to the Saudi Cultural Attaché?",
+    answer:
+      "Mosadaqa (مصادقة — meaning 'authentication') is the official electronic verification platform (mosadaqa.sa) used by the Saudi Ministry of Education and the Saudi Cultural Attaché (SACM) to authenticate foreign educational degrees. After State HRD and MEA Normal Attestation in India, Mosadaqa / Cultural Attaché verification confirms with your Indian university that your degree is genuine and completed in regular, full-time on-campus mode before final Royal Saudi Embassy stamping.",
+  },
+  {
+    question: "What is the difference between Saudi Mosadaqa and QVP (Qualification Verification Program)?",
+    answer:
+      "Mosadaqa (managed under the Saudi Ministry of Education / Saudi Cultural Attaché) authenticates your physical academic degree and university legitimacy as part of the consular attestation chain (State HRD → MEA → Cultural Attaché/Mosadaqa → Saudi Embassy). QVP (Qualification Verification Program, overseen by Saudi MHRSD) is a separate employment-visa compliance check verifying that your education and work history match your Saudi work-visa job title (Qiwa/SCE/SCFHS). Many Saudi work-visa applicants need both depending on their profession.",
   },
   {
     question: "What is the Saudi Cultural Attaché, and why is it required?",
     answer:
-      "The Cultural Attaché verifies the authenticity of your educational degree in Saudi Arabia. They strictly check that your degree is a regular, full-time course. Online or distance learning degrees are generally rejected by the Attaché, and State HRD verification (not SDM) is mandatory beforehand.",
+      "The Cultural Attaché verifies the authenticity of your educational degree in Saudi Arabia (working alongside the Mosadaqa digital verification workflow). They strictly check that your degree is a regular, full-time course. Online or distance learning degrees are generally rejected by the Attaché, and State HRD verification (not SDM) is mandatory beforehand.",
   },
   {
     question: "What is the official Saudi MOFA fee?",
@@ -173,27 +186,72 @@ const SAUDI_WHATSAPP_URL = getWhatsAppUrl(
 export const SaudiArabiaAttestationPage: React.FC<
   SaudiArabiaAttestationPageProps
 > = ({ onNavigate }) => {
-  const [selectedSaudiDocs, setSelectedSaudiDocs] = useState<string[]>([
-    "Degrees, Certificates and Diplomas (Regular Mode)",
-  ]);
-  const [activeSaudiAnchorDoc, setActiveSaudiAnchorDoc] = useState<string>(
-    "Degrees, Certificates and Diplomas (Regular Mode)"
-  );
+  const [saudiSelection, setSaudiSelection] = useState<{
+    ids: string[];
+    lastId: string | null;
+  }>({ ids: [], lastId: null });
+  const selectedSaudiDocs = saudiSelection.ids;
+  const lastSelectedDocId = saudiSelection.lastId;
 
-  const handleToggleSaudiDoc = (docItem: string) => {
-    setSelectedSaudiDocs((prev) => {
-      const exists = prev.includes(docItem);
-      const next = exists ? prev.filter((d) => d !== docItem) : [...prev, docItem];
-      if (!exists) {
-        setActiveSaudiAnchorDoc(docItem);
-      } else if (next.length > 0) {
-        setActiveSaudiAnchorDoc(next[next.length - 1]);
-      } else {
-        setActiveSaudiAnchorDoc(docItem);
-      }
-      return next;
+  const handleToggleSaudiDoc = (docId: string) => {
+    setSaudiSelection((prev) => {
+      const exists = prev.ids.includes(docId);
+      const nextIds = exists
+        ? prev.ids.filter((id) => id !== docId)
+        : [...prev.ids, docId];
+      const nextLastId = !exists
+        ? docId
+        : nextIds.length === 0
+        ? null
+        : prev.lastId === docId
+        ? nextIds[nextIds.length - 1]
+        : prev.lastId;
+      return { ids: nextIds, lastId: nextLastId };
     });
   };
+
+  const handleClearAllSaudiDocs = () => {
+    setSaudiSelection({ ids: [], lastId: null });
+  };
+
+  const buildCombinedSaudiWhatsAppUrl = () => {
+    const groupedSections = SAUDI_DOCUMENT_CATEGORIES.map((cat) => {
+      const items = cat.coveredDocuments.filter((docItem) =>
+        selectedSaudiDocs.includes(`${cat.badge}::${docItem}`)
+      );
+      return items.length > 0
+        ? { title: cat.title, route: cat.route, items }
+        : null;
+    }).filter(
+      (group): group is { title: string; route: string; items: string[] } =>
+        group !== null
+    );
+
+    if (groupedSections.length === 0) {
+      return SAUDI_WHATSAPP_URL;
+    }
+
+    if (groupedSections.length === 1) {
+      const only = groupedSections[0];
+      return getWhatsAppUrl(
+        `Hello ${BUSINESS_CONFIG.shortName}, I need Saudi Arabia Document Attestation (${only.title} — ${only.route}) for:\n• ${only.items.join(
+          "\n• "
+        )}\n\nPlease share the required route, timeline, and fee breakdown.`
+      );
+    }
+
+    const multiCategoryBody = groupedSections
+      .map((g) => `${g.title} (${g.route}):\n• ${g.items.join("\n• ")}`)
+      .join("\n\n");
+
+    return getWhatsAppUrl(
+      `Hello ${BUSINESS_CONFIG.shortName}, I need Saudi Arabia Document Attestation for:\n\n${multiCategoryBody}\n\nPlease share the required route, timeline, and fee breakdown.`
+    );
+  };
+
+  const selectedSaudiDocLabels = selectedSaudiDocs.map((id) =>
+    id.includes("::") ? id.split("::").slice(1).join("::") : id
+  );
   const saudiCountry = getCountryBySlug("saudi-arabia")!;
   const masterProfile = getCountryMasterProfile(saudiCountry);
 
@@ -266,7 +324,7 @@ export const SaudiArabiaAttestationPage: React.FC<
 
           {/* Subtitle Paragraph (16px Body) */}
           <p className="text-base text-slate-200 leading-relaxed max-w-3xl text-left">
-            End-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for the Kingdom of Saudi Arabia (KSA)—covering mandatory State HRD verification, MEA Normal Attestation, Saudi Cultural Attaché, Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA ratification.
+            End-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for the Kingdom of Saudi Arabia (KSA)—covering mandatory State HRD verification, MEA Normal Attestation, Saudi Cultural Attaché &amp; Mosadaqa (mosadaqa.sa) degree verification, Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA ratification.
           </p>
 
           <div>
@@ -313,13 +371,13 @@ export const SaudiArabiaAttestationPage: React.FC<
             </div>
             <div className="space-y-1.5 min-w-0 flex-1">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-900">
-                Official Bilateral Legal Notice • Kingdom of Saudi Arabia
+                Official Consular Compliance Notice • Kingdom of Saudi Arabia
               </span>
               <h2 className="text-base sm:text-lg font-extrabold text-amber-950 font-display leading-snug">
-                Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia
+                Important Notice: Full Saudi Embassy + MOFA Route Required for Visa Filings
               </h2>
               <p className="text-sm sm:text-base text-amber-950/90 leading-relaxed">
-                Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is <strong>NOT valid for Saudi Arabia</strong>. All Indian documents must go through the traditional full Embassy Legalization route.
+                Although Saudi Arabia joined the 1961 Hague Apostille Convention in December 2022 (with no HCCH Article 12 objection from India), Saudi work visas, Saudi Cultural Attaché (Mosadaqa/QVP), Tasheer, and Royal Saudi Embassy New Delhi consular filings still require <strong>full traditional Embassy Legalization &amp; Saudi MOFA ratification</strong> rather than a standalone Indian MEA Apostille.
               </p>
             </div>
           </div>
@@ -424,6 +482,153 @@ export const SaudiArabiaAttestationPage: React.FC<
           </div>
         </ContentCard>
 
+        {/* Saudi Mosadaqa (mosadaqa.sa), Cultural Attaché & QVP Clarity Guide */}
+        <section
+          id="saudi-mosadaqa-guide"
+          aria-labelledby="saudi-mosadaqa-heading"
+          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs space-y-5 text-left"
+        >
+          <div className="space-y-2 border-b border-slate-100 pb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] block">
+              Saudi Degree Verification Clarity • Mosadaqa vs. QVP vs. MOFA
+            </span>
+            <h2
+              id="saudi-mosadaqa-heading"
+              className="text-lg sm:text-xl font-extrabold text-[#0A192F] font-display tracking-tight"
+            >
+              What Is Saudi Mosadaqa (mosadaqa.sa) &amp; How Does It Fit Your Attestation?
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              When a Saudi employer, recruiter, or visa office asks you to complete{" "}
+              <strong className="text-[#0A192F]">Saudi Mosadaqa</strong> (<em>مصادقة</em> — Arabic for &ldquo;authentication&rdquo;), they are referring to the official electronic verification system (<strong>mosadaqa.sa</strong>) operated under the{" "}
+              <strong className="text-[#0A192F]">Saudi Ministry of Education &amp; Saudi Cultural Attaché (SACM)</strong>. For Indian degrees, Mosadaqa sits at <strong>Step 3</strong> of your legalization chain—confirming directly with your Indian university that your degree is genuine and earned through a regular full-time course before Royal Saudi Embassy stamping.
+            </p>
+          </div>
+
+          {/* 10-Second Comparison Table: Mosadaqa vs QVP vs Saudi MOFA (Zero-Slide Mobile Accordion + Desktop Table) */}
+          <ResponsiveComparisonTable
+            caption="Comparison of Saudi Mosadaqa, Qualification Verification Program (QVP), and Saudi MOFA Ratification"
+            columns={[
+              { header: "Verification Term" },
+              { header: "Governing Authority" },
+              { header: "What It Checks" },
+              { header: "Where It Fits" },
+            ]}
+            rows={[
+              {
+                id: "mosadaqa",
+                title: "Mosadaqa / Cultural Attaché",
+                mobileSummary: "Step 3 • Degree authenticity via mosadaqa.sa",
+                cells: [
+                  { content: "Saudi Ministry of Education / SACM (mosadaqa.sa)" },
+                  {
+                    content:
+                      "Confirms Indian degree authenticity, university accreditation, and regular full-time study mode.",
+                  },
+                  {
+                    content:
+                      "Step 3 after State HRD & MEA Normal Attestation, before Royal Saudi Embassy stamping.",
+                  },
+                ],
+              },
+              {
+                id: "qvp",
+                title: "QVP (Qualification Verification Program)",
+                mobileSummary: "MHRSD • Employment-visa profession match",
+                cells: [
+                  { content: "Saudi MHRSD (Employment Compliance)" },
+                  {
+                    content:
+                      "Verifies your academic & work history match the exact profession on your Saudi work visa / Qiwa contract.",
+                  },
+                  {
+                    content:
+                      "Separate digital screening often required alongside degree attestation for engineers, IT, nurses & professionals.",
+                  },
+                ],
+              },
+              {
+                id: "mofa",
+                title: "Saudi MOFA Ratification",
+                mobileSummary: "Step 5 • Final KSA ratification (SAR 30)",
+                cells: [
+                  { content: "Ministry of Foreign Affairs, KSA (mofa.gov.sa)" },
+                  {
+                    content:
+                      "Validates the Royal Saudi Embassy (New Delhi) seal for official domestic use inside Saudi Arabia.",
+                  },
+                  {
+                    content:
+                      "Final Step 5 inside Saudi Arabia (statutory fee: SAR 30 per document).",
+                  },
+                ],
+              },
+            ]}
+          />
+
+          {/* 3 Practical Approval Checks Before Paying */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-1.5">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                1. Regular On-Campus Mode Only
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Mosadaqa &amp; Cultural Attaché desks verify regular full-time attendance. Open-university, correspondence, or online degrees are routinely rejected—check eligibility before paying State HRD fees.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-1.5">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                2. Complete Supporting File
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Keep your original HRD-verified degree, all semester or consolidated marksheets, passport copy, and Saudi Chamber/MOFA-attested job offer or contract ready where applicable.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-1.5">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0A192F]">
+                3. University Registrar Follow-Up
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                The most common Mosadaqa delay happens when an Indian university Registrar takes weeks to reply to the verification email. Verify your issuing-state HRD route early using our{" "}
+                <a
+                  href="/guides/state-rac-hrd-directory"
+                  onClick={(e) =>
+                    handleLinkClick(e, "/guides/state-rac-hrd-directory")
+                  }
+                  className="text-[#0F766E] font-semibold underline underline-offset-2 hover:text-[#0A192F]"
+                >
+                  India State HRD &amp; RAC Directory
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* Official Reference + Pre-Check Action Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <a
+              href="https://mosadaqa.sa"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0F766E] transition-colors"
+            >
+              <span>Official Saudi Reference: mosadaqa.sa (Saudi Ministry of Education)</span>
+              <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
+            </a>
+            <a
+              href={getWhatsAppUrl(
+                `Hello ${BUSINESS_CONFIG.shortName}, I need a Saudi Mosadaqa / Cultural Attaché & Degree Attestation eligibility pre-check (State HRD, MEA, Mosadaqa, Saudi Embassy & MOFA). Please guide me on my university and timeline.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0A192F] hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0"
+            >
+              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+              <span>Check Mosadaqa &amp; Degree Eligibility on WhatsApp</span>
+            </a>
+          </div>
+        </section>
+
         {/* Why Documents Get Rejected + Royal Embassy of Saudi Arabia Details */}
         <CountryAuthorityGrid
           countryShortName="Saudi Arabia"
@@ -439,11 +644,28 @@ export const SaudiArabiaAttestationPage: React.FC<
         {/* Interactive Document Categories & Covered Documents (3 Cards Grid) */}
         <ContentCard title="Document Categories & Covered Documents (Tap to Select)">
           <p className="text-xs sm:text-sm text-slate-600 mb-3">
-            Select the documents you need attested for Saudi Arabia — the <strong className="text-[#0A192F]">Ask now</strong> bar appears right under the document you select for your combined KSA route &amp; quote:
+            {selectedSaudiDocs.length === 0 ? (
+              <>
+                <strong className="text-[#0A192F]">Tap the documents you have</strong>{" "}
+                across Educational, Personal, or Commercial categories to activate{" "}
+                <strong className="text-[#0A192F]">Ask now</strong> right below your selection.
+              </>
+            ) : (
+              <>
+                <strong className="text-[#0F766E] tabular-nums">
+                  {selectedSaudiDocs.length}{" "}
+                  {selectedSaudiDocs.length === 1 ? "document" : "documents"}{" "}
+                  selected
+                </strong>{" "}
+                — tap more documents across any category or click{" "}
+                <strong className="text-[#0A192F]">Ask now</strong> below your active selection.
+              </>
+            )}
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1 items-start">
             {SAUDI_DOCUMENT_CATEGORIES.map((category, idx) => {
               const IconComponent = category.icon;
+
               return (
                 <div
                   key={idx}
@@ -479,20 +701,28 @@ export const SaudiArabiaAttestationPage: React.FC<
                       </span>
 
                       <ul className="space-y-1.5">
-                        {category.coveredDocuments.map((docItem) => {
-                          const isDocSelected = selectedSaudiDocs.includes(docItem);
-                          const isAnchorForBar = activeSaudiAnchorDoc === docItem;
+                        {category.coveredDocuments.map((docItem, docIdx) => {
+                          const docId = `${category.badge}::${docItem}`;
+                          const isDocSelected =
+                            selectedSaudiDocs.includes(docId);
+                          const isDefaultUnselectedAnchor =
+                            selectedSaudiDocs.length === 0 && docIdx === 0;
+                          const isActiveCtaAnchor =
+                            isDocSelected && lastSelectedDocId === docId;
+                          const showAskNowBar =
+                            isDefaultUnselectedAnchor || isActiveCtaAnchor;
+
                           return (
-                            <li key={docItem} className="flex flex-col">
+                            <li key={docId} className="flex flex-col">
                               <div
                                 role="checkbox"
                                 aria-checked={isDocSelected}
                                 tabIndex={0}
-                                onClick={() => handleToggleSaudiDoc(docItem)}
+                                onClick={() => handleToggleSaudiDoc(docId)}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
-                                    handleToggleSaudiDoc(docItem);
+                                    handleToggleSaudiDoc(docId);
                                   }
                                 }}
                                 className={`rounded-xl px-3 py-2 border transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-2 text-xs ${
@@ -516,21 +746,29 @@ export const SaudiArabiaAttestationPage: React.FC<
                                 <ArrowRight className="w-3 h-3 text-[#0F766E] shrink-0" />
                               </div>
 
-                              {isAnchorForBar && (
-                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                              {showAskNowBar && (
+                                <div
+                                  className={`mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border transition-all duration-200 ${
+                                    selectedSaudiDocs.length > 0
+                                      ? "border-teal-400/45"
+                                      : "border-white/15"
+                                  }`}
+                                >
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <button
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setSelectedSaudiDocs(
-                                          selectedSaudiDocs.length > 0 ? [] : [docItem]
-                                        );
+                                        if (selectedSaudiDocs.length > 0) {
+                                          handleClearAllSaudiDocs();
+                                        } else {
+                                          handleToggleSaudiDoc(docId);
+                                        }
                                       }}
                                       aria-label={
                                         selectedSaudiDocs.length > 0
-                                          ? "Clear selected documents"
-                                          : "Select active document"
+                                          ? "Clear all selected documents"
+                                          : `Select ${docItem}`
                                       }
                                       className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 cursor-pointer"
                                     >
@@ -545,7 +783,7 @@ export const SaudiArabiaAttestationPage: React.FC<
                                       </span>
                                     </button>
                                     <div className="min-w-0">
-                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight tabular-nums">
                                         {selectedSaudiDocs.length === 0
                                           ? "Tap the documents you have"
                                           : `${selectedSaudiDocs.length} ${
@@ -556,27 +794,40 @@ export const SaudiArabiaAttestationPage: React.FC<
                                       </span>
                                       {selectedSaudiDocs.length > 0 && (
                                         <span className="text-[10px] text-teal-300 block truncate mt-0.5">
-                                          {selectedSaudiDocs.join(", ")}
+                                          {selectedSaudiDocLabels.join(", ")}
                                         </span>
                                       )}
                                     </div>
                                   </div>
-                                  <a
-                                    href={
-                                      selectedSaudiDocs.length > 0
-                                        ? getWhatsAppUrl(
-                                            `Hello ${BUSINESS_CONFIG.shortName}, I need Saudi Arabia Document Attestation (HRD, MEA, Cultural Attaché, Saudi Embassy & MOFA) for:\n• ${selectedSaudiDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
-                                          )
-                                        : SAUDI_WHATSAPP_URL
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
-                                  >
-                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                                    <span>Ask now</span>
-                                  </a>
+                                  {selectedSaudiDocs.length > 0 ? (
+                                    <a
+                                      href={buildCombinedSaudiWhatsAppUrl()}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      aria-label={`${selectedSaudiDocs.length} ${
+                                        selectedSaudiDocs.length === 1
+                                          ? "document"
+                                          : "documents"
+                                      } selected - Ask now`}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                      <span>Ask now</span>
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      aria-disabled="true"
+                                      title="Select a document first to ask on WhatsApp"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                      <span>Ask now</span>
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </li>
@@ -595,6 +846,13 @@ export const SaudiArabiaAttestationPage: React.FC<
         <CountryOnlineVerificationBox
           countryShortName="Saudi Arabia"
           profile={masterProfile}
+          onNavigate={onNavigate}
+        />
+
+        {/* Standard Required Documents & Saudi Embassy Working-Days Holiday Notice */}
+        <RequiredDocumentsAndHolidayNotice
+          variant="country"
+          contextLabel="Saudi Arabia Embassy & Cultural Attaché Attestation"
           onNavigate={onNavigate}
         />
 

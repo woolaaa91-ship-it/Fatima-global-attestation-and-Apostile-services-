@@ -399,10 +399,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Compass className="w-4 h-4 text-teal-400 shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-xs font-bold block truncate">
+                        <span className="text-xs font-bold block leading-snug">
                           Document Route Finder
                         </span>
-                        <span className="text-[11px] text-slate-300 block truncate">
+                        <span className="text-[11px] text-slate-300 block leading-snug">
                           Check your exact country route
                         </span>
                       </div>
@@ -421,10 +421,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <MapPin className="w-4 h-4 text-[#0F766E] shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-xs font-bold block truncate">
+                        <span className="text-xs font-bold block leading-snug">
                           Mayur Vihar Phase 1, New Delhi Desk
                         </span>
-                        <span className="text-[11px] text-slate-600 block truncate">
+                        <span className="text-[11px] text-slate-600 block leading-snug">
                           PAN-India Courier &amp; Submission Support
                         </span>
                       </div>
@@ -525,10 +525,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 <BookOpen className="w-4 h-4 text-[#0F766E] shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-xs font-bold text-[#0A192F] block truncate">
+                  <span className="text-xs font-bold text-[#0A192F] block leading-snug">
                     Official e-Sanad Guide &amp; Status
                   </span>
-                  <span className="text-[11px] text-slate-600 block truncate">
+                  <span className="text-[11px] text-slate-600 block leading-snug">
                     Check online verification &amp; portal steps
                   </span>
                 </div>

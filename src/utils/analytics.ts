@@ -131,12 +131,24 @@ export function trackWhatsAppClick(
   const page = getCurrentPagePath(customPagePath);
   if (!shouldFireDeduplicated(`whatsapp_click:${page}`)) return;
 
+  const cleanLabel = (buttonLabel || "WhatsApp CTA").trim().slice(0, 120);
   sendGAEvent("whatsapp_click", {
     page,
     page_location:
       typeof window !== "undefined" ? window.location.href : undefined,
-    button_text: (buttonLabel || "WhatsApp CTA").trim().slice(0, 120),
+    button_text: cleanLabel,
+    transport_type: "beacon",
     ...(linkUrl ? { link_url: linkUrl.slice(0, 240) } : {}),
+  });
+
+  // GA4 standard Recommended Event for Lead Generation Key Event tracking
+  sendGAEvent("generate_lead", {
+    lead_source: "whatsapp",
+    page,
+    button_text: cleanLabel,
+    currency: "INR",
+    value: 1,
+    transport_type: "beacon",
   });
 }
 
@@ -152,27 +164,157 @@ export function trackPhoneClick(
   const page = getCurrentPagePath(customPagePath);
   if (!shouldFireDeduplicated(`phone_click:${page}`)) return;
 
+  const cleanLabel = (buttonLabel || "Phone Call CTA").trim().slice(0, 120);
   sendGAEvent("phone_click", {
     page,
     phone_number: (phoneNumber || "+91 93108 62661").trim(),
-    button_text: (buttonLabel || "Phone Call CTA").trim().slice(0, 120),
+    button_text: cleanLabel,
+    transport_type: "beacon",
+  });
+
+  sendGAEvent("generate_lead", {
+    lead_source: "phone_call",
+    page,
+    button_text: cleanLabel,
+    currency: "INR",
+    value: 1,
+    transport_type: "beacon",
   });
 }
 
 /**
- * 3. FORM SUBMISSION TRACKING (`form_submit`)
+ * 3. FORM SUBMISSION TRACKING (`form_submit` + `generate_lead`)
  * Fires whenever a user submits an enquiry or quote form.
  */
 export function trackFormSubmit(
   formName = "quote_enquiry_form",
-  customPagePath?: string
+  customPagePath?: string,
+  details: {
+    service?: string;
+    destinationCountry?: string;
+    channel?: "whatsapp" | "email";
+  } = {}
 ): void {
   const page = getCurrentPagePath(customPagePath);
   if (!shouldFireDeduplicated(`form_submit:${page}:${formName}`)) return;
 
+  const extraParams: Record<string, unknown> = {
+    ...(details.service ? { service_name: details.service.slice(0, 120) } : {}),
+    ...(details.destinationCountry
+      ? { destination_country: details.destinationCountry.slice(0, 80) }
+      : {}),
+    ...(details.channel ? { enquiry_channel: details.channel } : {}),
+  };
+
   sendGAEvent("form_submit", {
     page,
     form_name: formName,
+    transport_type: "beacon",
+    ...extraParams,
+  });
+
+  sendGAEvent("generate_lead", {
+    lead_source: details.channel === "email" ? "quote_email" : "quote_form",
+    page,
+    form_name: formName,
+    currency: "INR",
+    value: 1,
+    transport_type: "beacon",
+    ...extraParams,
+  });
+}
+
+/**
+ * 3.2. PRIORITY CALL BOOKING TRACKING (`book_priority_call` + `generate_lead`)
+ * Fires when a user confirms a callback slot in BookPriorityCallModal.
+ */
+export function trackBookPriorityCall(
+  details: {
+    slotLabel?: string;
+    documentName?: string;
+  } = {},
+  customPagePath?: string
+): void {
+  const page = getCurrentPagePath(customPagePath);
+  const slot = (details.slotLabel || "Office Hours").trim().slice(0, 80);
+  const docName = (details.documentName || "General Document")
+    .trim()
+    .slice(0, 120);
+  if (!shouldFireDeduplicated(`book_priority_call:${page}:${slot}`)) return;
+
+  sendGAEvent("book_priority_call", {
+    page,
+    callback_slot: slot,
+    document_name: docName,
+    transport_type: "beacon",
+  });
+
+  sendGAEvent("generate_lead", {
+    lead_source: "priority_call",
+    page,
+    callback_slot: slot,
+    document_name: docName,
+    currency: "INR",
+    value: 1,
+    transport_type: "beacon",
+  });
+}
+
+/**
+ * 3.3. THANK-YOU CONFIRMATION PAGE CONVERSION (`thank_you_conversion`)
+ * Fires once per enquiry receipt on `/thank-you` for clean destination-URL ad attribution.
+ */
+export function trackThankYouConversion(details: {
+  receiptId: string;
+  leadType: string;
+  service?: string;
+  destinationCountry?: string;
+  sourcePage?: string;
+}): void {
+  if (!shouldFireDeduplicated(`thank_you:${details.receiptId}`)) return;
+
+  sendGAEvent("thank_you_conversion", {
+    page: "/thank-you",
+    receipt_id: details.receiptId.slice(0, 40),
+    lead_type: details.leadType,
+    source_page: (details.sourcePage || "/").slice(0, 120),
+    ...(details.service ? { service_name: details.service.slice(0, 120) } : {}),
+    ...(details.destinationCountry
+      ? { destination_country: details.destinationCountry.slice(0, 80) }
+      : {}),
+    currency: "INR",
+    value: 1,
+    transport_type: "beacon",
+  });
+}
+
+/**
+ * 3.5. DOCUMENT ROUTE FINDER CONVERSION TRACKING (`route_finder_action`)
+ * Tracks Route Finder enquiries, downloadable checklists, and pre-filled quote transitions.
+ */
+export function trackRouteFinderEvent(
+  action: "whatsapp_enquiry" | "checklist_download" | "prefill_quote" | "priority_call",
+  details: {
+    country?: string;
+    documentType?: string;
+    documentCategory?: string;
+    issuingState?: string;
+    purpose?: string;
+  } = {},
+  customPagePath?: string
+): void {
+  const page = getCurrentPagePath(customPagePath);
+  const signature = `route_finder:${action}:${page}:${details.country || ""}:${details.documentType || ""}`;
+  if (!shouldFireDeduplicated(signature)) return;
+
+  sendGAEvent("route_finder_action", {
+    page,
+    action,
+    destination_country: (details.country || "").slice(0, 80),
+    document_type: (details.documentType || "").slice(0, 100),
+    document_category: (details.documentCategory || "").slice(0, 40),
+    issuing_state: (details.issuingState || "").slice(0, 80),
+    purpose: (details.purpose || "").slice(0, 80),
   });
 }
 

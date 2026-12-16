@@ -115,7 +115,22 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = React.memo(({
                 <div className="overflow-hidden min-h-0">
                   <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-700 bg-slate-50/40 border-t border-slate-100 leading-relaxed">
                     <div className="whitespace-pre-line leading-relaxed pt-2.5">
-                      {faq.answer}
+                      {faq.answer.includes("**")
+                        ? faq.answer.split(/(\*\*[^*]+\*\*)/g).map((part, pIdx) =>
+                            part.startsWith("**") &&
+                            part.endsWith("**") &&
+                            part.length > 4 ? (
+                              <strong
+                                key={pIdx}
+                                className="font-bold text-[#0A192F]"
+                              >
+                                {part.slice(2, -2)}
+                              </strong>
+                            ) : (
+                              <React.Fragment key={pIdx}>{part}</React.Fragment>
+                            )
+                          )
+                        : faq.answer}
                     </div>
                   </div>
                 </div>

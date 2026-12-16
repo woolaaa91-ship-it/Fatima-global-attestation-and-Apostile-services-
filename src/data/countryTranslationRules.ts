@@ -1,3 +1,5 @@
+import { getWhatsAppUrl } from "../config/business";
+
 export interface CountryTranslationRule {
   countryKey: string;
   countryName: string;
@@ -15,9 +17,9 @@ export const COUNTRY_TRANSLATION_MANDATORY_NOTE =
   "Submitting a standard translation without the required sworn certification can lead to visa rejection. We coordinate with authorized translators for this destination.";
 
 export function buildTranslationWhatsAppUrl(countryName: string): string {
-  return `https://wa.me/919310862661?text=Hi,%20I%20need%20a%20certified%20translation%20for%20${encodeURIComponent(
-    countryName.trim()
-  )}`;
+  return getWhatsAppUrl(
+    `Hi, I need a certified translation for ${countryName.trim()}`
+  );
 }
 
 /**
@@ -37,7 +39,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'French. Requires a "Traducteur Assermenté" (Sworn/Court-certified translator in France).',
     authorityDetails:
       "Recognized by French Courts of Appeal (Cour d'Appel), Campus France, OFII, Prefectures, and VFS France.",
-    countryPageSlug: "france",
+    countryPageSlug: "france-attestation",
     category: "sworn-eu",
   },
   germany: {
@@ -51,7 +53,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'German. Requires a "Beeidigter Übersetzer" (Sworn translator in Germany).',
     authorityDetails:
       "Publicly appointed and sworn translator (Vereidigter / Ermächtigter Übersetzer) for German Embassy, APS India, Uni-Assist, and Standesamt.",
-    countryPageSlug: "germany",
+    countryPageSlug: "germany-attestation",
     category: "sworn-eu",
   },
   italy: {
@@ -65,7 +67,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'Italian. Requires "Traduttore Giurato" or "Asseverazione" (Sworn translation at an Italian court or consulate).',
     authorityDetails:
       "Required after MEA Apostille for DOV (Dichiarazione di Valore), CIMEA, Study Visa, Nulla Osta Family Reunion, and Italian Consulate filings.",
-    countryPageSlug: "italy",
+    countryPageSlug: "italy-attestation",
     category: "sworn-eu",
   },
   spain: {
@@ -79,7 +81,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'Spanish. Requires a "Traductor-Intérprete Jurado" (Sworn translator appointed by the Spanish Ministry of Foreign Affairs).',
     authorityDetails:
       "Official MAEC-accredited Traductor Jurado seal and signature required by BLS Spain, Spanish Consulate, and Ministry of Justice in Spain.",
-    countryPageSlug: "spain",
+    countryPageSlug: "spain-attestation",
     category: "sworn-eu",
   },
   portugal: {
@@ -93,7 +95,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'Portuguese. Requires a "Tradução Certificada" (Certified translation).',
     authorityDetails:
       "Certified Portuguese translation with translator certification and notarial/apostille authentication for VFS Portugal, AIMA/SEF, and D7/Work visas.",
-    countryPageSlug: "portugal",
+    countryPageSlug: "portugal-attestation",
     category: "sworn-eu",
   },
   uae: {
@@ -106,7 +108,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
     requirementRule:
       "Arabic. Requires translation from an approved legal translator, often needing Embassy/Ministry of Justice attestation.",
     authorityDetails:
-      "Mandatory for UAE Ministry of Justice (MOJ), UAE Courts, Golden Visa, PoA, and UAE Embassy / MOFA IC legal filings.",
+      "Mandatory for UAE Ministry of Justice (MOJ), UAE Courts, Golden Visa, PoA, and UAE Embassy / UAE MOFA legal filings.",
     countryPageSlug: "uae-mofa-attestation",
     category: "gcc-arabic",
   },
@@ -135,7 +137,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       "Arabic. Requires translation from an approved legal translator, often needing Embassy/Ministry of Justice attestation.",
     authorityDetails:
       "Accepted by Qatar Embassy New Delhi, Qatar Ministry of Foreign Affairs (MOFA), UPDA/MMUP Engineering, and Qatar Family/Employment Visa.",
-    countryPageSlug: "qatar",
+    countryPageSlug: "qatar-attestation",
     category: "gcc-arabic",
   },
   kuwait: {
@@ -149,7 +151,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       "Arabic. Requires translation from an approved legal translator, often needing Embassy/Ministry of Justice attestation.",
     authorityDetails:
       "Accepted by Kuwait Embassy, Kuwait MOFA, and Ministry of Justice for employment, family joining, and commercial legalization.",
-    countryPageSlug: "kuwait",
+    countryPageSlug: "kuwait-attestation",
     category: "gcc-arabic",
   },
   oman: {
@@ -160,10 +162,10 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
     certificationTypeBadge: "Approved Legal Arabic Translation",
     swornTerm: "Approved Legal Translator",
     requirementRule:
-      "Arabic. Requires translation from an approved legal translator, often needing Embassy/Ministry of Justice attestation.",
+      "Arabic (when required by Oman ministries or courts). Oman is a Hague Apostille member—Indian originals require MEA Hague Apostille, paired with approved legal Arabic translation when a local ministry or court requests Arabic text.",
     authorityDetails:
-      "Accepted by Foreign Ministry of Oman (Apostille & Embassy desk) for family visas, employment permits, and commercial registration.",
-    countryPageSlug: "oman",
+      "Accepted by Oman ministries, Royal Oman Police (ROP), and courts for family visas, employment permits, and commercial registration after Indian MEA Hague Apostille.",
+    countryPageSlug: "oman-attestation",
     category: "gcc-arabic",
   },
   bahrain: {
@@ -174,10 +176,10 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
     certificationTypeBadge: "Approved Legal Arabic Translation",
     swornTerm: "Approved Legal Translator",
     requirementRule:
-      "Arabic. Requires translation from an approved legal translator, often needing Embassy/Ministry of Justice attestation.",
+      "Arabic (when required by Bahrain ministries or courts). Bahrain is a Hague Apostille member—Indian originals require MEA Hague Apostille, paired with approved legal Arabic translation for Arabic-language legal or civil filings.",
     authorityDetails:
-      "Accepted by Kingdom of Bahrain authorities, LMRA, and courts for non-English civil and commercial certificates.",
-    countryPageSlug: "bahrain",
+      "Accepted by Kingdom of Bahrain authorities, LMRA, and courts for non-English civil and commercial certificates after Indian MEA Hague Apostille.",
+    countryPageSlug: "bahrain-attestation",
     category: "gcc-arabic",
   },
   usa: {
@@ -191,7 +193,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'English. Usually requires standard "Certified Translation" with a translator\'s affidavit (no specific sworn translator needed unless requested by the court).',
     authorityDetails:
       "Complies with 8 CFR 103.2(b)(3) USCIS requirements, NVC, WES credential evaluation, and US university admissions.",
-    countryPageSlug: "usa",
+    countryPageSlug: "usa-attestation",
     category: "english-affidavit",
   },
   uk: {
@@ -205,7 +207,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'English. Usually requires standard "Certified Translation" with a translator\'s affidavit (no specific sworn translator needed unless requested by the court).',
     authorityDetails:
       "Complies with UKVI (Home Office), ENIC/NARIC, GMC/NMC healthcare registration, and UK court affidavit standards.",
-    countryPageSlug: "uk",
+    countryPageSlug: "uk-attestation",
     category: "english-affidavit",
   },
   australia: {
@@ -219,7 +221,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'English. Usually requires standard "Certified Translation" with a translator\'s affidavit (no specific sworn translator needed unless requested by the court).',
     authorityDetails:
       "Accepted by Department of Home Affairs (Subclass 500, 189, 190, 482), VETASSESS, AHPRA, and Engineers Australia.",
-    countryPageSlug: "australia",
+    countryPageSlug: "australia-attestation",
     category: "english-affidavit",
   },
   canada: {
@@ -233,7 +235,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'English. Usually requires standard "Certified Translation" with a translator\'s affidavit (no specific sworn translator needed unless requested by the court).',
     authorityDetails:
       "Complies with IRCC (Express Entry, Study Permit, Spousal Sponsorship) and WES Canada certified translation + affidavit rules.",
-    countryPageSlug: "canada",
+    countryPageSlug: "canada-attestation",
     category: "english-affidavit",
   },
   netherlands: {
@@ -247,7 +249,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'Dutch or English. Requires a "Beëdigd Vertaler" (Sworn translator) or apostilled certified translation for municipal IND & BRP registration.',
     authorityDetails:
       "Required for IND Kennismigrant (Highly Skilled Migrant), Municipality (Gemeente) BRP registration, and Nuffic.",
-    countryPageSlug: "netherlands",
+    countryPageSlug: "netherlands-attestation",
     category: "sworn-eu",
   },
   poland: {
@@ -261,7 +263,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'Polish. Requires a "Tłumacz Przysięgły" (Sworn translator registered with the Polish Ministry of Justice) or Consulate-attested translation.',
     authorityDetails:
       "Mandatory for Polish National Visa (D-Type), NAWA academic recognition, and Voivodeship Work Permit filings.",
-    countryPageSlug: "poland",
+    countryPageSlug: "poland-attestation",
     category: "sworn-eu",
   },
   austria: {
@@ -275,7 +277,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'German. Requires a "Beeidigter Übersetzer / Gerichtlich zertifizierter Dolmetscher" (Sworn court-certified translator).',
     authorityDetails:
       "Required for Red-White-Red Card (Rot-Weiß-Rot-Karte), Austrian Residence Permits (MA 35), and Austrian Universities.",
-    countryPageSlug: "austria",
+    countryPageSlug: "austria-attestation",
     category: "sworn-eu",
   },
   belgium: {
@@ -289,7 +291,7 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       'French, Dutch, or German. Requires a "Traducteur Juré / Beëdigd Vertaler" (Sworn translator registered in the Belgian National Register).',
     authorityDetails:
       "Required for Belgian Single Permit, Family Reunification, Equivalence of Diplomas, and Commune registration.",
-    countryPageSlug: "belgium",
+    countryPageSlug: "belgium-attestation",
     category: "sworn-eu",
   },
   switzerland: {
@@ -303,7 +305,35 @@ export const COUNTRY_TRANSLATION_RULES: Record<string, CountryTranslationRule> =
       "German, French, or Italian. Requires an officially certified and notarized translation matching the target Swiss Canton's official language.",
     authorityDetails:
       "Accepted by Swiss Cantonal Migration Offices, Civil Status Offices (Zivilstandsamt), and Swiss Embassy New Delhi.",
-    countryPageSlug: "switzerland",
+    countryPageSlug: "switzerland-attestation",
+    category: "sworn-eu",
+  },
+  greece: {
+    countryKey: "greece",
+    countryName: "Greece",
+    shortName: "Greece",
+    officialLanguage: "Greek",
+    certificationTypeBadge: "Official Certified Greek Translation",
+    swornTerm: "Greek MFA Certified Translator (Metafraseis) / Greek Bar Lawyer",
+    requirementRule:
+      "Greek. Requires an officially certified Greek translation (via the Greek Ministry of Foreign Affairs Certified Translators Register / Greek Bar lawyer or embassy-accepted translator) after Indian MEA Hague Apostille.",
+    authorityDetails:
+      "Required for Embassy of Greece New Delhi (GVCW/VFS), Greece Type D Work Visa (Metaklisi), Student Visa, Golden Visa, DOATAP academic recognition, and Greek municipal civil registries.",
+    countryPageSlug: "greece-attestation",
+    category: "sworn-eu",
+  },
+  cyprus: {
+    countryKey: "cyprus",
+    countryName: "Cyprus",
+    shortName: "Cyprus",
+    officialLanguage: "Greek / English",
+    certificationTypeBadge: "Certified Greek / English Translation",
+    swornTerm: "Sworn Translator (PIO Cyprus) / Certified Legal Translator",
+    requirementRule:
+      "Greek or English. Cyprus accepts MEA-apostilled English Indian certificates for most High Commission/VFS visa filings; official Greek translation is required when requested by Cypriot courts, ministries, or municipalities.",
+    authorityDetails:
+      "Accepted by High Commission of the Republic of Cyprus, Cyprus Civil Registry & Migration Department, and Cypriot courts after Indian MEA Hague Apostille.",
+    countryPageSlug: "",
     category: "sworn-eu",
   },
 };
@@ -325,6 +355,7 @@ export const FEATURED_COUNTRY_TRANSLATION_RULES: CountryTranslationRule[] = [
   COUNTRY_TRANSLATION_RULES.uk,
   COUNTRY_TRANSLATION_RULES.australia,
   COUNTRY_TRANSLATION_RULES.poland,
+  COUNTRY_TRANSLATION_RULES.greece,
 ];
 
 /**

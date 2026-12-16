@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from "react"
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   AlertTriangle,
   Building2,
@@ -52,6 +53,20 @@ interface DocumentDetailPageProps {
 }
 
 const POPULAR_ISO_CODES = ["AE", "SA", "IT", "DE", "GB", "US", "QA", "CA"] as const;
+const TOP_MATRIX_ISO_CODES = [
+  "AE",
+  "SA",
+  "QA",
+  "KW",
+  "OM",
+  "IT",
+  "DE",
+  "GB",
+  "US",
+  "CA",
+  "AU",
+  "FR",
+] as const;
 
 function getRouteKindLabel(country: CountryDirectoryEntry): {
   label: string;
@@ -141,6 +156,12 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
 
   const popularCountries = useMemo(() => {
     return POPULAR_ISO_CODES.map((iso) =>
+      activeCountryPool.find((c) => c.isoCode.toUpperCase() === iso)
+    ).filter((c): c is CountryDirectoryEntry => Boolean(c));
+  }, [activeCountryPool]);
+
+  const countryMatrixEntries = useMemo(() => {
+    return TOP_MATRIX_ISO_CODES.map((iso) =>
       activeCountryPool.find((c) => c.isoCode.toUpperCase() === iso)
     ).filter((c): c is CountryDirectoryEntry => Boolean(c));
   }, [activeCountryPool]);
@@ -405,6 +426,31 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 items-start">
           {/* Left 8-Column Primary Guide */}
           <main className="lg:col-span-8 min-w-0 space-y-6 sm:space-y-7">
+            {/* Direct Answer Box (Optimized for Google AI Overviews, ChatGPT, Perplexity & Fast Reading) */}
+            <section
+              id="doc-direct-answer"
+              aria-label={`Quick Summary: ${doc.name} Apostille, Attestation & Translation from India`}
+              className="bg-white rounded-2xl border border-teal-200/90 p-5 sm:p-6 space-y-2.5 shadow-2xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Direct Route Answer · Verified New Delhi Desk</span>
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Official MEA Stamp Fee: ₹50/doc (Service Fee Separate)
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <strong>{doc.name}</strong> issued in India requires{" "}
+                <strong>MEA Hague Apostille</strong> for 125+ Hague member countries (such as Italy, USA, UK, France, Australia, and Netherlands) or{" "}
+                <strong>MEA Attestation + Destination Embassy &amp; MOFA Legalization</strong> for non-Hague nations (such as UAE, Saudi Arabia, Qatar, and Kuwait), following mandatory State HRD, Home Department, Chamber of Commerce, or Delhi SDM pre-authentication.
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Fatima Global Attestation coordinates pre-submission scan checks, safe lamination opening, State HRD/SDM, MEA Apostille, Embassy legalization, and certified translation from our Mayur Vihar Phase 1, New Delhi desk with pan-India doorstep courier pickup.
+              </p>
+            </section>
+
             {/* Interactive Destination Country Selector (Searchable, Nothing Auto-Selected) */}
             <section
               id="doc-route-preview"
@@ -413,7 +459,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
             >
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] block">
-                  Interactive Route Preview · {COUNTRY_DIRECTORY.length} Countries Covered
+                  Interactive Route Preview · {activeCountryPool.length} Countries Covered
                 </span>
                 <h2 className="text-lg sm:text-xl font-bold text-[#0A192F] font-display">
                   Check Destination Country Route for {doc.shortChipLabel}
@@ -497,7 +543,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                         handleSelectCountry(filteredCountries[0]);
                       }
                     }}
-                    placeholder="Search destination country (e.g., UAE, Australia, Poland, Oman, Kuwait...)"
+                    placeholder="Search country (e.g., UAE, Italy, UK)..."
                     autoComplete="off"
                     className={`w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 text-base sm:text-sm text-[#0A192F] font-medium placeholder:text-slate-400 outline-none bg-white transition-all ${
                       isMobileViewport ? "cursor-pointer" : ""
@@ -672,42 +718,65 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                 )}
               </div>
 
-              {/* Quick Popular Destination Shortcuts (Unselected by default) */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                  Popular Destinations — Tap to Preview
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {popularCountries.map((country) => {
-                    const isSelected =
-                      country.canonicalSlug === selectedCountrySlug;
-                    return (
-                      <button
-                        key={country.canonicalSlug}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() =>
-                          isSelected
-                            ? handleClearCountry()
-                            : handleSelectCountry(country)
-                        }
-                        className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left min-w-0 ${
-                          isSelected
-                            ? "bg-[#0A192F] text-white border-[#0A192F] shadow-xs"
-                            : "bg-slate-50 hover:bg-teal-50/70 text-[#0A192F] border-slate-200 hover:border-[#0F766E]/50"
-                        }`}
-                      >
-                        <CountryFlag
-                          isoCode={country.isoCode}
-                          countryName={country.name}
-                          size="sm"
-                        />
-                        <span className="truncate">{country.shortName}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Quick Popular Destination Shortcuts — smoothly collapses when searching or viewing a selected country so the result rises directly under the search bar */}
+              {(() => {
+                const hidePopularDestinations = Boolean(
+                  activeCountry ||
+                    countrySearch.trim().length > 0 ||
+                    isSearchOpen
+                );
+                return (
+                  <div
+                    aria-hidden={hidePopularDestinations}
+                    className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      hidePopularDestinations
+                        ? "grid-rows-[0fr] opacity-0 !my-0 pointer-events-none"
+                        : "grid-rows-[1fr] opacity-100"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="space-y-2 pt-0.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                          Popular Destinations — Tap to Preview
+                        </span>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {popularCountries.map((country) => {
+                            const isSelected =
+                              country.canonicalSlug === selectedCountrySlug;
+                            return (
+                              <button
+                                key={country.canonicalSlug}
+                                type="button"
+                                tabIndex={hidePopularDestinations ? -1 : 0}
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                  isSelected
+                                    ? handleClearCountry()
+                                    : handleSelectCountry(country)
+                                }
+                                className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left min-w-0 ${
+                                  isSelected
+                                    ? "bg-[#0A192F] text-white border-[#0A192F] shadow-xs"
+                                    : "bg-slate-50 hover:bg-teal-50/70 text-[#0A192F] border-slate-200 hover:border-[#0F766E]/50"
+                                }`}
+                              >
+                                <CountryFlag
+                                  isoCode={country.isoCode}
+                                  countryName={country.name}
+                                  size="sm"
+                                />
+                                <span className="truncate">
+                                  {country.shortName}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Prompt State (Nothing Auto-Selected) vs. Selected Country Route Card */}
               {!activeCountry || !activeRouteMeta ? (
@@ -720,7 +789,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                       Select or search your destination country above
                     </p>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Every destination country follows a different verification rule. Search from {COUNTRY_DIRECTORY.length} covered countries or tap a popular country above to preview the exact process, translation requirement, and full guide for your {doc.shortChipLabel}.
+                      Every destination country follows a different verification rule. Search from {activeCountryPool.length} covered countries or tap a popular country above to preview the exact process, translation requirement, and full guide for your {doc.shortChipLabel}.
                     </p>
                   </div>
                 </div>
@@ -733,7 +802,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                         countryName={activeCountry.name}
                         size="sm"
                       />
-                      <span className="truncate">
+                      <span className="leading-snug">
                         {doc.shortChipLabel} for {activeCountry.name}
                       </span>
                     </div>
@@ -864,7 +933,156 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                   <p className="leading-relaxed">{doc.specialRuleNote}</p>
                 </div>
               )}
+
+              {/* End-to-End Service Coverage Strip (Apostille, Embassy, State HRD/SDM & Certified Translation) */}
+              <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  Complete Services Available for {doc.shortChipLabel}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  {[
+                    {
+                      title: `${doc.shortChipLabel} MEA Apostille`,
+                      desc: "Hague Convention QR-coded MEA Apostille sticker for Europe, UK, USA & 125+ nations.",
+                      path: "/services/apostille",
+                    },
+                    {
+                      title: `${doc.shortChipLabel} Embassy & MOFA Attestation`,
+                      desc: "MEA normal stamp + New Delhi Embassy legalization & MOFA for UAE, Saudi, Qatar, Kuwait.",
+                      path: "/services/embassy-legalization",
+                    },
+                    {
+                      title: "State HRD / Home Dept / Delhi SDM",
+                      desc: "Correct issuing-state authentication across all 36 Indian States & UTs before MEA.",
+                      path: "/services/state-hrd-home-department-attestation",
+                    },
+                    {
+                      title: `Certified ${doc.shortChipLabel} Translation`,
+                      desc: "Sworn & embassy-accepted translation in Arabic, German, Italian, French, Spanish, Greek & 27+ languages.",
+                      path: "/services/document-translation",
+                    },
+                  ].map((srv) => (
+                    <a
+                      key={srv.path}
+                      href={srv.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(srv.path);
+                      }}
+                      className="rounded-xl bg-slate-50 hover:bg-teal-50/60 border border-slate-200 hover:border-[#0F766E]/50 p-3 transition-colors group flex flex-col justify-between gap-1"
+                    >
+                      <span className="font-bold text-[#0A192F] group-hover:text-[#0F766E] inline-flex items-center justify-between gap-2">
+                        <span>{srv.title}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                      </span>
+                      <span className="text-[11.5px] text-slate-600 leading-relaxed">
+                        {srv.desc}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
             </section>
+
+            {/* Crawlable Country-Wise Attestation, Apostille & Translation Matrix (Top 12 Destinations) */}
+            {countryMatrixEntries.length > 0 && (
+              <section
+                aria-labelledby="doc-country-matrix-heading"
+                className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-4 shadow-2xs"
+              >
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E] block">
+                    Country-Wise Route &amp; Translation Guide
+                  </span>
+                  <h2
+                    id="doc-country-matrix-heading"
+                    className="text-lg sm:text-xl font-bold text-[#0A192F] font-display"
+                  >
+                    {doc.shortChipLabel} Apostille &amp; Attestation by Destination Country
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Compare whether your Indian {doc.name} needs a Hague MEA Apostille, Embassy &amp; MOFA legalization, or special treaty verification plus certified translation for top international destinations:
+                  </p>
+                </div>
+
+                {/* Mobile Zero-Slide Compact Country Accordion (< md) */}
+                <MobileCountryMatrixAccordion
+                  docShortLabel={doc.shortChipLabel}
+                  entries={countryMatrixEntries}
+                  fallbackCategory={fallbackCategory}
+                  onNavigate={onNavigate}
+                />
+
+                {/* Desktop Full Comparison Table (md and up) */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#0A192F] text-white">
+                        <th className="py-2.5 px-3 font-bold w-[22%]">Destination Country</th>
+                        <th className="py-2.5 px-3 font-bold w-[15%]">Required Pathway</th>
+                        <th className="py-2.5 px-3 font-bold w-[38%]">Verified Route for {doc.shortChipLabel}</th>
+                        <th className="py-2.5 px-3 font-bold w-[25%]">Translation Rule</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {countryMatrixEntries.map((country) => {
+                        const kind = getRouteKindLabel(country);
+                        const actionWord = country.isApostilleMember
+                          ? "Apostille"
+                          : "Attestation";
+                        const guidanceText =
+                          country.categoryGuidance?.[fallbackCategory] ||
+                          country.routeOverview;
+                        return (
+                          <tr key={country.canonicalSlug} className="hover:bg-slate-50/80">
+                            <td className="py-3 px-3 align-top">
+                              <a
+                                href={`/countries/${country.canonicalSlug}`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  onNavigate(`/countries/${country.canonicalSlug}`);
+                                }}
+                                className="inline-flex items-start gap-2 font-bold text-[#0A192F] hover:text-[#0F766E] hover:underline leading-snug"
+                              >
+                                <span className="mt-0.5 shrink-0">
+                                  <CountryFlag
+                                    isoCode={country.isoCode}
+                                    countryName={country.name}
+                                    size="sm"
+                                  />
+                                </span>
+                                <span>
+                                  {doc.shortChipLabel} {actionWord} for {country.shortName}
+                                </span>
+                              </a>
+                            </td>
+                            <td className="py-3 px-3 align-top whitespace-nowrap">
+                              <span
+                                className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                  kind.tone === "teal"
+                                    ? "bg-teal-50 text-[#0F766E] border border-teal-200"
+                                    : kind.tone === "amber"
+                                    ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                    : "bg-indigo-50 text-indigo-800 border border-indigo-200"
+                                }`}
+                              >
+                                {kind.label}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 align-top text-slate-700 leading-relaxed">
+                              {guidanceText}
+                            </td>
+                            <td className="py-3 px-3 align-top text-slate-600 leading-relaxed">
+                              {country.translationRequirement}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
             {/* Destination Country Example Scenarios */}
             {doc.destinationExamples && doc.destinationExamples.length > 0 && (
@@ -964,7 +1182,10 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
             {/* 4-Step Authentication Process */}
             <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-4 shadow-2xs">
               <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-bold text-[#0A192F] font-display">
+                <h2
+                  id="doc-process-heading"
+                  className="text-lg sm:text-xl font-bold text-[#0A192F] font-display"
+                >
                   Step-by-Step Process for {doc.name}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600">
@@ -1041,7 +1262,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                       }}
                       className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-[#0F766E]/50 transition-colors flex items-center justify-between gap-2 text-xs font-bold text-[#0A192F] hover:text-[#0F766E]"
                     >
-                      <span className="truncate">{sib.name}</span>
+                      <span className="leading-snug">{sib.name}</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </a>
                   ))}
@@ -1109,7 +1330,7 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E] block">
                             {link.tag}
                           </span>
-                          <span className="text-xs font-bold text-[#0A192F] group-hover:text-[#0F766E] block truncate">
+                          <span className="text-xs font-bold text-[#0A192F] group-hover:text-[#0F766E] block leading-snug">
                             {link.title}
                           </span>
                         </div>
@@ -1150,3 +1371,144 @@ export const DocumentDetailPage: React.FC<DocumentDetailPageProps> = ({
     </div>
   );
 };
+
+interface MobileCountryMatrixAccordionProps {
+  docShortLabel: string;
+  entries: CountryDirectoryEntry[];
+  fallbackCategory: "educational" | "personal" | "commercial";
+  onNavigate: (path: string) => void;
+}
+
+const MobileCountryMatrixAccordion: React.FC<MobileCountryMatrixAccordionProps> = ({
+  docShortLabel,
+  entries,
+  fallbackCategory,
+  onNavigate,
+}) => {
+  const [expandedSlugs, setExpandedSlugs] = useState<string[]>(() =>
+    entries[0] ? [entries[0].canonicalSlug] : []
+  );
+
+  const allExpanded = entries.length > 0 && expandedSlugs.length === entries.length;
+
+  const toggleCountry = (slug: string) => {
+    setExpandedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug]
+    );
+  };
+
+  const toggleAll = () => {
+    setExpandedSlugs(
+      allExpanded
+        ? entries[0]
+          ? [entries[0].canonicalSlug]
+          : []
+        : entries.map((c) => c.canonicalSlug)
+    );
+  };
+
+  return (
+    <div className="md:hidden space-y-2">
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <span className="text-[11px] font-medium text-slate-500">
+          Tap any country to view full route &amp; translation rule
+        </span>
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="text-[11px] font-semibold text-[#0F766E] hover:text-[#0A192F] cursor-pointer shrink-0 transition-colors"
+        >
+          {allExpanded ? "Collapse all" : "Expand all"}
+        </button>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 overflow-hidden">
+        {entries.map((country) => {
+          const isOpen = expandedSlugs.includes(country.canonicalSlug);
+          const kind = getRouteKindLabel(country);
+          const actionWord = country.isApostilleMember ? "Apostille" : "Attestation";
+          const guidanceText =
+            country.categoryGuidance?.[fallbackCategory] || country.routeOverview;
+
+          return (
+            <div key={country.canonicalSlug} className="bg-white">
+              <button
+                type="button"
+                onClick={() => toggleCountry(country.canonicalSlug)}
+                aria-expanded={isOpen}
+                className="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left hover:bg-slate-50/80 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <CountryFlag
+                    isoCode={country.isoCode}
+                    countryName={country.name}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-bold text-[#0A192F] leading-snug block truncate">
+                      {country.shortName}
+                    </span>
+                    <span
+                      className={`text-[10.5px] font-semibold block leading-tight mt-0.5 ${
+                        kind.tone === "teal"
+                          ? "text-[#0F766E]"
+                          : kind.tone === "amber"
+                          ? "text-amber-800"
+                          : "text-indigo-700"
+                      }`}
+                    >
+                      {kind.label}
+                    </span>
+                  </div>
+                </div>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150 ${
+                    isOpen ? "rotate-180 text-[#0F766E]" : ""
+                  }`}
+                />
+              </button>
+
+              {isOpen && (
+                <div className="px-3.5 pb-3.5 pt-2 bg-slate-50/70 border-t border-slate-100 space-y-2.5 text-xs">
+                  <div className="space-y-0.5">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
+                      Verified Route for {docShortLabel}
+                    </span>
+                    <p className="text-slate-700 leading-relaxed">{guidanceText}</p>
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
+                      Translation Rule
+                    </span>
+                    <p className="text-slate-600 leading-relaxed">
+                      {country.translationRequirement}
+                    </p>
+                  </div>
+
+                  <div className="pt-1">
+                    <a
+                      href={`/countries/${country.canonicalSlug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/countries/${country.canonicalSlug}`);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0A192F] hover:underline"
+                    >
+                      <span>
+                        {docShortLabel} {actionWord} for {country.shortName} — Full Guide
+                      </span>
+                      <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useOverlayBackHandler } from "../utils/overlayBackStack";
+import { useBodyScrollLock } from "../utils/bodyScrollLock";
 
 const MOBILE_BREAKPOINT_PX = 1024;
 
@@ -124,15 +125,13 @@ export const MobileSearchSheet: React.FC<MobileSearchSheetProps> = ({
     level: "nested-panel",
   });
 
-  // Lock background page scroll and track visualViewport live while open.
+  // Universal mobile + desktop background scroll lock
+  useBodyScrollLock(isOpen);
+
+  // Track visualViewport live while open.
   // Uses `onCloseRef` so typing in the search bar never re-runs this effect!
   useEffect(() => {
     if (!isOpen || typeof window === "undefined") return;
-
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
 
     const syncViewport = () => {
       const vv = window.visualViewport;
@@ -179,8 +178,6 @@ export const MobileSearchSheet: React.FC<MobileSearchSheetProps> = ({
         clearTimeout(blurTimerRef.current);
         blurTimerRef.current = null;
       }
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
       window.removeEventListener("resize", syncViewport);

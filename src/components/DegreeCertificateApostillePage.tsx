@@ -33,10 +33,14 @@ import {
   scrollToSectionById,
   scrollToRouteResult,
 } from "../utils/modalHistory";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
+import { useBodyScrollLock } from "../utils/bodyScrollLock";
+import { triggerCheckboxHaptic } from "../utils/haptics";
 import { applyRouteSEO } from "../utils/seo";
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { DocumentWhatsAppCTA } from "./DocumentWhatsAppCTA";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
@@ -122,7 +126,7 @@ const OFFICIAL_MEA_FEES_AND_TIMELINES = [
   {
     title: "Outsourced Agency Fee",
     description:
-      "The MEA does not accept documents directly. Outsourced agencies charge a small service fee (approx. ₹18 for educational documents).",
+      "The MEA does not accept documents directly. Authorized MEA outsourcing centers charge a fixed handling fee (approx. ₹84–₹90 per document + ~₹3/page scan).",
     icon: <Building2 className="w-5 h-5 text-[#0F766E]" />,
   },
   {
@@ -837,7 +841,7 @@ const DEGREE_APOSTILLE_SPECIMENS: DegreeSpecimenItem[] = [
     id: "degree-mea-apostille-specimen",
     title: "MEA Apostille Sticker on University Degree Certificate",
     badge: "Official Degree Apostille Specimen",
-    image: "/assets/aistudio/apostille_specimen_clean.jpg",
+    image: "/assets/media/apostille_specimen_clean.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
       "Student Visas & Work Permits in Germany, Italy, UK, USA, France & Australia",
@@ -856,7 +860,7 @@ const DEGREE_APOSTILLE_SPECIMENS: DegreeSpecimenItem[] = [
     id: "degree-sdm-apostille-specimen",
     title: "Delhi SDM Verification + MEA Hague Apostille on Educational Certificate",
     badge: "Fast-Track SDM + MEA Route",
-    image: "/samples/sample_sdm_apostille_qr.jpg",
+    image: "/samples/sample_sdm_apostille_qr.webp",
     privacyLabel: "Illustrative Sample — Personal Details Protected",
     destinationOrUse:
       "2–3 Working Days Route for Foreign Universities & Employers Accepting SDM",
@@ -923,7 +927,7 @@ const DEGREE_TRUST_FACTORS = [
   {
     icon: <Receipt className="w-5 h-5 text-teal-700" />,
     title: "Clear Per-Document Breakdown",
-    desc: "Transparent breakdown of the ₹50 MEA government fee, ~₹18 agency fee, and our coordination fee for degrees and individual mark sheets.",
+    desc: "Transparent breakdown of the ₹50 MEA government fee, ~₹84–₹90 authorized MEA outsourcing center fee, and our coordination fee for degrees and individual mark sheets.",
   },
 ];
 
@@ -1018,7 +1022,7 @@ export const DEGREE_APOSTILLE_FAQS: FAQItem[] = [
     question:
       "What is the cost of Degree Certificate Attestation and Apostille in India?",
     answer:
-      "The statutory Ministry of External Affairs (MEA) government fee for an Apostille sticker is ₹50 per document (plus the ~₹18 official agency counter fee). Your total coordination cost depends on the authentication route required by your destination country—whether it is the fast-track 2–3 working day Delhi SDM + MEA Apostille route, State HRD authentication from the issuing state, or full Foreign Embassy & MOFA legalization (such as for the UAE, Qatar, or Kuwait). Share a scan of your degree and destination country on WhatsApp for an exact, all-inclusive written quote with zero hidden charges.",
+      "The statutory Ministry of External Affairs (MEA) government fee for an Apostille sticker is ₹50 per document (plus the ~₹84–₹90 authorized MEA outsourcing center fee). Your total coordination cost depends on the authentication route required by your destination country—whether it is the fast-track 2–3 working day Delhi SDM + MEA Apostille route, State HRD authentication from the issuing state, or full Foreign Embassy & MOFA legalization (such as for the UAE, Qatar, or Kuwait). Share a scan of your degree and destination country on WhatsApp for an exact, all-inclusive written quote with zero hidden charges.",
   },
   {
     question:
@@ -1354,6 +1358,9 @@ export const DegreeCertificateApostillePage: React.FC<
   };
 
   const handleToggleEduCard = (id: string) => {
+    const isCurrentlySelected = selectedEduIds.includes(id);
+    triggerCheckboxHaptic(!isCurrentlySelected);
+
     setSelectedEduIds((prev) => {
       const exists = prev.includes(id);
       const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
@@ -1419,15 +1426,8 @@ export const DegreeCertificateApostillePage: React.FC<
     level: "modal",
   });
 
-  // Scroll lock while specimen lightbox is open
-  useEffect(() => {
-    if (!selectedSpecimen || typeof window === "undefined") return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [selectedSpecimen]);
+  // Unified scroll lock while specimen lightbox is open (zero conflict with global modal lock)
+  useBodyScrollLock(Boolean(selectedSpecimen));
 
   const hasCheckedCountry = Boolean(
     checkedRoute.docLabel.trim() &&
@@ -1496,14 +1496,25 @@ export const DegreeCertificateApostillePage: React.FC<
       .toLowerCase()
       .includes("diploma");
 
+    const isQatar =
+      resolvedCheckedCountry.countryCode.toUpperCase() === "QA" ||
+      countryName.toLowerCase().includes("qatar");
+    const isKuwait =
+      resolvedCheckedCountry.countryCode.toUpperCase() === "KW" ||
+      countryName.toLowerCase().includes("kuwait");
+
     // Requirement 4: Valid-looking unlisted custom university/state → honest WhatsApp scan confirmation card (never fabricate a generic route)
     if (checkedRoute.isUnlistedCustomUniv) {
       const treatyHint = resolvedCheckedCountry.isGermany
         ? "Note for Germany: Indian MEA Apostille is not accepted (APS India / Anabin H+ applies)."
         : resolvedCheckedCountry.isSaudi
         ? "Note for Saudi Arabia: Issuing-State HRD + SACM + Royal Saudi Embassy legalization is mandatory (no MEA Apostille or Delhi SDM)."
+        : isQatar
+        ? "Note for Qatar: Issuing-State HRD + Final Marksheets & University Bonafide Letter + MEA Normal + Qatar Embassy legalization is mandatory (no Delhi SDM)."
+        : isKuwait
+        ? "Note for Kuwait: Issuing-State HRD + MEA Normal + Kuwait Embassy legalization is mandatory for degrees (no Delhi SDM)."
         : resolvedCheckedCountry.isChina
-        ? "Note for Mainland China: MEA Normal Attestation + Chinese Embassy Legalization applies (no MEA Apostille)."
+        ? "Note for Mainland China: MEA Normal Attestation + Chinese Embassy / CVASC Legalization applies (no MEA Apostille)."
         : resolvedCheckedCountry.isHagueConventionApplicable === false
         ? `Note for ${countryName}: Non-Hague Embassy Legalization applies after Indian pre-verification.`
         : `Destination treaty: ${countryName} accepts official MEA Hague Apostille after university/SDM pre-verification.`;
@@ -1553,12 +1564,42 @@ export const DegreeCertificateApostillePage: React.FC<
       };
     }
 
+    if (isQatar) {
+      return {
+        tone: "amber" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `MANDATORY STATE HRD • NO DELHI SDM • QATAR EMBASSY ROUTE`,
+        chainText: `Issuing-State HRD (${checkedStateProfile.nodalCity}) + Final Marksheets & University Bonafide Letter → MEA Normal Attestation → Embassy of Qatar (New Delhi) → Qatar MOFA`,
+        detailNote:
+          "Important: Embassy of Qatar strictly rejects Delhi SDM on educational degrees. You must complete Issuing-State HRD and submit Final/All-Semester Marksheets plus a University Bonafide Letter confirming full-time regular mode.",
+        timelineText: `State HRD (${checkedStateProfile.hrdTimeline}) + MEA & Qatar Embassy (~5–8 Working Days)`,
+        feeText: "Official MEA Fee: ₹0 (Normal Attestation; Qatar Embassy fee applies)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need Qatar Embassy Attestation for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease share the mandatory State HRD + Bonafide/Marksheet + MEA Normal + Qatar Embassy process, timeline, and charges.\n\nThank you.`,
+      };
+    }
+
+    if (isKuwait) {
+      return {
+        tone: "amber" as const,
+        isCustomUniversityFallback: false,
+        badgeLabel: `MANDATORY STATE HRD • NO DELHI SDM • KUWAIT EMBASSY ROUTE`,
+        chainText: `Issuing-State HRD (${checkedStateProfile.nodalCity}) → MEA Normal Attestation → Embassy of Kuwait (New Delhi) → Kuwait MOFA`,
+        detailNote:
+          "Important: Embassy of Kuwait requires Issuing-State HRD authentication (not Delhi SDM) for educational degrees before MEA Normal Attestation and Kuwait Embassy legalization.",
+        timelineText: `State HRD (${checkedStateProfile.hrdTimeline}) + MEA & Kuwait Embassy (~5–8 Working Days)`,
+        feeText: "Official MEA Fee: ₹0 (Normal Attestation; Kuwait Embassy fee applies)",
+        ctaLabel: "Ask on WhatsApp",
+        whatsappText: `Hello ${BUSINESS_CONFIG.shortName},\n\nI need Kuwait Embassy Attestation for ${formatDocumentRef(checkedDocObj.shortName)} (${checkedRoute.univState}).\n\nPlease share the mandatory State HRD + MEA Normal + Kuwait Embassy process, timeline, and charges.\n\nThank you.`,
+      };
+    }
+
     if (resolvedCheckedCountry.isChina) {
       return {
         tone: "amber" as const,
         isCustomUniversityFallback: false,
         badgeLabel: `NO INDIAN MEA APOSTILLE • MAINLAND CHINA EMBASSY ROUTE`,
-        chainText: `Issuing-State HRD or Delhi SDM → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy Legalization (New Delhi)`,
+        chainText: `Issuing-State HRD or Delhi SDM → MEA Normal Attestation (₹0 Govt Fee) → Chinese Embassy / CVASC Legalization (New Delhi)`,
         detailNote:
           "India & Mainland China have an HCCH Article 12 objection — Indian MEA Apostille stickers are NOT valid in Mainland China (only Hong Kong & Macao SAR accept Apostille).",
         timelineText: "Delhi SDM + MEA + Chinese Embassy: ~6–10 Working Days",
@@ -1708,25 +1749,35 @@ export const DegreeCertificateApostillePage: React.FC<
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(eduMultiDocWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className={`inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] ${
-          hasEduSelection
-            ? "bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
-            : "bg-[#16A34A]/95 hover:bg-[#15803D] ring-1 ring-white/15 shadow-black/25"
-        }`}
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {hasEduSelection ? (
+        <a
+          href={getWhatsAppUrl(eduMultiDocWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
   return (
-    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-hidden pb-20 sm:pb-14">
+    <div className="bg-[#F3F4F6] min-h-screen w-full max-w-full overflow-x-clip pb-20 sm:pb-14">
       {/* Breadcrumb Navigation (Unchanged) */}
       <div className="bg-white border-b border-slate-200 py-3">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1941,7 +1992,7 @@ export const DegreeCertificateApostillePage: React.FC<
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 rounded-full self-start sm:self-center">
               <Globe className="w-3.5 h-3.5 text-amber-300" />
-              <span>All 36 States &amp; Boards • 125+ Countries</span>
+              <span>All 28 States, 8 UTs &amp; Boards • 125+ Countries</span>
             </span>
           </div>
 
@@ -1991,7 +2042,7 @@ export const DegreeCertificateApostillePage: React.FC<
                     activeFinderShineStep === 2 ? "text-amber-300" : "text-teal-200"
                   }`}
                 >
-                  2. University State / Board (36+ States)
+                  2. University State / Board (28 States &amp; 8 UTs)
                 </label>
                 {activeFinderShineStep === 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold text-amber-200 shrink-0">
@@ -2497,7 +2548,7 @@ export const DegreeCertificateApostillePage: React.FC<
                         searchValue={mobileStateQuery}
                         onSearchChange={(val) => setMobileStateQuery(val)}
                         onClearSearch={() => setMobileStateQuery("")}
-                        placeholder="Search state, board or univ (e.g., UP, AKTU, Delhi, VTU, CBSE)..."
+                        placeholder="Search state, board or univ (e.g., UP, CBSE)..."
                         searchAriaLabel="Search Indian States, Boards & Universities"
                         theme="light"
                       >
@@ -2536,7 +2587,7 @@ export const DegreeCertificateApostillePage: React.FC<
                 customStateValidation?.status === "valid_custom_unlisted" && (
                   <p className="text-[11px] font-bold text-sky-100 bg-sky-500/20 border border-sky-400/50 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-sky-300 shrink-0" />
-                    <span className="truncate">
+                    <span className="leading-snug">
                       Custom university ready — tap Check Degree Route to confirm.
                     </span>
                   </p>
@@ -2682,7 +2733,7 @@ export const DegreeCertificateApostillePage: React.FC<
                     : "Search or select your Educational Document, University State/Board & Destination Country above"}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
-                  Covers all 36 Indian States, Central Boards (CBSE/ICSE/IGNOU), 130+ universities, and 125+ countries to confirm State HRD vs. 2–3 day Delhi SDM vs. APS/Embassy rules.
+                  Covers all 28 Indian States &amp; 8 UTs, Central Boards (CBSE/ICSE/IGNOU), 130+ universities, and 125+ countries to confirm State HRD vs. 2–3 day Delhi SDM vs. APS/Embassy rules.
                 </p>
               </div>
             </div>
@@ -2948,90 +2999,58 @@ export const DegreeCertificateApostillePage: React.FC<
             India:
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 mt-2">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0A192F] text-white">
-                  <th className="py-3 px-3.5 font-extrabold">Feature</th>
-                  <th className="py-3 px-3.5 font-extrabold text-teal-300">
-                    Delhi SDM + MEA Route
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold text-amber-300">
-                    State HRD + MEA Route
-                  </th>
-                  <th className="py-3 px-3.5 font-extrabold">
-                    e-Sanad Digital Route
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Estimated Timeline
-                  </td>
-                  <td className="py-3 px-3.5 font-semibold text-emerald-800">
-                    2–3 Working Days
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    6–10+ Working Days (depends on university verification)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    7–15 Working Days (online repository response)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Eligible Universities
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    All UGC / AICTE / AIU recognized Indian universities &amp;
-                    colleges
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    State &amp; Central universities within that specific Indian
-                    state
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Only boards/universities integrated with NAD / DigiLocker /
-                    e-Sanad
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Physical Original Needed?
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Yes — physical original degree receives SDM seal + MEA
-                    sticker
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Yes — physical original degree receives HRD stamp + MEA
-                    sticker
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Digital PDF certificate verified online via e-Sanad portal
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-3.5 font-bold text-[#0A192F] bg-slate-50">
-                    Best Suited For
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Most European work visas, USA, UK, Australia, Spain, Poland
-                    &amp; urgent submissions
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    When foreign university (e.g., some Italian DOV / German
-                    admissions) explicitly demands State HRD
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    CBSE certificates &amp; recent digital degrees already in
-                    government repository
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            className="mt-2"
+            caption="Comparison of Delhi SDM, State HRD, and e-Sanad digital routes for Indian degree apostille"
+            columns={[
+              { header: "Feature" },
+              { header: "Delhi SDM + MEA Route", headerClassName: "text-teal-300" },
+              { header: "State HRD + MEA Route", headerClassName: "text-amber-300" },
+              { header: "e-Sanad Digital Route" },
+            ]}
+            rows={[
+              {
+                id: "timeline",
+                title: "Estimated Timeline",
+                mobileSummary: "SDM: 2–3 days • HRD: 6–10+ days • e-Sanad: 7–15 days",
+                cells: [
+                  { content: "2–3 Working Days", className: "font-semibold text-emerald-800" },
+                  { content: "6–10+ Working Days (depends on university verification)" },
+                  { content: "7–15 Working Days (online repository response)" },
+                ],
+              },
+              {
+                id: "eligible",
+                title: "Eligible Universities",
+                mobileSummary: "All UGC/AICTE vs state-specific vs NAD/DigiLocker",
+                cells: [
+                  { content: "All UGC / AICTE / AIU recognized Indian universities & colleges" },
+                  { content: "State & Central universities within that specific Indian state" },
+                  { content: "Only boards/universities integrated with NAD / DigiLocker / e-Sanad" },
+                ],
+              },
+              {
+                id: "physical",
+                title: "Physical Original Needed?",
+                mobileSummary: "Physical degree for SDM/HRD • Digital PDF for e-Sanad",
+                cells: [
+                  { content: "Yes — physical original degree receives SDM seal + MEA sticker" },
+                  { content: "Yes — physical original degree receives HRD stamp + MEA sticker" },
+                  { content: "Digital PDF certificate verified online via e-Sanad portal" },
+                ],
+              },
+              {
+                id: "suited",
+                title: "Best Suited For",
+                mobileSummary: "Urgent EU/USA/UK vs Italy DOV HRD vs CBSE digital",
+                cells: [
+                  { content: "Most European work visas, USA, UK, Australia, Spain, Poland & urgent submissions" },
+                  { content: "When foreign university (e.g., some Italian DOV / German admissions) explicitly demands State HRD" },
+                  { content: "CBSE certificates & recent digital degrees already in government repository" },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 4. Content Block 3: Required Documents Checklist (Clean list with checkmarks) */}
@@ -3247,6 +3266,13 @@ export const DegreeCertificateApostillePage: React.FC<
 
         {/* 5. Disclaimer Box (Match the style from homepage) */}
         <DisclaimerBox text="Fatima Global Attestation is a private assistance agency. We are not a government department or embassy. Government fees (₹50) and timelines apply. Our charges are separate for coordination and logistics." />
+
+        {/* Standard Required Documents & HRD/MEA Working-Days Holiday Notice */}
+        <RequiredDocumentsAndHolidayNotice
+          variant="educational"
+          contextLabel="Degree Certificate Apostille & HRD Attestation"
+          onNavigate={onNavigate}
+        />
 
         {/* 6. FAQs Section (Use the Accordion component) */}
         <FAQAccordion

@@ -32,7 +32,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     hagueRouteSummary:
       "Notary + Delhi SDM (2–3 working days) OR State Higher Education HRD (for Italy DOV / Lithuania / Poland) → MEA Hague Apostille Sticker.",
     nonHagueRouteSummary:
-      "State HRD / SDM (UAE/Qatar accept SDM; Kuwait & Saudi Cultural Mission generally mandate State HRD) → MEA Normal Attestation → Foreign Embassy → Destination MOFA.",
+      "State HRD / SDM (UAE corporate visas often accept SDM; Qatar Embassy, Kuwait & Saudi Cultural Mission strictly mandate State HRD for degrees) → MEA Normal Attestation → Foreign Embassy → Destination MOFA.",
     specialRuleNote:
       "For Germany, Indian MEA Apostille is NOT accepted (HCCH Article 12 objection)—students require APS India & Anabin/ZAB verification instead; for Italy, Universities & Consulates check whether State HRD or e-Sanad is required for Declaration of Value (DOV).",
     typicalTimeline: "2–3 working days (SDM Route) · 2–4 weeks (State HRD)",
@@ -43,8 +43,8 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
         country: "UAE & Qatar",
         countrySlug: "/countries/uae-mofa-attestation",
         treatyType: "Embassy & MOFA",
-        pathwaySummary: "SDM / HRD → MEA Normal → UAE/Qatar Embassy → MOFA",
-        notes: "Required before mainland or free-zone labour card / Golden Visa issuance.",
+        pathwaySummary: "UAE: SDM / HRD → MEA Normal → UAE Embassy → MOFA · Qatar: State HRD (+ Marksheets & Bonafide) → MEA Normal → Qatar Embassy",
+        notes: "UAE corporate visas often accept Delhi SDM (HRD for MOE Equivalency/Golden Visa), whereas Embassy of Qatar strictly mandates Issuing-State HRD + Final Marksheets + University Bonafide Letter for degrees.",
       },
       {
         country: "Italy & Spain",
@@ -102,7 +102,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "Can I get my Degree apostilled through Delhi SDM if my university is in another state?",
         answer:
-          "Yes, for most Hague countries (USA, UK, Italy, France, Austria, Netherlands, Australia) and UAE/Qatar work visas, Delhi SDM + MEA is accepted nationwide regardless of which state issued the degree. Exceptions include Saudi Cultural Attaché, Kuwait Embassy, strict Italian/Polish DOV rules that ask for State HRD, and Germany (which does not accept Indian MEA Apostille and uses APS India / consular rules).",
+          "Yes, for most Hague countries (USA, UK, Italy, France, Austria, Netherlands, Australia) and standard UAE corporate work visas, Delhi SDM + MEA is accepted nationwide regardless of which state issued the degree. Mandatory State HRD exceptions include Qatar Embassy degrees (which also require Final Marksheets & University Bonafide Letter), Saudi Cultural Attaché (SACM), Kuwait Embassy, UAE MOE Equivalency, and strict Italian/Polish DOV rules — while Germany does not accept Indian MEA Apostille (HCCH Art. 12) and uses APS India / Anabin H+ / ZAB.",
       },
       {
         question: "What if there is a minor initial or surname difference between my Degree and Passport?",
@@ -310,7 +310,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original signed doctoral parchment required; non-standard large parchments are safely folded or sleeved per MEA counter rules.",
     destinationExamples: [
       { country: "France & Netherlands", countrySlug: "/countries/france-attestation", treatyType: "Hague Apostille", pathwaySummary: "SDM → MEA Apostille → Traducteur Assermenté (if requested)", notes: "Accepted for Passeport Talent / Highly Skilled Migrant academic hires." },
-      { country: "Saudi Arabia & UAE", countrySlug: "/countries/saudi-arabia-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "State HRD + Cultural Attaché → MEA → Embassy", notes: "University lecturer roles strictly verify doctoral thesis status and full-time mode." },
+      { country: "Saudi Arabia & UAE", countrySlug: "/countries/saudi-arabia-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "State HRD → MEA Normal → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA", notes: "University lecturer roles strictly verify doctoral thesis status and full-time mode (UAE accepts SDM/HRD → MEA → UAE Embassy → UAE MOFA)." },
     ],
     requiredSupportingDocs: [
       "Original PhD / Doctorate Degree Certificate",
@@ -407,7 +407,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "Are State Technical Board (MSBTE, DTE, BTEUP) Polytechnic Diplomas accepted for Gulf Embassy Attestation?",
         answer:
-          "Yes. Recognized 3-year Polytechnic Diplomas and 2-year NCVT ITI Trade Certificates can be legally processed through State HRD/SDM → MEA Normal Attestation → UAE, Saudi, Qatar, or Kuwait Embassy for technical and engineering visas.",
+          "Yes. Recognized 3-year Polytechnic Diplomas and 2-year NCVT ITI Trade Certificates can be legally processed through State Technical Education Board / Issuing-State HRD (strictly mandatory for Saudi, Qatar, and Kuwait; Delhi SDM is accepted for select UAE private-sector filings) → MEA Normal Attestation → Destination Embassy for technical and engineering visas.",
       },
       {
         question: "Can a 6-month private institute software or computer diploma be MEA Apostilled?",
@@ -896,7 +896,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "What if my Migration Certificate is older than 5 years or has a different surname after marriage?",
         answer:
-          "There is no age limit on an authentic original Migration Certificate for MEA Apostille. If your surname changed after marriage, attach an apostilled Marriage Certificate or One and Same Person Affidavit so foreign admissions officers connect your academic file seamlessly.",
+          "There is no age limit on an authentic original Migration Certificate for MEA Apostille. If your surname changed after marriage, attach an apostilled Marriage Certificate or One and Same Person Affidavit so foreign admissions officers can match your academic file without queries.",
       },
     ],
     ctaHeadline: "Need your Board or University Migration Certificate legalized for admission abroad?",
@@ -946,7 +946,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     ],
     steps: [
       { stepNumber: 1, heading: "Letterhead & Signatory Check", detail: "Send a photo so we confirm full name, designation seal, and clear date are printed." },
-      { stepNumber: 2, heading: "Notary & Delhi SDM", detail: "Authenticated seamlessly via Advocate Notary and New Delhi SDM." },
+      { stepNumber: 2, heading: "Notary & Delhi SDM", detail: "Authenticated directly via Advocate Notary and New Delhi SDM." },
       { stepNumber: 3, heading: "MEA Apostille / Embassy Seal", detail: "Stickered at MEA New Delhi and embassy if required." },
       { stepNumber: 4, heading: "Express Dispatch", detail: "Returned safely with WhatsApp confirmation." },
     ],
@@ -1001,7 +1001,7 @@ export const EDUCATIONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original printed/signed AIU Equivalence Certificate or verified QR AIU print endorsed as applicable.",
     destinationExamples: [
       { country: "UAE (MOFA & Equiv)", countrySlug: "/countries/uae-mofa-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "SDM → MEA → UAE Embassy → UAE MOFA", notes: "Crucial when PGDM graduates apply for UAE Ministerial/MoHESR degree equivalency." },
-      { country: "Saudi Arabia", countrySlug: "/countries/saudi-arabia-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "State HRD / SDM → MEA Normal → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA", notes: "Supports non-standard autonomous diploma verification without Indian MEA Apostille." },
+      { country: "Saudi Arabia", countrySlug: "/countries/saudi-arabia-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "State HRD → MEA Normal → Saudi Cultural Attaché → Royal Saudi Embassy → Saudi MOFA", notes: "Supports non-standard autonomous diploma verification (Saudi Cultural Attaché requires State HRD on educational degrees, never Delhi SDM)." },
     ],
     requiredSupportingDocs: [
       "Original / QR-verified AIU Equivalence Certificate",

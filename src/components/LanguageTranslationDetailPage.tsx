@@ -48,7 +48,7 @@ const RELATED_ATTESTATION_SERVICES = [
   },
   {
     title: "Embassy Legalization Services",
-    subtitle: "Consular attestation for UAE, Qatar, Kuwait, Vietnam & more.",
+    subtitle: "Consular attestation for UAE, Saudi Arabia, Qatar, Kuwait, China & more.",
     slug: "/services/embassy-legalization",
     badge: "Embassy Attestation",
   },
@@ -197,7 +197,7 @@ export const LanguageTranslationDetailPage: React.FC<
             </a>
           </div>
 
-          {/* URL-Driven Language Translation Selector (26 Languages) */}
+          {/* URL-Driven Language Translation Selector (Dynamic Count) */}
           <div className="mt-4 bg-slate-900/90 border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-md space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
               <div className="sm:col-span-6">
@@ -214,14 +214,14 @@ export const LanguageTranslationDetailPage: React.FC<
                     onChange={handleLanguageSelectChange}
                     className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-sm font-semibold px-3.5 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
                   >
-                    <optgroup label="International Languages (16)">
+                    <optgroup label={`International Languages (${INTERNATIONAL_LANGUAGE_PAGES.length})`}>
                       {INTERNATIONAL_LANGUAGE_PAGES.map((item) => (
                         <option key={item.slug} value={item.slug}>
                           {item.cardTitle}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="Indian Regional Languages to English (10)">
+                    <optgroup label={`Indian Regional Languages to English (${REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.length})`}>
                       {REGIONAL_TO_ENGLISH_LANGUAGE_PAGES.map((item) => (
                         <option key={item.slug} value={item.slug}>
                           {item.cardTitle}
@@ -480,9 +480,9 @@ export const LanguageTranslationDetailPage: React.FC<
           title={`Step-by-Step ${page.cardTitle} Process`}
         >
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Our streamlined 4-step workflow ensures your {page.cardTitle.toLowerCase()}{" "}
-            is accurately formatted, reviewed for passport spelling alignment,
-            and prepared for submission:
+            Our 4-step desk process keeps your {page.cardTitle.toLowerCase()}{" "}
+            accurately formatted, checked against your passport spelling,
+            and ready for embassy or university submission:
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -570,7 +570,7 @@ export const LanguageTranslationDetailPage: React.FC<
               }
               className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0F766E] hover:text-[#0A192F]"
             >
-              <span>View All 26 Language Services</span>
+              <span>View All {ALL_LANGUAGE_TRANSLATION_PAGES.length} Language Services</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -587,7 +587,7 @@ export const LanguageTranslationDetailPage: React.FC<
                   <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0">
                     <Languages className="w-4 h-4" />
                   </div>
-                  <span className="text-xs sm:text-sm font-bold text-[#0A192F] group-hover:text-[#0F766E] truncate">
+                  <span className="text-xs sm:text-sm font-bold text-[#0A192F] group-hover:text-[#0F766E] leading-snug">
                     {peer.cardTitle}
                   </span>
                 </div>

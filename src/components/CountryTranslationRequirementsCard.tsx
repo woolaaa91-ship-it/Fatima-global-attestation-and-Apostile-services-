@@ -16,6 +16,7 @@ import {
   buildTranslationWhatsAppUrl,
   CountryTranslationRule,
 } from "../data/countryTranslationRules";
+import { getWhatsAppUrl } from "../config/business";
 
 interface CountryTranslationRequirementsCardProps {
   countrySlug: string;
@@ -212,7 +213,9 @@ export const GlobalTranslationRequirementsGrid: React.FC<
             </div>
           </div>
           <a
-            href="https://wa.me/919310862661?text=Hi,%20I%20need%20a%20certified%20or%20sworn%20translation%20for%20my%20documents"
+            href={getWhatsAppUrl(
+              "Hi, I need a certified or sworn translation for my documents"
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A192F] hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition-colors"
@@ -225,11 +228,14 @@ export const GlobalTranslationRequirementsGrid: React.FC<
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
           {[
-            { id: "all", label: "All Key Destinations (12)" },
+            {
+              id: "all",
+              label: `All Key Destinations (${FEATURED_COUNTRY_TRANSLATION_RULES.length})`,
+            },
             {
               id: "sworn-eu",
               label:
-                "European Sworn Translators (France, Germany, Italy, Spain, Portugal)",
+                "European Sworn Translators (France, Germany, Italy, Spain, Portugal, Poland, Greece)",
             },
             {
               id: "gcc-arabic",
@@ -315,17 +321,18 @@ export const GlobalTranslationRequirementsGrid: React.FC<
                     </span>
                   </a>
 
-                  {onNavigate && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate(`/countries/${item.countryPageSlug}`)
-                      }
+                  {onNavigate && item.countryPageSlug && (
+                    <a
+                      href={`/countries/${item.countryPageSlug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/countries/${item.countryPageSlug}`);
+                      }}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#0A192F] hover:text-[#00A88F] hover:bg-slate-50 transition-colors cursor-pointer"
                     >
                       <span>View {item.shortName} Attestation Guide</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    </a>
                   )}
                 </div>
               </div>

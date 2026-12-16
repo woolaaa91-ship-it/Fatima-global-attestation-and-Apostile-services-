@@ -20,7 +20,7 @@ export const StoryQuote: React.FC<StoryQuoteProps> = ({
 }) => {
   return (
     <figure
-      className={`relative rounded-2xl bg-[#FFFDF9] border border-slate-200/90 border-l-4 border-l-[#0F766E] px-5 py-5 sm:px-7 sm:py-6 shadow-2xs ${className}`}
+      className={`relative rounded-2xl bg-[#FFFDF9] border border-amber-200/80 px-5 py-5 sm:px-7 sm:py-6 shadow-2xs ${className}`}
     >
       <div className="flex items-start gap-3.5">
         <div className="w-9 h-9 rounded-full bg-[#0A192F] text-teal-300 flex items-center justify-center shrink-0 mt-0.5">

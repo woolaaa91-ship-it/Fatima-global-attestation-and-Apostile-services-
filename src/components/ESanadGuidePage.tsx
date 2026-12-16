@@ -13,7 +13,6 @@ import {
   Clock,
   IndianRupee,
   FileText,
-  Sparkles,
   FileSearch,
   ZoomIn,
   X,
@@ -34,6 +33,7 @@ import {
 } from "../utils/modalHistory";
 import { useSequentialBoxShine } from "../utils/useSequentialBoxShine";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { ResponsiveComparisonTable } from "./ResponsiveComparisonTable";
 
 const TwoByTwoGrid: React.FC<{
   items: { title: string; description: string }[];
@@ -93,7 +93,7 @@ const ESANAD_DOCUMENT_CATEGORIES: ESanadDocCategoryItem[] = [
     description:
       "Contactless e-Sanad attestation/apostille for certificates already hosted in the National Academic Depository (NAD) or DigiLocker.",
     routeSummary: "e-Sanad Portal Registration → Fetch via NAD/DigiLocker → BharatKosh Fee (₹50) → MEA Digital e-Apostille",
-    timeline: "5–10 Working Days (Online Portal) | 2–3 Working Days via Physical Delhi SDM Route",
+    timeline: "15–20 Working Days (Eligible Digital Documents on e-Sanad) | 2–3 Working Days via Physical Delhi SDM Route",
     keyRequirement:
       "Your exact name, roll number, and year of passing must exist in the issuing board/university's digital repository.",
     whatsappText:
@@ -177,7 +177,8 @@ const REPOSITORY_STATUS_OPTIONS = [
 
 const DESTINATION_TYPE_OPTIONS = [
   "Hague Convention Countries (Italy, France, Netherlands, USA, UK, Schengen, Australia, Vietnam)",
-  "Non-Hague & Embassy-Required Countries (UAE, Qatar, Kuwait, Saudi Arabia, China, Germany)",
+  "Non-Hague & Embassy-Required Countries (UAE, Qatar, Kuwait, Saudi Arabia, Mainland China)",
+  "Germany (HCCH Art. 12 Exception — APS India / Anabin / ZAB / Amtshilfe)",
 ];
 
 const ESANAD_GUIDE_FAQS = [
@@ -194,7 +195,7 @@ const ESANAD_GUIDE_FAQS = [
   {
     question: "How long does e-Sanad verification take?",
     answer:
-      "For documents already available in a linked digital repository (NAD/DigiLocker), it can take a few working days. However, if the Issuing Authority must manually verify the record online, timelines depend entirely on that state department or university.",
+      "Currently, online e-Sanad processing typically takes 15–20 working days for eligible digital documents already available in a linked repository (NAD/DigiLocker). If the Issuing Authority (PIA) must manually verify a non-digital record online, timelines can extend even further depending on that state department or university.",
   },
   {
     question: "What if my university is not listed on e-Sanad?",
@@ -291,6 +292,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
 
   // Compute dynamic recommendation for the 3-dropdown e-Sanad Eligibility & Route Finder
   const getEligibilityOutcome = () => {
+    const isGermany = eligibility.destinationType.includes("Germany");
     const isNonHague = eligibility.destinationType.includes("Non-Hague");
     const isStatusCheck =
       eligibility.docCategory.includes("Already Apostilled") ||
@@ -315,6 +317,19 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
       };
     }
 
+    if (isGermany) {
+      return {
+        badge: "Germany HCCH Art. 12 Special Verification Route",
+        routeTitle:
+          "Students: APS India | Work: Anabin H+ / ZAB | Civil: Standesamt Amtshilfe | POA: Consular Signature Certification",
+        estimatedTime: "4–8 Weeks (APS India) • Varies by German Authority",
+        feeSummary:
+          "APS India ₹18,000 (Students) • ZAB €208 (if needed) • No MEA Apostille Required",
+        explanation:
+          "Germany holds an HCCH Article 12 objection against India (so Indian MEA Apostilles / e-Sanad e-Apostilles are NOT valid in Germany) AND German Missions in India suspended routine consular legalization in 2000. Do not waste fees on MEA Apostille or routine embassy stamping—follow APS India (students), Anabin H+/ZAB (work), Standesamt Amtshilfe/Urkundenüberprüfung (civil records), or direct Consular Signature Certification (POAs).",
+      };
+    }
+
     if (isNonHague) {
       return {
         badge: "Non-Hague Embassy Legalization Required",
@@ -322,7 +337,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
           "Notary / SDM or State HRD → Physical MEA Attestation → Destination Embassy → MOFA",
         estimatedTime: "5–10 Working Days (Complete MEA + Embassy Legalization)",
         feeSummary:
-          "MEA Normal Attestation + Official Embassy Consular Fees + Agency Coordination",
+          "MEA Normal Attestation (₹0 Physical Govt Fee) + Official Embassy Consular Fees + Agency Coordination",
         explanation:
           "Non-Hague & Embassy-Required nations (UAE, Saudi Arabia, Qatar, Kuwait, Mainland China) do not accept a standalone Apostille or e-Sanad digital PDF. Your physical document must undergo pre-authentication, MEA normal attestation, and physical Embassy stamping in New Delhi.",
       };
@@ -346,7 +361,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
       routeTitle:
         "Option A: Online e-Sanad (NAD/DigiLocker) | Option B: Physical Delhi SDM + MEA (2–3 Days)",
       estimatedTime:
-        "5–10 Working Days (Online Portal) OR 2–3 Working Days (Physical SDM Route)",
+        "15–20 Working Days (Eligible Digital Documents on e-Sanad) OR 2–3 Working Days (Physical SDM Route)",
       feeSummary:
         "₹50 Official MEA Fee via BharatKosh (Online) or Physical Outsourced Submission",
       explanation:
@@ -694,7 +709,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 </p>
               </div>
               <div className="mt-3 pt-2.5 border-t border-slate-200/80 text-[11px] font-bold text-teal-800">
-                Timeline: 5–10 Working Days (Online Portal)
+                Timeline: 15–20 Working Days (Eligible Digital Documents)
               </div>
             </div>
 
@@ -754,7 +769,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-100">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-3">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                 Official Government Portal
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight font-display">
@@ -799,7 +814,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/assets/aistudio/esanad_step1_doc_id.png",
+                    src: "/assets/media/esanad_step1_doc_id.webp",
                     title: "Step 1: Find Your Document ID ('no.' Number) on the MEA Apostille Sticker",
                     subtitle:
                       "Always enter the Document ID printed next to 'no.' (green box). Never enter the bottom 7/8-digit sticker serial number (red box).",
@@ -808,7 +823,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 className="p-3 sm:p-4 flex-1 flex items-center justify-center bg-slate-100/70 cursor-zoom-in group relative"
               >
                 <img
-                  src="/assets/aistudio/esanad_step1_doc_id.png"
+                  src="/assets/media/esanad_step1_doc_id.webp"
                   alt="Fatima Global e-Sanad Status Check - Step 1 locating the Document ID next to no. on an MEA Apostille sticker rather than the bottom serial"
                   width={960}
                   height={400}
@@ -851,7 +866,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/assets/aistudio/esanad_step2_portal.png",
+                    src: "/assets/media/esanad_step2_portal.webp",
                     title: "Step 2: Enter Document ID or Application ID on esanad.nic.in/checkStatus",
                     subtitle:
                       "Enter the Document ID ('no.' number) or Application ID, solve the Captcha, and click Submit.",
@@ -860,7 +875,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 className="p-3 sm:p-4 flex-1 flex items-center justify-center bg-slate-100/70 cursor-zoom-in group relative"
               >
                 <img
-                  src="/assets/aistudio/esanad_step2_portal.png"
+                  src="/assets/media/esanad_step2_portal.webp"
                   alt="Fatima Global e-Sanad Status Check - Step 2 submitting Application ID or Document ID with Captcha on the official esanad.nic.in page"
                   width={880}
                   height={400}
@@ -906,7 +921,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               <div
                 onClick={() =>
                   setActiveSampleModal({
-                    src: "/assets/aistudio/esanad_step3_result.png",
+                    src: "/assets/media/esanad_step3_result.webp",
                     title: "Step 3: Live e-Sanad Portal Status Verification Output",
                     subtitle:
                       "Official verification result showing Application ID, Document ID, and verified status on esanad.nic.in.",
@@ -915,7 +930,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
                 className="p-3 sm:p-4 flex-1 flex items-center justify-center bg-slate-100/70 cursor-zoom-in group relative"
               >
                 <img
-                  src="/assets/aistudio/esanad_step3_result.png"
+                  src="/assets/media/esanad_step3_result.webp"
                   alt="Fatima Global e-Sanad Status Check - Step 3 verifying live MEA Application Status result on the official Government of India portal"
                   width={720}
                   height={215}
@@ -979,7 +994,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
+                <FileSearch className="w-3.5 h-3.5" />
                 Interactive e-Sanad Route & Status Checker
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-2 font-display">
@@ -1521,7 +1536,7 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
               {
                 title: "Online Portal vs. Physical SDM Timelines",
                 description:
-                  "NAD/DigiLocker digital certificates take 5–10 working days online. Non-repository state university applications on e-Sanad can remain pending for weeks. The physical Delhi SDM + MEA route takes just 2–3 working days.",
+                  "Eligible digital certificates on e-Sanad (NAD/DigiLocker) currently take 15–20 working days online. Non-repository state university applications can remain pending even longer. The physical Delhi SDM + MEA route takes just 2–3 working days.",
               },
               {
                 title: "Each Certificate Requires Separate Verification",
@@ -1534,106 +1549,88 @@ export const ESanadGuidePage: React.FC<ESanadGuidePageProps> = ({
 
         {/* 7. Detailed Comparison Table: Online e-Sanad Portal vs Physical Delhi SDM + MEA vs Physical State HRD + MEA */}
         <ContentCard title="Comparison: Online e-Sanad Portal vs. Physical Delhi SDM Route vs. Physical State HRD">
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-[#0B2545] text-white">
-                  <th className="py-3 px-3.5 rounded-tl-xl font-bold">
-                    Feature / Criterion
-                  </th>
-                  <th className="py-3 px-3.5 font-bold">
-                    Online e-Sanad Portal (esanad.nic.in)
-                  </th>
-                  <th className="py-3 px-3.5 font-bold text-teal-300">
-                    Physical Delhi SDM + MEA Route
-                  </th>
-                  <th className="py-3 px-3.5 rounded-tr-xl font-bold">
-                    Physical State HRD / Home + MEA
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                <tr className="bg-white">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Eligible Documents
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Primarily NAD / DigiLocker integrated boards (CBSE, select
-                    central institutions)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-800 font-semibold bg-teal-50/40">
-                    All Indian Degrees, Birth, Marriage, PCC, Affidavits (All 28
-                    States & UTs)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    State University Degrees where foreign embassy mandates
-                    State HRD stamp
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Typical Processing Time
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    5–10 days (Digital Repo) | 2–6+ weeks if State PIA must
-                    verify manually
-                  </td>
-                  <td className="py-3 px-3.5 text-teal-900 font-extrabold bg-teal-50/40">
-                    2–3 Working Days (Fastest & Most Predictable)
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    6–15+ Working Days (Depends on University Registrar reply)
-                  </td>
-                </tr>
-                <tr className="bg-white">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Output Format
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Downloadable PDF e-Apostille with digital signature
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-800 font-semibold bg-teal-50/40">
-                    Physical Original Certificate bearing MEA Apostille Sticker +
-                    Official Stamp
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Physical Original Certificate bearing State HRD Seal + MEA
-                    Apostille Sticker
-                  </td>
-                </tr>
-                <tr className="bg-slate-50/70">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Verifiable on esanad.nic.in/checkStatus?
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-700 font-bold">
-                    Yes (via Application ID / Document ID)
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-700 font-bold bg-teal-50/40">
-                    Yes (via &ldquo;no.&rdquo; Document ID printed on the
-                    physical MEA sticker)
-                  </td>
-                  <td className="py-3 px-3.5 text-emerald-700 font-bold">
-                    Yes (via &ldquo;no.&rdquo; Document ID printed on the
-                    physical MEA sticker)
-                  </td>
-                </tr>
-                <tr className="bg-white">
-                  <td className="py-3 px-3.5 font-bold text-[#0B2545]">
-                    Risk of Stuck Application
-                  </td>
-                  <td className="py-3 px-3.5 text-amber-800 font-medium">
-                    High for non-DigiLocker state degrees (PIA often unresponsive)
-                  </td>
-                  <td className="py-3 px-3.5 text-teal-900 font-bold bg-teal-50/40">
-                    Minimal — Pre-screened before physical submission
-                  </td>
-                  <td className="py-3 px-3.5 text-slate-700">
-                    Moderate — Requires university verification letter
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveComparisonTable
+            caption="Comparison of Online e-Sanad Portal, Physical Delhi SDM + MEA Route, and Physical State HRD + MEA"
+            columns={[
+              { header: "Feature / Criterion" },
+              { header: "Online e-Sanad Portal (esanad.nic.in)" },
+              { header: "Physical Delhi SDM + MEA Route", headerClassName: "text-teal-300" },
+              { header: "Physical State HRD / Home + MEA" },
+            ]}
+            rows={[
+              {
+                id: "eligible",
+                title: "Eligible Documents",
+                mobileSummary: "DigiLocker/NAD vs All 28 States vs Embassy-mandated HRD",
+                cells: [
+                  { content: "Primarily NAD / DigiLocker integrated boards (CBSE, select central institutions)" },
+                  {
+                    content: "All Indian Degrees, Birth, Marriage, PCC, Affidavits (All 28 States & UTs)",
+                    className: "text-slate-800 font-semibold bg-teal-50/40",
+                  },
+                  { content: "State University Degrees where foreign embassy mandates State HRD stamp" },
+                ],
+              },
+              {
+                id: "time",
+                title: "Typical Processing Time",
+                mobileSummary: "SDM: 2–3 days • e-Sanad: 15–20d (Digital) • HRD: 6–15+ days",
+                cells: [
+                  { content: "15–20 working days (Eligible Digital Documents) | 2–6+ weeks if State PIA must verify manually" },
+                  {
+                    content: "2–3 Working Days (Fastest & Most Predictable)",
+                    className: "text-teal-900 font-extrabold bg-teal-50/40",
+                  },
+                  { content: "6–15+ Working Days (Depends on University Registrar reply)" },
+                ],
+              },
+              {
+                id: "format",
+                title: "Output Format",
+                mobileSummary: "Digital PDF e-Apostille vs Physical MEA sticker on original",
+                cells: [
+                  { content: "Downloadable PDF e-Apostille with digital signature" },
+                  {
+                    content: "Physical Original Certificate bearing MEA Apostille Sticker + Official Stamp",
+                    className: "text-slate-800 font-semibold bg-teal-50/40",
+                  },
+                  { content: "Physical Original Certificate bearing State HRD Seal + MEA Apostille Sticker" },
+                ],
+              },
+              {
+                id: "verify",
+                title: "Verifiable on esanad.nic.in/checkStatus?",
+                mobileSummary: "Yes — All 3 routes verifiable online on esanad.nic.in",
+                cells: [
+                  { content: "Yes (via Application ID / Document ID)", className: "text-emerald-700 font-bold" },
+                  {
+                    content: "Yes (via “no.” Document ID printed on the physical MEA sticker)",
+                    className: "text-emerald-700 font-bold bg-teal-50/40",
+                  },
+                  {
+                    content: "Yes (via “no.” Document ID printed on the physical MEA sticker)",
+                    className: "text-emerald-700 font-bold",
+                  },
+                ],
+              },
+              {
+                id: "risk",
+                title: "Risk of Stuck Application",
+                mobileSummary: "High on non-DigiLocker e-Sanad • Minimal on Delhi SDM",
+                cells: [
+                  {
+                    content: "High for non-DigiLocker state degrees (PIA often unresponsive)",
+                    className: "text-amber-800 font-medium",
+                  },
+                  {
+                    content: "Minimal — Pre-screened before physical submission",
+                    className: "text-teal-900 font-bold bg-teal-50/40",
+                  },
+                  { content: "Moderate — Requires university verification letter" },
+                ],
+              },
+            ]}
+          />
         </ContentCard>
 
         {/* 8. Content Block 3: Required Documents & Details Checklist */}

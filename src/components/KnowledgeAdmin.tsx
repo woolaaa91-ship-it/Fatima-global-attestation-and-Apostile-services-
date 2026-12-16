@@ -67,7 +67,7 @@ export const KnowledgeAdmin: React.FC<KnowledgeAdminProps> = ({ onNavigate }) =>
     updatedAt: string;
   }>({
     geminiApiConfigured: true,
-    selectedModel: "gemini-3.8-flash",
+    selectedModel: "gemini-4-hydrogen",
     googleSearchGroundingSupported: true,
     adminAuthProtected: true,
     databaseType: "Persistent Server JSON Store (data/knowledge_store.json)",
@@ -1085,7 +1085,7 @@ export const KnowledgeAdmin: React.FC<KnowledgeAdminProps> = ({ onNavigate }) =>
               Research & Verify Specific Country / Document Combination
             </h3>
             <p className="text-xs text-slate-600">
-              Uses Google Search grounding (`gemini-3.8-flash`) to check HCCH 1961 Apostille status, MEA India rules, and bilateral embassy requirements, then stores the structured record in the knowledge base.
+              Uses Google Search grounding (`gemini-4-hydrogen`) to check HCCH 1961 Apostille status, MEA India rules, and bilateral embassy requirements, then stores the structured record in the knowledge base.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

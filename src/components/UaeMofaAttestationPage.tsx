@@ -11,6 +11,7 @@ import {
 import { ContentCard } from "./PageLayout";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { FAQAccordion, FAQItem } from "./FAQAccordion";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { LiveActivityBadge } from "./LiveActivityBadge";
@@ -162,27 +163,69 @@ const UAE_WHATSAPP_URL = getWhatsAppUrl(
 export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
   onNavigate,
 }) => {
-  const [selectedUaeDocs, setSelectedUaeDocs] = useState<string[]>([
-    "Degrees, Certificates and Diplomas",
-  ]);
-  const [activeUaeAnchorDoc, setActiveUaeAnchorDoc] = useState<string>(
-    "Degrees, Certificates and Diplomas"
-  );
+  const [uaeSelection, setUaeSelection] = useState<{
+    ids: string[];
+    lastId: string | null;
+  }>({ ids: [], lastId: null });
+  const selectedUaeDocs = uaeSelection.ids;
+  const lastSelectedDocId = uaeSelection.lastId;
 
-  const handleToggleUaeDoc = (docItem: string) => {
-    setSelectedUaeDocs((prev) => {
-      const exists = prev.includes(docItem);
-      const next = exists ? prev.filter((d) => d !== docItem) : [...prev, docItem];
-      if (!exists) {
-        setActiveUaeAnchorDoc(docItem);
-      } else if (next.length > 0) {
-        setActiveUaeAnchorDoc(next[next.length - 1]);
-      } else {
-        setActiveUaeAnchorDoc(docItem);
-      }
-      return next;
+  const handleToggleUaeDoc = (docId: string) => {
+    setUaeSelection((prev) => {
+      const exists = prev.ids.includes(docId);
+      const nextIds = exists
+        ? prev.ids.filter((id) => id !== docId)
+        : [...prev.ids, docId];
+      const nextLastId = !exists
+        ? docId
+        : nextIds.length === 0
+        ? null
+        : prev.lastId === docId
+        ? nextIds[nextIds.length - 1]
+        : prev.lastId;
+      return { ids: nextIds, lastId: nextLastId };
     });
   };
+
+  const handleClearAllUaeDocs = () => {
+    setUaeSelection({ ids: [], lastId: null });
+  };
+
+  const buildCombinedUaeWhatsAppUrl = () => {
+    const groupedSections = DOCUMENT_CATEGORIES.map((cat) => {
+      const items = cat.coveredDocuments.filter((docItem) =>
+        selectedUaeDocs.includes(`${cat.badge}::${docItem}`)
+      );
+      return items.length > 0 ? { title: cat.title, items } : null;
+    }).filter(
+      (group): group is { title: string; items: string[] } => group !== null
+    );
+
+    if (groupedSections.length === 0) {
+      return UAE_WHATSAPP_URL;
+    }
+
+    if (groupedSections.length === 1) {
+      const only = groupedSections[0];
+      return getWhatsAppUrl(
+        `Hello ${BUSINESS_CONFIG.shortName}, I need UAE Embassy + UAE MOFA Attestation (${only.title}) for:\n• ${only.items.join(
+          "\n• "
+        )}\n\nPlease share the required route, timeline, and fee breakdown.`
+      );
+    }
+
+    const multiCategoryBody = groupedSections
+      .map((g) => `${g.title}:\n• ${g.items.join("\n• ")}`)
+      .join("\n\n");
+
+    return getWhatsAppUrl(
+      `Hello ${BUSINESS_CONFIG.shortName}, I need UAE Embassy + UAE MOFA Attestation for:\n\n${multiCategoryBody}\n\nPlease share the required route, timeline, and fee breakdown.`
+    );
+  };
+
+  const selectedUaeDocLabels = selectedUaeDocs.map((id) =>
+    id.includes("::") ? id.split("::").slice(1).join("::") : id
+  );
   const uaeCountry = getCountryBySlug("united-arab-emirates")!;
   const masterProfile = getCountryMasterProfile(uaeCountry);
 
@@ -363,11 +406,28 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
         {/* 4. Content Block 3: Interactive Document Categories & Covered Documents (3 Cards Grid) */}
         <ContentCard title="Document Categories & Covered Documents (Tap to Select)">
           <p className="text-xs sm:text-sm text-slate-600 mb-3">
-            Select the documents you need attested for the UAE — the <strong className="text-[#0A192F]">Ask now</strong> bar appears right under the document you select for your combined UAE Embassy + MOFA quote:
+            {selectedUaeDocs.length === 0 ? (
+              <>
+                <strong className="text-[#0A192F]">Tap the documents you have</strong>{" "}
+                across Educational, Personal, or Commercial categories to activate{" "}
+                <strong className="text-[#0A192F]">Ask now</strong> right below your selection.
+              </>
+            ) : (
+              <>
+                <strong className="text-[#0F766E] tabular-nums">
+                  {selectedUaeDocs.length}{" "}
+                  {selectedUaeDocs.length === 1 ? "document" : "documents"}{" "}
+                  selected
+                </strong>{" "}
+                — tap more documents across any category or click{" "}
+                <strong className="text-[#0A192F]">Ask now</strong> below your active selection.
+              </>
+            )}
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1 items-start">
             {DOCUMENT_CATEGORIES.map((category, idx) => {
               const IconComponent = category.icon;
+
               return (
                 <div
                   key={idx}
@@ -403,20 +463,27 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
                       </span>
 
                       <ul className="space-y-1.5">
-                        {category.coveredDocuments.map((docItem) => {
-                          const isDocSelected = selectedUaeDocs.includes(docItem);
-                          const isAnchorForBar = activeUaeAnchorDoc === docItem;
+                        {category.coveredDocuments.map((docItem, docIdx) => {
+                          const docId = `${category.badge}::${docItem}`;
+                          const isDocSelected = selectedUaeDocs.includes(docId);
+                          const isDefaultUnselectedAnchor =
+                            selectedUaeDocs.length === 0 && docIdx === 0;
+                          const isActiveCtaAnchor =
+                            isDocSelected && lastSelectedDocId === docId;
+                          const showAskNowBar =
+                            isDefaultUnselectedAnchor || isActiveCtaAnchor;
+
                           return (
-                            <li key={docItem} className="flex flex-col">
+                            <li key={docId} className="flex flex-col">
                               <div
                                 role="checkbox"
                                 aria-checked={isDocSelected}
                                 tabIndex={0}
-                                onClick={() => handleToggleUaeDoc(docItem)}
+                                onClick={() => handleToggleUaeDoc(docId)}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
-                                    handleToggleUaeDoc(docItem);
+                                    handleToggleUaeDoc(docId);
                                   }
                                 }}
                                 className={`rounded-xl px-3 py-2 border transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-2 text-xs ${
@@ -440,21 +507,29 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
                                 <ArrowRight className="w-3 h-3 text-[#0F766E] shrink-0" />
                               </div>
 
-                              {isAnchorForBar && (
-                                <div className="mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border border-teal-400/35 transition-all duration-200">
+                              {showAskNowBar && (
+                                <div
+                                  className={`mt-2 rounded-xl bg-[#0A192F] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md border transition-all duration-200 ${
+                                    selectedUaeDocs.length > 0
+                                      ? "border-teal-400/45"
+                                      : "border-white/15"
+                                  }`}
+                                >
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <button
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setSelectedUaeDocs(
-                                          selectedUaeDocs.length > 0 ? [] : [docItem]
-                                        );
+                                        if (selectedUaeDocs.length > 0) {
+                                          handleClearAllUaeDocs();
+                                        } else {
+                                          handleToggleUaeDoc(docId);
+                                        }
                                       }}
                                       aria-label={
                                         selectedUaeDocs.length > 0
-                                          ? "Clear selected documents"
-                                          : "Select active document"
+                                          ? "Clear all selected documents"
+                                          : `Select ${docItem}`
                                       }
                                       className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 cursor-pointer"
                                     >
@@ -469,7 +544,7 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
                                       </span>
                                     </button>
                                     <div className="min-w-0">
-                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight">
+                                      <span className="text-[11px] sm:text-xs font-extrabold text-white block leading-tight tabular-nums">
                                         {selectedUaeDocs.length === 0
                                           ? "Tap the documents you have"
                                           : `${selectedUaeDocs.length} ${
@@ -480,27 +555,40 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
                                       </span>
                                       {selectedUaeDocs.length > 0 && (
                                         <span className="text-[10px] text-teal-300 block truncate mt-0.5">
-                                          {selectedUaeDocs.join(", ")}
+                                          {selectedUaeDocLabels.join(", ")}
                                         </span>
                                       )}
                                     </div>
                                   </div>
-                                  <a
-                                    href={
-                                      selectedUaeDocs.length > 0
-                                        ? getWhatsAppUrl(
-                                            `Hello ${BUSINESS_CONFIG.shortName}, I need UAE Embassy + UAE MOFA Attestation for:\n• ${selectedUaeDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
-                                          )
-                                        : UAE_WHATSAPP_URL
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
-                                  >
-                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                                    <span>Ask now</span>
-                                  </a>
+                                  {selectedUaeDocs.length > 0 ? (
+                                    <a
+                                      href={buildCombinedUaeWhatsAppUrl()}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      aria-label={`${selectedUaeDocs.length} ${
+                                        selectedUaeDocs.length === 1
+                                          ? "document"
+                                          : "documents"
+                                      } selected - Ask now`}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                      <span>Ask now</span>
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      aria-disabled="true"
+                                      title="Select a document first to ask on WhatsApp"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                      <span>Ask now</span>
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </li>
@@ -519,6 +607,13 @@ export const UaeMofaAttestationPage: React.FC<UaeMofaAttestationPageProps> = ({
         <CountryOnlineVerificationBox
           countryShortName="UAE"
           profile={masterProfile}
+          onNavigate={onNavigate}
+        />
+
+        {/* Standard Required Documents & UAE Embassy / MOFA Working-Days Holiday Notice */}
+        <RequiredDocumentsAndHolidayNotice
+          variant="country"
+          contextLabel="UAE Embassy & MOFA Attestation"
           onNavigate={onNavigate}
         />
 

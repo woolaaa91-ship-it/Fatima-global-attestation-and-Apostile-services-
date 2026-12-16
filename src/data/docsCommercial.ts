@@ -8,7 +8,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/company-incorporation-certificate-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["certificate of incorporation apostille", "coi attestation", "mca incorporation apostille", "spice+ coi legalization", "subsidiary setup abroad"],
     h1: "Company Incorporation Certificate (COI / MCA) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Corporate Legal Standing",
@@ -63,7 +63,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     ctaSubcopy: "Share your COI & destination country on WhatsApp for a bundled Commercial Quote + GST billing.",
     whatsappPrefill: "Hi, I need a Company Incorporation Certificate (COI) Chamber + MEA apostilled/attested for: ",
     relatedLinks: [
-      { title: "Commercial Document Pillar Guide", slug: "/commercial-document-attestation", tag: "Business Desk" },
+      { title: "Commercial Document Pillar Guide", slug: "/services/commercial-document-attestation", tag: "Business Desk" },
       { title: "Memorandum of Association (MoA)", slug: "/documents/memorandum-of-association-moa-apostille", tag: "Corporate Bundle" },
     ],
     officialCitations: [
@@ -78,7 +78,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/memorandum-of-association-moa-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["moa apostille", "memorandum of association attestation", "spice+ e-moa apostille", "inc-33 moa legalization"],
     h1: "Memorandum of Association (MoA / e-MoA INC-33) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Corporate Charter & Objects",
@@ -144,7 +144,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/articles-of-association-aoa-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["aoa apostille", "articles of association attestation", "inc-34 e-aoa apostille", "corporate bylaws legalization"],
     h1: "Articles of Association (AoA / e-AoA INC-34) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Corporate Governance Rules",
@@ -210,7 +210,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/board-resolution-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["board resolution apostille", "resolution branch office attestation", "authorized signatory resolution", "director resolution uae"],
     h1: "Board Resolution Apostille & Embassy Legalization in India",
     kicker: "Category 3 · Commercial Documents · Corporate Authorization",
@@ -264,7 +264,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     whatsappPrefill: "Hi, I need a Company Board Resolution Chamber + MEA apostilled/attested for: ",
     relatedLinks: [
       { title: "Commercial Power of Attorney", slug: "/documents/commercial-power-of-attorney-poa-apostille", tag: "Commercial POA" },
-      { title: "Commercial Document Pillar", slug: "/commercial-document-attestation", tag: "Full Export Desk" },
+      { title: "Commercial Document Pillar", slug: "/services/commercial-document-attestation", tag: "Full Export Desk" },
     ],
     officialCitations: [
       { label: "MEA Commercial Legalization Rules", url: "https://mea.gov.in/apostille-menu.htm" },
@@ -277,25 +277,25 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/commercial-invoice-apostille-attestation",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["commercial invoice attestation", "export invoice embassy legalization", "invoice chamber mea", "uae qatar customs invoice"],
     h1: "Commercial Export Invoice Chamber, MEA & Embassy Legalization",
     kicker: "Category 3 · Commercial Documents · Customs Clearance & L/C",
     seoTitle: "Commercial Invoice Attestation (Chamber + MEA + Embassy) | FGA",
     metaDescription:
-      "Fast Chamber of Commerce, MEA Attestation & Embassy Legalization for Indian Export Commercial Invoices (Egypt, Qatar, UAE, Iraq, Algeria & L/C).",
+      "Fast Chamber of Commerce, MEA Attestation & Embassy Legalization for Indian Export Commercial Invoices (Egypt, Qatar, UAE, Iraq, Kuwait & L/C).",
     humanStoryLead:
-      "For exporters shipping containers to Egypt, Qatar, Iraq, Saudi, or Algeria, an unattested Commercial Invoice leaves your buyer unable to clear customs—meaning costly port demurrage every single day a shipment sits waiting. Getting Chamber of Commerce + MEA + Embassy stamping completed swiftly protects both your Letter of Credit payout and buyer trust.",
+      "For exporters shipping containers to Egypt, Qatar, Iraq, Saudi, or Kuwait, an unattested Commercial Invoice leaves your buyer unable to clear customs—meaning costly port demurrage every single day a shipment sits waiting. Getting Chamber of Commerce + MEA + Embassy stamping completed swiftly protects both your Letter of Credit payout and buyer trust.",
     issuingAuthorities: "Indian Exporting Company on Official Letterhead (with IEC, GSTIN, HS Codes, Buyer/Consignee details & Authorized Signatory).",
-    hagueRouteSummary: "Original Signed Invoice → Chamber of Commerce → MEA Hague Apostille.",
-    nonHagueRouteSummary: "Chamber of Commerce → MEA Normal → Destination Embassy (Note: Egypt, Iraq, UAE, Qatar calculate invoice fee tiers per invoice FOB value or fixed fee).",
+    hagueRouteSummary: "Original Signed Invoice → Chamber of Commerce → MEA Hague Apostille (Note: under Hague Convention Art. 1(3), Oman commercial/customs invoices are excluded from Apostille and require Chamber → MEA Normal → Oman Embassy New Delhi → Oman MOFA).",
+    nonHagueRouteSummary: "Chamber of Commerce → MEA Normal → Destination Embassy (Note: Qatar, Iraq & Egypt calculate invoice fees by FOB value tiers, UAE MOFA eDAS charges a flat AED 150 fee for eligible export invoices ≥ AED 10,000, and Oman commercial/customs invoices require Embassy legalization under HCCH Art. 1(3)).",
     specialRuleNote:
       "Several Middle East & North African Embassies link Commercial Invoice legalization charges to the total USD FOB/CIF value on the invoice—share the exact invoice scan for an accurate fee quote.",
     typicalTimeline: "2–3 working days (Chamber + MEA) · Embassy timelines vary by mission",
     originalVsCopyRule: "Original stamped & signed Commercial Invoice (plus Certificate of Origin if paired).",
     destinationExamples: [
       { country: "Egypt, Qatar & UAE", countrySlug: "/countries/qatar-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "Chamber → MEA → Embassy", notes: "Essential for L/C compliance and Middle East/Africa port clearance." },
-      { country: "Morocco, Turkey & EU", countrySlug: "/countries/turkey-apostille", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Validates exporter invoice integrity under Hague rules." },
+      { country: "Morocco, Turkey & EU", countrySlug: "/countries/turkey-attestation", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Validates exporter invoice integrity under Hague rules." },
     ],
     requiredSupportingDocs: [
       "Original Signed & Stamped Commercial Invoice",
@@ -320,7 +320,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "How are Gulf Embassy attestation fees calculated on Indian Export Commercial Invoices?",
         answer:
-          "While MEA’s statutory government fee is fixed (₹50 for Hague Apostille; ₹0 for MEA Normal Attestation), Gulf embassies such as UAE, Qatar, and Kuwait calculate commercial legalization fees on official value slabs linked to your total invoice FOB/CIF value.",
+          "While MEA’s statutory government fee is fixed (₹50 for Hague Apostille; ₹0 for MEA Normal Attestation), destination charges vary by mission: Qatar, Iraq, and Egypt calculate commercial invoice fees on official value slabs linked to total invoice FOB/CIF value, whereas UAE MOFA (eDAS, Cabinet Resolution No. 38 of 2022) charges a flat AED 150 fee for export commercial invoices valued at AED 10,000 or above (exempt below AED 10,000; AED 2,000 for general corporate documents such as POA/MOA).",
       },
       {
         question: "What common mistake causes Chamber of Commerce or Embassy rejection on a Commercial Invoice?",
@@ -346,7 +346,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/packing-list-apostille-attestation",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["packing list attestation", "export packing list chamber mea", "customs packing list legalization"],
     h1: "Export Packing List Chamber, MEA & Embassy Legalization",
     kicker: "Category 3 · Commercial Documents · Customs Cargo Verification",
@@ -362,7 +362,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original stamped & signed Packing List matching Commercial Invoice numbers.",
     destinationExamples: [
       { country: "Middle East & Africa Exports", countrySlug: "/countries/qatar-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "Chamber → MEA → Embassy", notes: "Bundled alongside Commercial Invoice and Certificate of Origin." },
-      { country: "Hague Trade Partners", countrySlug: "/countries/turkey-apostille", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Supports regulated customs entry." },
+      { country: "Hague Trade Partners", countrySlug: "/countries/turkey-attestation", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Supports regulated customs entry." },
     ],
     requiredSupportingDocs: [
       "Original Signed Packing List",
@@ -415,7 +415,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/certificate-of-origin-coo-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["certificate of origin attestation", "coo embassy legalization", "dgft e-coo apostille", "non preferential coo mea"],
     h1: "Certificate of Origin (COO) MEA Apostille & Embassy Attestation",
     kicker: "Category 3 · Commercial Documents · Origin Compliance",
@@ -431,7 +431,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original Chamber/EIC signed Certificate of Origin (with visible Chamber seal/QR code).",
     destinationExamples: [
       { country: "Egypt, UAE, Qatar & Iraq", countrySlug: "/countries/qatar-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "Chamber COO → MEA → Destination Embassy", notes: "Core document required for Arab/MENA customs duty assessment." },
-      { country: "Turkey, Latin America & EU", countrySlug: "/countries/turkey-apostille", treatyType: "Hague Apostille", pathwaySummary: "Chamber COO → MEA Apostille", notes: "Proves Made in India origin under Hague treaties." },
+      { country: "Turkey, Latin America & EU", countrySlug: "/countries/turkey-attestation", treatyType: "Hague Apostille", pathwaySummary: "Chamber COO → MEA Apostille", notes: "Proves Made in India origin under Hague treaties." },
     ],
     requiredSupportingDocs: [
       "Original Signed/Printed Certificate of Origin",
@@ -450,17 +450,17 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "Can a digital e-COO downloaded from the DGFT portal be legalized by MEA and Embassies?",
         answer:
-          "Yes—once verified/stamped by the issuing Chamber of Commerce or EIC with proper verifiable QR/officer credentials, we route it seamlessly through MEA and destination Embassies.",
+          "Yes—once verified/stamped by the issuing Chamber of Commerce or EIC with proper verifiable QR/officer credentials, we route it directly through MEA and destination Embassies.",
       },
       {
         question: "Why do Middle East and African buyers ask for Embassy Attestation on a Certificate of Origin (COO)?",
         answer:
-          "Customs authorities in UAE, Saudi Arabia, Qatar, Kuwait, Egypt, and Jordan require an Embassy-legalized COO alongside the Commercial Invoice to verify goods were manufactured in India, apply preferential tariff treaties, and release container cargo without port demurrage.",
+          "Customs authorities in UAE, Saudi Arabia, Qatar, Kuwait, Oman (under HCCH Art. 1(3) customs/trade exception), Egypt, and Jordan require an Embassy-legalized COO alongside the Commercial Invoice to verify goods were manufactured in India, apply preferential tariff treaties, and release container cargo without port demurrage.",
       },
       {
         question: "How quickly can an urgent export Certificate of Origin be legalized in New Delhi to avoid port detention charges?",
         answer:
-          "For Hague destinations, Chamber + MEA Apostille completes in 2–3 working days. For Gulf Non-Hague destinations (UAE, Qatar, Kuwait, Saudi), Chamber + MEA Normal + Embassy legalization typically completes in 4–7 working days with priority desk tracking.",
+          "For Hague destinations, Chamber + MEA Apostille completes in 2–3 working days (note: Oman excludes customs/trade COOs from Apostille under HCCH Art. 1(3)). For Gulf Embassy-Required destinations (UAE, Qatar, Kuwait, Saudi Arabia, and Oman customs/trade COOs), Chamber + MEA Normal + Embassy legalization typically completes in 4–7 working days with priority desk tracking.",
       },
     ],
     ctaHeadline: "Export shipment needing Certificate of Origin (COO) + Invoice Embassy Legalization?",
@@ -481,7 +481,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/commercial-power-of-attorney-poa-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["commercial poa apostille", "company power of attorney embassy", "agent authorization poa", "overseas distributor poa"],
     h1: "Commercial Power of Attorney (POA) Apostille & Embassy Legalization",
     kicker: "Category 3 · Commercial Documents · Cross-Border Legal Mandate",
@@ -526,7 +526,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "Can a Corporate POA for Saudi Arabia be apostilled via MEA Hague Apostille?",
         answer:
-          "No. Saudi Arabia does NOT accept Indian MEA Apostille. Corporate POAs destined for Saudi Arabia must go through Chamber of Commerce → MEA Normal Attestation → Royal Saudi Embassy New Delhi → Saudi MOFA.",
+          "No. Although Saudi Arabia joined the Hague Convention in Dec 2022, in practice Saudi commercial ministries, Chambers, and the Royal Saudi Embassy New Delhi still require full consular legalization—not an Indian MEA Apostille—for corporate filings. Corporate POAs destined for Saudi Arabia must go through Chamber of Commerce → MEA Normal Attestation → Royal Saudi Embassy New Delhi → Saudi MOFA.",
       },
     ],
     ctaHeadline: "Granting corporate legal authority to an agent, lawyer, or branch manager abroad?",
@@ -547,7 +547,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/agency-distribution-agreement-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["agency agreement attestation", "distribution agreement apostille", "exclusive distributor uae embassy", "medical device distributor"],
     h1: "Agency & Distribution Agreement Chamber, MEA & Embassy Legalization",
     kicker: "Category 3 · Commercial Documents · Exclusive Overseas Representation",
@@ -563,7 +563,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original executed Agreement signed/initialed on every page by Authorized Signatories.",
     destinationExamples: [
       { country: "Saudi, UAE & Egypt", countrySlug: "/countries/saudi-arabia-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "Chamber → MEA → Embassy", notes: "Mandatory for SFDA, MOHAP & Ministry of Commerce agency registrations." },
-      { country: "Brazil, Mexico & EU", countrySlug: "/countries/brazil-apostille", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Authenticates exclusive territorial distribution rights." },
+      { country: "Brazil, Mexico & EU", countrySlug: "/countries/brazil-attestation", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Authenticates exclusive territorial distribution rights." },
     ],
     requiredSupportingDocs: [
       "Original Signed Agency / Distribution Agreement (all pages initialed)",
@@ -614,7 +614,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/memorandum-of-understanding-mou-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["mou apostille", "memorandum of understanding attestation", "university collaboration mou mea", "joint venture mou"],
     h1: "Memorandum of Understanding (MoU) Apostille & Embassy Legalization",
     kicker: "Category 3 · Commercial Documents · Joint Ventures & Academic Tie-Ups",
@@ -683,7 +683,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/free-sale-certificate-fsc-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["free sale certificate apostille", "cdsco fsc attestation", "medical device fsc", "fmcg free sale embassy", "dgft fsc mea"],
     h1: "Free Sale Certificate (FSC — CDSCO / State FDA / DGFT) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Regulatory Product Registration",
@@ -700,8 +700,8 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     typicalTimeline: "2–4 working days (MEA Commercial Wing) · Embassy varies",
     originalVsCopyRule: "Original Regulatory FSC (with complete product annexure schedule pages).",
     destinationExamples: [
-      { country: "Vietnam & Philippines", countrySlug: "/countries/vietnam", treatyType: "Hague Apostille", pathwaySummary: "FSC → Chamber → MEA Apostille", notes: "Mandatory before pharma/cosmetic/device product registration (Vietnam Hague effective Sep 11, 2026)." },
-      { country: "Brazil, Mexico & Turkey", countrySlug: "/countries/brazil-apostille", treatyType: "Hague Apostille", pathwaySummary: "FSC → Chamber → MEA Apostille", notes: "Unlocks ANVISA / national health import approvals." },
+      { country: "Vietnam & Philippines", countrySlug: "/countries/vietnam-attestation", treatyType: "Hague Apostille", pathwaySummary: "FSC → Chamber → MEA Apostille", notes: "Mandatory before pharma/cosmetic/device product registration (Vietnam Hague effective Sep 11, 2026)." },
+      { country: "Brazil, Mexico & Turkey", countrySlug: "/countries/brazil-attestation", treatyType: "Hague Apostille", pathwaySummary: "FSC → Chamber → MEA Apostille", notes: "Unlocks ANVISA / national health import approvals." },
     ],
     requiredSupportingDocs: [
       "Original Free Sale Certificate + Annexure Schedules",
@@ -739,7 +739,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     whatsappPrefill: "Hi, we need a Free Sale Certificate (FSC) MEA apostilled / Embassy attested for: ",
     relatedLinks: [
       { title: "GMP / COPP Certificate (Pharma)", slug: "/documents/gmp-copp-certificate-pharma-apostille", tag: "Pharma COPP" },
-      { title: "Vietnam Apostille Guide", slug: "/countries/vietnam", tag: "Vietnam MOH" },
+      { title: "Vietnam Apostille Guide", slug: "/countries/vietnam-attestation", tag: "Vietnam MOH" },
     ],
     officialCitations: [
       { label: "CDSCO Official Portal", url: "https://cdsco.gov.in/" },
@@ -752,7 +752,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/gmp-copp-certificate-pharma-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["copp certificate apostille", "who gmp certificate attestation", "pharma copp embassy", "cdsco copp legalization"],
     h1: "WHO-GMP & COPP (Certificate of Pharmaceutical Product) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Pharmaceutical Regulatory Filings",
@@ -767,7 +767,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     typicalTimeline: "2–4 working days (MEA Commercial Wing) · Embassy varies per country",
     originalVsCopyRule: "Original Joint-Signed COPP / WHO-GMP Certificate (check validity expiry date first!).",
     destinationExamples: [
-      { country: "Vietnam & Philippines", countrySlug: "/countries/vietnam", treatyType: "Hague Apostille", pathwaySummary: "COPP → Chamber → MEA Apostille", notes: "Mandatory for Drug Administration dossier filings (Vietnam Hague effective Sep 11, 2026)." },
+      { country: "Vietnam & Philippines", countrySlug: "/countries/vietnam-attestation", treatyType: "Hague Apostille", pathwaySummary: "COPP → Chamber → MEA Apostille", notes: "Mandatory for Drug Administration dossier filings (Vietnam Hague effective Sep 11, 2026)." },
       { country: "Peru, Colombia & Kazakhstan", countrySlug: "/visa-checklist/kazakhstan-work-visa", treatyType: "Hague Apostille", pathwaySummary: "COPP → Chamber/Notary → MEA Apostille", notes: "Strict multi-product COPP schedule checking." },
     ],
     requiredSupportingDocs: [
@@ -819,7 +819,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/phytosanitary-certificate-agriculture-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["phytosanitary certificate attestation", "pqis phytosanitary mea", "agro export legalization", "plant quarantine certificate"],
     h1: "Phytosanitary Certificate (Plant Quarantine) MEA & Embassy Attestation",
     kicker: "Category 3 · Commercial Documents · Agro & Botanical Exports",
@@ -835,7 +835,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original Quarantine Officer wet-signed Phytosanitary Certificate (or endorsed PQMS extract).",
     destinationExamples: [
       { country: "UAE, Egypt & Iraq", countrySlug: "/countries/qatar-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "PQMS Certificate → Chamber → MEA → Embassy", notes: "Matches Bill of Lading / Invoice weight strictly." },
-      { country: "Turkey & Eurasia", countrySlug: "/countries/turkey-apostille", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Validates botanical pest-free export clearance." },
+      { country: "Turkey & Eurasia", countrySlug: "/countries/turkey-attestation", treatyType: "Hague Apostille", pathwaySummary: "Chamber → MEA Apostille", notes: "Validates botanical pest-free export clearance." },
     ],
     requiredSupportingDocs: [
       "Original Signed Phytosanitary Certificate",
@@ -888,7 +888,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/trademark-patent-registration-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["trademark certificate apostille", "ip india patent attestation", "brand registry apostille", "madrid protocol ip apostille"],
     h1: "Trademark & Patent Registration Certificate Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Intellectual Property Protection",
@@ -954,7 +954,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/gst-tax-documents-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["gst certificate apostille", "tax residency certificate trc apostille", "form 10fb apostille", "corporate itr attestation"],
     h1: "GST Registration & Tax Residency Certificate (TRC) Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Cross-Border Tax & KYC",
@@ -1020,7 +1020,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/trade-license-apostille-attestation",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["trade license apostille", "shop and establishment certificate attestation", "municipal trade license mea", "proprietorship license"],
     h1: "Trade License & Shop Establishment Certificate Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Business Premises & Sole Proprietors",
@@ -1089,7 +1089,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     category: "commercial",
     categoryLabel: "Commercial & Business Documents",
     slug: "/documents/import-export-code-iec-apostille",
-    relatedServiceSlug: "/commercial-document-attestation",
+    relatedServiceSlug: "/services/commercial-document-attestation",
     searchKeywords: ["iec certificate apostille", "dgft iec attestation", "import export code embassy", "iec vendor registration"],
     h1: "Import Export Code (IEC — DGFT) Certificate Apostille & Attestation",
     kicker: "Category 3 · Commercial Documents · Exporter Registration",
@@ -1145,7 +1145,7 @@ export const COMMERCIAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     whatsappPrefill: "Hi, we need an Import Export Code (IEC) Certificate Chamber + MEA apostilled/attested for: ",
     relatedLinks: [
       { title: "Certificate of Origin (COO)", slug: "/documents/certificate-of-origin-coo-apostille", tag: "Export COO" },
-      { title: "Commercial Document Pillar", slug: "/commercial-document-attestation", tag: "Business Desk" },
+      { title: "Commercial Document Pillar", slug: "/services/commercial-document-attestation", tag: "Business Desk" },
     ],
     officialCitations: [
       { label: "DGFT Official Trade Portal", url: "https://www.dgft.gov.in/" },

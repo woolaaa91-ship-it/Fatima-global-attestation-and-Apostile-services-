@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Award,
+  Ban,
   Building2,
   CheckCircle2,
   ChevronRight,
@@ -19,7 +20,6 @@ import {
   Scale,
   SearchCheck,
   ShieldCheck,
-  Sparkles,
   Truck,
 } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -60,9 +60,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   const [selectedRiskIds, setSelectedRiskIds] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!initialFocusSection) return;
+    const hashTarget =
+      typeof window !== "undefined"
+        ? window.location.hash.replace(/^#/, "")
+        : "";
+    const targetId = hashTarget || initialFocusSection;
+    if (!targetId) return;
     const timer = window.setTimeout(() => {
-      const el = document.getElementById(initialFocusSection);
+      const el = document.getElementById(targetId);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
       }
@@ -209,6 +214,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               >
                 4. Safety Vault &amp; Live Tracking
               </button>
+              <button
+                type="button"
+                onClick={() => scrollToLocalSection("what-we-do-not-do")}
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                5. What We Do NOT Do
+              </button>
             </div>
           </div>
         </div>
@@ -256,7 +268,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </div>
 
               {/* Single Core Philosophy Pull-Quote (No Duplicate Bottom Founder Block) */}
-              <blockquote className="border-l-4 border-[#0F766E] bg-white/90 px-4 py-3 rounded-r-xl text-sm sm:text-base font-serif italic font-semibold text-[#0A192F] leading-snug">
+              <blockquote className="border border-teal-200/80 bg-white/95 px-4 py-3.5 rounded-xl text-sm sm:text-base font-serif italic font-semibold text-[#0A192F] leading-snug">
                 &ldquo;{FOUNDER_COMPARISON_QUOTE.quote}&rdquo;
               </blockquote>
 
@@ -373,11 +385,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
             {/* Quick Verdict Box tucked right beside/under office card on desktop for immediate clarity */}
             <div
-              id="ai-direct-verdict"
+              id="quick-verdict"
               className="rounded-2xl bg-white border border-slate-200 p-5 space-y-2.5"
             >
               <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E]">
-                <Sparkles className="w-4 h-4 shrink-0" />
+                <Scale className="w-4 h-4 shrink-0" />
                 <span>{WHY_CHOOSE_US_DIRECT_VERDICT.heading}</span>
               </div>
               <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
@@ -1163,7 +1175,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                   <Compass className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-extrabold text-[#0A192F] font-display">
-                  36 States &times; 125+ Countries Engine
+                  28 States &amp; 8 UTs &times; 125+ Countries Engine
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Built on a verified treaty and state-board knowledge base showing if you need State HRD, Delhi SDM, or Embassy legalization.
@@ -1219,6 +1231,102 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 <span>See Verification Steps</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </span>
+            </a>
+          </div>
+        </section>
+
+        {/* SECTION 4C: WHAT WE DO NOT DO (E-E-A-T Compliance & Transparency Boundaries) */}
+        <section
+          id="what-we-do-not-do"
+          aria-labelledby="what-we-do-not-do-heading"
+          className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5 scroll-mt-24"
+        >
+          <div className="max-w-3xl space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
+              05. Strict Compliance &amp; Honest Boundaries
+            </p>
+            <h2
+              id="what-we-do-not-do-heading"
+              className="text-xl sm:text-2xl font-extrabold text-[#0A192F] font-display tracking-tight text-balance"
+            >
+              What We Do NOT Do
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Clear ethical boundaries protect your original certificates, your visa record, and your legal standing abroad. Here is what Fatima Global Attestation explicitly does not claim or handle:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+                <Ban className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] font-display">
+                We are NOT a government department or embassy.
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                We are an independent private documentation consultancy in New Delhi. Official authentication stamps, MEA QR Apostilles, and consular seals are issued solely by the Government of India and foreign embassies.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+                <Ban className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] font-display">
+                We do NOT guarantee visa approval.
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Accurate document attestation removes paperwork rejection risks, but final visa, residency, university admission, and employment decisions rest exclusively with foreign embassies and immigration authorities.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+                <Ban className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] font-display">
+                We do NOT process fake or unverifiable documents.
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                We have a zero-tolerance policy for forged, altered, backdated, or unaccredited certificates. Every document undergoes a pre-submission authenticity check before being routed to any government authority.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* B2B & CORPORATE PARTNER DESK CROSS-LINK */}
+        <section
+          aria-label="B2B and Corporate HR Partner Desk"
+          className="rounded-2xl bg-[#0A192F] text-white p-5 sm:p-6 border border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+        >
+          <div className="space-y-1.5 max-w-2xl">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300 block">
+              For Agencies, Study Abroad Consultants &amp; Corporate HR
+            </span>
+            <h2 className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-white">
+              Need a Bulk Corporate HR or White-Label New Delhi Attestation Partner?
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              We operate dedicated Corporate HR batch processing (Germany APS, Saudi QVP, UAE MOFA) and a confidential white-label B2B partner desk in Mayur Vihar Phase 1 with consolidated tracking and CCTV intake.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="/corporate-hr-services"
+              onClick={(e) => handleInternalLink(e, "/corporate-hr-services")}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition-colors"
+            >
+              <span>Corporate HR Services</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </a>
+            <a
+              href="/b2b-partners"
+              onClick={(e) => handleInternalLink(e, "/b2b-partners")}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-bold transition-colors"
+            >
+              <span>B2B Agency Desk</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </a>
           </div>
         </section>

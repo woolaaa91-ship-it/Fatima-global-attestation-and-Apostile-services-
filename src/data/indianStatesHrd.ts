@@ -62,6 +62,7 @@ export function getStateHrdAuthorityProfile(
     key.includes("lucknow") ||
     key.includes("uttar pradesh") ||
     key.includes("noida") ||
+    key.includes("ghaziabad") ||
     key.includes("varanasi") ||
     key.includes("kanpur")
   ) {
@@ -90,7 +91,7 @@ export function getStateHrdAuthorityProfile(
         "Patna University, Magadh University (Bodh Gaya), LNMU Darbhanga, Babasaheb Bhimrao Ambedkar Bihar University (Muzaffarpur), Aryabhatta Knowledge University (AKU), TMBU Bhagalpur, Jai Prakash University",
       hrdTimeline: "12–20 working days (subject to university verification reply)",
       sdmAlternativeNote:
-        "If Patna HRD takes too long for your visa slot, we also offer the 2–3 working day Delhi SDM + MEA Apostille/Attestation route accepted across Europe, UAE, and Qatar.",
+        "If Patna HRD takes too long for your visa slot, we also offer the 2–3 working day Delhi SDM + MEA route accepted across most Hague countries and standard UAE visas (note: Qatar and Saudi degrees strictly require Issuing-State HRD).",
     };
   }
 
@@ -148,7 +149,7 @@ export function getStateHrdAuthorityProfile(
         "Osmania University, JNTU Hyderabad (JNTUH), JNTU Kakinada (JNTUK), Andhra University Visakhapatnam, Kakatiya University Warangal, University of Hyderabad, SVU Tirupati, GITAM",
       hrdTimeline: "7–15 working days (online/offline university verification)",
       sdmAlternativeNote:
-        "For urgent USA/Europe Apostille or UAE/Qatar work visas, our 2–3 working day Delhi SDM + MEA route provides a rapid, legally valid alternative.",
+        "For urgent USA/Europe Apostille or standard UAE work visas, our 2–3 working day Delhi SDM + MEA route provides a rapid, legally valid alternative (note: Qatar and Saudi degrees strictly require Issuing-State HRD).",
     };
   }
 
@@ -189,7 +190,9 @@ export function getStateHrdAuthorityProfile(
     key.includes("ludhiana") ||
     key.includes("amritsar") ||
     key.includes("haryana") ||
-    key.includes("gurugram")
+    key.includes("gurugram") ||
+    key.includes("gurgaon") ||
+    key.includes("faridabad")
   ) {
     return {
       stateLabel: "Punjab, Haryana & Chandigarh (Higher Education HRD)",

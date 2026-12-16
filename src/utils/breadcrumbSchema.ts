@@ -284,6 +284,92 @@ export function resolveBreadcrumbsForPath(
     ];
   }
 
+  // 2B. India State-Wise RAC & HRD Directory
+  if (
+    cleanPath === "/guides/state-rac-hrd-directory" ||
+    cleanPath === "/state-hrd-directory" ||
+    cleanPath === "/rac-directory"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      {
+        name: "State HRD & Home Dept",
+        path: "/services/state-hrd-home-department-attestation",
+      },
+      {
+        name: "State-Wise RAC & HRD Directory",
+        path: "/guides/state-rac-hrd-directory",
+      },
+    ];
+  }
+
+  // 2B-1. Hague Convention Apostille vs. Non-Hague Countries Directory
+  if (
+    cleanPath === "/guides/hague-convention-apostille-countries-list" ||
+    cleanPath === "/hague-apostille-countries" ||
+    cleanPath === "/hague-convention-countries" ||
+    cleanPath === "/non-hague-countries"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Apostille Services", path: "/services/apostille" },
+      {
+        name: "Hague Apostille Countries List",
+        path: "/guides/hague-convention-apostille-countries-list",
+      },
+    ];
+  }
+
+  // 2B-2. UGC Fake Universities & HRD Eligibility Checker
+  if (
+    cleanPath === "/guides/ugc-fake-universities-hrd-attestation-india" ||
+    cleanPath === "/ugc-fake-universities" ||
+    cleanPath === "/fake-universities-india"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      {
+        name: "Degree Certificate Apostille",
+        path: "/services/degree-certificate-apostille",
+      },
+      {
+        name: "UGC Fake Universities & HRD Checker",
+        path: "/guides/ugc-fake-universities-hrd-attestation-india",
+      },
+    ];
+  }
+
+  // 2B-3. Gulf PCC from India & Kuwait Visa Stamping Guide
+  if (
+    cleanPath === "/guides/gulf-pcc-and-kuwait-visa-stamping-india" ||
+    cleanPath === "/gulf-pcc-from-india" ||
+    cleanPath === "/kuwait-visa-stamping" ||
+    cleanPath === "/kuwait-visa-stamping-india"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      { name: "PCC Apostille & Attestation", path: "/services/pcc-apostille" },
+      {
+        name: "Gulf PCC & Kuwait Visa Stamping",
+        path: "/guides/gulf-pcc-and-kuwait-visa-stamping-india",
+      },
+    ];
+  }
+
+  if (cleanPath === "/guides/pre-submission-checklists") {
+    return [
+      { name: "Home", path: "/" },
+      {
+        name: "Common Attestation Problems & Solutions",
+        path: "/guides/documentation-problems-solutions",
+      },
+      {
+        name: "Quick Pre-Submission Checklists",
+        path: "/guides/pre-submission-checklists",
+      },
+    ];
+  }
+
   // 3. Common Documentation Problems & Solutions Hub
   if (
     cleanPath === "/guides/documentation-problems-solutions" ||
@@ -520,6 +606,118 @@ export function resolveBreadcrumbsForPath(
     ];
   }
 
+  if (
+    cleanPath === "/pricing" ||
+    cleanPath === "/fees" ||
+    cleanPath === "/attestation-charges" ||
+    cleanPath === "/apostille-fees"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Pricing & Fee Transparency", path: "/pricing" },
+    ];
+  }
+
+  if (
+    cleanPath === "/apostille-attestation-cost-calculator" ||
+    cleanPath === "/cost-calculator" ||
+    cleanPath === "/attestation-cost-calculator" ||
+    cleanPath === "/apostille-cost-calculator" ||
+    cleanPath === "/processing-time-calculator"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Pricing & Fee Breakdown", path: "/pricing" },
+      {
+        name: "Cost & Time Calculator",
+        path: "/apostille-attestation-cost-calculator",
+      },
+    ];
+  }
+
+  if (
+    cleanPath === "/b2b-partners" ||
+    cleanPath === "/b2b" ||
+    cleanPath === "/corporate-partners" ||
+    cleanPath === "/agency-partners"
+  ) {
+    return [
+      { name: "Home", path: "/" },
+      { name: "B2B & Agency Partners", path: "/b2b-partners" },
+    ];
+  }
+
+  if (cleanPath === "/corporate-hr-services") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Corporate & B2B HR Services", path: "/corporate-hr-services" },
+    ];
+  }
+
+  if (cleanPath === "/book-pickup" || cleanPath === "/schedule-pickup") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Schedule Doorstep Pickup", path: "/book-pickup" },
+    ];
+  }
+
+  if (cleanPath === "/nri-services") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "NRI Document Services", path: "/nri-services" },
+    ];
+  }
+
+  if (cleanPath === "/mea-embassy-holidays" || cleanPath === "/embassy-holidays") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "2026 MEA & Embassy Holidays", path: "/mea-embassy-holidays" },
+    ];
+  }
+
+  if (cleanPath === "/downloads") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Downloads, Forms & Templates", path: "/downloads" },
+    ];
+  }
+
+  if (cleanPath === "/services/dataflow-wes-transcript-verification") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Educational Services", path: "/services/degree-certificate-apostille" },
+      {
+        name: "DataFlow PSV & WES Transcripts",
+        path: "/services/dataflow-wes-transcript-verification",
+      },
+    ];
+  }
+
+  if (cleanPath === "/services/affidavit-single-status-magistrate") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Notary & SDM Services", path: "/services/notary-public" },
+      {
+        name: "Single Status & Magistrate Affidavits",
+        path: "/services/affidavit-single-status-magistrate",
+      },
+    ];
+  }
+
+  if (cleanPath === "/services/saudi-visa-stamping-wakala") {
+    return [
+      { name: "Home", path: "/" },
+      {
+        name: "Saudi Arabia Attestation",
+        path: "/countries/saudi-arabia-attestation",
+      },
+      {
+        name: "Saudi Visa Stamping & Wakala",
+        path: "/services/saudi-visa-stamping-wakala",
+      },
+    ];
+  }
+
   if (cleanPath === "/careers") {
     return [
       { name: "Home", path: "/" },
@@ -544,6 +742,34 @@ export function resolveBreadcrumbsForPath(
         name: "Document Safety & Security Protocol",
         path: "/document-safety",
       },
+    ];
+  }
+
+  if (cleanPath === "/privacy-policy") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Privacy Policy", path: "/privacy-policy" },
+    ];
+  }
+
+  if (cleanPath === "/terms-and-conditions") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Terms & Conditions", path: "/terms-and-conditions" },
+    ];
+  }
+
+  if (cleanPath === "/disclaimer") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Regulatory Disclaimer", path: "/disclaimer" },
+    ];
+  }
+
+  if (cleanPath === "/refund-policy") {
+    return [
+      { name: "Home", path: "/" },
+      { name: "Refund & Cancellation Policy", path: "/refund-policy" },
     ];
   }
 

@@ -28,13 +28,22 @@ interface HeroProps {
   onRequestQuote: () => void;
 }
 
+const HERO_MICRO_PROOFS = [
+  "Free WhatsApp scan audit before you ever courier originals",
+  "CCTV unboxing video recorded at our Mayur Vihar, New Delhi desk",
+  "Same-day Delhi NCR pickup · Insured BlueDart / DTDC Pan-India",
+  "Stage-by-stage WhatsApp photo proof (HRD → MEA → Embassy)",
+  "Official ₹50 MEA govt fee itemized clearly — zero hidden charges",
+] as const;
+
 export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
   const [isSpecimenModalOpen, setIsSpecimenModalOpen] = useState(false);
   const [isPriorityCallOpen, setIsPriorityCallOpen] = useState(false);
   const [hasSpecimenImgError, setHasSpecimenImgError] = useState(false);
   const [activeIndicatorDot, setActiveIndicatorDot] = useState<number>(0);
+  const [isMicroProofPaused, setIsMicroProofPaused] = useState<boolean>(false);
 
-  const TOTAL_INDICATOR_DOTS = 5;
+  const TOTAL_INDICATOR_DOTS = HERO_MICRO_PROOFS.length;
 
   const specimenCardRef = useRef<HTMLDivElement | null>(null);
   const specimenCaptionBarRef = useRef<HTMLDivElement | null>(null);
@@ -64,9 +73,9 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
     };
   }, [cancelPendingPostCloseScroll]);
 
-  // Smooth auto-cycling color indicator dots below the primary Hero CTA (prepared for future auto-slide imagery)
+  // Calm auto-cycling risk-reversal micro-proofs below the primary Hero CTA (pauses on hover, focus, or manual tap)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || isMicroProofPaused) return;
     const prefersReducedMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,10 +83,10 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
 
     const timer = window.setInterval(() => {
       setActiveIndicatorDot((prev) => (prev + 1) % TOTAL_INDICATOR_DOTS);
-    }, 2800);
+    }, 3600);
 
     return () => window.clearInterval(timer);
-  }, []);
+  }, [isMicroProofPaused, TOTAL_INDICATOR_DOTS]);
 
   const handleOpenSpecimenModal = useCallback(() => {
     cancelPendingPostCloseScroll();
@@ -363,30 +372,55 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
                 <ArrowRight className="fga-cta-arrow-nudge w-5 h-5 sm:w-5.5 sm:h-5.5 text-amber-300 motion-safe:group-hover:translate-x-1 transition-transform duration-200 motion-reduce:transition-none shrink-0" aria-hidden="true" />
               </a>
 
-              {/* Auto-Sliding 5-Dot Indicator Bar directly beneath Check Document Route Now */}
+              {/* Interactive 5-Point Risk-Reversal Micro-Proof Strip directly beneath Check Document Route Now */}
               <div
-                className="fga-hero-slide-dots flex items-center justify-center gap-2 pt-2.5 pb-1"
-                role="tablist"
-                aria-label="Hero highlight slide indicator"
+                className="pt-2 pb-0.5 flex flex-col items-center gap-1.5"
+                onMouseEnter={() => setIsMicroProofPaused(true)}
+                onMouseLeave={() => setIsMicroProofPaused(false)}
+                onFocus={() => setIsMicroProofPaused(true)}
+                onBlur={() => setIsMicroProofPaused(false)}
               >
-                {Array.from({ length: TOTAL_INDICATOR_DOTS }).map((_, idx) => {
-                  const isActive = idx === activeIndicatorDot;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Highlight ${idx + 1} of ${TOTAL_INDICATOR_DOTS}`}
-                      onClick={() => setActiveIndicatorDot(idx)}
-                      className={`h-2 rounded-full transition-all duration-500 ease-out cursor-pointer border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
-                        isActive
-                          ? "fga-hero-dot-active w-6 bg-[#0F766E]"
-                          : "fga-hero-dot-idle w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]"
-                      }`}
-                    />
-                  );
-                })}
+                <p
+                  id={`hero-micro-proof-${activeIndicatorDot}`}
+                  role="tabpanel"
+                  aria-live="off"
+                  className="text-[11px] sm:text-[11.5px] font-semibold text-[#0B2545]/85 text-center leading-snug min-h-[18px] px-1 transition-opacity duration-300"
+                >
+                  <ShieldCheck
+                    className="w-3.5 h-3.5 text-[#0F766E] inline-block align-[-2px] mr-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{HERO_MICRO_PROOFS[activeIndicatorDot]}</span>
+                </p>
+
+                <div
+                  className="fga-hero-slide-dots flex items-center justify-center gap-2"
+                  role="tablist"
+                  aria-label="Document safety and process assurances"
+                >
+                  {HERO_MICRO_PROOFS.map((proofText, idx) => {
+                    const isActive = idx === activeIndicatorDot;
+                    return (
+                      <button
+                        key={proofText}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-controls={`hero-micro-proof-${idx}`}
+                        aria-label={`Assurance ${idx + 1} of ${TOTAL_INDICATOR_DOTS}: ${proofText}`}
+                        onClick={() => {
+                          setActiveIndicatorDot(idx);
+                          setIsMicroProofPaused(true);
+                        }}
+                        className={`h-2 rounded-full transition-all duration-500 ease-out cursor-pointer border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                          isActive
+                            ? "fga-hero-dot-active w-6 bg-[#0F766E]"
+                            : "fga-hero-dot-idle w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -501,7 +535,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onRequestQuote }) => {
                       />
                     ) : (
                       <Image
-                        src="/assets/aistudio/apostille_specimen_clean.jpg"
+                        src="/assets/media/apostille_specimen_clean.webp"
                         alt="Fatima Global MEA Apostille Specimen - Government of India Hague Apostille Sticker Preview on Degree Certificate"
                         width={720}
                         height={520}

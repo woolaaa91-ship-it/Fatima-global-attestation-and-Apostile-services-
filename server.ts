@@ -18,7 +18,7 @@ import {
 } from "./src/data/knowledgeBase.ts";
 import {
   resolveRouteSEO,
-  buildStaticRouteSeoNoscript,
+  buildStaticRouteRootHtml,
   generateRobotsTxt,
   generateLlmsTxt,
   generateLlmsFullTxt,
@@ -433,7 +433,7 @@ async function getGeminiClient(): Promise<GoogleGenAI | null> {
     apiKey,
     httpOptions: {
       headers: {
-        "User-Agent": "aistudio-build",
+        "User-Agent": "fatima-global-attestation-web",
       },
     },
   });
@@ -518,7 +518,7 @@ async function performGroundedRouteResearch(params: {
   store.ledger.lastRequestTimestamp = new Date().toISOString();
   saveStore(store);
 
-  const selectedModel = "gemini-3.8-flash";
+  const selectedModel = "gemini-4-hydrogen";
 
   const prompt = `You are a senior Indian consular & document-legalization compliance researcher for Fatima Global Attestation.
 Research the official authentication/legalization procedure for an INDIAN-ISSUED document being submitted to ${destinationCountry}.
@@ -624,12 +624,20 @@ Return ONLY a valid JSON object matching this exact structure (no markdown code 
       id: recordId,
       destinationCountry,
       countryCode: String(parsed.countryCode || "IN").slice(0, 4),
-      isHagueConventionApplicable:
-        destinationCountry.toLowerCase().includes("china") &&
-        !destinationCountry.toLowerCase().includes("hong kong") &&
-        !destinationCountry.toLowerCase().includes("macao")
-          ? false
-          : Boolean(parsed.isHagueConventionApplicable),
+      isHagueConventionApplicable: (() => {
+        const lowerDest = destinationCountry.toLowerCase();
+        const isMainlandChina =
+          lowerDest.includes("china") &&
+          !lowerDest.includes("hong kong") &&
+          !lowerDest.includes("macao");
+        const isGermany = lowerDest.includes("germany");
+        const isSaudi =
+          lowerDest.includes("saudi") || lowerDest === "ksa";
+        if (isMainlandChina || isGermany || isSaudi) {
+          return false;
+        }
+        return Boolean(parsed.isHagueConventionApplicable);
+      })(),
       treatyStatusNote: String(
         parsed.treatyStatusNote ||
           "Researched against 1961 Hague Apostille Convention and MEA India guidelines."
@@ -791,12 +799,134 @@ async function startServer() {
     }
   });
 
+  // Enforce X-Robots-Tag: noindex, nofollow on all /api/* endpoints
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    next();
+  });
+
+  // ==========================================================================
+  // PUBLIC UPTIME HEALTH ENDPOINT: GET & HEAD /api/health
+  // ==========================================================================
+  app.head("/api/health", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).end();
+  });
+
+  app.get("/api/health", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({
+      status: "ok",
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.floor(process.uptime()),
+    });
+  });
+
+  // ==========================================================================
+  // PUBLIC SECURITY API: POST /api/security/verify-turnstile
+  // Verifies Cloudflare Turnstile tokens server-side using TURNSTILE_SECRET_KEY.
+  // Gracefully bypasses when TURNSTILE_SECRET_KEY is not yet configured in preview/dev.
+  // ==========================================================================
+  const turnstileVerifyLimiter = new TrackingRateLimiter(5 * 60 * 1000, 30);
+
+  app.post("/api/security/verify-turnstile", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const ipKey = getClientIpKey(req);
+    const rateCheck = turnstileVerifyLimiter.check(ipKey);
+    if (!rateCheck.allowed) {
+      res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds));
+      res.status(429).json({
+        verified: false,
+        enforced: true,
+        error: "Too many verification requests. Please wait a moment and retry.",
+      });
+      return;
+    }
+
+    const rawSecret = (process.env.TURNSTILE_SECRET_KEY || "").trim();
+    const isProductionSecretConfigured =
+      rawSecret.length >= 16 &&
+      !rawSecret.startsWith("1x00000000000000000000") &&
+      !rawSecret.startsWith("2x00000000000000000000");
+
+    if (!isProductionSecretConfigured) {
+      res.json({
+        verified: true,
+        enforced: false,
+        mode: "unconfigured_dev_bypass",
+      });
+      return;
+    }
+
+    const token =
+      typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    if (!token || token.length > 2048 || token === "turnstile_fallback_pass") {
+      res.status(400).json({
+        verified: false,
+        enforced: true,
+        error: "Missing or invalid Turnstile verification token.",
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    try {
+      const formBody = new URLSearchParams({
+        secret: rawSecret,
+        response: token,
+        remoteip: ipKey,
+      });
+
+      const cfRes = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "fatima-global-attestation-web",
+          },
+          body: formBody.toString(),
+          signal: controller.signal,
+        }
+      );
+
+      if (!cfRes.ok) {
+        res.status(502).json({
+          verified: false,
+          enforced: true,
+          error: "Verification service temporarily unavailable.",
+        });
+        return;
+      }
+
+      const data = (await cfRes.json()) as {
+        success?: boolean;
+        "error-codes"?: string[];
+      };
+
+      res.json({
+        verified: Boolean(data?.success),
+        enforced: true,
+      });
+    } catch {
+      res.status(504).json({
+        verified: false,
+        enforced: true,
+        error: "Verification request timed out.",
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  });
+
   // ==========================================================================
   // PUBLIC READ-ONLY API 0: GET /api/deployment/readiness (Booleans Only — Zero Secret Exposure)
   // ==========================================================================
   app.get("/api/deployment/readiness", (_req, res) => {
     const adminTokenCfg = getConfiguredAdminToken();
     const rawTurnstile = (process.env.VITE_TURNSTILE_SITE_KEY || "").trim();
+    const rawTurnstileSecret = (process.env.TURNSTILE_SECRET_KEY || "").trim();
     const rawGa = (process.env.VITE_GA_MEASUREMENT_ID || "").trim();
     const rawClarity = (process.env.VITE_CLARITY_PROJECT_ID || "").trim();
     const rawSiteUrl = (process.env.VITE_SITE_URL || "").trim();
@@ -810,6 +940,9 @@ async function startServer() {
       clarityConfigured: rawClarity.length >= 6,
       turnstileProductionKeyConfigured:
         rawTurnstile.length >= 10 && rawTurnstile !== "1x00000000000000000000AA",
+      turnstileSecretConfigured:
+        rawTurnstileSecret.length >= 16 &&
+        !rawTurnstileSecret.startsWith("1x00000000000000000000"),
     });
   });
 
@@ -858,7 +991,7 @@ async function startServer() {
         customerQueryMode: "SAVED_KNOWLEDGE_ONLY",
         automaticLiveSearchEnabled: false,
         geminiApiConfigured: hasApiKey,
-        selectedModel: "gemini-3.8-flash",
+        selectedModel: "gemini-4-hydrogen",
         googleSearchGroundingSupported: true,
         adminAuthProtected: true,
         adminTokenSource: getConfiguredAdminToken().source,
@@ -1561,8 +1694,19 @@ async function startServer() {
   });
 
   app.post("/api/fga-admin/setup", (req, res) => {
+    const ipKey = getClientIpKey(req);
+    const lockStatus = adminAuthLimiter.peek(ipKey);
+    if (!lockStatus.allowed) {
+      res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
+      res.status(429).json({
+        error: `Too many setup attempts. Please wait ${lockStatus.retryAfterSeconds} seconds.`,
+      });
+      return;
+    }
+
     const stored = readStoredFgaAdminSettings();
     if (getEnvAdminPassword().length > 0 || stored.passwordHash) {
+      adminAuthLimiter.check(ipKey);
       res.status(409).json({
         error: "Admin credentials are already configured. Please sign in.",
       });
@@ -1711,6 +1855,16 @@ async function startServer() {
   });
 
   app.post("/api/fga-admin/reset-password", (req, res) => {
+    const ipKey = getClientIpKey(req);
+    const lockStatus = adminAuthLimiter.peek(ipKey);
+    if (!lockStatus.allowed) {
+      res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
+      res.status(429).json({
+        error: `Too many failed reset attempts. Please wait ${lockStatus.retryAfterSeconds} seconds.`,
+      });
+      return;
+    }
+
     if (getEnvAdminPassword().length > 0) {
       res.status(403).json({
         error:
@@ -1722,6 +1876,10 @@ async function startServer() {
     const body = req.body || {};
     const verifiedReset = verifySignedFgaAdminToken(body.resetToken, "reset");
     if (!verifiedReset) {
+      const failure = adminAuthLimiter.check(ipKey);
+      if (!failure.allowed) {
+        res.setHeader("Retry-After", String(failure.retryAfterSeconds));
+      }
       res.status(401).json({
         error: "Recovery session expired. Please verify your security answer again.",
       });
@@ -2918,9 +3076,13 @@ async function startServer() {
   // ==========================================================================
   // Dynamic robots.txt, sitemap.xml & X-Robots-Tag Header Enforcement
   // ==========================================================================
-  app.use("/api", (_req, res, next) => {
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    next();
+  // JSON 404 catch-all for any unmatched /api/* endpoint (prevents HTML 404 leakage)
+  app.use("/api", (_req, res) => {
+    res
+      .status(404)
+      .setHeader("X-Robots-Tag", "noindex, nofollow")
+      .setHeader("Cache-Control", "no-store")
+      .json({ error: "API endpoint not found." });
   });
 
   // In-memory cached robots.txt, sitemap.xml, llms.txt & llms-full.txt
@@ -3088,7 +3250,7 @@ async function startServer() {
 
     if (seo.path !== "/") {
       html = html.replace(
-        /<link\s+rel="preload"[^>]*href="\/assets\/aistudio\/hero_reference_illustration_clean\.webp"[^>]*\/?>\s*/i,
+        /<link\s+rel="preload"[^>]*href="\/assets\/media\/hero_reference_illustration_clean\.webp"[^>]*\/?>\s*/i,
         ""
       );
     }
@@ -3108,14 +3270,38 @@ async function startServer() {
       jsonLdBlock
     );
 
-    // Inject static SEO H1, intro, steps & FAQs inside <noscript> for non-JS crawlers across all routes
+    // Optional Google Search Console verification tag driven safely from env
+    const gscToken = (
+      process.env.VITE_GOOGLE_SITE_VERIFICATION ||
+      process.env.GOOGLE_SITE_VERIFICATION ||
+      ""
+    ).trim();
+    if (gscToken && /^[a-zA-Z0-9_-]{10,120}$/.test(gscToken) && !html.includes('name="google-site-verification"')) {
+      html = html.replace(
+        /<\/head>/i,
+        `<meta name="google-site-verification" content="${gscToken}" /></head>`
+      );
+    }
+
+    // Inject visible semantic SSR HTML directly inside <div id="root"> for zero-JS AI crawlers & Googlebot Wave 1
+    // (React createRoot().render() cleanly replaces this shell on client mount; remove legacy <noscript> to avoid duplicate H1)
     html = html.replace(
       /<noscript\s+id="fga-static-seo-snapshot">[\s\S]*?<\/noscript>/gi,
       ""
     );
-    const staticSeoSnapshot = buildStaticRouteSeoNoscript(reqPath);
-    if (staticSeoSnapshot) {
-      html = html.replace(/<\/body>/i, `${staticSeoSnapshot}</body>`);
+    const staticRootHtml = buildStaticRouteRootHtml(reqPath);
+    if (staticRootHtml) {
+      if (html.includes("<!--FGA_SSR_ROOT_START-->")) {
+        html = html.replace(
+          /<!--FGA_SSR_ROOT_START-->[\s\S]*?<!--FGA_SSR_ROOT_END-->/i,
+          staticRootHtml
+        );
+      } else {
+        html = html.replace(
+          /<div\s+id="root"([^>]*)><\/div>/i,
+          `<div id="root"$1>${staticRootHtml}</div>`
+        );
+      }
     }
 
     const result: CachedRenderedRouteHtml = {
@@ -3168,6 +3354,97 @@ async function startServer() {
     res.redirect(301, "/countries/canada-attestation");
   });
 
+  // Canonical 301 redirects for common parent/shortcut hub URLs so users never hit 404
+  const HUB_SHORTCUT_REDIRECTS: Record<string, string> = {
+    "/faq": "/faqs",
+    "/services": "/services/apostille",
+    "/documents": "/services/apostille",
+    "/locations": "/locations/delhi",
+    "/guides": "/blog",
+    "/translation": "/services/document-translation",
+    "/verify": "/track-and-verify",
+    "/schedule-pickup": "/book-pickup",
+    "/embassy-holidays": "/mea-embassy-holidays",
+  };
+  app.get(Object.keys(HUB_SHORTCUT_REDIRECTS), (req, res) => {
+    const cleanReqPath = (req.path || "").replace(/\/+$/, "") || "/";
+    const target = HUB_SHORTCUT_REDIRECTS[cleanReqPath] || "/";
+    const qsIndex = (req.originalUrl || "").indexOf("?");
+    const qs = qsIndex >= 0 ? (req.originalUrl || "").slice(qsIndex) : "";
+    return res.redirect(301, `${target}${qs}`);
+  });
+
+  // Canonical 301 redirects for legacy /locations/apostille-agent-* alias URLs
+  app.get("/locations/apostille-agent-:slug", (req, res) => {
+    const cleanSlug = String(req.params.slug || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "");
+    if (!cleanSlug) {
+      return res.redirect(301, "/");
+    }
+    const qsIndex = (req.originalUrl || "").indexOf("?");
+    const qs = qsIndex >= 0 ? (req.originalUrl || "").slice(qsIndex) : "";
+    return res.redirect(301, `/locations/${cleanSlug}${qs}`);
+  });
+
+  // Canonical 301 redirects for short country alias URLs (e.g. /countries/australia -> /countries/australia-attestation)
+  app.get("/countries/:slug", (req, res, next) => {
+    const reqPath = `/countries/${String(req.params.slug || "").replace(/\/+$/, "")}`;
+    const seo = resolveRouteSEO(reqPath);
+    if (seo.isFound && seo.canonicalUrl) {
+      try {
+        const canonicalPath =
+          new URL(seo.canonicalUrl).pathname.replace(/\/+$/, "") || "/";
+        const normalizedReqPath = reqPath.replace(/\/+$/, "") || "/";
+        if (canonicalPath !== normalizedReqPath && canonicalPath.startsWith("/")) {
+          const qsIndex = (req.originalUrl || "").indexOf("?");
+          const qs = qsIndex >= 0 ? (req.originalUrl || "").slice(qsIndex) : "";
+          return res.redirect(301, `${canonicalPath}${qs}`);
+        }
+      } catch {
+        // Fall through safely if canonicalUrl cannot be parsed
+      }
+    }
+    return next();
+  });
+
+  // Canonical 301 redirects for legacy troubleshooting guide alias URLs
+  app.get(
+    [
+      "/guides/common-documentation-problems",
+      "/guides/name-mismatch-attestation",
+      "/guides/original-vs-photocopy-attestation",
+      "/guides/translation-before-or-after-attestation",
+    ],
+    (req, res) => {
+      const qsIndex = (req.originalUrl || "").indexOf("?");
+      const qs = qsIndex >= 0 ? (req.originalUrl || "").slice(qsIndex) : "";
+      return res.redirect(
+        301,
+        `/guides/documentation-problems-solutions${qs}`
+      );
+    }
+  );
+
+  // Canonical 301 redirects for Cost & Processing Time Calculator alias URLs (parity with vercel.json)
+  app.get(
+    [
+      "/cost-calculator",
+      "/attestation-cost-calculator",
+      "/apostille-cost-calculator",
+      "/processing-time-calculator",
+    ],
+    (req, res) => {
+      const qsIndex = (req.originalUrl || "").indexOf("?");
+      const qs = qsIndex >= 0 ? (req.originalUrl || "").slice(qsIndex) : "";
+      return res.redirect(
+        301,
+        `/apostille-attestation-cost-calculator${qs}`
+      );
+    }
+  );
+
   const isHtmlRouteRequest = (reqPath: string): boolean => {
     if (
       reqPath.startsWith("/api/") ||
@@ -3198,6 +3475,7 @@ async function startServer() {
 
   const isDevServerProcess =
     process.env.npm_lifecycle_event === "dev" ||
+    process.env.NODE_ENV === "development" ||
     process.execArgv.some((arg) => arg.includes("tsx")) ||
     process.argv.some((arg) => arg.includes("tsx"));
 
@@ -3329,6 +3607,17 @@ async function startServer() {
         })
       );
     }
+    const distAssetsDir = path.join(distPath, "assets");
+    if (fs.existsSync(distAssetsDir)) {
+      app.use(
+        "/assets",
+        express.static(distAssetsDir, {
+          maxAge: "1d",
+          etag: true,
+          lastModified: true,
+        })
+      );
+    }
     if (fs.existsSync(publicSamplesDir)) {
       app.use(
         "/samples",
@@ -3345,10 +3634,7 @@ async function startServer() {
       try {
         const vite = await getOrInitVite();
         if (req.url && req.url.startsWith("/src/")) {
-          res.setHeader(
-            "Cache-Control",
-            "no-store, no-cache, must-revalidate"
-          );
+          res.setHeader("Cache-Control", "no-cache");
         }
         return vite.middlewares(req, res, next);
       } catch (viteMiddlewareErr) {
@@ -3381,10 +3667,11 @@ async function startServer() {
         );
         res
           .status(status)
-          .setHeader("Content-Type", "text/html")
+          .setHeader("Content-Type", "text/html; charset=utf-8")
           .setHeader("X-Robots-Tag", robots)
           .send(html);
-      } catch {
+      } catch (transformErr) {
+        console.error("Vite transformIndexHtml fallback triggered:", transformErr);
         try {
           const targetHtmlFile = fs.existsSync(distIndexFile)
             ? distIndexFile
@@ -3397,7 +3684,7 @@ async function startServer() {
           );
           res
             .status(status)
-            .setHeader("Content-Type", "text/html")
+            .setHeader("Content-Type", "text/html; charset=utf-8")
             .setHeader("X-Robots-Tag", robots)
             .send(html);
         } catch (fallbackErr) {
@@ -3406,6 +3693,70 @@ async function startServer() {
       }
     });
   }
+
+  // Safe final Express error handler so malformed or aborted requests never crash the process
+  app.use(
+    (
+      err: any,
+      req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      if (res.headersSent) {
+        return next(err);
+      }
+      const code = err?.code || "";
+      if (code === "ECONNABORTED" || code === "EPIPE" || code === "ECONNRESET") {
+        return;
+      }
+      const rawStatus = Number(err?.status || err?.statusCode || 500);
+      const status =
+        Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus <= 599
+          ? rawStatus
+          : 500;
+      const isMalformedJson =
+        status === 400 &&
+        (err?.type === "entity.parse.failed" || err instanceof SyntaxError);
+      const isPayloadTooLarge =
+        status === 413 || err?.type === "entity.too.large";
+
+      if (status >= 500) {
+        console.error("Express request error:", err?.message || err);
+      }
+
+      const isApiRequest =
+        (req.originalUrl || req.url || "").startsWith("/api/") ||
+        req.path === "/api" ||
+        req.path.startsWith("/api/");
+
+      if (isApiRequest) {
+        res
+          .status(status)
+          .setHeader("X-Robots-Tag", "noindex, nofollow")
+          .setHeader("Cache-Control", "no-store")
+          .json({
+            error: isMalformedJson
+              ? "Invalid JSON request body."
+              : isPayloadTooLarge
+                ? "Request payload too large."
+                : status < 500
+                  ? "Invalid API request."
+                  : "Internal server error.",
+          });
+        return;
+      }
+
+      res
+        .status(status)
+        .send(
+          isMalformedJson || status === 400
+            ? "Bad Request"
+            : isPayloadTooLarge
+              ? "Payload Too Large"
+              : "Internal Server Error"
+        );
+    }
+  );
 
   const httpServer = app.listen(PORT, "0.0.0.0", () => {
     console.log(
@@ -3420,6 +3771,17 @@ async function startServer() {
   httpServer.keepAliveTimeout = 65_000;
   httpServer.headersTimeout = 66_000;
 }
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection (kept server alive):", reason);
+});
+
+process.on("uncaughtException", (err: NodeJS.ErrnoException) => {
+  console.error("Uncaught exception:", err);
+  if (err?.code === "EADDRINUSE" || err?.code === "EACCES") {
+    process.exit(1);
+  }
+});
 
 startServer().catch((err) => {
   console.error("Failed to start server:", err);

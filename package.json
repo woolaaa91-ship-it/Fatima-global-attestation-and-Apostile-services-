@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "PORT=3000 NODE_ENV=development DISABLE_HMR=true tsx server.ts",
+    "dev": "PORT=3000 NODE_ENV=development DISABLE_HMR=true node server.ts",
     "build": "vite build && tsx scripts/generate-static-pages.ts",
     "start": "node server.ts",
     "lint": "tsc --noEmit"

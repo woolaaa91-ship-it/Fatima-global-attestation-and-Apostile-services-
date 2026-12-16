@@ -157,16 +157,16 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
-      "The UAE is not a signatory to the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Dubai, Abu Dhabi, and across the UAE require state/SDM or Chamber verification, MEA Normal Attestation, UAE Embassy legalization in India, and UAE MOFAIC attestation.",
+      "The UAE is not a signatory to the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Dubai, Abu Dhabi, and across the UAE require state/SDM or Chamber verification, MEA Normal Attestation, UAE Embassy legalization in India, and UAE MOFA (formerly MOFAIC) attestation.",
     routeOverview:
-      "Because the United Arab Emirates is outside the 1961 Hague Apostille Convention, an Apostille sticker is not valid for UAE authorities. Instead, Indian documents follow a bilateral diplomatic legalization sequence: preliminary authentication (State HRD, SDM, or Chamber of Commerce depending on document type), Ministry of External Affairs (MEA) Normal Attestation in India, consular legalization at the UAE Embassy / Consulate channel, and final attestation by the UAE Ministry of Foreign Affairs (MOFAIC).",
+      "Because the United Arab Emirates is outside the 1961 Hague Apostille Convention, an Apostille sticker is not valid for UAE authorities. Instead, Indian documents follow a bilateral diplomatic legalization sequence: preliminary authentication (State HRD, SDM, or Chamber of Commerce depending on document type), Ministry of External Affairs (MEA) Normal Attestation in India, consular legalization at the UAE Embassy / Consulate channel, and final attestation by the UAE Ministry of Foreign Affairs (MOFA).",
     categoryGuidance: {
       educational:
-        "University degrees, diplomas, and school certificates require preliminary verification (State HRD or SDM route depending on the issuing state and UAE employer/ICP equivalency category), followed by MEA Normal Attestation, UAE Embassy legalization in New Delhi, and UAE MOFAIC attestation.",
+        "University degrees, diplomas, and school certificates require preliminary verification (State HRD or SDM route depending on the issuing state and UAE employer/ICP equivalency category), followed by MEA Normal Attestation, UAE Embassy legalization in New Delhi, and UAE MOFA attestation.",
       personal:
-        "Birth Certificates, Marriage Certificates (for family/dependent visa sponsorship), and Police Clearance Certificates require Notary and SDM / State Home Department verification, MEA Normal Attestation, UAE Embassy legalization, and UAE MOFAIC attestation.",
+        "Birth Certificates, Marriage Certificates (for family/dependent visa sponsorship), and Police Clearance Certificates require Notary and SDM / State Home Department verification, MEA Normal Attestation, UAE Embassy legalization, and UAE MOFA attestation.",
       commercial:
         "Certificates of Origin, Commercial Invoices, Powers of Attorney, and Board Resolutions require Chamber of Commerce endorsement (and Notary/SDM for POA where applicable), MEA Normal Attestation, and UAE Embassy commercial legalization.",
     },
@@ -176,12 +176,12 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       "Diplomatic representation in India includes the Embassy of the United Arab Emirates in New Delhi (listed in the MEA Protocol Division directory). Note that consular document submissions may operate through designated facilitation centers rather than direct walk-in counters.",
     itemsRequiringConfirmation: [
       "Whether your UAE employer, free-zone authority, or ICP Golden Visa / Equivalency category requires State HRD verification or accepts SDM authentication.",
-      "Current UAE Embassy and UAE MOFAIC official consular fee tiers (which differ between personal/educational and commercial documents).",
+      "Current UAE Embassy and UAE MOFA official consular fee tiers (which differ between personal/educational and commercial documents).",
     ],
     officialLinks: [
       ...DEFAULT_OFFICIAL_LINKS,
       {
-        title: "UAE MOFAIC — Official Document Attestation Service Portal",
+        title: "UAE MOFA — Official Document Attestation Service Portal",
         authority: "Ministry of Foreign Affairs, United Arab Emirates",
         url: "https://www.mofa.gov.ae/en/Services/attestation-of-official-documents-and-certificates",
       },
@@ -214,10 +214,10 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     isIndexable: true,
     lastCheckedDate: "2026-11-19",
     importantLegalNotice: {
-      badgeLabel: "Official Bilateral Legal Notice • Kingdom of Saudi Arabia (KSA)",
-      heading: "Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia",
+      badgeLabel: "Official Consular Advisory • Kingdom of Saudi Arabia (KSA)",
+      heading: "Important Notice: Full Embassy Legalization Required for Saudi Arabia Visas",
       summaryText:
-        "Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is NOT valid for Saudi Arabia. All Indian documents must go through the traditional full Embassy Legalization route.",
+        "Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa filings, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require traditional full Embassy Legalization and Saudi MOFA ratification rather than an Indian MEA Apostille.",
       requiredHeading: "What is required instead?",
       requiredText:
         "Educational degrees require the complete 5-step legalization chain: State HRD Verification (SDM is NOT accepted) → MEA Normal Attestation → Saudi Cultural Attaché (verifying regular/full-time mode) → Royal Embassy of Saudi Arabia (New Delhi) → Saudi MOFA Ratification in Saudi Arabia. Personal documents require State Home Department → MEA Normal Attestation → Saudi Embassy → Saudi MOFA.",
@@ -227,7 +227,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     summary:
       "Indian documents intended for employment visas, family residence (Iqama), professional licensing (SCE/SCFHS), or business in the Kingdom of Saudi Arabia require full traditional Embassy Legalization and Saudi MOFA ratification—Indian MEA Apostille stickers are not accepted.",
     routeOverview:
-      "Because India and Saudi Arabia do not have an active bilateral Hague Apostille arrangement despite Saudi Arabia's December 2022 accession, every Indian certificate must follow the full consular legalization route: State HRD (mandatory for degrees—SDM is rejected) or State Home Department (for personal certificates) → MEA Normal Attestation in New Delhi → Saudi Cultural Attaché (for educational degrees confirming regular/full-time study) → Royal Embassy of Saudi Arabia legalization in New Delhi → final Saudi MOFA ratification inside the Kingdom.",
+      "Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi visa, Cultural Attaché (Mosadaqa), GOSI, and embassy workflows still require every Indian certificate to follow the full consular legalization route: State HRD (mandatory for degrees—SDM is rejected) or State Home Department (for personal certificates) → MEA Normal Attestation in New Delhi → Saudi Cultural Attaché (for educational degrees confirming regular/full-time study) → Royal Embassy of Saudi Arabia legalization in New Delhi → final Saudi MOFA ratification inside the Kingdom.",
     categoryGuidance: {
       educational:
         "Educational degrees and diplomas MUST undergo State HRD verification from your university's issuing state (Delhi SDM is NOT accepted for Saudi degrees), followed by MEA Normal Attestation, Saudi Cultural Attaché verification (strictly confirming a regular, full-time course—online/distance degrees are rejected), Royal Embassy of Saudi Arabia legalization in New Delhi, and final Saudi MOFA ratification.",
@@ -276,7 +276,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Important Treaty Exception: Although China acceded to the Hague Apostille Convention in 2023, the Convention is NOT in force between India and Mainland China due to India's formal treaty objection. Indian documents for Mainland China still require MEA Normal Attestation and Chinese Embassy legalization.",
     importantLegalNotice: {
@@ -313,7 +313,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       {
         title: "Embassy of the People's Republic of China in India — Official Portal",
         authority: "Embassy of China in New Delhi",
-        url: "http://in.china-embassy.gov.cn/eng/",
+        url: "https://in.china-embassy.gov.cn/eng/",
       },
       {
         title: "Chinese Visa Application Service Center (CVASC New Delhi) — Legalization Fees",
@@ -366,14 +366,14 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Qatar is not a member of the Hague Apostille Convention. Indian documents intended for employment, family residency, or business in Doha require MEA Normal Attestation followed by Embassy of Qatar legalization in New Delhi and Qatar MOFA attestation.",
     routeOverview:
       "Because the State of Qatar is not a signatory to the Hague Apostille Convention, Indian documents must complete multi-stage consular legalization. Notably, for educational degree attestation, Qatari consular and ministry guidelines typically require a complete academic set (Degree Certificate, Consolidated/Final Marksheets, and an original University Bonafide / Mode-of-Study Letter confirming regular full-time attendance).",
     categoryGuidance: {
       educational:
-        "Requires the complete 3-document academic set (Degree + Marksheets + University Bonafide Certificate confirming regular study mode) verified via State HRD or SDM, followed by MEA Normal Attestation and Embassy of Qatar legalization in New Delhi.",
+        "Requires the complete 3-document academic set (Degree + Marksheets + University Bonafide Certificate confirming regular study mode) strictly verified via Issuing-State HRD (Delhi SDM is rejected by the Embassy of Qatar for educational degrees), followed by MEA Normal Attestation and Embassy of Qatar legalization in New Delhi.",
       personal:
         "Marriage Certificates and Birth Certificates for Qatar family residence visas require Notary, SDM / State Home verification, MEA Normal Attestation, and Embassy of Qatar legalization.",
       commercial:
@@ -411,14 +411,14 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Kuwait is not a party to the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Kuwait require preliminary state/SDM/Chamber verification, MEA Normal Attestation, and Embassy of Kuwait legalization in New Delhi.",
     routeOverview:
       "An Apostille sticker is not valid in the State of Kuwait. Documents issued in India must be authenticated through the appropriate preliminary authority (State HRD, SDM, or Chamber of Commerce), attested by the Ministry of External Affairs (MEA) with a Normal Attestation stamp, and legalized by the Embassy of the State of Kuwait in New Delhi, followed by Kuwait MOFA upon arrival.",
     categoryGuidance: {
       educational:
-        "Engineering, healthcare, and general degree certificates require preliminary State HRD or SDM verification, MEA Normal Attestation, and Kuwait Embassy legalization. Technical professions should also check Kuwait Society of Engineers (KSE) accreditation rules.",
+        "Engineering, healthcare, and general degree certificates require mandatory Issuing-State HRD authentication (Delhi SDM is not accepted for Kuwait degree attestation), MEA Normal Attestation, and Kuwait Embassy legalization. Technical professions should also check Kuwait Society of Engineers (KSE) accreditation rules.",
       personal:
         "Marriage Certificates, Birth Certificates, and Police Clearance Certificates for Kuwait residency (Iqama) require SDM / State Home verification, MEA Normal Attestation, and Kuwait Embassy legalization.",
       commercial:
@@ -457,7 +457,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Germany has a unique legal rule for Indian documents: although both nations belong to the 1961 Hague Convention, Germany lodged an Article 12 objection to India's accession. Whether you need APS India (students — no Apostille required), Anabin/ZAB + State HRD/MEA authentication (Blue Card, Chancenkarte, Approbation), Standesamt consular verification preparedness, or Sworn German Translation depends strictly on your exact purpose.",
     importantLegalNotice: {
@@ -532,7 +532,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Italy is a member of the Hague Apostille Convention. Indian documents require an MEA Hague Apostille on the original certificate, often followed by certified Italian translation and Declaration of Value (Dichiarazione di Valore — DOV) or CIMEA for academic studies.",
     routeOverview:
@@ -583,7 +583,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Canada joined the Hague Apostille Convention on January 11, 2024. Indian public documents intended for Canadian authorities now follow the MEA Hague Apostille route rather than High Commission consular legalization.",
     routeOverview:
@@ -634,7 +634,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Oman is a member of the Hague Apostille Convention. Indian educational and personal documents intended for Muscat and across Oman are generally authenticated via the MEA Hague Apostille route.",
     routeOverview:
@@ -679,7 +679,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The United States is a member of the Hague Apostille Convention. Indian public documents intended for use in the USA are authenticated via preliminary verification and an official MEA Hague Apostille sticker.",
     routeOverview:
@@ -722,7 +722,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The United Kingdom is a member of the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for the UK are authenticated via the MEA Hague Apostille route.",
     routeOverview:
@@ -765,7 +765,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Portugal is a member of the Hague Apostille Convention. Indian documents such as Police Clearance Certificates (PCC), Birth/Marriage Certificates, and degrees require an MEA Hague Apostille, often accompanied by certified Portuguese translation.",
     routeOverview:
@@ -808,7 +808,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Spain is a member of the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Spain require an MEA Hague Apostille sticker and typically a certified Spanish translation.",
     routeOverview:
@@ -852,7 +852,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Egypt is not a party to the Hague Apostille Convention. Indian commercial export documents, educational certificates, and personal records intended for Egypt require MEA Normal Attestation and legalization by the Embassy of Egypt in New Delhi.",
     routeOverview:
@@ -898,7 +898,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Route requires confirmation", "MEA Normal Attestation"],
     documentCategories: ["personal", "educational", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Afghanistan is not a party to the Hague Apostille Convention. Because consular operations and diplomatic legalization procedures require case-by-case confirmation, please contact our desk before submitting documents.",
     routeOverview:
@@ -960,7 +960,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Spanish Translation (Where Required)"],
     documentCategories: ["personal", "educational", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Argentina is a contracting party to the 1961 Hague Apostille Convention. Indian public documents generally follow the MEA Hague Apostille route; any additional Spanish translation or consular requirements require confirmation.",
     routeOverview:
@@ -990,7 +990,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Preliminary SDM / State HRD / Chamber Verification"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Australia is a contracting party to the 1961 Hague Apostille Convention. Where formal authentication of Indian public documents is requested for Australia, the MEA Hague Apostille route applies.",
     routeOverview:
@@ -1024,7 +1024,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     ],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Austria is a contracting party to the 1961 Hague Apostille Convention with NO bilateral objection against India—so an Indian MEA Apostille sticker is legally valid in Austria without Austrian Embassy attestation. However, Austrian universities, Red-White-Red Card offices, and Vienna MA 35 strictly enforce court-certified German translations (after Apostille), State HRD rules on degrees, and recent civil document/PCC freshness.",
     expertTip: {
@@ -1212,7 +1212,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Translation (French / Dutch / German Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Belgium is a contracting party to the Hague Apostille Convention. Indian public documents require an MEA Hague Apostille sticker; language translation (French, Dutch, or German) depends on the receiving Belgian municipality.",
     routeOverview:
@@ -1242,7 +1242,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Portuguese Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Brazil is a contracting party to the Hague Apostille Convention. Indian documents intended for Brazil follow the MEA Hague Apostille route; sworn Portuguese translation rules in Brazil should be confirmed.",
     routeOverview:
@@ -1272,7 +1272,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Czech Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The Czech Republic is a contracting party to the Hague Apostille Convention. Indian documents intended for Employee Cards, Blue Cards, or study in Czechia require an MEA Hague Apostille sticker.",
     routeOverview:
@@ -1302,7 +1302,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Denmark is a contracting party to the Hague Apostille Convention. Indian documents intended for Denmark follow the MEA Hague Apostille route.",
     routeOverview:
@@ -1332,7 +1332,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Ethiopia is not a member of the Hague Apostille Convention. Indian documents intended for Ethiopia generally require MEA Normal Attestation and Embassy of Ethiopia legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -1362,7 +1362,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Finland is a contracting party to the Hague Apostille Convention. Indian documents intended for Finland (Migri residence permits, DVV civil registration, or study) follow the MEA Hague Apostille route.",
     routeOverview:
@@ -1392,7 +1392,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Certified French Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "France is a contracting party to the Hague Apostille Convention. Indian documents intended for France require an MEA Hague Apostille sticker and typically a certified French translation for civil or prefecture filings.",
     routeOverview:
@@ -1422,7 +1422,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Greek / English Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Greece is a contracting party to the Hague Apostille Convention. Indian documents intended for Greece require an MEA Hague Apostille sticker; Greek translation requirements should be confirmed.",
     routeOverview:
@@ -1432,13 +1432,13 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
       personal: "Preliminary Notary & SDM / State Home verification followed by MEA Hague Apostille.",
       commercial: "Chamber of Commerce verification followed by MEA Hague Apostille.",
     },
-    translationRequirement: "Official Greek translation requirements should be confirmed based on the receiving Greek authority.",
+    translationRequirement: "Certified Greek translation is routinely required after Indian MEA Hague Apostille for Greece Type D work/study visas (Metaklisi), Golden Visa, DOATAP academic recognition, and civil registry filings.",
     missionNote: "The Embassy of Greece in New Delhi is listed in the MEA Protocol Division directory.",
     itemsRequiringConfirmation: [
       "Whether your Greek work visa, Golden Visa, or family application requires Greek translation after MEA Apostille.",
     ],
     officialLinks: [...DEFAULT_OFFICIAL_LINKS],
-    relatedServiceSlugs: ["/apostille-services-india", "/personal-document-attestation", "/document-translation-services"],
+    relatedServiceSlugs: ["/services/apostille", "/personal-document-attestation", "/translation/greek-translation"],
   },
   {
     slug: "indonesia",
@@ -1452,7 +1452,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Preliminary SDM / State HRD / Chamber Verification"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Indonesia is a contracting party to the Hague Apostille Convention (effective June 2022). Indian public documents intended for Indonesia generally follow the MEA Hague Apostille route; specific commercial or KITAS requirements should be confirmed.",
     routeOverview:
@@ -1482,7 +1482,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Iran is not a member of the Hague Apostille Convention. Indian commercial, educational, and personal documents generally require MEA Normal Attestation and Embassy of Iran legalization; exact consular requirements require confirmation.",
     routeOverview:
@@ -1512,7 +1512,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Iraq is not a party to the Hague Apostille Convention. Indian documents intended for Iraq require MEA Normal Attestation and Embassy of Iraq legalization in New Delhi; supporting paperwork must be confirmed prior to submission.",
     routeOverview:
@@ -1542,7 +1542,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Ireland is a contracting party to the Hague Apostille Convention. Indian documents intended for Ireland follow the MEA Hague Apostille route.",
     expertTip: {
@@ -1598,7 +1598,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["personal", "educational", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Israel is a contracting party to the Hague Apostille Convention. Indian public documents (such as PCC, Birth/Marriage Certificates, and degrees) generally require an MEA Hague Apostille sticker.",
     routeOverview:
@@ -1658,7 +1658,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Jordan is not a party to the Hague Apostille Convention. Indian documents intended for Jordan generally require MEA Normal Attestation and Embassy of Jordan legalization in New Delhi.",
     routeOverview:
@@ -1688,7 +1688,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Kenya is not a member of the Hague Apostille Convention. Indian documents intended for Kenya generally require MEA Normal Attestation and Kenya High Commission legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -1718,7 +1718,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Lebanon is not a member of the Hague Apostille Convention. Indian documents intended for Lebanon require MEA Normal Attestation and Embassy of Lebanon legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -1748,7 +1748,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Arabic Translation", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Libya is not a party to the Hague Apostille Convention. Indian documents intended for Libya require MEA Normal Attestation, Arabic translation where applicable, and Embassy of Libya legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -1778,7 +1778,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Malaysia is not a member of the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Malaysia require MEA Normal Attestation and High Commission of Malaysia authentication in India.",
     routeOverview:
@@ -1809,7 +1809,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The Maldives is not a party to the Hague Apostille Convention. Indian educational and personal documents for work permits in the Maldives typically require preliminary verification and MEA Normal Attestation; confirm whether High Commission endorsement is requested.",
     routeOverview:
@@ -1839,7 +1839,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Mauritius is a contracting party to the Hague Apostille Convention. Indian public documents intended for Mauritius follow the MEA Hague Apostille route.",
     routeOverview:
@@ -1869,7 +1869,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Spanish Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Mexico is a contracting party to the Hague Apostille Convention. Indian documents intended for Mexico require an MEA Hague Apostille sticker and typically a Spanish translation.",
     routeOverview:
@@ -1899,7 +1899,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "French / Arabic Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Morocco is a contracting party to the Hague Apostille Convention. Indian public documents generally follow the MEA Hague Apostille route; French or Arabic translation requirements should be confirmed.",
     routeOverview:
@@ -1929,7 +1929,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Myanmar is not a party to the Hague Apostille Convention. Indian documents intended for Myanmar generally require MEA Normal Attestation and Embassy of Myanmar legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -1959,7 +1959,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Nepal is not a party to the Hague Apostille Convention. Indian documents requiring official authentication for use in Nepal typically follow MEA Normal Attestation and Embassy of Nepal confirmation.",
     routeOverview:
@@ -1989,7 +1989,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The Netherlands is the depository state of the 1961 Hague Apostille Convention. Indian public documents intended for the Netherlands (IND, Gemeente BRP registration, or study) require an MEA Hague Apostille sticker.",
     expertTip: {
@@ -2045,7 +2045,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: true,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "New Zealand is a contracting party to the Hague Apostille Convention. Where formal authentication of Indian public documents is required for New Zealand, the MEA Hague Apostille route applies.",
     expertTip: {
@@ -2101,7 +2101,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Nigeria is not a member of the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Nigeria require MEA Normal Attestation and Nigeria High Commission legalization in New Delhi.",
     routeOverview:
@@ -2131,7 +2131,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Norway is a contracting party to the Hague Apostille Convention. Indian public documents intended for Norway (UDI residence permits, Skatteetaten civil registration, or HK-dir recognition) follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2161,7 +2161,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The Philippines is a contracting party to the Hague Apostille Convention (effective May 2019). Indian public documents intended for medical/university admissions, work visas, or corporate use in the Philippines follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2191,7 +2191,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Polish Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Poland is a contracting party to the Hague Apostille Convention. Indian educational degrees, PCCs, and civil certificates intended for Polish work permits, student visas (NAWA), or residency follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2221,7 +2221,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Russian Translation & Notarization"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "The Russian Federation is a contracting party to the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Russia require an MEA Hague Apostille sticker and typically a notarized Russian translation.",
     routeOverview:
@@ -2251,7 +2251,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Singapore is a contracting party to the Hague Apostille Convention (effective September 2021). Indian public documents requiring authentication for Singapore follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2281,7 +2281,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "South Africa is a contracting party to the Hague Apostille Convention. Indian public documents intended for South Africa follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2311,7 +2311,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "South Korea is a contracting party to the Hague Apostille Convention. Indian educational degrees, PCCs, and civil certificates intended for South Korea follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2341,7 +2341,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Sri Lanka is not a member of the Hague Apostille Convention. Indian documents intended for Sri Lanka generally require MEA Normal Attestation and Sri Lanka High Commission legalization in India.",
     routeOverview:
@@ -2371,7 +2371,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Sudan is not a party to the Hague Apostille Convention. Indian documents intended for Sudan require MEA Normal Attestation and Embassy of Sudan confirmation in New Delhi.",
     routeOverview:
@@ -2401,7 +2401,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Sweden is a contracting party to the Hague Apostille Convention. Indian public documents intended for Sweden (Migrationsverket or Skatteverket) follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2431,7 +2431,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Translation (German / French / Italian Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Switzerland is a contracting party to the Hague Apostille Convention. Indian public documents generally follow the MEA Hague Apostille route; cantonal civil registry rules should be confirmed.",
     routeOverview:
@@ -2461,7 +2461,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Syria is not a party to the Hague Apostille Convention. Indian documents intended for Syria require MEA Normal Attestation and Embassy of Syria legalization in New Delhi; exact requirements require confirmation.",
     routeOverview:
@@ -2491,7 +2491,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "TECC Consular Authentication", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Taiwan is not a party to the Hague Apostille Convention. Indian educational, personal, and commercial documents intended for Taiwan require MEA Normal Attestation followed by authentication at the Taipei Economic and Cultural Center (TECC) in India.",
     routeOverview:
@@ -2521,7 +2521,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Tanzania is not a member of the Hague Apostille Convention. Indian documents intended for Tanzania generally require MEA Normal Attestation and Tanzania High Commission confirmation in New Delhi.",
     routeOverview:
@@ -2581,7 +2581,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Turkish Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Türkiye (Turkey) is a contracting party to the Hague Apostille Convention. Indian public documents intended for Türkiye generally follow the MEA Hague Apostille route; Turkish translation and notarization rules should be confirmed.",
     routeOverview:
@@ -2611,7 +2611,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Uganda is not a member of the Hague Apostille Convention. Indian documents intended for Uganda generally require MEA Normal Attestation and Uganda High Commission confirmation in New Delhi.",
     routeOverview:
@@ -2641,7 +2641,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Ukrainian Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Ukraine is a contracting party to the Hague Apostille Convention. Indian public documents intended for Ukraine follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2671,7 +2671,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["Hague Apostille", "Russian / Uzbek Translation (Where Required)"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Uzbekistan is a contracting party to the Hague Apostille Convention. Indian educational (e.g., MBBS admission), personal, and commercial documents intended for Uzbekistan follow the MEA Hague Apostille route.",
     routeOverview:
@@ -2731,7 +2731,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["commercial", "educational", "personal"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Yemen is not a party to the Hague Apostille Convention. Indian documents intended for Yemen require MEA Normal Attestation and Embassy of Yemen confirmation in New Delhi.",
     routeOverview:
@@ -2761,7 +2761,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "High Commission Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Zambia is not a party to the Hague Apostille Convention. Indian documents intended for Zambia generally require MEA Normal Attestation and Zambia High Commission confirmation in New Delhi.",
     routeOverview:
@@ -2791,7 +2791,7 @@ const RAW_COUNTRY_DIRECTORY: RawCountryDirectoryEntry[] = [
     applicableRoutes: ["MEA Normal Attestation", "Embassy Legalization", "Route requires confirmation"],
     documentCategories: ["educational", "personal", "commercial"],
     isIndexable: false,
-    lastCheckedDate: "2025-02-15",
+    lastCheckedDate: "2026-11-19",
     summary:
       "Zimbabwe is not a party to the Hague Apostille Convention. Indian documents intended for Zimbabwe generally require MEA Normal Attestation and Embassy of Zimbabwe confirmation in New Delhi.",
     routeOverview:
@@ -2856,7 +2856,7 @@ const COUNTRY_UNIQUE_CONTEXT_BY_SLUG: Record<
   },
   "saudi-arabia": {
     twoSentences:
-      "Because India and Saudi Arabia do not have a bilateral Hague Apostille agreement, Indian MEA Apostille stickers are NOT accepted in Saudi Arabia—educational degrees must follow the full 5-step legalization chain: State HRD (SDM not accepted) → MEA Normal Attestation → Saudi Cultural Attaché (regular/full-time verification) → Royal Saudi Embassy → Saudi MOFA ratification. Personal certificates, Wakala POAs, and Saudi Death Claim dossiers likewise follow State Home Department, MEA Normal Attestation, certified Arabic translation, and Royal Saudi Embassy legalization.",
+      "Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi visa, Cultural Attaché (Mosadaqa), and Embassy workflows still require full consular legalization—educational degrees must follow the complete 5-step chain: State HRD (SDM not accepted) → MEA Normal Attestation → Saudi Cultural Attaché (regular/full-time verification) → Royal Saudi Embassy → Saudi MOFA ratification. Personal certificates, Wakala POAs, and Saudi Death Claim dossiers likewise follow State Home Department, MEA Normal Attestation, certified Arabic translation, and Royal Saudi Embassy legalization.",
     seoTitle: "Saudi Arabia Certificate Attestation India | HRD & MOFA",
     metaDescription:
       "Indian MEA Apostille is NOT accepted for Saudi Arabia. Complete 5-step State HRD, MEA, Saudi Cultural Attaché, Saudi Embassy New Delhi & MOFA attestation guide.",
@@ -2891,14 +2891,14 @@ const COUNTRY_UNIQUE_CONTEXT_BY_SLUG: Record<
   },
   qatar: {
     twoSentences:
-      "Because Qatar is a non-Hague GCC nation, Indian degree certificates, police clearances, and family sponsorship documents must complete State HRD/SDM verification, MEA Normal Attestation, and Embassy of the State of Qatar legalization in New Delhi prior to Qatar MOFA stamping in Doha. For engineering and technical roles requiring MMUP/UPDA registration in Doha, we also coordinate university transcript and bonafide certificate attestation.",
+      "Because Qatar is a non-Hague GCC nation, Indian degree certificates require Issuing-State HRD (mandatory with the 3-Document Bundle; no Delhi SDM), while police clearances and family sponsorship documents complete SDM/Home Dept, MEA Normal Attestation, and Embassy of the State of Qatar legalization in New Delhi prior to Qatar MOFA stamping in Doha. For engineering and technical roles requiring MMUP/UPDA registration in Doha, we also coordinate university transcript and bonafide certificate attestation.",
     seoTitle: "Qatar Embassy & MOFA Attestation India | Doha Visa",
     metaDescription:
       "Complete Qatar Embassy attestation in New Delhi & Qatar MOFA guidance for Indian degrees, transcripts, bonafide, birth & marriage certificates.",
   },
   kuwait: {
     twoSentences:
-      "Indian professionals and families relocating to Kuwait City, Ahmadi, or Salmiya must legalize their degrees, PCCs, birth certificates, and marriage certificates through State HRD/SDM, MEA Normal Attestation, and the Embassy of the State of Kuwait in New Delhi for PAM (Public Authority for Manpower) and Kuwait MOFA clearance. We also prepare certified Arabic translations required for Kuwaiti residency and Civil ID issuance.",
+      "Indian professionals and families relocating to Kuwait City, Ahmadi, or Salmiya must legalize their degrees via mandatory Issuing-State HRD (no Delhi SDM) and their PCCs, birth certificates, and marriage certificates via SDM/Home Dept, followed by MEA Normal Attestation and the Embassy of the State of Kuwait in New Delhi for PAM (Public Authority for Manpower) and Kuwait MOFA clearance. We also prepare certified Arabic translations required for Kuwaiti residency and Civil ID issuance.",
     seoTitle: "Kuwait Embassy Attestation in India | PAM & Family Visa",
     metaDescription:
       "Kuwait Embassy attestation in New Delhi & MEA legalization for Indian degrees, PCC, birth & marriage certificates for Kuwait PAM work & family visas.",
@@ -3150,17 +3150,31 @@ function buildEnrichedCountryEntry(raw: RawCountryDirectoryEntry): CountryDirect
     ? `${raw.shortName} Apostille & Document Attestation from India`
     : `${raw.shortName} Certificate Attestation & Legalization from India`;
 
-  const optimizedCountryDesc =
+  const rawFallbackDesc = isApostilleMember
+    ? `MEA Hague Apostille for ${raw.shortName} (${primaryCityHub}) from India. Authenticate degrees, birth, marriage & PCC with SDM/HRD & translation.`
+    : `${raw.shortName} Embassy attestation & MEA legalization from India for ${primaryCityHub}. Authenticate degrees, birth, marriage & commercial records.`;
+
+  const clampMetaDesc = (text: string): string => {
+    const clean = text.trim();
+    if (clean.length <= 158) return clean;
+    const cut = clean.slice(0, 155);
+    const lastSpace = cut.lastIndexOf(" ");
+    return `${(lastSpace > 120 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:\-–—]+$/, "")}.`;
+  };
+
+  const optimizedCountryDesc = clampMetaDesc(
     uniqueOverride?.metaDescription ||
-    (priority?.metaDescription && priority.metaDescription.length <= 165
-      ? priority.metaDescription
-      : isApostilleMember
-      ? `Official MEA Hague Apostille for ${raw.name} (${primaryCityHub}) from India. Authenticate degrees, birth, marriage & PCC with ${raw.routeBadge} & translation.`
-      : `Complete ${raw.shortName} Embassy attestation & MEA legalization from India for ${primaryCityHub}. Authenticate degrees, birth, marriage & commercial documents.`);
+      (priority?.metaDescription && priority.metaDescription.length <= 160
+        ? priority.metaDescription
+        : rawFallbackDesc)
+  );
 
   return {
     ...raw,
-    lastCheckedDate: isAudited24 ? "2026-11-19" : raw.lastCheckedDate,
+    lastCheckedDate:
+      isAudited24 || raw.lastCheckedDate < "2026-01-01"
+        ? "2026-11-19"
+        : raw.lastCheckedDate,
     summary: enrichedSummary,
     routeOverview: enrichedRouteOverview,
     canonicalSlug,

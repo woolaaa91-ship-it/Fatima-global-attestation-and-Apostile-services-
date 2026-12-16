@@ -372,8 +372,10 @@ export function useMobileKeyboardFocusAssist(): void {
 
       if (!isTextLikeInput) return;
 
-      // Skip inputs whose parent component explicitly handles scrolling
+      // Skip inputs inside open modals/dialogs (modals handle their own internal scroll)
+      // and inputs whose parent component explicitly handles scrolling
       if (
+        target.closest('[aria-modal="true"], [data-fga-scroll-lock="true"]') ||
         target.dataset.keyboardScrollHandled === "true" ||
         target.closest('[data-keyboard-scroll-handled="true"]')
       ) {

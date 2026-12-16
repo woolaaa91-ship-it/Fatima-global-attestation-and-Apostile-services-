@@ -752,7 +752,7 @@ export const SERVICES: ServiceItem[] = [
         question:
           "When does a translated document require Notary, SDM, MEA Apostille, or Embassy attestation?",
         answer:
-          "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Germany, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled, or attested alongside the original certificate.",
+          "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled (Hague), or embassy-attested alongside the original certificate (while Germany requires Sworn German Translation without an Indian MEA Apostille under HCCH Art. 12).",
       },
       {
         question:
@@ -770,7 +770,7 @@ export const SERVICES: ServiceItem[] = [
         question:
           "Which international and Indian regional languages do you translate?",
         answer:
-          "We provide professional document translation for 14 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, and Serbian) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
+          "We provide professional document translation for 15 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, Serbian, and Greek) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
       },
       {
         question:
@@ -880,7 +880,7 @@ export const SERVICES: ServiceItem[] = [
       {
         question: "Which embassies do you assist with in New Delhi?",
         answer:
-          "We facilitate submissions for diplomatic missions across India, including UAE, Kingdom of Saudi Arabia, Qatar, Kuwait, Oman, Bahrain, Egypt, China, Taiwan, Vietnam, Thailand, Malaysia, and African and Latin American missions.",
+          "We facilitate consular legalization submissions for diplomatic missions across India, including UAE, Kingdom of Saudi Arabia, Qatar, Kuwait, Egypt, Mainland China (HCCH Article 12), Taiwan, Thailand, Malaysia, and Non-Hague African and Latin American missions—while handling direct MEA Hague Apostille for Hague partner nations such as Oman, Bahrain, and Vietnam (effective September 11, 2026).",
       },
       {
         question: "How long does embassy legalization take?",
@@ -907,7 +907,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Saudi Arabia Death Claim Assistance",
     shortTitle: "Saudi Arabia Death Claim Assistance",
     badge: "Specialized Documentation & Claim Guidance",
-    image: "/assets/images/embassy_legalization_desk_1792412027907.jpg",
+    image: "/assets/images/embassy_legalization_desk_1792412027907.webp",
     summary:
       "Guidance with documentation and the claim process for eligible death-related claims involving Saudi Arabia.",
     seoTitle:
@@ -1238,7 +1238,7 @@ export const SERVICES: ServiceItem[] = [
     title: "UAE Embassy Attestation & MOFA Assistance in India (Delhi)",
     shortTitle: "UAE Attestation Services",
     badge: "Dubai, Abu Dhabi & UAE Visa Compliance",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-58-13-56_96b26121e545231a3c569311a54cda96_dd3adbc9.jpg",
+    image: "/assets/media/uae-document-attestation-desk.webp",
     summary:
       "End-to-end document authentication for Dubai, Abu Dhabi, and Sharjah visas: Notary, SDM/HRD/Chamber verification, MEA Attestation, UAE Embassy New Delhi, and UAE MOFA.",
     seoTitle:
@@ -1339,7 +1339,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Saudi Arabia Document Attestation & MOFA Legalization Services in India",
     shortTitle: "Saudi Arabia Attestation",
     badge: "KSA Employment, Family & Business Docs",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-54-66_96b26121e545231a3c569311a54cda96_d5370a86.jpg",
+    image: "/assets/media/saudi-embassy-legalization-desk.webp",
     summary:
       "Specialized guidance for Saudi Arabia (KSA) document authentication: State HRD/SDM verification, MEA Normal Attestation, Saudi Cultural Attaché (SACM), Royal Saudi Embassy, and Saudi MOFA legalization.",
     seoTitle:
@@ -1347,7 +1347,7 @@ export const SERVICES: ServiceItem[] = [
     metaDescription:
       "Saudi Arabia document attestation & MOFA legalization in India. Degree HRD + SACM + Saudi Embassy attestation, family visa certificates & Arabic translation (MEA Apostille is NOT accepted).",
     intro:
-      "IMPORTANT BILATERAL RULE: Even though Saudi Arabia joined the Hague Convention in December 2022, India and Saudi Arabia do NOT have a bilateral Apostille agreement. Indian MEA Apostille is NOT accepted in Saudi Arabia. Saudi Arabia requires MEA Normal Attestation followed by SACM (Cultural Attaché, for degrees), Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA attestation. For regular full-time Indian degrees, Issuing-State HRD authentication is mandatory (Delhi SDM is rejected for Saudi employment degrees). Fatima Global Attestation provides verified, end-to-end procedural handling from New Delhi.",
+      "IMPORTANT CONSULAR ADVISORY: Although Saudi Arabia acceded to the Hague Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa filings, Cultural Attaché (SACM/Mosadaqa), Tasheer, and the Royal Saudi Embassy New Delhi do NOT accept standalone Indian MEA Apostille stickers—full consular legalization is still required (MEA Normal Attestation followed by SACM Cultural Attaché for degrees, Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA attestation). For regular full-time Indian degrees, Issuing-State HRD authentication is mandatory (Delhi SDM is rejected for Saudi employment degrees). Fatima Global Attestation provides verified, end-to-end procedural handling from New Delhi.",
     whoNeeds: [
       "Engineers, healthcare professionals, technicians, and executives applying for Saudi Arabia employment visas.",
       "Saudi Iqama holders sponsoring their spouse and children for family residence (Istiqdam) or family visit visas.",
@@ -1412,7 +1412,7 @@ export const SERVICES: ServiceItem[] = [
       {
         question: "Does Saudi Arabia accept MEA Apostille on Indian documents now?",
         answer:
-          "No. Although Saudi Arabia joined the 1961 Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral Apostille agreement. Indian MEA Apostille is NOT accepted for Saudi Arabia. All Indian documents require MEA Normal Attestation followed by Saudi Cultural Attaché (SACM, for degrees), Royal Saudi Embassy legalization, and Saudi MOFA attestation.",
+          "No—not for standard Saudi work, family, or consular filings. Although Saudi Arabia acceded to the 1961 Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi visa portals, Cultural Attaché (SACM/Mosadaqa), Tasheer, and the Royal Saudi Embassy New Delhi still require MEA Normal Attestation followed by Saudi Cultural Attaché (for degrees), Royal Saudi Embassy legalization, and Saudi MOFA attestation.",
       },
       {
         question: "Do I also need Arabic translation for Saudi Arabia documents?",
@@ -1439,7 +1439,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Embassy Legalization — All Countries",
     shortTitle: "Embassy Legalization — All Countries",
     badge: "Country-Wise Route Directory",
-    image: "/assets/aistudio/Screenshot_2026-10-24-03-59-54-66_96b26121e545231a3c569311a54cda96_d5370a86.jpg",
+    image: "/assets/media/saudi-embassy-legalization-desk.webp",
     summary:
       "We provide document-route guidance and private documentation assistance for personal, educational, and commercial documents intended for use in foreign countries.",
     seoTitle:

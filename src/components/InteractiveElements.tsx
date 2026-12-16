@@ -35,7 +35,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       if (!disableHaptic) {
-        triggerHaptic(50);
+        triggerHaptic();
       }
       if (onClick) {
         onClick(e);
@@ -88,7 +88,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
     const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
       if (clickable && !disableHaptic) {
-        triggerHaptic(50);
+        triggerHaptic();
       }
       if (onClick) {
         onClick(e);
@@ -106,7 +106,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       ) {
         e.preventDefault();
         if (!disableHaptic) {
-          triggerHaptic(50);
+          triggerHaptic();
         }
         onClick?.(e as unknown as React.MouseEvent<HTMLDivElement>);
       }

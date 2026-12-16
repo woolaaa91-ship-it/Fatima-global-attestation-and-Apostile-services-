@@ -39,7 +39,7 @@ interface BlurUpEvidenceImageProps {
   onErrorStateChange?: (hasError: boolean) => void;
 }
 
-// Developer Note (public/assets/aistudio/): Compress the 48 large PNGs (>1MB) in public/assets/aistudio/ to WebP using an external tool (e.g., Squoosh/cwebp) and update paths for optimal LCP/Core Web Vitals.
+// Developer Note (public/assets/media/): Compress the 48 large PNGs (>1MB) in public/assets/media/ to WebP using an external tool (e.g., Squoosh/cwebp) and update paths for optimal LCP/Core Web Vitals.
 
 /**
  * Non-blocking lazy-loaded specimen image with a smooth blur-up placeholder transition
@@ -291,6 +291,7 @@ export const SampleEvidenceGallery: React.FC = () => {
   return (
     <section
       id="proof-gallery"
+      data-fga-hide-quick-enquiry="true"
       className="py-8 sm:py-12 bg-white border-b border-slate-200 overflow-x-clip scroll-mt-20"
     >
       <div
@@ -631,6 +632,7 @@ export const SampleEvidenceGallery: React.FC = () => {
                       width={26}
                       height={26}
                       loading="lazy"
+                      decoding="async"
                       className="w-6 h-6 rounded-full object-cover border-2 border-white shadow-2xs bg-slate-100"
                     />
                   ))}

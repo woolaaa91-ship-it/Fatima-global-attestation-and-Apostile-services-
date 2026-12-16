@@ -1,4 +1,8 @@
 import { useEffect, useRef, useCallback } from "react";
+import {
+  isBodyScrollLocked,
+  getLockedBodyScrollY,
+} from "../utils/bodyScrollLock";
 
 const SCROLL_POSITIONS_STORAGE_KEY = "__fga_scroll_positions_v1";
 const MAX_STORED_SCROLL_ENTRIES = 100;
@@ -13,6 +17,7 @@ type ScrollPositionMap = Record<string, StoredScrollEntry>;
 // In-memory mirror for zero-latency reads during layout effects
 const memoryScrollMap = new Map<string, StoredScrollEntry>();
 let isMemoryScrollHydrated = false;
+let pendingSessionFlushTimer: number | null = null;
 
 function normalizeScrollKey(rawUrl?: string): string {
   const source =
@@ -60,6 +65,10 @@ function hydrateScrollMap(): void {
 
 function flushScrollMapToSession(): void {
   if (typeof window === "undefined") return;
+  if (pendingSessionFlushTimer !== null) {
+    window.clearTimeout(pendingSessionFlushTimer);
+    pendingSessionFlushTimer = null;
+  }
   try {
     // Keep only the newest MAX_STORED_SCROLL_ENTRIES entries
     if (memoryScrollMap.size > MAX_STORED_SCROLL_ENTRIES) {
@@ -85,8 +94,20 @@ function flushScrollMapToSession(): void {
   }
 }
 
+function scheduleFlushScrollMapToSession(): void {
+  if (typeof window === "undefined") return;
+  if (pendingSessionFlushTimer !== null) return;
+  pendingSessionFlushTimer = window.setTimeout(() => {
+    pendingSessionFlushTimer = null;
+    flushScrollMapToSession();
+  }, 260);
+}
+
 export function readCurrentWindowScrollY(): number {
   if (typeof window === "undefined") return 0;
+  if (isBodyScrollLocked()) {
+    return Math.max(0, Math.round(getLockedBodyScrollY()));
+  }
   return Math.max(
     0,
     Math.round(
@@ -112,6 +133,7 @@ export function isListOrDirectoryRoute(pathname: string): boolean {
     clean === "/track-and-verify" ||
     clean === "/services/document-translation" ||
     clean === "/guides/documentation-problems-solutions" ||
+    clean === "/guides/pre-submission-checklists" ||
     clean === "/document-route-finder"
   );
 }
@@ -125,7 +147,8 @@ export function isListOrDirectoryRoute(pathname: string): boolean {
 export function saveScrollPositionForUrl(
   urlKey?: string,
   explicitY?: number,
-  historyEntryId?: number | string | null
+  historyEntryId?: number | string | null,
+  immediateFlush = true
 ): number {
   if (typeof window === "undefined") return 0;
   hydrateScrollMap();
@@ -155,7 +178,11 @@ export function saveScrollPositionForUrl(
   if (pathKey !== fullKey) {
     memoryScrollMap.set(pathKey, entry);
   }
-  flushScrollMapToSession();
+  if (immediateFlush) {
+    flushScrollMapToSession();
+  } else {
+    scheduleFlushScrollMapToSession();
+  }
   return y;
 }
 
@@ -513,13 +540,13 @@ export function useScrollRestoration({
 
     let rafId: number | null = null;
     const handleScroll = () => {
-      if (isTransitioningRef?.current) return;
+      if (isTransitioningRef?.current || isBodyScrollLocked()) return;
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        if (!isTransitioningRef?.current) {
-          // Only write to sessionStorage + memory during scroll (zero history.replaceState throttling)
-          saveScrollPositionForUrl();
+        if (!isTransitioningRef?.current && !isBodyScrollLocked()) {
+          // Update memory immediately and debounce sessionStorage writes so mobile scrolling stays silky 60fps
+          saveScrollPositionForUrl(undefined, undefined, undefined, false);
         }
       });
     };

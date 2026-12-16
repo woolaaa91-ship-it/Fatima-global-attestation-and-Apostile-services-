@@ -4,18 +4,18 @@ import {
   isOverlayBackStackHandlingPopState,
   useOverlayBackHandler,
 } from "./overlayBackStack";
+import {
+  acquireBodyScrollLock,
+  forceUnlockBodyScroll,
+  suppressNextBodyScrollRestore,
+} from "./bodyScrollLock";
 
 let activePopupCount = 0;
 let ignoreAppPopStateUntil = 0;
-let suppressPopupScrollRestoreUntil = 0;
-let savedOriginalOverflow: string | null = null;
-let savedOriginalPaddingRight: string | null = null;
+const activeBodyLockReleasers: Array<() => void> = [];
 
 export function suppressNextPopupScrollRestore(durationMs = 700): void {
-  suppressPopupScrollRestoreUntil = Math.max(
-    suppressPopupScrollRestoreUntil,
-    Date.now() + durationMs
-  );
+  suppressNextBodyScrollRestore(durationMs);
 }
 
 export function isAnyImagePopupOpen(): boolean {
@@ -44,22 +44,8 @@ function notifyPopupStateChange(): void {
 
 function lockBodyScroll(): void {
   if (typeof document === "undefined" || typeof window === "undefined") return;
-
-  if (activePopupCount === 0) {
-    savedOriginalOverflow = document.body.style.overflow;
-    savedOriginalPaddingRight = document.body.style.paddingRight;
-
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    if (scrollbarWidth > 0) {
-      const computedPaddingRight =
-        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
-      document.body.style.paddingRight = `${computedPaddingRight + scrollbarWidth}px`;
-    }
-    document.body.style.overflow = "hidden";
-  }
-
   activePopupCount += 1;
+  activeBodyLockReleasers.push(acquireBodyScrollLock());
   notifyPopupStateChange();
 }
 
@@ -70,20 +56,11 @@ function unlockBodyScroll(): void {
     activePopupCount -= 1;
   }
 
-  if (activePopupCount === 0) {
-    const restoredOverflow =
-      savedOriginalOverflow && savedOriginalOverflow !== "hidden"
-        ? savedOriginalOverflow
-        : "";
-    document.body.style.overflow = restoredOverflow;
-    if (document.documentElement.style.overflow === "hidden") {
-      document.documentElement.style.overflow = "";
-    }
-    savedOriginalOverflow = null;
-    if (savedOriginalPaddingRight !== null) {
-      document.body.style.paddingRight = savedOriginalPaddingRight;
-      savedOriginalPaddingRight = null;
-    }
+  const release = activeBodyLockReleasers.pop();
+  if (release) {
+    release();
+  } else if (activePopupCount === 0) {
+    forceUnlockBodyScroll({ restorePosition: true });
   }
 
   notifyPopupStateChange();
@@ -112,21 +89,8 @@ export function getStickyHeaderHeight(): number {
 export function scrollToPageTop(behavior: ScrollBehavior = "instant"): void {
   if (typeof window === "undefined") return;
 
-  if (activePopupCount === 0 && typeof document !== "undefined") {
-    if (savedOriginalOverflow !== null) {
-      document.body.style.overflow =
-        savedOriginalOverflow !== "hidden" ? savedOriginalOverflow : "";
-      savedOriginalOverflow = null;
-    } else if (document.body.style.overflow === "hidden") {
-      document.body.style.overflow = "";
-    }
-    if (document.documentElement.style.overflow === "hidden") {
-      document.documentElement.style.overflow = "";
-    }
-    if (savedOriginalPaddingRight !== null) {
-      document.body.style.paddingRight = savedOriginalPaddingRight;
-      savedOriginalPaddingRight = null;
-    }
+  if (activePopupCount === 0) {
+    forceUnlockBodyScroll({ restorePosition: false });
   }
 
   const prefersReduced =
@@ -235,12 +199,7 @@ export function scrollToSectionById(
   if (!cleanId) return false;
 
   if (activePopupCount === 0) {
-    if (document.body.style.overflow === "hidden") {
-      document.body.style.overflow = "";
-    }
-    if (document.documentElement.style.overflow === "hidden") {
-      document.documentElement.style.overflow = "";
-    }
+    forceUnlockBodyScroll({ restorePosition: false });
   }
 
   // Ensure any deferred next/dynamic below-the-fold sections hydrate immediately on anchor click
@@ -438,10 +397,6 @@ export function useImagePopupHistory(
   const onCloseRef = useRef(onCloseAndReset);
   onCloseRef.current = onCloseAndReset;
 
-  const savedScrollYRef = useRef<number>(0);
-  const savedScrollXRef = useRef<number>(0);
-  const openedPathnameRef = useRef<string>("");
-
   // Delegate Back button & Escape handling to the single global overlay stack
   const handleOverlayClose = useCallback(() => {
     onCloseRef.current();
@@ -457,44 +412,10 @@ export function useImagePopupHistory(
       return;
     }
 
-    const startY =
-      window.scrollY ??
-      window.pageYOffset ??
-      document.documentElement.scrollTop ??
-      0;
-    const startX =
-      window.scrollX ??
-      window.pageXOffset ??
-      document.documentElement.scrollLeft ??
-      0;
-
-    savedScrollYRef.current = startY;
-    savedScrollXRef.current = startX;
-    openedPathnameRef.current = window.location.pathname || "/";
-
     lockBodyScroll();
 
     return () => {
       unlockBodyScroll();
-
-      const currentPathname = window.location.pathname || "/";
-      if (currentPathname !== openedPathnameRef.current) {
-        return;
-      }
-
-      const restoreY = savedScrollYRef.current;
-      const restoreX = savedScrollXRef.current;
-      const shouldSuppressScrollRestore = () =>
-        Date.now() < suppressPopupScrollRestoreUntil;
-
-      if (!shouldSuppressScrollRestore()) {
-        window.scrollTo(restoreX, restoreY);
-        requestAnimationFrame(() => {
-          if (!shouldSuppressScrollRestore()) {
-            window.scrollTo(restoreX, restoreY);
-          }
-        });
-      }
     };
   }, [isOpen, popupId]);
 }

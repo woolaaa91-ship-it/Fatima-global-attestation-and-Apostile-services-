@@ -559,6 +559,106 @@ const SUPPLEMENTAL_GLOBAL_COUNTRIES: SupplementalCountryRule[] = [
       "Algeria is a Hague Apostille Convention member (entered into force July 9, 2026 with no India objection). Indian documents require an MEA Hague Apostille QR sticker.",
     translationHint: "Certified Arabic or French translation may be requested after Apostille.",
   },
+  {
+    name: "Cyprus",
+    aliases: ["cyprus", "republic of cyprus", "nicosia", "limassol", "larnaca"],
+    isoCode: "CY",
+    isHagueMember: true,
+    treatyNote:
+      "Cyprus (EU Member State) is a 1961 Hague Apostille Convention member with India. Indian documents require an MEA Hague Apostille QR sticker without Embassy legalization.",
+    translationHint:
+      "English is widely accepted by Cyprus ministries; certified Greek translation (PIO Sworn Translator) may be requested for civil registry or court filings after Apostille.",
+  },
+  {
+    name: "Malta",
+    aliases: ["malta", "republic of malta", "valletta"],
+    isoCode: "MT",
+    isHagueMember: true,
+    treatyNote:
+      "Malta (EU Member State) is a 1961 Hague Apostille Convention member with India. Indian documents for Identità work permits, MQRIC, and family visas require an MEA Hague Apostille QR sticker.",
+    translationHint: "English is an official language of Malta; Indian certificates in English require no translation after Apostille.",
+  },
+  {
+    name: "Hungary",
+    aliases: ["hungary", "budapest"],
+    isoCode: "HU",
+    isHagueMember: true,
+    treatyNote:
+      "Hungary (EU Member State) is a 1961 Hague Apostille Convention member with India. Indian documents require an MEA Hague Apostille QR sticker without Embassy legalization.",
+    translationHint: "Certified Hungarian translation (OFFI where mandated) may be requested after MEA Apostille.",
+  },
+  {
+    name: "Croatia",
+    aliases: ["croatia", "zagreb"],
+    isoCode: "HR",
+    isHagueMember: true,
+    treatyNote:
+      "Croatia (EU & Schengen Member State) is a 1961 Hague Apostille Convention member with India. Indian documents for work permits and residency require an MEA Hague Apostille QR sticker.",
+    translationHint: "Sworn Croatian court interpreter translation is commonly required after MEA Apostille.",
+  },
+  {
+    name: "Georgia",
+    aliases: ["georgia", "tbilisi", "batumi"],
+    isoCode: "GE",
+    isHagueMember: true,
+    treatyNote:
+      "Georgia is a 1961 Hague Apostille Convention member with India. Indian educational (MBBS/degree) and personal documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified Georgian translation (notarized in Tbilisi) is often required after MEA Apostille.",
+  },
+  {
+    name: "Armenia",
+    aliases: ["armenia", "yerevan"],
+    isoCode: "AM",
+    isHagueMember: true,
+    treatyNote:
+      "Armenia is a 1961 Hague Apostille Convention member with India. Indian educational and civil documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified Armenian translation is commonly required for local university or residency filings after Apostille.",
+  },
+  {
+    name: "Kazakhstan",
+    aliases: ["kazakhstan", "astana", "almaty", "nur-sultan"],
+    isoCode: "KZ",
+    isHagueMember: true,
+    treatyNote:
+      "Kazakhstan is a 1961 Hague Apostille Convention member with India. Indian educational (MBBS/degree) and civil documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified Russian or Kazakh translation is typically required after MEA Apostille.",
+  },
+  {
+    name: "Chile",
+    aliases: ["chile", "santiago"],
+    isoCode: "CL",
+    isHagueMember: true,
+    treatyNote:
+      "Chile is a 1961 Hague Apostille Convention member with India. Indian public documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified Spanish translation is required after MEA Apostille.",
+  },
+  {
+    name: "Colombia",
+    aliases: ["colombia", "bogota", "medellin"],
+    isoCode: "CO",
+    isHagueMember: true,
+    treatyNote:
+      "Colombia is a 1961 Hague Apostille Convention member with India. Indian public documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Official Spanish translation is required after MEA Apostille.",
+  },
+  {
+    name: "Peru",
+    aliases: ["peru", "lima"],
+    isoCode: "PE",
+    isHagueMember: true,
+    treatyNote:
+      "Peru is a 1961 Hague Apostille Convention member with India. Indian public documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified Spanish translation is required after MEA Apostille.",
+  },
+  {
+    name: "Tunisia",
+    aliases: ["tunisia", "tunis"],
+    isoCode: "TN",
+    isHagueMember: true,
+    treatyNote:
+      "Tunisia is a 1961 Hague Apostille Convention member with India. Indian public documents require an MEA Hague Apostille QR sticker.",
+    translationHint: "Certified French or Arabic translation may be requested after MEA Apostille.",
+  },
   // Non-Hague Countries (Embassy Legalization Required)
   {
     name: "Cambodia",
@@ -676,6 +776,24 @@ const SUPPLEMENTAL_GLOBAL_COUNTRIES: SupplementalCountryRule[] = [
     treatyNote:
       "Afghanistan is a Non-Hague country. Indian documents require MEA Normal Attestation and confirmation of current consular legalization channel.",
     translationHint: "English / Dari / Pashto depending on receiving office.",
+  },
+  {
+    name: "Cuba",
+    aliases: ["cuba", "havana"],
+    isoCode: "CU",
+    isHagueMember: false,
+    treatyNote:
+      "Cuba is a Non-Hague country. Indian documents require MEA Normal Attestation followed by Embassy of the Republic of Cuba legalization in New Delhi.",
+    translationHint: "Certified Spanish translation is typically required for Cuban consular legalization.",
+  },
+  {
+    name: "Angola",
+    aliases: ["angola", "luanda"],
+    isoCode: "AO",
+    isHagueMember: false,
+    treatyNote:
+      "Angola is a Non-Hague country. Indian documents require MEA Normal Attestation followed by Embassy of the Republic of Angola legalization in New Delhi.",
+    translationHint: "Certified Portuguese translation is generally required for Angolan consular filings.",
   },
 ];
 
@@ -1036,8 +1154,18 @@ function buildSynthesizedRecordFromDirectory(
     docType.toLowerCase().includes("pcc") ||
     docType.toLowerCase().includes("police clearance");
 
+  const isOmanCommercialExport =
+    entry.isoCode.toUpperCase() === "OM" &&
+    fallbackCat === "commercial" &&
+    /(invoice|certificate of origin|\bcoo\b|packing list|bill of lading|customs|export shipment|free sale|\bfsc\b|shipping)/i.test(
+      docType
+    );
+
+  const effectiveIsApostille =
+    entry.isApostilleMember && !isOmanCommercialExport;
+
   const steps: KnowledgeRecord["stepByStepSequence"] =
-    entry.isApostilleMember
+    effectiveIsApostille
       ? fallbackCat === "commercial"
         ? [
             {
@@ -1182,9 +1310,13 @@ function buildSynthesizedRecordFromDirectory(
     countryCode: entry.isoCode,
     documentCategory: fallbackCat,
     documentType: docType,
-    isHagueConventionApplicable: entry.isApostilleMember,
-    treatyStatusNote: entry.routeOverview || entry.summary,
-    authenticationRouteTitle: entry.isApostilleMember
+    isHagueConventionApplicable: effectiveIsApostille,
+    treatyStatusNote: isOmanCommercialExport
+      ? "Oman accepts MEA Hague Apostille for personal & educational certificates, but excludes Commercial Invoices, Packing Lists & Certificates of Origin under HCCH Article 1(3) — requiring Chamber of Commerce → MEA Normal Attestation (₹0 govt fee) → Embassy of Oman (New Delhi) → Oman MOFA."
+      : entry.routeOverview || entry.summary,
+    authenticationRouteTitle: isOmanCommercialExport
+      ? "Oman Commercial / Customs Exception (Chamber → MEA Normal → Oman Embassy → MOFA)"
+      : effectiveIsApostille
       ? `${entry.shortName} Hague Apostille Route (${
           fallbackCat === "commercial"
             ? "Chamber → MEA Apostille"
@@ -1562,24 +1694,32 @@ export function resolveDestinationRoute(params: {
         docCategory,
         docType
       );
+      const isOmanCommercialException =
+        entity.directoryEntry.isoCode.toUpperCase() === "OM" &&
+        !synth.isHagueConventionApplicable;
       return {
         source: "directory",
         matchedRecord: synth,
         directoryEntry: entity.directoryEntry,
         recognizedCountryName: entity.directoryEntry.name,
         countryCode: entity.directoryEntry.isoCode,
-        isHagueConventionApplicable: entity.directoryEntry.isApostilleMember,
+        isHagueConventionApplicable: synth.isHagueConventionApplicable,
         isGermany,
         isChina,
         isSaudi,
-        inlineStatusBadge: getCountryBadgeText(
-          entity.directoryEntry.name,
-          entity.directoryEntry.isApostilleMember,
-          isGermany,
-          isChina,
-          isSaudi
-        ),
-        inlineStatusTone: isGermany || isChina || isSaudi ? "amber" : "emerald",
+        inlineStatusBadge: isOmanCommercialException
+          ? "Recognized: Oman — Commercial / Customs Exception (MEA Normal + Oman Embassy)"
+          : getCountryBadgeText(
+              entity.directoryEntry.name,
+              synth.isHagueConventionApplicable,
+              isGermany,
+              isChina,
+              isSaudi
+            ),
+        inlineStatusTone:
+          isGermany || isChina || isSaudi || isOmanCommercialException
+            ? "amber"
+            : "emerald",
         recommendedGuideSlug: `/countries/${entity.directoryEntry.canonicalSlug}`,
         recommendedGuideLabel: `Open ${entity.directoryEntry.shortName} Official Guide`,
       };
@@ -1741,6 +1881,8 @@ export function resolvePurposeGuidance(params: {
   countryName: string;
   isGermany: boolean;
   isSaudi: boolean;
+  isQatar?: boolean;
+  isKuwait?: boolean;
 }): PurposeGuidanceResult | null {
   const clean = params.rawPurpose.trim();
   if (!clean) return null;
@@ -1756,6 +1898,10 @@ export function resolvePurposeGuidance(params: {
   ) {
     const special = params.isSaudi
       ? "For Saudi employment, regular full-time degrees require issuing-state HRD (Delhi SDM is rejected) + Saudi Cultural Attaché + Embassy + MOFA."
+      : params.isQatar
+      ? "For Qatar employment, educational degrees strictly require Issuing-State HRD (Delhi SDM is rejected) alongside the 3-Document Bundle (Original Degree + Final/Consolidated Marksheets + University Bonafide Letter confirming regular full-time mode) → MEA Normal → Qatar Embassy → Qatar MOFA."
+      : params.isKuwait
+      ? "For Kuwait employment, educational degrees strictly require Issuing-State HRD (Delhi SDM is rejected) → MEA Normal Attestation → Kuwait Embassy New Delhi → Kuwait MOFA (plus RPO PCC & Wafid medical for work visas)."
       : params.isGermany
       ? "For Germany work / EU Blue Card, verify your university H+ rating on Anabin (or ZAB comparability) instead of applying an Indian MEA Apostille."
       : `For "${clean}" in ${countryLabel}, confirm whether your employer or licensing council mandates issuing-state HRD or accepts fast-track Delhi SDM before MEA submission.`;

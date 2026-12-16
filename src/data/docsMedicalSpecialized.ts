@@ -117,7 +117,7 @@ export const MEDICAL_RELIGIOUS_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "What supporting documents are normally apostilled alongside a Priesthood or Religious Ordination Certificate for missionary visas?",
         answer:
-          "Diocesan offices and foreign religious-worker visa desks (Italy, USA R-1, UK Minister of Religion, Spain, Germany) commonly require the Ordination Certificate alongside an apostilled Police Clearance Certificate (RPO PCC), Seminary Degree, and Bishop’s Assignment/NOC Letter.",
+          "Diocesan offices and foreign religious-worker visa desks (Italy, USA R-1, UK Minister of Religion, Spain, Austria) commonly require the Ordination Certificate alongside an apostilled Police Clearance Certificate (RPO PCC), Seminary Degree, and Bishop’s Assignment/NOC Letter. (Note: for Germany, Indian MEA Apostille is not accepted under HCCH Art. 12 — submit clean original certificates with Sworn German Translation instead.)",
       },
       {
         question: "How long does MEA Apostille take on an Ordination Certificate issued in Kerala, Goa, Tamil Nadu, or North India?",
@@ -149,7 +149,7 @@ export const MEDICAL_RELIGIOUS_DOCUMENT_OPTIONS: DocumentOption[] = [
     kicker: "Category 4 · Medical, Religious & Identity · International Health Card",
     seoTitle: "Vaccination Certificate (Yellow Fever / Health) Apostille | FGA",
     metaDescription:
-      "Fast MEA Apostille & Embassy Attestation for Indian Yellow Fever (ICVP), Polio, Meningococcal & Hospital Immunization Records for international travel & visas.",
+      "MEA Apostille & Embassy Attestation for Indian Yellow Fever (ICVP), Polio & hospital vaccination records for overseas travel, study, and maritime visas.",
     humanStoryLead:
       "While most tourist borders relaxed routine checks, international maritime crew, offshore oil workers, students entering medical clinical rotations abroad, and travelers via Yellow Fever zones still get asked for an officially apostilled Vaccination Card or Child Immunization Record. Note that plastic yellow WHO booklets need special handling so counters stamp the paper verification cleanly.",
     issuingAuthorities: "APHO / Govt Yellow Fever Vaccination Centres (Ministry of Health & Family Welfare), Municipal Hospital, or CoWIN Passport-linked certificate.",
@@ -189,7 +189,7 @@ export const MEDICAL_RELIGIOUS_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "Do foreign medical schools and nursing boards accept apostilled immunization records in English?",
         answer:
-          "Yes for USA, UK, Canada, Australia, and Ireland; for Italy, Spain, France, or Germany, we pair the MEA Apostille with a certified translation into the destination language where required.",
+          "Yes for USA, UK, Canada, Australia, and Ireland; for Italy, Spain, France, or Austria, we pair the MEA Apostille with a certified translation into the destination language where required (for Germany, which does not accept Indian MEA Apostille, we coordinate sworn German translation).",
       },
     ],
     ctaHeadline: "Need an Immunization, Polio, or Yellow Fever certificate apostilled urgently?",
@@ -489,7 +489,7 @@ export const SPECIALIZED_DOCUMENT_OPTIONS: DocumentOption[] = [
     kicker: "Category 5 · Specialized & Sensitive · Inheritance & Death Claims",
     seoTitle: "Legal Heir Certificate (LHC / Warisa) Apostille India | FGA",
     metaDescription:
-      "Priority MEA Apostille & Arabic Translation for Indian Tehsildar/Court Legal Heir (Warisa) Certificates for Saudi, UAE & overseas death compensation.",
+      "Priority MEA Attestation, Apostille & Arabic Translation for Indian Tehsildar/Court Legal Heir (Warisa) Certificates for Saudi, UAE & overseas death compensation.",
     humanStoryLead:
       "When an overseas worker passes away abroad, grieving families in UP, Bihar, Kerala, Kashmir, or Rajasthan suddenly hear unfamiliar legal terms: 'Warisa', 'Legal Heir Certificate', and 'DM Countersign'. Because a missing District Magistrate signature or regional Hindi/Urdu line gets an entire claim packet rejected in Riyadh, getting your Legal Heir Certificate structured accurately the very first time spares families heartbreaking months of rework.",
     issuingAuthorities: "District Magistrate / Collectorate / SDM / Tehsildar (or Civil Court Succession Decree where applicable).",
@@ -501,7 +501,8 @@ export const SPECIALIZED_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original stamped Revenue/DM Legal Heir Certificate (never lose the original—we track every stage with WhatsApp video/photos).",
     destinationExamples: [
       { country: "Saudi Arabia (Death Claims)", countrySlug: "/services/saudi-arabia-death-claim", treatyType: "Embassy & MOFA", pathwaySummary: "DM/SDM → Saudi Approved Arabic Translation → MEA Normal Attestation → Royal Saudi Embassy → Saudi MOFA", notes: "Core document identifying lawful spouse, children & parents as beneficiaries (Indian MEA Apostille is NOT accepted)." },
-      { country: "UAE, Oman & Bahrain", countrySlug: "/countries/uae-mofa-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "DM/SDM → MEA → Embassy → MOFA", notes: "Required for employer gratuity, bank freeze release & estate transfer." },
+      { country: "UAE, Qatar & Kuwait", countrySlug: "/countries/uae-mofa-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "DM/SDM → MEA Normal Attestation → Embassy → MOFA", notes: "Required for employer gratuity, bank freeze release & estate transfer in Non-Hague GCC states." },
+      { country: "Oman & Bahrain", countrySlug: "/countries/oman-attestation", treatyType: "Hague Apostille", pathwaySummary: "DM/SDM → MEA Hague Apostille (+ Certified Arabic Translation if required)", notes: "Both Oman and Bahrain are Hague Convention members with India—MEA Apostille replaces routine Embassy legalization." },
     ],
     requiredSupportingDocs: [
       "Original Legal Heir / Warisa Certificate",
@@ -583,7 +584,7 @@ export const SPECIALIZED_DOCUMENT_OPTIONS: DocumentOption[] = [
     steps: [
       { stepNumber: 1, heading: "Wakala Authorization Audit", detail: "Confirm who is being empowered in Saudi Arabia and verify exact legal clauses required." },
       { stepNumber: 2, heading: "Approved Arabic + English Drafting", detail: "Prepared by legal Arabic specialists matching Saudi Sharia/Labour Court phrasing." },
-      { stepNumber: 3, heading: "Notary, SDM & MEA / Consular Routing", detail: "Authenticated seamlessly at New Delhi counters." },
+      { stepNumber: 3, heading: "Notary, SDM & MEA / Consular Routing", detail: "Processed directly at New Delhi counters." },
       { stepNumber: 4, heading: "Insured Dispatch & Digital Archive", detail: "Shipped securely with full high-resolution PDF dossier." },
     ],
     faqs: [
@@ -830,7 +831,7 @@ export const SPECIALIZED_DOCUMENT_OPTIONS: DocumentOption[] = [
     kicker: "Category 5 · Specialized & Sensitive · Seafarer, Bereavement & Dependency",
     seoTitle: "Next of Kin (NOK) Certificate Apostille India | FGA",
     metaDescription:
-      "Fast MEA Apostille & Embassy Legalization for Indian Next of Kin (NOK) & Tehsildar Family Relationship Certificates for merchant navy, defence & foreign claims.",
+      "MEA Apostille & Embassy Legalization for Indian Next of Kin (NOK) and Tehsildar family relationship certificates for merchant navy & overseas claims.",
     humanStoryLead:
       "Whether a Merchant Navy officer is nominating next-of-kin beneficiaries before joining a European vessel or a family needs proof of kinship for hospital consent or an overseas estate when no separate marriage/birth linkage exists on one paper, a Magistrate/Revenue Next of Kin (NOK) Certificate bridges the relationship legally across borders.",
     issuingAuthorities: "District Magistrate / SDM / Tehsildar (Relationship/NOK Certificate) or Statutory Employer/Shipping Master Verified NOK.",
@@ -967,7 +968,7 @@ export const SPECIALIZED_DOCUMENT_OPTIONS: DocumentOption[] = [
     metaDescription:
       "Fast MEA Apostille & Embassy Attestation for Kennel Club of India (KCI) & FCI Pet Export Pedigree Certificates for purebred relocation, customs & breed rules.",
     humanStoryLead:
-      "Some destination countries enforce strict breed-import exemptions or luxury pet customs duties unless you prove your dog or cat's purebred lineage—most notably certain restricted-breed verification rules or show-dog relocations requiring Kennel Club of India (KCI) Export Pedigrees. Matching the microchip number on the Pedigree to your AQCS Health Certificate makes customs arrival seamless.",
+      "Some destination countries enforce strict breed-import exemptions or luxury pet customs duties unless you prove your dog or cat's purebred lineage—most notably certain restricted-breed verification rules or show-dog relocations requiring Kennel Club of India (KCI) Export Pedigrees. Matching the microchip number on the Pedigree to your AQCS Health Certificate prevents hold-ups at customs arrival.",
     issuingAuthorities: "Kennel Club of India (KCI) / FCI Recognized Registry / Official Feline Registry.",
     hagueRouteSummary: "Original KCI Certified Export Pedigree → Notary + Delhi SDM → MEA Hague Apostille.",
     nonHagueRouteSummary: "Original Pedigree + SDM → MEA Normal → Destination Embassy.",

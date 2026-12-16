@@ -399,7 +399,7 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
       {
         question: "Does Saudi Arabia accept Indian MEA Apostille?",
         answer:
-          "No. Even though Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for Apostille. Therefore, an Indian MEA Apostille is not valid for Saudi Arabia—all Indian documents require full traditional Embassy Legalization and Saudi MOFA ratification.",
+          "No—not for standard Saudi work, family, or consular filings. Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi visa authorities, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require traditional full Embassy Legalization and Saudi MOFA ratification rather than an Indian MEA Apostille.",
       },
       {
         question: "What is the Saudi Cultural Attaché, and why is it required?",
@@ -520,11 +520,11 @@ export const PRIORITY_COUNTRY_ENRICHMENTS: Record<string, CountryEnrichmentProfi
     isApostilleMember: false,
     seoTitle: "Kuwait Certificate Attestation from India | Fatima Global Attestation",
     metaDescription:
-      "Reliable Kuwait certificate attestation from India for degrees, marriage & birth certificates, PCC, and commercial documents via State HRD/SDM, MEA, and Kuwait Embassy.",
+      "Reliable Kuwait certificate attestation from India for degrees (State HRD), birth/marriage certificates, PCC & commercial docs via MEA & Kuwait Embassy.",
     h1: "Kuwait Certificate Attestation from India",
-    heroBadge: "Non-Hague Route • State/SDM → MEA → Kuwait Embassy → Kuwait MOFA",
+    heroBadge: "Non-Hague Route • State HRD (Degrees) / SDM (Personal) → MEA Normal → Kuwait Embassy → MOFA",
     featuredCardTitle: "Kuwait",
-    featuredCardRouteLabel: "State/SDM → MEA → Kuwait Embassy → Kuwait MOFA",
+    featuredCardRouteLabel: "State HRD (Degrees) / SDM → MEA → Kuwait Embassy → MOFA",
     featuredCardDescription:
       "Degree, PCC, birth & marriage certificate attestation via MEA and Kuwait Embassy in New Delhi for Visa 18, KSE & family residency.",
     targetKeywords: [

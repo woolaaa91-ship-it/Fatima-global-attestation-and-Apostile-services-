@@ -33,7 +33,7 @@ export interface VisaChecklistHubRouteProps {
 
 /**
  * Dedicated Next.js App Router Hub Page for `/visa-checklist` (`app/visa-checklist/page.tsx`).
- * Displays the complete 64-Country (128 Guides) Student & Work Visa Checklist Directory.
+ * Displays the complete 100-Country (200 Guides) Student & Work Visa Checklist Directory.
  * Clicking any country (e.g. Italy Student Visa) navigates to `/visa-checklist/[slug]`.
  */
 export default function VisaChecklistHubPage({

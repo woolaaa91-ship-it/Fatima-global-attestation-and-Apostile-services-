@@ -43,7 +43,7 @@ export const PRICING_PAGE_META = {
   subtitle:
     "Most agencies bundle everything into one opaque lump sum. We separate official Government fees, University/HRD charges, Foreign Embassy/MOFA levies, and our flat coordination fee before you ever dispatch an original document.",
   breadcrumbLabel: "Pricing & Fee Breakdown",
-  lastVerified: "2026-11-30",
+  lastVerified: "2026-12-16",
 };
 
 export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
@@ -51,29 +51,29 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     id: "mea-apostille-sdm",
     routeTitle: "MEA Hague Apostille (Delhi SDM Route)",
     routeSubtitle:
-      "Italy, France, Spain, Netherlands, Poland, Canada (Jan 2024+), Vietnam (Sept 2026+), Oman, Bahrain, USA, UK, Australia",
+      "Italy, France, Spain, Netherlands, Poland, Canada (Jan 2024+), Algeria (Jul 2026+), Vietnam (Sept 2026+), Oman (Personal/Edu), Bahrain, USA, UK, Australia",
     category: "Hague Apostille",
     featuredOnHome: true,
     timeline: "3 – 5 Working Days",
     governmentFee: {
-      headline: "₹50 / doc (Official MEA)",
+      headline: "₹50 / doc (MEA Apostille)",
       detail:
         "+ ~₹84–90 authorized MEA outsourcing center fee & ₹3/page scan charge.",
     },
     universityHrdFee: {
-      headline: "₹0 (Not Required)",
+      headline: "N/A (Bypassed via Delhi SDM)",
       detail:
-        "Delhi SDM pre-authentication replaces State HRD for eligible Hague personal & academic files.",
+        "University/State HRD is not required when Delhi SDM is accepted. If your foreign university demands State HRD, official university fees (₹500–₹3,500+) apply at actuals.",
     },
     embassyMofaFee: {
-      headline: "₹0 (Waived)",
+      headline: "Not Required (Hague Treaty)",
       detail:
-        "No Embassy or MOFA stamp required across 120+ Hague Convention member nations.",
+        "No Embassy or MOFA stamp is needed across 125+ Hague Convention member countries.",
     },
     serviceFee: {
       headline: "Flat Coordination Fee",
       detail:
-        "Quoted upfront in writing before pickup. Covers scan audit, SDM + MEA filing & live FGA tracking.",
+        "Quoted upfront in writing before pickup. Covers scan audit, Notary + Delhi SDM + MEA filing & live FGA tracking.",
     },
     relatedHref: "/services/apostille",
   },
@@ -86,19 +86,19 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     featuredOnHome: true,
     timeline: "7 – 25 Working Days",
     governmentFee: {
-      headline: "₹50 / doc (Official MEA)",
+      headline: "₹50 / doc (MEA Apostille)",
       detail:
-        "+ ~₹84–90 outsourcing center fee. e-Sanad online payment directly to MEA/NIC where integrated.",
+        "+ ~₹84–90 outsourcing center fee. e-Sanad portal fee paid directly to MEA/NIC where integrated.",
     },
     universityHrdFee: {
-      headline: "Varies (₹500 – ₹3,500+)",
+      headline: "At Actuals (₹500 – ₹3,500+)",
       detail:
-        "Official University verification DD or e-Sanad DIA fee paid at actuals with institutional receipt.",
+        "Official University verification fee (Demand Draft, university portal, or e-Sanad DIA) paid at actuals with official receipt.",
     },
     embassyMofaFee: {
-      headline: "₹0 (Waived)",
+      headline: "Not Required (Hague Treaty)",
       detail:
-        "MEA QR Apostille is final legalization. Optional sworn translation quoted separately only if required.",
+        "MEA QR Apostille is final legalization. Optional sworn translation is quoted separately only if required.",
     },
     serviceFee: {
       headline: "Itemized HRD + MEA Fee",
@@ -116,14 +116,14 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     featuredOnHome: true,
     timeline: "5 – 9 Working Days",
     governmentFee: {
-      headline: "₹0 (MEA Normal Gratis)",
+      headline: "₹0 MEA Stamp Fee",
       detail:
-        "MEA Normal Attestation has ₹0 government fee (+ ~₹84–90 authorized counter logistics fee).",
+        "MEA Normal Attestation has ₹0 government stamp fee (+ ~₹84–90 authorized counter logistics fee).",
     },
     universityHrdFee: {
-      headline: "₹0 via SDM / Varies for HRD",
+      headline: "At Actuals if HRD (N/A on SDM)",
       detail:
-        "Delhi SDM accepted for most UAE visas; State HRD fee applies only if specifically requested by employer.",
+        "Bypassed on Delhi SDM route (accepted for most UAE visas). If your employer requires State HRD, official university fees (₹500–₹3,500+) apply at actuals with receipt.",
     },
     embassyMofaFee: {
       headline: "AED 150 + AED 150",
@@ -146,24 +146,24 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     featuredOnHome: true,
     timeline: "12 – 25 Working Days",
     governmentFee: {
-      headline: "₹0 (MEA Normal Gratis)",
+      headline: "₹0 MEA Stamp Fee",
       detail:
         "Must use MEA Normal Attestation (+ ~₹84–90 counter fee). Indian Hague Apostille is rejected by Saudi missions.",
     },
     universityHrdFee: {
-      headline: "Mandatory (₹500 – ₹3,500+)",
+      headline: "Mandatory — At Actuals (₹500 – ₹3,500+)",
       detail:
-        "State HRD & university verification mandatory for degrees (Delhi SDM rejected by SACM).",
+        "University verification & State HRD fee is mandatory for degrees (Delhi SDM is rejected by SACM); paid at actuals with official receipt.",
     },
     embassyMofaFee: {
-      headline: "Varies (SACM + Embassy + SAR 30)",
+      headline: "SACM + Embassy + SAR 30 MOFA",
       detail:
         "Includes SACM cultural verification, Royal Saudi Embassy consular channel & Saudi MOFA (SAR 30).",
     },
     serviceFee: {
       headline: "End-to-End Saudi Desk Fee",
       detail:
-        "Itemized quote shared upfront before pickup. Includes offer-letter/bonafide compliance audit.",
+        "Itemized quote shared upfront before pickup. Includes offer-letter & bonafide compliance audit.",
     },
     relatedHref: "/countries/saudi-arabia-attestation",
   },
@@ -176,14 +176,14 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     featuredOnHome: false,
     timeline: "8 – 18 Working Days",
     governmentFee: {
-      headline: "₹0 (MEA Normal Gratis)",
+      headline: "₹0 MEA Stamp Fee",
       detail:
-        "MEA Normal Attestation has ₹0 government fee (+ ~₹84–90 authorized counter charge).",
+        "MEA Normal Attestation has ₹0 government stamp fee (+ ~₹84–90 authorized counter charge).",
     },
     universityHrdFee: {
-      headline: "Varies (₹500 – ₹3,500+)",
+      headline: "At Actuals (₹500 – ₹3,500+)",
       detail:
-        "State HRD + bonafide/regular-study letter mandatory for Qatar degrees; SDM/Home Dept for personal docs.",
+        "Mandatory University verification & Issuing-State HRD for Qatar & Kuwait degrees (Delhi SDM is rejected; paid at actuals with receipt); N/A for personal certificates via SDM/Home Dept.",
     },
     embassyMofaFee: {
       headline: "QAR 100–150 / KWD 5–20",
@@ -211,14 +211,14 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
         "+ Chamber of Commerce endorsement fee (₹500 – ₹2,500/doc depending on recognized Chamber).",
     },
     universityHrdFee: {
-      headline: "Not Applicable (N/A)",
+      headline: "Not Applicable (Chamber Route)",
       detail:
         "Commercial papers bypass State HRD/SDM and authenticate via an authorized Indian Chamber of Commerce.",
     },
     embassyMofaFee: {
-      headline: "₹0 (Hague) / Varies (Gulf)",
+      headline: "N/A (Hague) / Official Gulf Rate",
       detail:
-        "UAE eDAS Export Invoice/COO: AED 150. UAE Corporate POA/MOA: AED 2,000 Embassy + AED 2,000 MOFA.",
+        "UAE eDAS Export Invoice/COO: AED 150. UAE Corporate POA/MOA: AED 2,000 Embassy + AED 150 MOFA in Two-in-One bundle (AED 2,150 total; standalone MOFA AED 2,000 if unbundled). Oman Commercial Invoices/COO also require Embassy of Oman + MOFA under HCCH Art. 1(3).",
     },
     serviceFee: {
       headline: "Corporate Flat Desk Fee",
@@ -236,14 +236,14 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     featuredOnHome: false,
     timeline: "7 – 12 Working Days",
     governmentFee: {
-      headline: "₹0 (MEA Normal Gratis)",
+      headline: "₹0 MEA Stamp Fee",
       detail:
         "Due to HCCH Article 12 objection, documents must take MEA Normal Attestation (+ ~₹84–90 counter fee).",
     },
     universityHrdFee: {
-      headline: "₹0 via SDM / Varies for HRD",
+      headline: "At Actuals if HRD (N/A on SDM)",
       detail:
-        "Delhi SDM accepted for most personal/PCC files; State HRD if requested by Chinese employer/provincial bureau.",
+        "Bypassed on Delhi SDM route for most personal/PCC files; University/State HRD fee applies at actuals if required by Chinese employer.",
     },
     embassyMofaFee: {
       headline: "~₹4,092 Civil / ~₹8,071 Comm.",
@@ -261,7 +261,7 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
     id: "translation-affidavit-notary",
     routeTitle: "Certified Translation & Name-Mismatch Affidavit",
     routeSubtitle:
-      "One and Same Person Affidavit, Single Status, Arabic/German/Italian/Portuguese Sworn Translation",
+      "One and Same Person Affidavit, Single Status, Arabic/German/Italian/Portuguese/Greek Sworn & Certified Translation",
     category: "Commercial & Special",
     featuredOnHome: false,
     timeline: "2 – 5 Working Days",
@@ -271,12 +271,12 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
         "+ ₹100 Non-Judicial Stamp Paper & Notary Public register fee when drafting an affidavit.",
     },
     universityHrdFee: {
-      headline: "Not Applicable (N/A)",
+      headline: "Not Applicable (Notary + SDM)",
       detail:
         "Affidavits & translations authenticate via Notary Public + Delhi SDM prior to MEA stamping.",
     },
     embassyMofaFee: {
-      headline: "₹0 (Hague) / Varies (Embassy)",
+      headline: "N/A (Hague) / Official Mission Rate",
       detail:
         "No embassy charge for Hague Apostille countries; applicable embassy fee if stamped for Gulf missions.",
     },
@@ -285,7 +285,7 @@ export const FEE_TRANSPARENCY_ROWS: FeeTransparencyRow[] = [
       detail:
         "Quoted upfront after WhatsApp scan inspection so you never pay for unnecessary translation stamps.",
     },
-    relatedHref: "/guides/name-mismatch-affidavit-apostille",
+    relatedHref: "/guides/documentation-problems-solutions",
   },
 ];
 
@@ -323,7 +323,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
     question:
       "Do I have to pay the full amount upfront before my documents are checked?",
     answer:
-      "No. Step 1 is always a free WhatsApp scan verification. We confirm the exact route (e.g., whether Delhi SDM is accepted or State HRD is mandatory, and whether Hague Apostille or Embassy Legalization applies) and send an itemized written quotation first. You only proceed once you approve the exact breakdown.",
+      "No. Step 1 is always a pre-submission WhatsApp scan verification. We confirm the exact route (e.g., whether Delhi SDM is accepted or State HRD is mandatory, and whether Hague Apostille or Embassy Legalization applies) and send an itemized written quotation first. You only proceed once you approve the exact breakdown.",
   },
   {
     question:
@@ -335,7 +335,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
     question:
       "Why is UAE Commercial Power of Attorney / MOA much more expensive than an Export Invoice?",
     answer:
-      "The UAE Ministry of Foreign Affairs (MOFA) and UAE Embassy apply two distinct statutory fee tiers for commercial papers. Standard export trade documents (Commercial Invoices and Certificates of Origin) processed through UAE eDAS carry an official fee of AED 150, whereas corporate legal instruments such as Power of Attorney (POA), Board Resolutions, and Memorandum of Association (MOA) carry a statutory consular fee of AED 2,000 at the UAE Embassy plus AED 2,000 at UAE MOFA.",
+      "The UAE Ministry of Foreign Affairs (MOFA) and UAE Embassy apply two distinct statutory fee tiers for commercial papers. Standard export trade documents (Commercial Invoices and Certificates of Origin) processed through UAE eDAS carry an official fee of AED 150, whereas corporate legal instruments such as Power of Attorney (POA), Board Resolutions, and Memorandum of Association (MOA) carry a statutory consular fee of AED 2,000 at the UAE Embassy plus AED 150 UAE MOFA when bundled via UAE Two-in-One (AED 2,150 total; standalone UAE MOFA commercial attestation is AED 2,000 if processed separately).",
   },
   {
     question:
@@ -347,6 +347,6 @@ export const PRICING_FAQS: PricingFaqItem[] = [
     question:
       "Is there an extra charge for removing lamination on the back of a certificate?",
     answer:
-      "MEA and embassies reject certificates if the back is sealed in plastic lamination. During our free pre-submission WhatsApp audit, we check whether a safe back-window release is required and include any lamination preparation cost transparently in your initial written quote—never as a hidden surprise later.",
+      "MEA and embassies reject certificates if the back is sealed in plastic lamination. During our pre-submission WhatsApp audit, we check whether a safe back-window release is required and include any lamination preparation cost transparently in your initial written quote—never as a hidden surprise later.",
   },
 ];

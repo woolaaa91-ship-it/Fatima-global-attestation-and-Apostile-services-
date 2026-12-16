@@ -229,7 +229,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       },
       {
         title: "Apostille Agent in Mayur Vihar, Delhi",
-        slug: "/locations/apostille-agent-delhi",
+        slug: "/locations/delhi",
         category: "New Delhi Office",
       },
     ],
@@ -270,7 +270,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         label: "Ministry of External Affairs (MEA) — Official Apostille Guidelines",
         url: "https://mea.gov.in/apostille-menu.htm",
         description:
-          "Official Government of India MEA rules, ₹50 sticker fee, and outsourced RAC agency list.",
+          "Official Government of India MEA rules, ₹50 sticker fee, and authorized MEA outsourcing agency list.",
       },
       {
         authority: "NIC / Ministry of External Affairs",
@@ -318,7 +318,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         title: "Official MEA Fees & Timelines",
         bullets: [
           "MEA Government Fee: ₹50 per document (Apostille sticker).",
-          "Outsourced Agency Fee: The MEA does not accept documents directly. Outsourced agencies charge a small service fee (approx. ₹18 for educational documents).",
+          "Outsourced Agency Fee: The MEA does not accept documents directly. Authorized MEA outsourcing centers charge a fixed handling fee (approx. ₹84–₹90 per document + ~₹3/page scan).",
           "Processing Time: Delhi SDM route usually takes 2-3 working days after submission. State HRD routes can take 6-10 working days depending on the university's response time.",
           "Mark Sheets are Separate: Each mark sheet and transcript is treated as a separate document. Each requires its own ₹50 MEA fee.",
         ],
@@ -418,7 +418,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     kicker: "Chamber + MEA + Embassy Route • Corporate & Export Compliance",
     h1: "Commercial Document Attestation for Business & Export",
     seoTitle:
-      "Commercial Document Attestation in India | Fatima Global Attestation",
+      "Commercial Document Attestation India | Fatima Global",
     metaDescription:
       "Commercial document attestation & MEA Apostille in India. Chamber of Commerce & Embassy legalization for invoices, POA, incorporation & export records.",
     targetKeywords: [
@@ -537,7 +537,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         question:
           "What is the official MEA government fee for commercial document apostille?",
         answer:
-          "As per official Ministry of External Affairs (MEA) guidelines, the government fee for an MEA Apostille sticker on a commercial document is ₹50 per document (plus nominal outsourced RAC agency charges). Chamber of Commerce verification fees, foreign embassy consular fees, and our coordination charges are separate.",
+          "As per official Ministry of External Affairs (MEA) guidelines, the government fee for an MEA Apostille sticker on a commercial document is ₹50 per document (plus nominal authorized MEA outsourcing center charges). Chamber of Commerce verification fees, foreign embassy consular fees, and our coordination charges are separate.",
       },
       {
         question:
@@ -721,7 +721,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         question:
           "Can NRIs living in the Gulf or Asia get Indian documents legalized by an embassy in New Delhi without visiting India?",
         answer:
-          "Yes. Expatriates residing in the UAE, Qatar, Kuwait, Saudi Arabia, Vietnam, Malaysia, or elsewhere can dispatch their original Indian certificates via international courier (or through a family member in India). Fatima Global Attestation completes the SDM/HRD, MEA, and Foreign Embassy legalization in New Delhi and couriers the legalized originals back safely.",
+          "Yes. Expatriates residing in the UAE, Qatar, Kuwait, Saudi Arabia, Thailand, Malaysia, or elsewhere can dispatch their original Indian certificates via international courier (or through a family member in India). Fatima Global Attestation completes the SDM/HRD, MEA, and Foreign Embassy legalization in New Delhi and couriers the legalized originals back safely.",
       },
       {
         question: "Do I need to send the original document, or can I send a color copy?",
@@ -853,7 +853,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         question: "How long does e-Sanad verification take?",
         answer:
-          "For documents already available in a linked digital repository (NAD/DigiLocker), it can take a few working days. However, if the Issuing Authority must manually verify the record online, timelines depend entirely on that state department or university.",
+          "Currently, online e-Sanad processing typically takes 15–20 working days for eligible digital documents already available in a linked digital repository (NAD/DigiLocker). If the Issuing Authority must manually verify a non-digital record online, timelines can extend further depending on that state department or university.",
       },
       {
         question: "What if my university is not listed on e-Sanad?",
@@ -1060,11 +1060,14 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     kicker: "NO MEA Apostille • Full 5-Step Saudi Embassy & MOFA Legalization",
     h1: "Saudi Arabia Document Attestation Services from India",
     seoTitle:
-      "Saudi Arabia Certificate Attestation India | HRD & MOFA",
+      "Saudi Arabia Attestation India | Mosadaqa, HRD & MOFA",
     metaDescription:
-      "Indian MEA Apostille is NOT accepted for Saudi Arabia. Complete 5-step State HRD, MEA, Saudi Cultural Attaché, Royal Saudi Embassy & Saudi MOFA attestation.",
+      "Saudi Arabia attestation from India: State HRD, MEA, Saudi Mosadaqa (Cultural Attaché), Royal Saudi Embassy & MOFA. Note: Indian MEA Apostille is NOT accepted.",
     targetKeywords: [
       "saudi arabia document attestation india",
+      "saudi mosadaqa attestation india",
+      "mosadaqa saudi cultural attache india",
+      "mosadaqa vs qvp saudi arabia",
       "does saudi arabia accept indian mea apostille",
       "saudi cultural attache attestation india",
       "saudi embassy attestation new delhi",
@@ -1073,9 +1076,9 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       "marriage certificate attestation for saudi family visa",
     ],
     intro:
-      "Authoritative guidance and end-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for the Kingdom of Saudi Arabia (KSA). Because India and Saudi Arabia do not have a bilateral Apostille agreement, every Indian certificate follows the complete Embassy Legalization & Saudi MOFA route.",
+      "Authoritative guidance and end-to-end assistance for authenticating Indian educational, personal, legal, and commercial documents for the Kingdom of Saudi Arabia (KSA). Although Saudi Arabia joined the Hague Convention in Dec 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visa and ministry filings still follow the complete Embassy Legalization route—including State HRD, MEA Normal Attestation, Saudi Cultural Attaché & Mosadaqa (mosadaqa.sa) degree verification, Royal Saudi Embassy legalization in New Delhi, and Saudi MOFA ratification.",
     whatsappMessage:
-      "Hi, I need help with Saudi Arabia Document Attestation (State HRD, Cultural Attaché, Saudi Embassy & MOFA)",
+      "Hi, I need help with Saudi Arabia Document Attestation (State HRD, MEA, Mosadaqa / Cultural Attaché, Saudi Embassy & MOFA)",
     breadcrumbs: [
       { label: "Home", path: "/" },
       { label: "Countries", path: "/countries" },
@@ -1089,12 +1092,19 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         description:
           "Reference the official Ministry of Foreign Affairs portal of the Kingdom of Saudi Arabia for consular and MOFA attestation information.",
       },
+      {
+        authority: "Saudi Ministry of Education / Cultural Attaché (SACM)",
+        label: "Official Saudi Mosadaqa Portal (mosadaqa.sa)",
+        url: "https://mosadaqa.sa",
+        description:
+          "Official Saudi electronic verification portal used for academic degree authentication (Mosadaqa) in coordination with the Saudi Cultural Attaché.",
+      },
     ],
     sections: [
       {
-        title: "Important Notice: MEA Apostille is NOT Accepted for Saudi Arabia",
+        title: "Important Notice: Full Embassy Legalization Required for Saudi Arabia Visas",
         paragraphs: [
-          "Although Saudi Arabia joined the Hague Apostille Convention in December 2022, India and Saudi Arabia do not have a bilateral agreement for this. Therefore, an Indian MEA Apostille is NOT valid for Saudi Arabia. All Indian documents must go through the traditional full Embassy Legalization route.",
+          "Although Saudi Arabia acceded to the Hague Apostille Convention effective December 7, 2022 (with no HCCH Article 12 objection from India), in practice Saudi work/family visas, Cultural Attaché (Mosadaqa/QVP), Tasheer, and the Royal Saudi Embassy New Delhi still require traditional full Embassy Legalization and Saudi MOFA ratification rather than an Indian MEA Apostille.",
           "For educational degrees, State HRD verification is mandatory (SDM is not accepted), followed by MEA Normal Attestation, Saudi Cultural Attaché verification (regular, full-time degrees only), Royal Saudi Embassy legalization in New Delhi, and final Saudi MOFA ratification inside Saudi Arabia.",
         ],
       },
@@ -1115,9 +1125,9 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
           },
           {
             stepNumber: 3,
-            heading: "Saudi Cultural Attaché",
+            heading: "Saudi Cultural Attaché & Mosadaqa (mosadaqa.sa)",
             detail:
-              "Mandatory for educational documents to verify the degree is a regular, full-time course (distance/online degrees are rejected).",
+              "Mandatory for educational documents via the Saudi Cultural Attaché and Mosadaqa (mosadaqa.sa) electronic verification workflow to confirm university accreditation and regular, full-time on-campus mode (distance/online degrees are generally rejected).",
           },
           {
             stepNumber: 4,
@@ -1134,9 +1144,16 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         ],
       },
       {
+        title: "What Is Saudi Mosadaqa (mosadaqa.sa) vs. QVP & Saudi MOFA?",
+        paragraphs: [
+          "Mosadaqa (مصادقة — meaning 'authentication') is the official digital verification portal (mosadaqa.sa) under the Saudi Ministry of Education and Saudi Cultural Attaché (SACM) used to verify Indian academic degrees directly with the issuing university Registrar after State HRD and MEA Normal Attestation.",
+          "Unlike Mosadaqa (which authenticates your degree certificate and regular study mode for consular attestation), QVP (Qualification Verification Program, overseen by Saudi MHRSD) is a separate employment-visa compliance check ensuring your qualifications match your assigned Saudi work-visa profession (Qiwa/SCE/SCFHS). Saudi MOFA (mofa.gov.sa, SAR 30) is the final domestic ratification inside Saudi Arabia.",
+        ],
+      },
+      {
         title: "Document Categories",
         bullets: [
-          "Educational Documents: Regular full-time Degrees, Diplomas & Marksheets via State HRD → MEA → Saudi Cultural Attaché → Saudi Embassy → Saudi MOFA.",
+          "Educational Documents: Regular full-time Degrees, Diplomas & Marksheets via State HRD → MEA → Saudi Cultural Attaché / Mosadaqa → Saudi Embassy → Saudi MOFA.",
           "Personal & Family Documents: Marriage Certificates, Birth Certificates & PCC via State Home Dept → MEA → Saudi Embassy → Saudi MOFA.",
           "Commercial & Legal Documents: Power of Attorney (Wakala), Legal Heir & Death Claim Files, Commercial Invoices & Certificates of Origin via Chamber / Home Dept → MEA → Arabic Translation → Saudi Embassy → Saudi MOFA.",
         ],
@@ -1146,12 +1163,22 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         question: "Does Saudi Arabia accept Indian MEA Apostille?",
         answer:
-          "No. Even though Saudi Arabia is a Hague member, India is not part of their bilateral agreement for Apostille. Indian documents require full Embassy Legalization and Saudi MOFA.",
+          "No—not for standard Saudi work, family, or consular filings. Although Saudi Arabia acceded to the Hague Convention effective Dec 7, 2022 (with no HCCH Article 12 objection from India), Saudi visa portals, Cultural Attaché (Mosadaqa), and the Royal Saudi Embassy New Delhi still require full Embassy Legalization and Saudi MOFA ratification.",
+      },
+      {
+        question: "What is Saudi Mosadaqa (mosadaqa.sa) and how is it connected to the Saudi Cultural Attaché?",
+        answer:
+          "Mosadaqa (مصادقة — meaning 'authentication') is the official electronic verification platform (mosadaqa.sa) used by the Saudi Ministry of Education and the Saudi Cultural Attaché (SACM) to authenticate foreign educational degrees. After State HRD and MEA Normal Attestation in India, Mosadaqa / Cultural Attaché verification confirms with your Indian university that your degree is genuine and completed in regular, full-time on-campus mode before final Royal Saudi Embassy stamping.",
+      },
+      {
+        question: "What is the difference between Saudi Mosadaqa and QVP (Qualification Verification Program)?",
+        answer:
+          "Mosadaqa (managed under the Saudi Ministry of Education / Saudi Cultural Attaché) authenticates your physical academic degree and university legitimacy as part of the consular attestation chain (State HRD → MEA → Cultural Attaché/Mosadaqa → Saudi Embassy). QVP (Qualification Verification Program, overseen by Saudi MHRSD) is a separate employment-visa compliance check verifying that your education and work history match your Saudi work-visa job title (Qiwa/SCE/SCFHS). Many Saudi work-visa applicants need both depending on their profession.",
       },
       {
         question: "What is the Saudi Cultural Attaché, and why is it required?",
         answer:
-          "The Cultural Attaché verifies the authenticity of your educational degree in Saudi Arabia. They strictly check that your degree is a regular, full-time course. Online or distance learning degrees are generally rejected by the Attaché.",
+          "The Cultural Attaché verifies the authenticity of your educational degree in Saudi Arabia (working alongside the Mosadaqa digital verification workflow). They strictly check that your degree is a regular, full-time course. Online or distance learning degrees are generally rejected by the Attaché, and State HRD verification (not SDM) is mandatory beforehand.",
       },
       {
         question: "What is the official Saudi MOFA fee?",
@@ -1206,9 +1233,9 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     kicker: "International & Regional Language Translation • Embassy & MEA Support",
     h1: "Professional Language Translation Services in India",
     seoTitle:
-      "Language Translation Services in India | Fatima Global Attestation",
+      "Language Translation Services India | Fatima Global",
     metaDescription:
-      "Certified document translation services in India for educational, personal, legal & commercial records across 14 international & 12 Indian languages.",
+      "Certified document translation services in India for educational, personal, legal & commercial records across 15 international & 12 Indian languages.",
     targetKeywords: [
       "language translation services in india",
       "document translation services in india",
@@ -1260,7 +1287,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         title: "International Language Translation",
         bullets: [
-          "Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, and Serbian document translation.",
+          "Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, Serbian, and Greek document translation.",
           "Arabic Translation: Formatted personal, educational, Wakala (POA), Legal Heir, death claim, and commercial translations for Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, and Egypt.",
         ],
       },
@@ -1326,7 +1353,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         question:
           "When does a translated document require Notary, SDM, MEA Apostille, or Embassy attestation?",
         answer:
-          "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Germany, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled, or attested alongside the original certificate.",
+          "If your original certificate is in a regional Indian language (such as Hindi, Urdu, Punjabi, Marathi, Tamil, or Gujarati), the MEA requires a notarized and SDM-authenticated English translation before issuing an Apostille or Normal Attestation stamp. Similarly, for countries like Italy, Spain, Saudi Arabia, UAE, or China, embassies and municipal authorities often require the translated copy to be notarized, apostilled (Hague), or embassy-attested alongside the original certificate (while Germany requires Sworn German Translation without an Indian MEA Apostille under HCCH Art. 12).",
       },
       {
         question:
@@ -1344,7 +1371,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         question:
           "Which international and Indian regional languages do you translate?",
         answer:
-          "We provide professional document translation for 14 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, and Serbian) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
+          "We provide professional document translation for 15 international languages (Czech, Spanish, Dutch, Chinese, Portuguese, German, Russian, Korean, Vietnamese, Arabic, Italian, French, Hebrew, Serbian, and Greek) and 12 Indian regional languages into English (Hindi, Punjabi, Marathi, Tamil, Kannada, Gujarati, Bangla, Urdu, Malayalam, Telugu, Assamese, and Odia to English).",
       },
       {
         question:
@@ -1724,7 +1751,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       },
       {
         title: "Apostille Agent in Mayur Vihar, Delhi",
-        slug: "/locations/apostille-agent-delhi",
+        slug: "/locations/delhi",
         category: "New Delhi Desk",
       },
     ],
@@ -1922,13 +1949,13 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
           rows: [
             [
               "MEA Hague Apostille (QR Sticker)",
-              "Italy, France, Portugal, Poland, Spain, Netherlands, Lithuania, Israel, UK, USA, Australia, Saudi Arabia, Oman",
-              "Pre-verification (RPO Sign Check or Notary + SDM / State Home Dept) → MEA Hague Apostille QR Sticker in New Delhi.",
+              "Italy, France, Portugal, Poland, Spain, Netherlands, Lithuania, Israel, UK, USA, Australia, Oman, Bahrain, Vietnam (since Sep 2026)",
+              "Direct MEA Hague Apostille QR Sticker for RPO/PSK PCC (no Notary/SDM needed); Notary + SDM / State Home Dept → MEA Apostille for State Police PCC.",
             ],
             [
-              "Non-Hague Embassy + MOFA Legalization",
-              "UAE (Dubai / Abu Dhabi), Qatar, Kuwait, China, Vietnam, Egypt",
-              "Notary + SDM / State Home Dept → MEA Normal Attestation Stamp → Destination Country Embassy in New Delhi → MOFA.",
+              "Non-Hague & Embassy-Required Legalization",
+              "UAE (Dubai / Abu Dhabi), Saudi Arabia (Royal Saudi Embassy + MOFA required for Indian visa filings), Qatar, Kuwait, Mainland China (Art. 12), Malaysia, Egypt",
+              "Direct MEA Normal Attestation for RPO/PSK PCC (or Notary + SDM/State Home for State Police PCC) → Destination Country Embassy in New Delhi → MOFA.",
             ],
             [
               "Special Bilateral / Consular Verification",
@@ -1992,7 +2019,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         question: "Do I also need certified translation after PCC Apostille?",
         answer:
-          "Destinations like Spain, Portugal, Italy (some Questura/DOV filings), Poland, and Latin American countries often request certified translation into the local official language after the MEA Apostille sticker is affixed (so both the PCC text and Apostille details are translated). We coordinate certified translation in 26+ languages in one seamless workflow.",
+          "Destinations like Spain, Portugal, Italy (some Questura/DOV filings), Poland, Greece, and Latin American countries often request certified translation into the local official language after the MEA Apostille sticker is affixed (so both the PCC text and Apostille details are translated). We coordinate certified translation in 27+ languages in the right order before return dispatch.",
       },
     ],
     relatedLinks: [
@@ -2009,7 +2036,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         title: "Certified Language Translation",
         slug: "/services/document-translation",
-        category: "26+ Languages",
+        category: "27+ Languages",
       },
       {
         title: "Personal Document Attestation",
@@ -2030,7 +2057,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     kicker: "Municipal / CRS Birth Certificate • MEA Apostille & Family Visa Attestation",
     h1: "Birth Certificate Apostille & Attestation in India",
     seoTitle:
-      "Birth Certificate Apostille & Attestation in India | Fatima Global",
+      "Birth Certificate Apostille & Attestation | Fatima Global",
     metaDescription:
       "Trusted MEA Apostille & Embassy Attestation for Indian Birth Certificates (Municipal, CRS QR & Panchayat). Safe lamination care & free WhatsApp check.",
     targetKeywords: [
@@ -2268,7 +2295,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
             stepNumber: 3,
             heading: "MEA Apostille or Foreign Embassy + MOFA Attestation",
             detail:
-              "Handled seamlessly at MEA & Foreign Embassies in New Delhi — with live online FGA milestone tracking at every single office movement.",
+              "Handled end to end at MEA & Foreign Embassies in New Delhi — with live online FGA milestone tracking at every office movement.",
           },
           {
             stepNumber: 4,
@@ -2337,7 +2364,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     kicker: "State Secretariat Authentication • HRD Education vs. Home Dept / GAD",
     h1: "State HRD & Home Department (GAD) Attestation in India",
     seoTitle:
-      "State HRD & Home Department Attestation in India | HRD vs SDM Guide",
+      "State HRD & Home Dept Attestation India | HRD vs SDM",
     metaDescription:
       "State HRD attestation for degrees & Home Dept (GAD) stamps for civil records. Compare State HRD vs faster Delhi SDM before MEA Apostille or Embassy stamping.",
     targetKeywords: [
@@ -2726,8 +2753,8 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
           ],
         },
         highlightNote: {
-          title: "Germany & China Exception Notice",
-          body: "For Germany (due to Germany's Article 12 objection to India's Hague accession) and Non-Hague China, an Indian MEA Apostille sticker on a Power of Attorney is NOT accepted. German authorities typically require direct signature certification before a German Embassy/Consular officer or an approved notary protocol.",
+          title: "Germany & Mainland China Exception Notice",
+          body: "For Germany (Germany's HCCH Article 12 objection to India) and Mainland China (India's HCCH Article 12 objection to China's 2023 accession), an Indian MEA Apostille sticker on a Power of Attorney is NOT accepted. Mainland China requires MEA Normal Attestation + Chinese Embassy / CVASC legalization, while German authorities typically require direct signature certification before a German Embassy/Consular officer or an approved notary protocol.",
         },
       },
       {
@@ -3048,7 +3075,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       {
         title: "Visa Document Checklists",
         slug: "/visa-checklist",
-        category: "64 Country Checklists",
+        category: "100 Country Checklists",
       },
     ],
   },
@@ -3058,18 +3085,22 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
     {
       name: "Delhi NCR",
       slugSuffix: "delhi",
-      shortBadge: "DU, JNU, IPU & Delhi SDM",
+      shortBadge: "Mayur Vihar HQ · DU, JNU, IPU, Delhi SDM & MEA",
       universities:
         "University of Delhi (DU), JNU, Jamia Millia Islamia (JMI), GGSIPU (IP University), DTU, NSUT, IGNOU & AIIMS",
       hrdAuthority:
         "Directorate of Higher Education, Govt. of NCT of Delhi (Pitampura) & New Delhi SDM Office",
       uniqueIntro:
-        "Walk-in and same-day courier document authentication across Delhi NCR is coordinated directly from our headquarters in Mayur Vihar Phase 1 near Connaught Place and Patiala House Courts. Whether your degree was conferred by Delhi University (North/South Campus), JNU, Jamia Millia Islamia, IP University, DTU, or IGNOU, we execute both the Pitampura NCT Delhi Higher Education HRD route and the fast-track 2–3 working day New Delhi SDM + MEA Apostille route.",
+        "Walk-in consultations and same-day doorstep document pickup across Delhi NCR are coordinated directly from our verified headquarters in Mayur Vihar Phase 1 (New Delhi – 110091), minutes from Patiala House MEA, Connaught Place, and the Chanakyapuri Embassy corridor. Whether your degree was conferred by Delhi University (North/South Campus), JNU, Jamia Millia Islamia, IP University, DTU, NSUT, or IGNOU, we execute both the Pitampura NCT Delhi Higher Education HRD route and the fast-track 2–3 working day New Delhi SDM + MEA Apostille route.",
       localContextSentence:
-        "We handle SDM attestation in Delhi, MEA attestation services in Delhi, and Pitampura NCT HRD for Delhi University (DU), JNU, and IP University degrees plus Delhi-issued marriage certificates. We serve clients across North Delhi, Bawana, Mayur Vihar, East Delhi, Rohini, Dwarka, South Delhi, Noida, and Gurugram via our verified Mayur Vihar Phase 1 desk and insured courier pickup—we do not operate fake branch offices.",
+        "We handle SDM attestation in Delhi, MEA Apostille & Embassy Legalization in New Delhi, and Pitampura NCT HRD for degrees, MCD/NDMC birth certificates, and Delhi Sub-Registrar marriage certificates. We serve South Delhi (Saket, Jasola, Nehru Place, Hauz Khas, Greater Kailash), East Delhi (Mayur Vihar, Preet Vihar, Laxmi Nagar), Central Delhi (Connaught Place), North & West Delhi (Rohini, Pitampura, Dwarka, Janakpuri, Bawana), plus same-day NCR pickup in Noida, Gurugram, Faridabad, and Ghaziabad from our single verified Mayur Vihar Phase 1 desk—zero fake branch offices.",
       metaDescription:
-        "SDM Attestation, MEA Apostille & Embassy Legalization in Delhi NCR. Serving North, South & East Delhi via our verified Mayur Vihar Phase 1 office.",
-      aliases: ["/locations/apostille-agent-delhi"],
+        "MEA Apostille, Delhi SDM, Pitampura HRD & Embassy Attestation in Delhi NCR. Same-day pickup across South, East, North & West Delhi, Noida & Gurugram.",
+      aliases: [
+        "/locations/apostille-agent-delhi",
+        "/locations/new-delhi",
+        "/locations/delhi-ncr",
+      ],
     },
     {
       name: "Punjab",
@@ -3208,7 +3239,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       hrdAuthority:
         "General Administration Department (GAD NRI Cell) / Telangana Secretariat (Hyderabad) & e-Sanad / Delhi SDM",
       uniqueIntro:
-        "Applicants across Hyderabad, Secunderabad, Warangal, Nizamabad, and Karimnagar count on our Telangana desk for seamless academic and civil document authentication. We specialize in engineering, pharmacy, and postgraduate credentials from Osmania University, JNTU Hyderabad (JNTUH), Kakatiya University, University of Hyderabad, and BITS Hyderabad.",
+        "Applicants across Hyderabad, Secunderabad, Warangal, Nizamabad, and Karimnagar count on our Telangana desk for reliable academic and civil document authentication. We handle engineering, pharmacy, and postgraduate credentials from Osmania University, JNTU Hyderabad (JNTUH), Kakatiya University, University of Hyderabad, and BITS Hyderabad.",
       localContextSentence:
         "We guide Telangana applicants through both Hyderabad Secretariat GAD NRI Cell / e-Sanad verification and our rapid 2–3 working day New Delhi SDM + MEA Apostille route for Italy DOV, USA, UK, Australia, and UAE MOFA work permits (plus APS & sworn translation support for Germany).",
       metaDescription:
@@ -3430,6 +3461,210 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         "Chhattisgarh MEA Apostille & Indravati Bhawan Nawa Raipur HRD for PRSU Raipur & CSVTU Bhilai degrees across Raipur, Bhilai, Durg & Bilaspur.",
       aliases: ["/locations/apostille-agent-chhattisgarh"],
     },
+    {
+      name: "Arunachal Pradesh",
+      slugSuffix: "arunachal-pradesh",
+      shortBadge: "RGU Doimukh, NERIST & Itanagar HRD",
+      universities:
+        "Rajiv Gandhi University (RGU Doimukh), NERIST Nirjuli, NIT Arunachal Pradesh & Himalayan University Itanagar",
+      hrdAuthority:
+        "Directorate of Higher & Technical Education (Itanagar Secretariat) & Delhi SDM Route",
+      uniqueIntro:
+        "Students, engineers, and families across Itanagar, Naharlagun, Pasighat, Tawang, and Ziro rely on our Arunachal Pradesh legalization desk without making repeated trips to Delhi. We authenticate degrees and marksheets from Rajiv Gandhi University (RGU Doimukh), NERIST Nirjuli, and NIT Arunachal Pradesh.",
+      localContextSentence:
+        "We coordinate Itanagar Directorate of Higher & Technical Education HRD verification as well as the fast-track 2–3 working day New Delhi SDM + MEA Apostille route with insured doorstep courier tracking.",
+      metaDescription:
+        "Arunachal Pradesh MEA Apostille & Itanagar HRD attestation for RGU Doimukh & NERIST Nirjuli degrees across Itanagar, Naharlagun & Pasighat.",
+      aliases: ["/locations/apostille-agent-arunachal-pradesh"],
+    },
+    {
+      name: "Manipur",
+      slugSuffix: "manipur",
+      shortBadge: "Manipur Univ Canchipur, DMU & Imphal HRD",
+      universities:
+        "Manipur University (Canchipur, Imphal), Dhanamanjuri University (DMU), NIT Manipur & CAU Imphal",
+      hrdAuthority:
+        "Directorate of University & Higher Education (Imphal Secretariat) & Delhi SDM Route",
+      uniqueIntro:
+        "Healthcare staff, students, and skilled professionals across Imphal, Thoubal, Bishnupur, and Churachandpur use our Manipur desk for Europe, UK, and Gulf document authentication. We handle degrees, nursing diplomas, and civil certificates issued by Manipur University (Canchipur), Dhanamanjuri University, and NIT Manipur.",
+      localContextSentence:
+        "Our New Delhi desk coordinates Imphal Higher Education HRD endorsement and the rapid 2–3 working day New Delhi SDM + MEA Apostille route with CCTV-logged courier intake.",
+      metaDescription:
+        "Manipur MEA Apostille & Imphal HRD attestation for Manipur University Canchipur, DMU & NIT Manipur degrees across Imphal, Thoubal & Bishnupur.",
+      aliases: ["/locations/apostille-agent-manipur"],
+    },
+    {
+      name: "Meghalaya",
+      slugSuffix: "meghalaya",
+      shortBadge: "NEHU Shillong, USTM & Shillong Secretariat HRD",
+      universities:
+        "North-Eastern Hill University (NEHU Shillong), Martin Luther Christian University (MLCU), USTM & NIT Meghalaya",
+      hrdAuthority:
+        "Directorate of Higher & Technical Education (Shillong Secretariat) & Delhi SDM Route",
+      uniqueIntro:
+        "Graduates, nurses, and hospitality professionals across Shillong, Tura, Jowai, and Nongpoh trust our Meghalaya desk for overseas study and work visa attestation. We regularly process degrees from North-Eastern Hill University (NEHU), Martin Luther Christian University, USTM, and NIT Meghalaya.",
+      localContextSentence:
+        "We coordinate Shillong Directorate of Higher & Technical Education HRD authentication alongside our 2–3 working day New Delhi SDM + MEA Hague Apostille and Gulf Embassy legalization workflows.",
+      metaDescription:
+        "Meghalaya MEA Apostille & Shillong HRD attestation for NEHU Shillong, MLCU & USTM degrees across Shillong, Tura & Jowai with tracked courier.",
+      aliases: ["/locations/apostille-agent-meghalaya"],
+    },
+    {
+      name: "Mizoram",
+      slugSuffix: "mizoram",
+      shortBadge: "Mizoram University (MZU) & Aizawl HRD",
+      universities:
+        "Mizoram University (MZU Aizawl), NIT Mizoram & ICFAI University Mizoram",
+      hrdAuthority:
+        "Higher & Technical Education Department (Aizawl Secretariat) & Delhi SDM Route",
+      uniqueIntro:
+        "Applicants across Aizawl, Lunglei, Champhai, and Kolasib use our Mizoram legalization desk for UK, European, and GCC employment and student visas. We authenticate academic records from Mizoram University (Tanhril, Aizawl), NIT Mizoram, and MBOSE boards.",
+      localContextSentence:
+        "We coordinate Aizawl Higher & Technical Education HRD verification as well as the fast-track 2–3 working day New Delhi SDM + MEA Apostille route with waterproof return courier delivery.",
+      metaDescription:
+        "Mizoram MEA Apostille & Aizawl HRD attestation for Mizoram University (MZU) & NIT Mizoram degrees across Aizawl & Lunglei with insured courier.",
+      aliases: ["/locations/apostille-agent-mizoram"],
+    },
+    {
+      name: "Nagaland",
+      slugSuffix: "nagaland",
+      shortBadge: "Nagaland Univ Lumami, Kohima & Dimapur HRD",
+      universities:
+        "Nagaland University (Lumami / Kohima), NIT Nagaland (Chumoukedima) & St. Joseph University Dimapur",
+      hrdAuthority:
+        "Directorate of Higher Education (Kohima) & Delhi SDM Fast-Track Route",
+      uniqueIntro:
+        "Students, nurses, and professionals across Kohima, Dimapur, Mokokchung, and Tuensang rely on our Nagaland desk for hassle-free New Delhi document authentication. We process degrees from Nagaland University (Lumami/Kohima), NIT Nagaland, and NBSE marksheets.",
+      localContextSentence:
+        "We coordinate Kohima Directorate of Higher Education HRD endorsement and the 2–3 working day New Delhi SDM + MEA Apostille route with transparent milestone updates from Dimapur and Kohima.",
+      metaDescription:
+        "Nagaland MEA Apostille & Kohima HRD attestation for Nagaland University & NIT Nagaland degrees across Kohima, Dimapur & Mokokchung.",
+      aliases: ["/locations/apostille-agent-nagaland"],
+    },
+    {
+      name: "Sikkim",
+      slugSuffix: "sikkim",
+      shortBadge: "Sikkim University, SMU & Gangtok HRD",
+      universities:
+        "Sikkim University (Gangtok), Sikkim Manipal University (SMU Tadong), NIT Sikkim & SRM University Sikkim",
+      hrdAuthority:
+        "Education Department, Tashiling Secretariat (Gangtok) & Delhi SDM Route",
+      uniqueIntro:
+        "Graduates and hospitality/healthcare professionals across Gangtok, Namchi, Mangan, and Gyalshing use our Sikkim desk for Hague Apostille and Gulf Embassy legalization. We handle degrees from Sikkim University, Sikkim Manipal University (SMU), NIT Sikkim, and SRM Sikkim.",
+      localContextSentence:
+        "Because SMU distance vs. regular degree recognition depends strictly on UGC guidelines and destination country rules, we conduct a free pre-submission WhatsApp scan audit before coordinating Gangtok HRD or Delhi SDM + MEA.",
+      metaDescription:
+        "Sikkim MEA Apostille & Gangtok HRD attestation for Sikkim University, Sikkim Manipal (SMU) & NIT Sikkim degrees across Gangtok & Namchi.",
+      aliases: ["/locations/apostille-agent-sikkim"],
+    },
+    {
+      name: "Tripura",
+      slugSuffix: "tripura",
+      shortBadge: "Tripura Univ, NIT Agartala & Shiksha Bhavan",
+      universities:
+        "Tripura University (Suryamaninagar), Maharaja Bir Bikram (MBB) University, NIT Agartala & ICFAI Tripura",
+      hrdAuthority:
+        "Directorate of Higher Education, Shiksha Bhavan (Agartala) & Delhi SDM Route",
+      uniqueIntro:
+        "Engineers, doctors, and students across Agartala, Udaipur, Dharmanagar, and Kailashahar rely on our Tripura legalization desk for international work and study visas. We authenticate credentials from Tripura University, MBB University, NIT Agartala, and ICFAI Tripura.",
+      localContextSentence:
+        "We coordinate Shiksha Bhavan Agartala Higher Education HRD endorsement, Bangla-to-English certified translation for older municipal civil records, and the 2–3 working day New Delhi SDM + MEA Apostille route.",
+      metaDescription:
+        "Tripura MEA Apostille & Agartala HRD attestation for Tripura University, MBB University & NIT Agartala degrees across Agartala & Udaipur.",
+      aliases: ["/locations/apostille-agent-tripura"],
+    },
+    // Union Territories (Completing 100% of All 28 States + 8 UTs)
+    {
+      name: "Puducherry",
+      slugSuffix: "puducherry",
+      shortBadge: "Pondicherry Univ, JIPMER & Chief Secretariat",
+      universities:
+        "Pondicherry University (Kalapet), JIPMER Puducherry, Puducherry Technological University (PTU) & Sri Balaji Vidyapeeth",
+      hrdAuthority:
+        "Directorate of Higher & Technical Education / Home Dept, Chief Secretariat (Puducherry) & Delhi SDM Route",
+      uniqueIntro:
+        "Medical graduates, researchers, and French-heritage families across Puducherry, Karaikal, Mahe, and Yanam rely on our Puducherry desk for MEA Apostille and France/Europe/Gulf embassy legalization. We process degrees from Pondicherry University, JIPMER, and PTU alongside civil registry birth and marriage records.",
+      localContextSentence:
+        "We coordinate Puducherry Chief Secretariat Home/HRD authentication, French and Tamil-to-English certified translations, and fast-track 2–3 working day New Delhi SDM + MEA Apostille.",
+      metaDescription:
+        "Puducherry MEA Apostille & Chief Secretariat HRD for Pondicherry University, JIPMER & PTU degrees plus French/civil records across Puducherry.",
+      aliases: [
+        "/locations/apostille-agent-puducherry",
+        "/locations/pondicherry",
+        "/locations/apostille-agent-pondicherry",
+      ],
+    },
+    {
+      name: "Ladakh",
+      slugSuffix: "ladakh",
+      shortBadge: "University of Ladakh, Leh & Kargil UT Desk",
+      universities:
+        "University of Ladakh (Leh & Kargil Campuses) & Colleges Affiliated with University of Kashmir / Jammu",
+      hrdAuthority:
+        "UT Administration of Ladakh Higher Education & Home Dept (Civil Secretariat, Leh) & Delhi SDM Route",
+      uniqueIntro:
+        "Students and overseas job applicants from Leh and Kargil use our Ladakh documentation desk to avoid winter travel disruptions to Delhi. We process degrees issued by the University of Ladakh as well as pre-2019 degrees affiliated with the University of Kashmir or University of Jammu.",
+      localContextSentence:
+        "Because authentication jurisdiction follows the issuing university's state/UT rather than current residence, we confirm the exact Ladakh UT Secretariat, J&K HRD, or 2–3 working day Delhi SDM + MEA route before pickup.",
+      metaDescription:
+        "Ladakh MEA Apostille & Leh Civil Secretariat HRD attestation for University of Ladakh degrees & civil certificates across Leh & Kargil.",
+      aliases: ["/locations/apostille-agent-ladakh"],
+    },
+    {
+      name: "Andaman & Nicobar Islands",
+      slugSuffix: "andaman-and-nicobar-islands",
+      shortBadge: "Sri Vijaya Puram (Port Blair) & UT Secretariat",
+      universities:
+        "JNRM, DBRAIT, ANIIMS & Colleges in Sri Vijaya Puram (Port Blair) Affiliated with Pondicherry University",
+      hrdAuthority:
+        "Andaman & Nicobar Administration Education / Home Dept Secretariat & Pondicherry / Delhi SDM Route",
+      uniqueIntro:
+        "Seafarers, nurses, and students across Sri Vijaya Puram (Port Blair), Diglipur, Rangat, and Car Nicobar rely on our insured air-courier desk for mainland New Delhi legalization. We handle degrees from Pondicherry University-affiliated colleges in Port Blair (JNRM, DBRAIT, ANIIMS) as well as municipal birth and marriage certificates.",
+      localContextSentence:
+        "We clarify whether your degree requires Pondicherry University HRD, A&N UT Secretariat Home endorsement, or the 2–3 working day New Delhi SDM + MEA Apostille route before you ship originals by air courier.",
+      metaDescription:
+        "Andaman & Nicobar Islands MEA Apostille & HRD attestation for Port Blair (Sri Vijaya Puram) degrees & civil records via tracked air courier.",
+      aliases: [
+        "/locations/apostille-agent-andaman-and-nicobar-islands",
+        "/locations/port-blair",
+      ],
+    },
+    {
+      name: "Dadra & Nagar Haveli and Daman & Diu",
+      slugSuffix: "dadra-and-nagar-haveli-and-daman-and-diu",
+      shortBadge: "Silvassa, Daman & Diu UT Secretariat Desk",
+      universities:
+        "Silvassa, Daman & Diu Govt Colleges Affiliated with Veer Narmad South Gujarat University (VNSGU) & Saurashtra Univ",
+      hrdAuthority:
+        "UT Administration Secretariat (Moti Daman / Silvassa), Gujarat HRD (for VNSGU/Saurashtra) & Delhi SDM Route",
+      uniqueIntro:
+        "Industrial professionals, families with Portuguese/European ties in Daman & Diu, and students from Silvassa rely on our UT legalization desk for MEA Apostille and Embassy attestation. We handle VNSGU/Saurashtra University degrees, commercial export invoices, and Daman/Diu civil registry records.",
+      localContextSentence:
+        "Because university degrees issued in Silvassa, Daman, or Diu follow their affiliating university's HRD authority while civil records follow the UT Secretariat (or fast-track Delhi SDM + MEA), we verify your exact route on WhatsApp first.",
+      metaDescription:
+        "Dadra & Nagar Haveli and Daman & Diu MEA Apostille & HRD attestation for Silvassa, Daman & Diu degrees, civil records & export documents.",
+      aliases: [
+        "/locations/apostille-agent-dadra-and-nagar-haveli-and-daman-and-diu",
+        "/locations/daman-and-diu",
+        "/locations/silvassa",
+      ],
+    },
+    {
+      name: "Lakshadweep",
+      slugSuffix: "lakshadweep",
+      shortBadge: "Kavaratti UT Secretariat & Calicut/Pondicherry Route",
+      universities:
+        "Kavaratti, Andrott & Kadmat Centres Affiliated with Calicut University & Pondicherry University",
+      hrdAuthority:
+        "UT Administration of Lakshadweep Secretariat (Kavaratti), Kerala NORKA/Calicut HRD & Delhi SDM Route",
+      uniqueIntro:
+        "Applicants, marine professionals, and Gulf job seekers from Kavaratti, Agatti, Andrott, Minicoy, and Amini rely on our Lakshadweep legalization desk for mainland MEA Apostille and UAE/Saudi Embassy stamping. We handle Calicut and Pondicherry University centre degrees as well as island birth and marriage records.",
+      localContextSentence:
+        "We verify whether your file routes through Kerala NORKA/Calicut University, Kavaratti UT Home Dept, or the rapid 2–3 working day New Delhi SDM + MEA route before you dispatch original papers.",
+      metaDescription:
+        "Lakshadweep MEA Apostille, UAE/Saudi Embassy & HRD attestation for Kavaratti, Agatti & Minicoy degrees and civil records via tracked courier.",
+      aliases: ["/locations/apostille-agent-lakshadweep"],
+    },
     // Major Metro & Regional Cities
     {
       name: "Bangalore",
@@ -3440,7 +3675,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       hrdAuthority:
         "Office of the Regional Commissioner (Shantinagar, Bengaluru) & Delhi SDM Route",
       uniqueIntro:
-        "Software professionals, researchers, and students across Koramangala, Whitefield, Indiranagar, Electronic City, Marathahalli, Jayanagar, and Hebbal use our Bangalore pickup desk for hassle-free legalization. We handle degrees from Bangalore University (Jnana Bharathi), VTU, RGUHS, Christ University, PES, and Jain University.",
+        "Software professionals, researchers, and students across Koramangala, Whitefield, Indiranagar, Electronic City, Marathahalli, Jayanagar, and Hebbal use our Bangalore pickup desk without having to fly to Delhi. We handle degrees from Bangalore University (Jnana Bharathi), VTU, RGUHS, Christ University, PES, and Jain University.",
       localContextSentence:
         "We coordinate Shantinagar BMTC Complex Regional Commissioner HRD authentication in Bengaluru as well as express 2–3 working day New Delhi SDM + MEA Hague Apostille for USA, Netherlands, Austria, and UAE/Gulf visa documentation.",
       metaDescription:
@@ -3574,7 +3809,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       uniqueIntro:
         "Applicants across Chandigarh Sectors 1–47, Mohali (SAS Nagar), Zirakpur, and Panchkula rely on our Tricity desk for overseas study and work visa authentication. We regularly legalize degrees and transcripts from Panjab University (Sector 14), PEC Chandigarh, GMCH-32, and Chandigarh University.",
       localContextSentence:
-        "Because Chandigarh serves as the capital hub for UT Chandigarh, Punjab (Sector 17), and Haryana (Panchkula) Higher Education HRD offices, we seamlessly coordinate either State HRD or the 2–3 working day New Delhi SDM + MEA Apostille route.",
+        "Because Chandigarh serves as the capital hub for UT Chandigarh, Punjab (Sector 17), and Haryana (Panchkula) Higher Education HRD offices, we coordinate either State HRD or the 2–3 working day New Delhi SDM + MEA Apostille route directly.",
       metaDescription:
         "Chandigarh MEA Apostille & Sector 17 HRD attestation across Chandigarh, Mohali & Panchkula for Panjab University (PU), PEC & Chandigarh University degrees.",
       aliases: ["/locations/apostille-agent-chandigarh"],
@@ -3627,6 +3862,82 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         "Jaipur MEA Apostille & Shiksha Sankul JLN Marg HRD with pickup in Malviya Nagar, Mansarovar & Vaishali Nagar for University of Rajasthan & RUHS degrees.",
       aliases: ["/locations/apostille-agent-jaipur"],
     },
+    // Delhi NCR Satellite Cities (Direct Same-Day Connectivity to Mayur Vihar Phase 1, New Delhi HQ)
+    {
+      name: "Noida",
+      slugSuffix: "noida",
+      shortBadge: "15-Min Pickup from Mayur Vihar HQ · Amity, AKTU & Greater Noida",
+      universities:
+        "Amity University Noida, Galgotias University, Sharda University, Bennett University, JIIT Noida, Gautam Buddha University & AKTU Affiliated Colleges",
+      hrdAuthority:
+        "UP Higher Education HRD (Vidhan Bhawan, Lucknow) & Fast-Track New Delhi SDM + MEA Route",
+      uniqueIntro:
+        "Because our headquarters in Mayur Vihar Phase 1 sits right on the Delhi–Noida border (15–25 minutes via DND Flyway & Mayur Vihar Link Road), IT professionals, students, and families across Noida Sectors 15, 18, 62, 63, 75–79, 125, 135, 137, Noida Extension, and Greater Noida get rapid same-day document pickup and direct Patiala House MEA / Chanakyapuri Embassy submission.",
+      localContextSentence:
+        "We authenticate Amity, Sharda, Galgotias, JIIT, and AKTU degrees as well as Noida Authority / UP civil birth and marriage certificates via either Lucknow UP HRD or the 2–3 working day New Delhi SDM + MEA Apostille & Gulf Embassy route.",
+      metaDescription:
+        "Apostille & Attestation Services in Noida & Greater Noida. Same-day pickup from Sector 18, 62, 125 & 137 via our nearby Mayur Vihar New Delhi HQ.",
+      aliases: [
+        "/locations/apostille-agent-noida",
+        "/locations/greater-noida",
+        "/locations/noida-extension",
+      ],
+    },
+    {
+      name: "Gurugram",
+      slugSuffix: "gurugram",
+      shortBadge: "Cyber City, DLF & Golf Course Rd Same-Day NCR Pickup",
+      universities:
+        "NorthCap University, Amity University Manesar, GD Goenka University, SGT University, K.R. Mangalam University & MDU Rohtak Affiliated Colleges",
+      hrdAuthority:
+        "Haryana Higher Education HRD (Shiksha Sadan, Panchkula) & Fast-Track New Delhi SDM + MEA Route",
+      uniqueIntro:
+        "Corporate executives, expat families, and professionals across DLF Cyber City, DLF Phases 1–5, Golf Course Road, Golf Course Extension, Sohna Road, Udyog Vihar, MG Road, and New Gurugram rely on our dedicated Delhi NCR desk for zero-hassle MEA Apostille, UAE/Saudi/Qatar Embassy attestation, and corporate Chamber of Commerce legalization.",
+      localContextSentence:
+        "We coordinate same-day insured pickup from your Gurugram office or residence to our Mayur Vihar Phase 1, New Delhi desk—executing either Haryana Panchkula HRD verification or the 2–3 working day New Delhi SDM + MEA route without you ever driving into central Delhi traffic.",
+      metaDescription:
+        "Apostille & Embassy Attestation in Gurugram (Gurgaon). Same-day pickup in Cyber City, DLF, Sohna Road & Golf Course Rd for MEA, HRD & Gulf MOFA.",
+      aliases: [
+        "/locations/apostille-agent-gurugram",
+        "/locations/gurgaon",
+        "/locations/apostille-agent-gurgaon",
+      ],
+    },
+    {
+      name: "Faridabad",
+      slugSuffix: "faridabad",
+      shortBadge: "NIT, Sector 15–21, Neharpar & YMCA / Manav Rachna",
+      universities:
+        "J.C. Bose University of Science & Technology (YMCA Faridabad), Manav Rachna International Institute (MRIIRS), Lingaya's Vidyapeeth & MDU Affiliated Colleges",
+      hrdAuthority:
+        "Haryana Higher Education HRD (Shiksha Sadan, Panchkula) & Fast-Track New Delhi SDM + MEA Route",
+      uniqueIntro:
+        "Engineers, industrial exporters, and overseas job applicants across NIT Faridabad, Sectors 14, 15, 16, 21, 37, Greenfield Colony, Ballabhgarh, and Greater Faridabad (Neharpar) use our Delhi NCR pickup desk for MEA Apostille, Gulf Embassy attestation, and export Chamber of Commerce legalization.",
+      localContextSentence:
+        "We handle J.C. Bose YMCA, Manav Rachna, and Haryana state university degrees as well as MCF birth and marriage certificates—confirming whether Haryana HRD (Panchkula) or the rapid 2–3 working day New Delhi SDM + MEA route fits your visa checklist.",
+      metaDescription:
+        "MEA Apostille & Embassy Attestation in Faridabad. Doorstep pickup across NIT, Sector 15–21 & Neharpar for YMCA, Manav Rachna degrees & Gulf visas.",
+      aliases: ["/locations/apostille-agent-faridabad"],
+    },
+    {
+      name: "Ghaziabad",
+      slugSuffix: "ghaziabad",
+      shortBadge: "Indirapuram, Vaishali, Vasundhara & Kaushambi Pickup",
+      universities:
+        "IMT Ghaziabad, AKTU Engineering Colleges (KIET, AKGEC, ABES, IMS), CCSU Meerut Affiliated Colleges & Santosh University",
+      hrdAuthority:
+        "UP Higher Education HRD (Vidhan Bhawan, Lucknow) & Fast-Track New Delhi SDM + MEA Route",
+      uniqueIntro:
+        "Located just 20–30 minutes from our Mayur Vihar Phase 1, New Delhi headquarters via NH-24 / Delhi–Meerut Expressway, applicants across Indirapuram, Vaishali, Vasundhara, Kaushambi, Raj Nagar Extension, Kavi Nagar, and Crossings Republik get fast same-day pickup and direct New Delhi MEA & Embassy processing.",
+      localContextSentence:
+        "We process AKTU, CCSU, IMT Ghaziabad, and Santosh University degrees along with Ghaziabad Municipal Corporation birth and marriage certificates via Lucknow UP HRD or the 2–3 working day New Delhi SDM + MEA Apostille & Gulf Embassy route.",
+      metaDescription:
+        "Apostille & Attestation Services in Ghaziabad (Indirapuram, Vaishali, Vasundhara & Kaushambi). Fast NCR pickup via Mayur Vihar New Delhi HQ.",
+      aliases: [
+        "/locations/apostille-agent-ghaziabad",
+        "/locations/indirapuram",
+      ],
+    },
   ] as const).map(
     (loc): DedicatedSeoPageData => {
       const city = loc.name;
@@ -3641,58 +3952,22 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
       const uniqueAliases = Array.from(new Set([...baseAliases, ...hrdAliases]));
       const isDelhi = loc.slugSuffix === "delhi";
 
-      const regionalHandledCounts: Record<string, string> = {
-        delhi: "4,850+",
-        punjab: "3,420+",
-        goa: "1,280+",
-        kerala: "3,180+",
-        maharashtra: "2,940+",
-        karnataka: "2,620+",
-        "tamil-nadu": "2,490+",
-        "uttar-pradesh": "3,650+",
-        gujarat: "2,310+",
-        telangana: "2,180+",
-        rajasthan: "1,890+",
-        bihar: "2,740+",
-        "west-bengal": "1,760+",
-        haryana: "2,410+",
-        kashmir: "1,540+",
-        "andhra-pradesh": "1,920+",
-        "madhya-pradesh": "1,460+",
-        odisha: "1,190+",
-        assam: "980+",
-        uttarakhand: "1,340+",
-        "himachal-pradesh": "1,120+",
-        jharkhand: "1,260+",
-        chhattisgarh: "940+",
-        bangalore: "2,150+",
-        mumbai: "2,380+",
-        chennai: "1,840+",
-        kolkata: "1,490+",
-        hyderabad: "1,960+",
-        pune: "1,670+",
-        ahmedabad: "1,580+",
-        kochi: "1,720+",
-        chandigarh: "1,810+",
-        lucknow: "1,940+",
-        patna: "1,880+",
-        jaipur: "1,430+",
-      };
-      const handledCount = regionalHandledCounts[loc.slugSuffix] || "1,200+";
       const humanExperienceSentence = isDelhi
-        ? `Our Mayur Vihar Phase 1, New Delhi team has personally handled over ${handledCount} documents from Delhi NCR. Whether you prefer to walk into our East Delhi office or book a same-day rider pickup, here is exactly what you need to do—starting with a pre-submission WhatsApp scan audit.`
-        : `Our team at Mayur Vihar Phase 1, New Delhi has personally handled over ${handledCount} documents from ${city}. We understand that sending original documents by courier can be stressful—so before you dispatch anything, simply share a scan on WhatsApp and we will guide you on the exact steps.`;
+        ? `Our Mayur Vihar Phase 1, New Delhi team coordinates walk-in submissions and insured doorstep pickup across East Delhi, North Delhi (including Rohini and Bawana), South Delhi, West Delhi, Noida, and Gurugram—always starting with a pre-submission WhatsApp scan audit.`
+        : `Our Mayur Vihar Phase 1, New Delhi desk coordinates end-to-end MEA Apostille, State HRD/SDM, and Embassy legalization for applicants in ${city} via insured courier. Before you dispatch any original certificate, share a clear scan on WhatsApp so we confirm the exact legally accepted steps first.`;
 
       return {
         slug: `/locations/${loc.slugSuffix}`,
         aliases: uniqueAliases,
         category: "location",
-        kicker: `PAN India Service • ${loc.shortBadge} • ${handledCount} Docs Handled`,
+        kicker: `PAN India Service • ${loc.shortBadge} • Verified New Delhi Desk`,
         h1: isDelhi
           ? "Apostille & Attestation Services in Delhi NCR"
           : `Apostille & Attestation Services in ${city}`,
         seoTitle: isDelhi
           ? "Apostille Services in Delhi NCR | SDM, HRD & MEA"
+          : city.length > 26
+          ? `${city} Apostille & HRD | FGA`
           : city.length > 13
           ? `${city} Apostille & HRD Attestation | FGA`
           : `${city} Apostille & Attestation | MEA & HRD`,
@@ -3758,7 +4033,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
         faqs: [
           {
             question: `Which universities in ${city} do you cover for Degree Apostille and HRD Attestation?`,
-            answer: `Our team has personally handled over ${handledCount} files from ${city}, covering ${loc.universities}, as well as all other UGC/AICTE recognized colleges and state boards in the region.`,
+            answer: `Our New Delhi desk coordinates Degree Apostille, SDM, and State HRD attestation for graduates from ${city}, covering ${loc.universities}, as well as other UGC/AICTE recognized colleges and state boards in the region.`,
           },
           {
             question: `What if my name (or my father's name) is spelled slightly differently on my ${city} degree vs. my passport?`,
@@ -3766,7 +4041,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
           },
           {
             question: `Does my degree from ${city} require State HRD or is the 2–3 day Delhi SDM route accepted?`,
-            answer: `For most Hague Apostille countries (USA, UK, Italy, France, Austria, Spain, Netherlands, Australia) and UAE/Qatar work visas, the 2–3 working day New Delhi SDM + MEA route is legally accepted. If your destination institution (such as strict Italian DOV/CIMEA, Saudi Cultural Mission, or Kuwait Embassy cases) specifically requires State HRD, we coordinate directly with ${loc.hrdAuthority}. (Note: Germany does not accept Indian MEA Apostille due to its Article 12 objection and follows APS India / consular rules; Mainland China requires MEA Normal Attestation + Chinese Embassy legalization.)`,
+            answer: `For most Hague Apostille countries (USA, UK, Canada, Vietnam, Italy, France, Austria, Spain, Netherlands, Australia) and UAE work visas, the 2–3 working day New Delhi SDM + MEA route is legally accepted. If your destination institution (such as strict Qatar degree visas, Italian DOV/CIMEA, Saudi Mosadaqa/QVP, or Kuwait Embassy cases) specifically requires State HRD, we coordinate directly with ${loc.hrdAuthority}. (Note: Mainland China does not accept Indian MEA Apostilles due to India's HCCH Article 12 objection and requires MEA Normal + Chinese Embassy legalization; Germany likewise follows APS India / consular verification rules.)`,
           },
           {
             question: `Do I need to travel from ${city} to New Delhi in person, or is my original document safe by courier?`,
@@ -3781,13 +4056,21 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
                     "Yes. We provide Punjab HRD attestation for degrees from LPU (Lovely Professional University), PTU (I.K. Gujral Punjab Technical University), GNDU Amritsar, Punjabi University Patiala, PAU Ludhiana, and Panjab University via Sector 17, Chandigarh—plus Punjabi-to-English certified translation for Sewa Kendra civil records and fast-track Delhi SDM + MEA Apostille when HRD is not mandatory.",
                 },
               ]
-            : loc.slugSuffix === "delhi"
+            : loc.slugSuffix === "delhi" ||
+              loc.slugSuffix === "noida" ||
+              loc.slugSuffix === "gurugram" ||
+              loc.slugSuffix === "faridabad" ||
+              loc.slugSuffix === "ghaziabad"
             ? [
                 {
                   question:
-                    "Do you handle SDM attestation for Delhi University (DU), IP University degrees, and MCD/Delhi marriage certificates?",
+                    loc.slugSuffix === "delhi"
+                      ? "Do you handle SDM attestation for Delhi University (DU), IP University degrees, and MCD/Delhi marriage certificates?"
+                      : `How fast is same-day document pickup from ${city} to your Mayur Vihar Phase 1, New Delhi office?`,
                   answer:
-                    "Yes. We handle fast-track Delhi SDM attestation for Delhi University (DU), IP University, DTU, JMI, and NSUT degrees—as well as MCD birth certificates and Delhi Sub-Registrar marriage certificates—followed directly by MEA Hague Apostille or Foreign Embassy Attestation in New Delhi.",
+                    loc.slugSuffix === "delhi"
+                      ? "Yes. We handle fast-track Delhi SDM attestation for Delhi University (DU), IP University, DTU, JMI, and NSUT degrees—as well as MCD birth certificates and Delhi Sub-Registrar marriage certificates—followed directly by MEA Hague Apostille or Foreign Embassy Attestation in New Delhi."
+                      : `Because our headquarters is in Mayur Vihar Phase 1, New Delhi (110091), we arrange same-day or next-day tracked doorstep pickup across ${city} and all Delhi NCR sectors, followed by direct filing at Delhi SDM, Patiala House MEA, and Chanakyapuri Embassies without unnecessary middlemen.`,
                 },
               ]
             : loc.slugSuffix === "maharashtra" || loc.slugSuffix === "mumbai" || loc.slugSuffix === "pune"
@@ -3890,7 +4173,7 @@ export const DEDICATED_SEO_PAGES: DedicatedSeoPageData[] = [
             category: "Gulf Visas",
           },
           {
-            title: "Visa Document Checklists (64 Countries)",
+            title: "Visa Document Checklists (100 Countries)",
             slug: "/visa-checklist",
             category: "Student & Work Visas",
           },

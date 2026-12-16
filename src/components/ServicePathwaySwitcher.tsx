@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { preloadRoutePath } from "../navigation/routePreloader";
 import {
   BookOpen,
   Briefcase,
@@ -114,7 +115,7 @@ export const CORE_DEDICATED_SERVICES: DedicatedServiceOption[] = [
     ],
   },
   {
-    label: "Certified Document & Language Translation (26 Languages)",
+    label: "Certified Document & Language Translation (27 Languages)",
     shortLabel: "Document Translation",
     slug: "/services/document-translation",
     iconKey: "translation",
@@ -233,7 +234,7 @@ export const CORE_DEDICATED_SERVICES: DedicatedServiceOption[] = [
     ],
   },
   {
-    label: "Country-Wise Visa Checklists (64 Countries)",
+    label: "Country-Wise Visa Checklists (100 Countries)",
     shortLabel: "Visa Checklists",
     slug: "/visa-checklist",
     iconKey: "visa",
@@ -753,6 +754,32 @@ export const ServicePathwaySwitcher: React.FC<ServicePathwaySwitcherProps> = ({
       scheduleAutoScrollResume(700);
     }
   };
+
+  // Preload adjacent visible service pills (±2) quietly so switching services is instant (0ms skeleton)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    const baseIdx = ((activeSlotIndex % totalServicesCount) + totalServicesCount) % totalServicesCount;
+    const offsets = [0, 1, 2, -1];
+    const timers: number[] = [];
+
+    offsets.forEach((offset, idx) => {
+      const targetIdx = (baseIdx + offset + totalServicesCount) % totalServicesCount;
+      const slug = CORE_DEDICATED_SERVICES[targetIdx]?.slug;
+      if (!slug) return;
+      timers.push(
+        window.setTimeout(() => {
+          preloadRoutePath(slug);
+        }, idx * 140)
+      );
+    });
+
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [activeSlotIndex, totalServicesCount]);
 
   return (
     <div

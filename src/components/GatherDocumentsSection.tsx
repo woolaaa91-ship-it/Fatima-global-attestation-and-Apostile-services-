@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, FileCheck2, X } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { triggerCheckboxHaptic } from "../utils/haptics";
 
 export interface InteractiveDocSelectCard {
   id: string;
@@ -430,31 +431,37 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
   onSelectDocForRouteFinder,
   sectionId = "gather-documents",
 }) => {
-  // Nothing selected by default — bar stays anchored cleanly under the first card initially
+  // Nothing selected by default — Ask now bar stays hidden until the user taps a document,
+  // and stays right where the user unselects/clears without jumping back to the first card
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
-  const [activeAnchorCardId, setActiveAnchorCardId] =
-    useState<string>("doc-degree");
+  const [activeAnchorCardId, setActiveAnchorCardId] = useState<string | null>(
+    null
+  );
 
   const handleToggleDocumentCard = (id: string) => {
-    setSelectedDocIds((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
-      if (!exists) {
-        setActiveAnchorCardId(id);
-      } else if (next.length > 0) {
-        setActiveAnchorCardId(next[next.length - 1]);
-      } else {
-        // When all documents are deselected, keep the bar anchored cleanly on the first card
-        setActiveAnchorCardId("doc-degree");
-      }
-      return next;
-    });
+    const exists = selectedDocIds.includes(id);
+    // Subtle silent tactile haptic pulse on supported Android devices (crisp 18ms select, lighter 10ms unselect; zero sound)
+    triggerCheckboxHaptic(!exists);
+
+    const next = exists
+      ? selectedDocIds.filter((item) => item !== id)
+      : [...selectedDocIds, id];
+    setSelectedDocIds(next);
+
+    if (!exists) {
+      setActiveAnchorCardId(id);
+    } else if (next.length > 0) {
+      setActiveAnchorCardId(next[next.length - 1]);
+    } else {
+      // Keep the Ask now bar right where the user unselected their last document
+      setActiveAnchorCardId(id);
+    }
   };
 
   const handleClearSelection = (e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedDocIds([]);
-    setActiveAnchorCardId("doc-degree");
+    // Leave activeAnchorCardId right where the user cleared so the unselected bar stays in place
   };
 
   const selectedDocumentTitles = INTERACTIVE_DOCUMENT_CARDS.filter((c) =>
@@ -527,27 +534,41 @@ export const GatherDocumentsSection: React.FC<GatherDocumentsSectionProps> = ({
         </div>
       </div>
 
-      <a
-        href={getWhatsAppUrl(multiDocWhatsAppMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-        className={`inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] ${
-          hasSelection
-            ? "bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
-            : "bg-[#16A34A]/95 hover:bg-[#15803D] ring-1 ring-white/15 shadow-black/25"
-        }`}
-      >
-        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-        <span>Ask now</span>
-      </a>
+      {hasSelection ? (
+        <a
+          href={getWhatsAppUrl(multiDocWhatsAppMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all duration-150 shrink-0 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A192F] bg-[#16A34A] hover:bg-[#15803D] ring-1 ring-emerald-300/40 shadow-emerald-950/35"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+          <span>Ask now</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          title="Select a document first to ask on WhatsApp"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center min-h-[42px] gap-1.5 px-3.5 sm:px-4.5 py-2 rounded-xl bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+          <span>Ask now</span>
+        </button>
+      )}
     </div>
   );
 
   return (
-    <div id={sectionId} className="space-y-5 sm:space-y-6 scroll-mt-20">
+    <div
+      id={sectionId}
+      data-fga-hide-quick-enquiry="true"
+      className="space-y-5 sm:space-y-6 scroll-mt-20"
+    >
       <div className="max-w-2xl space-y-2">
         <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#0F766E]">
           <span className="w-6 h-0.5 bg-gradient-to-r from-[#0F766E] to-[#D49B27] rounded-full" />

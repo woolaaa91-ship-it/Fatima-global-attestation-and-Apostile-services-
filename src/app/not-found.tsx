@@ -12,13 +12,15 @@ import {
   Users,
 } from "lucide-react";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
+import { getWhatsAppUrl } from "../config/business";
 
 export interface NotFoundPageProps {
   onNavigate?: (path: string) => void;
 }
 
-const WHATSAPP_404_SUPPORT_URL =
-  "https://wa.me/919310862661?text=Hi,%20I%20landed%20on%20a%20404%20page.%20I%20need%20help.";
+const WHATSAPP_404_SUPPORT_URL = getWhatsAppUrl(
+  "Hi, I landed on a 404 page. I need help."
+);
 
 const QUICK_LINK_CARDS: Array<{
   title: string;
@@ -400,7 +402,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
             {/* Compact Brand Lockup matching design */}
             <div className="hidden lg:flex items-center shrink-0 pr-6 border-r border-white/15">
               <img
-                src="/assets/aistudio/logo_inverted.png"
+                src="/assets/media/logo_inverted.webp"
                 alt="Fatima Global Attestation"
                 width={180}
                 height={32}

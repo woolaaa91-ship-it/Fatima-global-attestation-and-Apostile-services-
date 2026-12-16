@@ -13,8 +13,10 @@ import {
   Check,
   Globe,
   Layers,
+  Clock,
 } from "lucide-react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
+import { useDelhiDeskStatus } from "../utils/deskHours";
 import { SERVICES } from "../data/services";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import {
@@ -29,6 +31,10 @@ import {
   openWhatsAppSingleTab,
 } from "../utils/botProtection";
 import { InvisibleTurnstile } from "./InvisibleTurnstile";
+import {
+  saveEnquiryReceipt,
+  dispatchAppNavigate,
+} from "../utils/enquiryReceipt";
 import { usePersistedPageState } from "../utils/smartBackNavigation";
 import { getAllRouteFinderCountryOptions } from "../utils/routeFinderResolver";
 import {
@@ -146,38 +152,56 @@ function getCountryRouteBadge(
     lowerType.includes("not accepted") ||
     lowerType.includes("objection") ||
     lowerType.includes("article 12") ||
-    lowerName === "germany"
+    lowerName === "germany" ||
+    lowerName === "china" ||
+    lowerName.includes("mainland china")
   ) {
     return {
       badgeText: "Special Treaty Rule",
       helperText:
         lowerName === "germany"
-          ? "APS / German Mission verification (Article 12)"
-          : "Embassy Legalization required (Article 12)",
+          ? "APS India / Anabin / ZAB / Amtshilfe (Article 12)"
+          : "MEA Normal Attestation + Chinese Embassy / CVASC (Article 12)",
       tone: "amber",
     };
   }
 
-  // Non-Hague Embassy + MOFA destinations (UAE, Saudi Arabia, Qatar, Kuwait, etc.)
+  // Non-Hague Embassy + MOFA destinations (UAE, Saudi Arabia, Qatar, Kuwait, Thailand, etc.)
   if (
+    lowerType.includes("no mea apostille") ||
     lowerType.includes("mofa") ||
     lowerType.includes("embassy") ||
     lowerType.includes("non-hague") ||
     lowerType.includes("attestation")
   ) {
+    const isSaudi = lowerName.includes("saudi");
     const isMofa =
       lowerType.includes("mofa") ||
       lowerName.includes("emirates") ||
-      lowerName.includes("saudi") ||
+      isSaudi ||
       lowerName.includes("qatar") ||
       lowerName.includes("kuwait") ||
       lowerName.includes("egypt");
     return {
       badgeText: isMofa ? "Embassy + MOFA" : "Embassy Legalization",
-      helperText: isMofa
-        ? "MEA Normal Attestation + Embassy & MOFA"
-        : "MEA Normal Attestation + Destination Embassy",
+      helperText: isSaudi
+        ? "NO MEA Apostille • State HRD + MEA + Saudi Embassy & MOFA"
+        : isMofa
+          ? "MEA Normal Attestation + Embassy & MOFA"
+          : "MEA Normal Attestation + Destination Embassy",
       tone: "amber",
+    };
+  }
+
+  // Non-Hague / consular countries requiring Delhi Desk route confirmation (e.g., Nepal, Jordan, Kenya, Maldives, Iran, Iraq)
+  if (
+    lowerType.includes("confirmation") ||
+    (!lowerType.includes("hague") && !lowerType.includes("apostille"))
+  ) {
+    return {
+      badgeText: "Embassy / Confirm Route",
+      helperText: "Non-Hague destination • Delhi Desk confirms exact Embassy route",
+      tone: "slate",
     };
   }
 
@@ -696,10 +720,28 @@ const PURPOSE_OPTIONS = [
 
 const LEGACY_SERVICE_SLUG_MAP: Record<string, string> = {
   "/services/apostille": "/apostille-services-india",
+  "/services/degree-certificate-apostille": "/educational-document-attestation",
+  "/services/state-hrd-home-department-attestation":
+    "/educational-document-attestation",
+  "/services/dataflow-wes-transcript-verification":
+    "/educational-document-attestation",
+  "/services/commercial-document-attestation": "/chamber-of-commerce-apostille",
   "/services/embassy-legalization": "/embassy-legalization-services",
-  "/services/document-translation": "/document-translation-services",
   "/services/mofa-attestation": "/embassy-legalization-services",
+  "/services/document-translation": "/document-translation-services",
   "/services/notary-public": "/sdm-mea-attestation",
+  "/services/pcc-apostille": "/personal-document-attestation",
+  "/services/birth-certificate-apostille": "/personal-document-attestation",
+  "/services/marriage-certificate-apostille": "/personal-document-attestation",
+  "/services/experience-medical-certificate-apostille":
+    "/personal-document-attestation",
+  "/services/affidavit-single-status-magistrate":
+    "/personal-document-attestation",
+  "/services/saudi-arabia-death-claim": "/saudi-arabia-death-claim-assistance",
+  "/services/saudi-visa-stamping-wakala": "/saudi-arabia-attestation-services",
+  "/guides/e-sanad": "/e-sanad-paper-documents",
+  "/countries/uae-mofa-attestation": "/uae-attestation-services",
+  "/countries/saudi-arabia-attestation": "/saudi-arabia-attestation-services",
 };
 
 export function normalizeServiceSlug(rawSlug?: string): string {
@@ -850,6 +892,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   className = "",
 }) => {
   const normalizedInitialService = normalizeServiceSlug(initialServiceSlug);
+  const deskStatus = useDelhiDeskStatus();
 
   const [fullName, setFullName] = usePersistedPageState<string>(
     "quote_form_full_name",
@@ -882,14 +925,58 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     );
   });
   const manualCityInputRef = useRef<HTMLInputElement | null>(null);
+  const docDetailsRef = useRef<HTMLTextAreaElement | null>(null);
   const [showAddService, setShowAddService] = useState(false);
+
+  useEffect(() => {
+    const el = docDetailsRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(el.scrollHeight, 68)}px`;
+  }, [documentDetails]);
 
   // 1. Invisible Honeypot state (Humans never see or fill this; bots auto-fill it)
   const [websiteUrlHoneypot, setWebsiteUrlHoneypot] = useState("");
   // 3. Invisible Cloudflare Turnstile token (Runs in background with zero checkbox)
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileStatus, setTurnstileStatus] = useState<
+    "idle" | "verified" | "rejected"
+  >("idle");
   const [validationError, setValidationError] = useState("");
   const [preparedChannel, setPreparedChannel] = useState<"whatsapp" | "email" | null>(null);
+
+  // Verify Turnstile token asynchronously with backend when configured in production
+  useEffect(() => {
+    if (!turnstileToken) {
+      setTurnstileStatus("idle");
+      return;
+    }
+    let cancelled = false;
+    void fetch("/api/security/verify-turnstile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: turnstileToken }),
+    })
+      .then((res) => res.json())
+      .then((data: { verified?: boolean; enforced?: boolean }) => {
+        if (cancelled) return;
+        if (data?.enforced && !data?.verified) {
+          setTurnstileStatus("rejected");
+        } else {
+          setTurnstileStatus("verified");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          // Never block genuine customers if the verification probe times out
+          setTurnstileStatus("verified");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [turnstileToken]);
 
   // 2. Click Throttling (2000ms cooldown via React useRef)
   const { allowClick } = useClickThrottle(2000);
@@ -1075,11 +1162,26 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     documentDetailsValidation.status === "invalid" ||
     isDocDetailsOverLimit;
 
+  const focusFieldById = (elementId: string) => {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    window.setTimeout(() => {
+      if (typeof (el as HTMLElement).focus === "function") {
+        (el as HTMLElement).focus({ preventScroll: true });
+      }
+    }, 180);
+  };
+
   const validateForm = (): boolean => {
     if (fullNameValidation.status === "empty") {
       setValidationError(
         "Please enter your name so our documentation desk can address your quotation."
       );
+      focusFieldById("quote-full-name");
       return false;
     }
     if (fullNameValidation.status === "invalid") {
@@ -1087,6 +1189,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         fullNameValidation.errorMessage ||
           "Please enter a valid full name (avoid random or repeated characters)."
       );
+      focusFieldById("quote-full-name");
       return false;
     }
     if (cityValidation.status === "empty") {
@@ -1095,6 +1198,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
           ? "Please enter your current city or location (up to 5 words / 50 characters)."
           : "Please select your current state/UT or choose 'Other / Enter City Manually'."
       );
+      focusFieldById(isManualCityMode ? "quote-city-manual" : "quote-city");
       return false;
     }
     if (cityValidation.status === "invalid") {
@@ -1102,26 +1206,36 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         cityValidation.errorMessage ||
           "Please enter a valid city or location name (max 5 words, 50 characters)."
       );
+      focusFieldById(isManualCityMode ? "quote-city-manual" : "quote-city");
       return false;
     }
     if (!normalizedPrimarySlug) {
       setValidationError("Please select the required service category.");
+      focusFieldById("quote-service-category");
       return false;
     }
     if (!destinationCountry) {
       setValidationError("Please select your destination country.");
+      focusFieldById("quote-dest-country");
+      return false;
+    }
+    if (isBlockedDestinationQuery(destinationCountry)) {
+      setValidationError(BLOCKED_DESTINATION_MESSAGE);
+      focusFieldById("quote-dest-country");
       return false;
     }
     if (!purpose) {
       setValidationError(
         "Please select the primary purpose of submission (e.g., Employment, Education, Family Visa)."
       );
+      focusFieldById("quote-purpose");
       return false;
     }
     if (documentDetailsValidation.status === "empty") {
       setValidationError(
         "Please enter your document type and issuing state or university (e.g., B.Tech Degree, Delhi University)."
       );
+      focusFieldById("quote-doc-details");
       return false;
     }
     if (documentDetailsValidation.status === "invalid") {
@@ -1129,6 +1243,12 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         documentDetailsValidation.errorMessage ||
           "Please enter valid document details (avoid random characters)."
       );
+      focusFieldById("quote-doc-details");
+      return false;
+    }
+    if (isBlockedDestinationQuery(documentDetails)) {
+      setValidationError(BLOCKED_DESTINATION_MESSAGE);
+      focusFieldById("quote-doc-details");
       return false;
     }
     setValidationError("");
@@ -1196,14 +1316,41 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       return;
     }
 
+    if (turnstileStatus === "rejected") {
+      setValidationError(
+        "Automated submission check failed. Please refresh the page or call our Delhi Desk directly."
+      );
+      setPreparedChannel(null);
+      return;
+    }
+
     if (!validateForm()) {
       setPreparedChannel(null);
       return;
     }
 
+    const sourcePage =
+      typeof window !== "undefined" ? window.location.pathname : "/";
+
     setPreparedChannel("whatsapp");
-    trackFormSubmit("quote_enquiry_form");
-    trackWhatsAppClick(undefined, "Enquire on WhatsApp");
+    trackFormSubmit("quote_enquiry_form", sourcePage, {
+      service: selectedServicesSummary,
+      destinationCountry,
+      channel: "whatsapp",
+    });
+    trackWhatsAppClick(sourcePage, "Enquire on WhatsApp", whatsAppUrl);
+
+    saveEnquiryReceipt({
+      leadType: "quote_whatsapp",
+      sourcePage,
+      customerName: fullName.trim(),
+      cityState: effectiveCity || "India",
+      servicesSummary: selectedServicesSummary,
+      destinationCountry,
+      purpose,
+      documentDetails: documentDetails.trim(),
+      whatsappUrl: whatsAppUrl,
+    });
 
     // 3. Persist lead to Firebase Firestore (zero lead loss even if user closes WhatsApp)
     void submitQuoteLeadToFirestore({
@@ -1214,13 +1361,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       purpose,
       documentDetails: documentDetails.trim(),
       channel: "whatsapp",
-      sourcePage: typeof window !== "undefined" ? window.location.pathname : "/",
+      sourcePage,
     }).catch(() => {
       // Non-blocking: WhatsApp handoff still proceeds smoothly
     });
 
     // 4. Open WhatsApp in a single new tab (`target="_blank"`, `rel="noopener noreferrer"`)
     openWhatsAppSingleTab(whatsAppUrl);
+    dispatchAppNavigate("/thank-you");
   };
 
   const handleEmailSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -1236,12 +1384,41 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       return;
     }
 
+    if (turnstileStatus === "rejected") {
+      setValidationError(
+        "Automated submission check failed. Please refresh the page or call our Delhi Desk directly."
+      );
+      setPreparedChannel(null);
+      return;
+    }
+
     if (!validateForm()) {
       setPreparedChannel(null);
       return;
     }
+    const sourcePage =
+      typeof window !== "undefined" ? window.location.pathname : "/";
+    const mailtoHref = getMailtoHref();
+
     setPreparedChannel("email");
-    trackFormSubmit("quote_email_form");
+    trackFormSubmit("quote_email_form", sourcePage, {
+      service: selectedServicesSummary,
+      destinationCountry,
+      channel: "email",
+    });
+
+    saveEnquiryReceipt({
+      leadType: "quote_email",
+      sourcePage,
+      customerName: fullName.trim(),
+      cityState: effectiveCity || "India",
+      servicesSummary: selectedServicesSummary,
+      destinationCountry,
+      purpose,
+      documentDetails: documentDetails.trim(),
+      whatsappUrl: whatsAppUrl,
+      mailtoHref,
+    });
 
     // Persist lead to Firebase Firestore for zero lead loss
     void submitQuoteLeadToFirestore({
@@ -1252,14 +1429,16 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       purpose,
       documentDetails: documentDetails.trim(),
       channel: "email",
-      sourcePage: typeof window !== "undefined" ? window.location.pathname : "/",
+      sourcePage,
     }).catch(() => {});
 
-    window.location.href = getMailtoHref();
+    window.location.href = mailtoHref;
+    dispatchAppNavigate("/thank-you");
   };
 
   return (
     <div
+      data-fga-hide-quick-enquiry="true"
       className={`w-full max-w-full box-border bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-7 overflow-visible ${className}`}
     >
       <div className="mb-4 sm:mb-6">
@@ -1650,8 +1829,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               </span>
             </div>
             <textarea
+              ref={docDetailsRef}
               id="quote-doc-details"
-              rows={3}
+              rows={2}
               required
               maxLength={MAX_DOC_DETAILS_CHARS}
               value={documentDetails}
@@ -1670,8 +1850,8 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 setDocumentDetails(clampDocumentDetails(e.target.value));
                 if (validationError) setValidationError("");
               }}
-              placeholder="e.g. B.Tech Degree (Delhi University) + Birth Certificate"
-              className={`w-full max-w-full box-border px-3.5 py-2 rounded-xl border text-slate-900 text-sm focus:outline-none focus:ring-2 resize-none leading-snug ${
+              placeholder="e.g., B.Tech Degree (DU) + Birth Certificate"
+              className={`w-full max-w-full box-border px-3.5 py-2.5 rounded-xl border text-slate-900 text-sm focus:outline-none focus:ring-2 resize-none overflow-hidden leading-snug ${
                 documentDetailsValidation.status === "invalid" || isDocDetailsOverLimit
                   ? "border-red-400 bg-red-50/60 focus:ring-red-500 focus:border-red-500"
                   : "border-slate-300 bg-slate-50/50 focus:ring-amber-500 focus:border-amber-500"
@@ -1734,7 +1914,35 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
           </div>
         )}
 
-        <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        {/* Zero-Risk & Real IST Desk Expectation Strip directly above Submit CTAs */}
+        <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 space-y-1 text-[11px] sm:text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-[#0A192F]">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] shrink-0" aria-hidden="true" />
+              <span>No original documents needed yet</span>
+            </span>
+            <span className="text-slate-300 hidden sm:inline" aria-hidden="true">•</span>
+            <span>Free WhatsApp scan check first</span>
+            <span className="text-slate-300 hidden sm:inline" aria-hidden="true">•</span>
+            <span>Itemized govt + service fee split</span>
+          </div>
+          {deskStatus && (
+            <div className="flex items-start gap-1.5 text-[11px] text-slate-600">
+              <Clock
+                className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                  deskStatus.isOpen ? "text-[#0F766E]" : "text-slate-400"
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                <strong className="text-slate-800">{deskStatus.shortLabel}:</strong>{" "}
+                {deskStatus.detailLine}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="pt-0.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <button
             type="submit"
             disabled={hasInvalidCustomInput}
@@ -1766,7 +1974,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
           <span>
-            No obligation • Transparent fee breakdown before submission
+            No obligation • Review your pre-filled message before sending
           </span>
           <a
             href={`tel:${BUSINESS_CONFIG.telPhone}`}

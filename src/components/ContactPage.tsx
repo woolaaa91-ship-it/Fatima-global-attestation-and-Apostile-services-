@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { SERVICES } from "../data/services";
+import { getDedicatedPageByPath } from "../data/dedicatedPages";
 import { QuoteForm } from "./QuoteForm";
 import {
   Phone,
@@ -15,6 +16,7 @@ import {
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BrandLogo } from "./BrandLogo";
 import { BookPriorityCallModal } from "./BookPriorityCallModal";
+import { OfficialVerificationNotice } from "./OfficialVerificationNotice";
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
@@ -215,22 +217,44 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 Our Core Services
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                {SERVICES.map((s) => (
-                  <a
-                    key={s.id}
-                    href={s.slug}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(s.slug);
-                    }}
-                    className="p-2.5 text-left rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-teal-900 transition-colors flex items-center justify-between group min-w-0"
-                  >
-                    <span className="font-medium text-slate-700 group-hover:text-teal-900 truncate">
-                      {s.shortTitle}
-                    </span>
-                    <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-teal-700 shrink-0 ml-1" />
-                  </a>
-                ))}
+                {(() => {
+                  const seen = new Set<string>();
+                  const canonicalCoreServices: {
+                    id: string;
+                    href: string;
+                    label: string;
+                  }[] = [];
+                  for (const s of SERVICES) {
+                    const canonicalHref =
+                      getDedicatedPageByPath(s.slug)?.slug || s.slug;
+                    if (seen.has(canonicalHref)) continue;
+                    seen.add(canonicalHref);
+                    canonicalCoreServices.push({
+                      id: s.id,
+                      href: canonicalHref,
+                      label:
+                        canonicalHref === "/services/commercial-document-attestation"
+                          ? "Commercial & Chamber Attestation"
+                          : s.shortTitle,
+                    });
+                  }
+                  return canonicalCoreServices.map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(item.href);
+                      }}
+                      className="p-2.5 text-left rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-teal-900 transition-colors flex items-center justify-between group min-w-0"
+                    >
+                      <span className="font-medium text-slate-700 group-hover:text-teal-900 leading-snug">
+                        {item.label}
+                      </span>
+                      <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-teal-700 shrink-0 ml-1" />
+                    </a>
+                  ));
+                })()}
               </div>
             </div>
 
@@ -255,6 +279,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             />
           </div>
 
+        </div>
+
+        {/* Official Contact & Payment Verification (Anti-Fraud) Notice */}
+        <div className="mt-8 sm:mt-10">
+          <OfficialVerificationNotice />
         </div>
       </main>
 

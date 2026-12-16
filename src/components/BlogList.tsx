@@ -71,6 +71,10 @@ const CATEGORY_PLACEHOLDER_META: Record<
     subtitle: "International Documentation & Country Requirements",
     Icon: Globe2,
   },
+  "B2B & Agency Guides": {
+    subtitle: "White-Label Back-Office & Bulk Partner Workflows",
+    Icon: Briefcase,
+  },
 };
 
 export const ArticleCategoryThumbnail: React.FC<{
@@ -337,7 +341,13 @@ export const BlogList: React.FC<BlogListProps> = ({ onNavigate }) => {
                     <div className="space-y-3">
                       {/* Category & Metadata Row */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200/80 rounded-md">
+                        <span
+                          className={`px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md border ${
+                            post.category === "B2B & Agency Guides"
+                              ? "bg-[#0A192F] text-teal-300 border-slate-700"
+                              : "bg-teal-50 text-teal-800 border-teal-200/80"
+                          }`}
+                        >
                           {post.category}
                         </span>
                         <div className="flex items-center gap-2.5 text-[11px] text-slate-500">

@@ -8,6 +8,7 @@ import {
   BUTTON_VISUAL_FEEDBACK_CLASSES,
   CARD_VISUAL_FEEDBACK_CLASSES,
 } from "../utils/haptics";
+import { preloadRoutePath } from "./routePreloader";
 
 export interface LinkProps
   extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
@@ -21,13 +22,16 @@ export interface LinkProps
  * SEO-friendly `<Link>` component compatible with `next/link`.
  * Renders an authentic `<a href={href}>` tag for search engine crawlers while
  * performing instant client-side navigation via `router.push(href)` on left-click,
- * complete with 50ms haptic feedback and smooth visual feedback.
+ * complete with hover/touchstart route preloading, haptic feedback, and smooth visual feedback.
  */
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
   (
     {
       href,
       onClick,
+      onPointerEnter,
+      onTouchStart,
+      onFocus,
       onNavigate,
       target,
       className = "",
@@ -37,8 +41,12 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     },
     ref
   ) => {
+    const handlePreload = () => {
+      preloadRoutePath(href);
+    };
+
     const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      triggerHaptic(50);
+      triggerHaptic();
 
       // Allow middle-click, Cmd/Ctrl+click, Shift+click, Alt+click, or _blank to open normally
       if (
@@ -104,6 +112,18 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
         ref={ref}
         href={href}
         target={target}
+        onPointerEnter={(e) => {
+          handlePreload();
+          onPointerEnter?.(e);
+        }}
+        onTouchStart={(e) => {
+          handlePreload();
+          onTouchStart?.(e);
+        }}
+        onFocus={(e) => {
+          handlePreload();
+          onFocus?.(e);
+        }}
         onClick={handleClick}
         className={`${visualFeedbackClass} ${focusVisibleClass} ${className}`.trim()}
         {...rest}

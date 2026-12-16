@@ -74,13 +74,13 @@ export function isBlockedDestinationQuery(raw: string): boolean {
   if (
     dedupedCompact === "pk" ||
     dedupedCompact === "pak" ||
+    dedupedCompact === "paq" ||
     dedupedCompact === "phak" ||
     dedupedCompact === "paki" ||
     dedupedCompact === "pakis" ||
-    /^ph?a[kq](?:i?s?t?h?a?n?)?$/.test(dedupedCompact) ||
-    /ph?a[kq]i?s?t+h?a*n/.test(dedupedCompact) ||
-    /p[kq]i?s?t+h?a*n/.test(dedupedCompact) ||
-    /^ph?a[kq]/.test(dedupedCompact)
+    /^ph?a[kq](?:i?s+t*h?a*n*i*|it+h?a*n|i)$/.test(dedupedCompact) ||
+    /ph?a[kq]i?s+t+h?a*n/.test(dedupedCompact) ||
+    /p[kq]i?s+t+h?a*n/.test(dedupedCompact)
   ) {
     return true;
   }
@@ -88,13 +88,20 @@ export function isBlockedDestinationQuery(raw: string): boolean {
   // 2. Per-word inspection (catches multi-word phrases like "visa for pak", "republic of ...")
   for (const word of words) {
     const dedupedWord = collapseRepeats(word);
-    if (BLOCKED_CITY_AND_ALIAS_TOKENS.has(dedupedWord)) {
+    if (
+      BLOCKED_CITY_AND_ALIAS_TOKENS.has(dedupedWord) ||
+      dedupedWord === "pak" ||
+      dedupedWord === "paq" ||
+      dedupedWord === "phak" ||
+      dedupedWord === "paki" ||
+      dedupedWord === "pakis"
+    ) {
       return true;
     }
     if (
-      /^ph?a[kq]/.test(dedupedWord) ||
-      /ph?a[kq]i?s?t+h?a*n/.test(dedupedWord) ||
-      /p[kq]i?s?t+h?a*n/.test(dedupedWord)
+      /^ph?a[kq](?:i?s+t*h?a*n*i*|it+h?a*n|i)$/.test(dedupedWord) ||
+      /ph?a[kq]i?s+t+h?a*n/.test(dedupedWord) ||
+      /p[kq]i?s+t+h?a*n/.test(dedupedWord)
     ) {
       return true;
     }

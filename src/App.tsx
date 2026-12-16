@@ -16,7 +16,9 @@ import dynamic from "next/dynamic";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { DisclaimerBox } from "./components/DisclaimerBox";
+import { OfficialVerificationNotice } from "./components/OfficialVerificationNotice";
 import { FloatingWhatsApp } from "./components/FloatingWhatsApp";
+import { QuickEnquiryTab } from "./components/QuickEnquiryTab";
 import { GlobalFloatingPaperPlane } from "./components/GlobalFloatingPaperPlane";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { NotFoundPage } from "./app/not-found";
@@ -155,6 +157,19 @@ const WhyChooseUs = dynamic(
   }
 );
 
+const UrgentAttestationSection = dynamic(
+  () =>
+    import("./components/UrgentAttestationSection").then((m) => ({
+      default: m.UrgentAttestationSection,
+    })),
+  {
+    deferUntilInView: true,
+    rootMargin: "420px 0px",
+    sectionId: "urgent-fast-track",
+    loading: () => <TestimonialsSkeleton />,
+  }
+);
+
 const FeeTransparencyMatrix = dynamic(
   () =>
     import("./components/FeeTransparencyMatrix").then((m) => ({
@@ -168,6 +183,19 @@ const FeeTransparencyMatrix = dynamic(
   }
 );
 
+const DelhiNcrAndPanIndiaHub = dynamic(
+  () =>
+    import("./components/DelhiNcrAndPanIndiaHub").then((m) => ({
+      default: m.DelhiNcrAndPanIndiaHub,
+    })),
+  {
+    deferUntilInView: true,
+    rootMargin: "420px 0px",
+    sectionId: "delhi-ncr-pan-india-hub",
+    loading: () => <TestimonialsSkeleton />,
+  }
+);
+
 const QuoteForm = dynamic(
   () =>
     import("./components/QuoteForm").then((m) => ({
@@ -177,6 +205,19 @@ const QuoteForm = dynamic(
     deferUntilInView: true,
     rootMargin: "420px 0px",
     loading: () => <QuoteFormSkeleton />,
+  }
+);
+
+const TellUsYourNeedAndFeedback = dynamic(
+  () =>
+    import("./components/TellUsYourNeedAndFeedback").then((m) => ({
+      default: m.TellUsYourNeedAndFeedback,
+    })),
+  {
+    deferUntilInView: true,
+    rootMargin: "420px 0px",
+    sectionId: "tell-us-your-need",
+    loading: () => <FaqSectionSkeleton />,
   }
 );
 
@@ -216,6 +257,38 @@ const LegalPage = dynamic(
   () =>
     import("./components/LegalPage").then((m) => ({
       default: m.LegalPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+
+const B2BPartnersPage = dynamic(
+  () =>
+    import("./components/B2BPartnersPage").then((m) => ({
+      default: m.B2BPartnersPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+
+const HagueCountriesDirectoryPage = dynamic(
+  () =>
+    import("./components/HagueCountriesDirectoryPage").then((m) => ({
+      default: m.HagueCountriesDirectoryPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+
+const UgcFakeUniversitiesPage = dynamic(
+  () =>
+    import("./components/UgcFakeUniversitiesPage").then((m) => ({
+      default: m.UgcFakeUniversitiesPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+
+const GulfPccKuwaitVisaPage = dynamic(
+  () =>
+    import("./components/GulfPccKuwaitVisaPage").then((m) => ({
+      default: m.GulfPccKuwaitVisaPage,
     })),
   { loading: () => <PageSkeleton /> }
 );
@@ -281,6 +354,13 @@ const LaminationRemovalGuidePage = dynamic(
   () =>
     import("./components/LaminationRemovalGuidePage").then((m) => ({
       default: m.LaminationRemovalGuidePage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const StateRacDirectoryPage = dynamic(
+  () =>
+    import("./components/StateRacDirectoryPage").then((m) => ({
+      default: m.StateRacDirectoryPage,
     })),
   { loading: () => <PageSkeleton /> }
 );
@@ -354,6 +434,13 @@ const ContactPage = dynamic(
     })),
   { loading: () => <PageSkeleton /> }
 );
+const ThankYouPage = dynamic(
+  () =>
+    import("./components/ThankYouPage").then((m) => ({
+      default: m.ThankYouPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
 const AboutPage = dynamic(
   () =>
     import("./components/AboutPage").then((m) => ({
@@ -365,6 +452,13 @@ const PricingPage = dynamic(
   () =>
     import("./components/PricingPage").then((m) => ({
       default: m.PricingPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const CostCalculatorPage = dynamic(
+  () =>
+    import("./components/CostCalculatorPage").then((m) => ({
+      default: m.CostCalculatorPage,
     })),
   { loading: () => <PageSkeleton /> }
 );
@@ -482,6 +576,62 @@ const DocumentDetailPage = dynamic(
     })),
   { loading: () => <PageSkeleton /> }
 );
+const CorporateHrServicesPage = dynamic(
+  () =>
+    import("./components/CorporateHrServicesPage").then((m) => ({
+      default: m.CorporateHrServicesPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const SchedulePickupPage = dynamic(
+  () =>
+    import("./components/SchedulePickupPage").then((m) => ({
+      default: m.SchedulePickupPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const NriServicesPage = dynamic(
+  () =>
+    import("./components/NriServicesPage").then((m) => ({
+      default: m.NriServicesPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const EmbassyHolidaysPage = dynamic(
+  () =>
+    import("./components/EmbassyHolidaysPage").then((m) => ({
+      default: m.EmbassyHolidaysPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const DownloadsTemplatesPage = dynamic(
+  () =>
+    import("./components/DownloadsTemplatesPage").then((m) => ({
+      default: m.DownloadsTemplatesPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const DataflowWesPage = dynamic(
+  () =>
+    import("./components/DataflowWesPage").then((m) => ({
+      default: m.DataflowWesPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const AffidavitSingleStatusPage = dynamic(
+  () =>
+    import("./components/AffidavitSingleStatusPage").then((m) => ({
+      default: m.AffidavitSingleStatusPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
+const SaudiVisaWakalaPage = dynamic(
+  () =>
+    import("./components/SaudiVisaWakalaPage").then((m) => ({
+      default: m.SaudiVisaWakalaPage,
+    })),
+  { loading: () => <PageSkeleton /> }
+);
 import { SERVICES, ServiceItem } from "./data/services";
 import {
   getDedicatedPageByPath,
@@ -490,8 +640,6 @@ import {
 } from "./data/dedicatedPages";
 import { getCountryBySlug, CountryDirectoryEntry } from "./data/countryDirectory";
 import { getAllBlogPosts, BlogPost } from "./data/blog";
-import { fetchPublishedBlogPostsFromFirestore } from "./services/firestoreDataService";
-import { applyRouteSEO } from "./utils/seo";
 import {
   shouldIgnoreAppPopState,
   scrollToPageTop,
@@ -517,6 +665,7 @@ import {
   registerAppNavigateHandler,
   incrementNavigationSignalCount,
 } from "./navigation/useRouter";
+import { registerRoutePreloader } from "./navigation/routePreloader";
 import {
   initializeSmartNavigationHistory,
   recordCurrentPageScrollPosition,
@@ -533,12 +682,351 @@ import {
   TopRouteProgressBar,
   triggerTopProgressBar,
 } from "./components/TopRouteProgressBar";
+import { ReadingProgressBar } from "./components/ReadingProgressBar";
 import {
+  KEYBOARD_TAP_HAPTIC_MS,
   triggerHaptic,
+  triggerCheckboxHaptic,
   recordHapticTouchStart,
   recordHapticTouchMove,
+  recordHapticTouchCancel,
   isCleanTapForHaptic,
 } from "./utils/haptics";
+
+function preloadChunkForRoute(path: string): void {
+  if (!path || path === "/") {
+    ServicesGrid.preload?.();
+    DocumentSafetyTrustSection.preload?.();
+    RouteFinder.preload?.();
+    return;
+  }
+
+  if (path === "/services/apostille" || path === "/apostille-services-india") {
+    ApostilleServicesPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/degree-certificate-apostille" ||
+    path === "/educational-document-attestation"
+  ) {
+    DegreeCertificateApostillePage.preload?.();
+    return;
+  }
+  if (
+    path === "/personal-document-attestation" ||
+    path === "/services/personal-document-attestation" ||
+    path === "/sdm-apostille-services"
+  ) {
+    ServicePage.preload?.();
+    return;
+  }
+  if (path === "/document-safety" || path === "/services/document-safety") {
+    DocumentSafetyTrustSection.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/remove-lamination" ||
+    path === "/remove-lamination-from-degree" ||
+    path === "/lamination-removal-attestation"
+  ) {
+    LaminationRemovalGuidePage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/state-rac-hrd-directory" ||
+    path === "/state-hrd-directory" ||
+    path === "/rac-directory"
+  ) {
+    StateRacDirectoryPage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/hague-convention-apostille-countries-list" ||
+    path === "/hague-apostille-countries" ||
+    path === "/hague-convention-countries" ||
+    path === "/non-hague-countries"
+  ) {
+    HagueCountriesDirectoryPage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/ugc-fake-universities-hrd-attestation-india" ||
+    path === "/ugc-fake-universities" ||
+    path === "/fake-universities-india"
+  ) {
+    UgcFakeUniversitiesPage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/gulf-pcc-and-kuwait-visa-stamping-india" ||
+    path === "/gulf-pcc-from-india" ||
+    path === "/kuwait-visa-stamping" ||
+    path === "/kuwait-visa-stamping-india"
+  ) {
+    GulfPccKuwaitVisaPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/commercial-document-attestation" ||
+    path === "/commercial-document-attestation" ||
+    path === "/chamber-of-commerce-apostille" ||
+    path === "/chamber-of-commerce-mea-attestation"
+  ) {
+    CommercialDocumentAttestationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/embassy-legalization" ||
+    path === "/embassy-legalisation-india" ||
+    path === "/embassy-legalization-services" ||
+    path === "/embassy-legalization-all-countries"
+  ) {
+    EmbassyLegalizationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/document-translation" ||
+    path === "/services/translation" ||
+    path === "/document-translation-services" ||
+    path === "/services/language-translation" ||
+    path === "/language-translation-services"
+  ) {
+    DocumentTranslationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/notary-public" ||
+    path === "/notary-attestation-india" ||
+    path === "/notary-public-attestation"
+  ) {
+    NotaryPublicAttestationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/e-sanad" ||
+    path === "/e-sanad-guide" ||
+    path === "/e-sanad-status" ||
+    path === "/e-sanad-paper-documents"
+  ) {
+    ESanadGuidePage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/saudi-arabia-death-claim" ||
+    path === "/services/saudi-death-claim" ||
+    path === "/saudi-arabia-death-claim-assistance" ||
+    path === "/saudi-death-claim-assistance" ||
+    path === "/saudi-death-compensation-documents"
+  ) {
+    SaudiDeathClaimPage.preload?.();
+    return;
+  }
+  if (
+    path === "/services/mofa-attestation" ||
+    path === "/mofa-attestation" ||
+    path === "/mofa-attestation-services" ||
+    path === "/gulf-mofa-attestation"
+  ) {
+    MofaAttestationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/countries/uae-mofa-attestation" ||
+    path === "/uae-attestation-services" ||
+    path === "/services/uae-mofa-attestation"
+  ) {
+    UaeMofaAttestationPage.preload?.();
+    return;
+  }
+  if (
+    path === "/countries/saudi-arabia-attestation" ||
+    path === "/saudi-arabia-attestation-services" ||
+    path === "/services/saudi-arabia-attestation"
+  ) {
+    SaudiArabiaAttestationPage.preload?.();
+    return;
+  }
+  if (path === "/countries") {
+    ExploreCountriesPage.preload?.();
+    return;
+  }
+  if (path.startsWith("/countries/") || path.startsWith("/country/")) {
+    CountryDetailPage.preload?.();
+    return;
+  }
+  if (path === "/visa-checklist" || path === "/visa-checklists") {
+    VisaChecklistHubPage.preload?.();
+    return;
+  }
+  if (path.startsWith("/visa-checklist/")) {
+    VisaChecklistSlugPage.preload?.();
+    return;
+  }
+  if (path.startsWith("/documents/")) {
+    DocumentDetailPage.preload?.();
+    return;
+  }
+  if (path.startsWith("/locations/")) {
+    LocationStatePage.preload?.();
+    return;
+  }
+  if (path === "/document-route-finder" || path === "/route-finder") {
+    DocumentRouteFinderPage.preload?.();
+    return;
+  }
+  if (path === "/track-and-verify") {
+    TrackVerifyHubPage.preload?.();
+    return;
+  }
+  if (
+    path === "/track-document" ||
+    path === "/track" ||
+    path === "/track-order" ||
+    path === "/verify-document"
+  ) {
+    TrackDocumentPage.preload?.();
+    return;
+  }
+  if (path === "/verify/apostille-certificate") {
+    ApostilleVerificationGuidePage.preload?.();
+    return;
+  }
+  if (path === "/apostille-tracking") {
+    ApostilleTrackingPage.preload?.();
+    return;
+  }
+  if (
+    path === "/verify/uae-mofa-attestation" ||
+    path === "/mofa-verification" ||
+    path === "/mofa-tracking" ||
+    path === "/verify-mofa" ||
+    path === "/guides/mofa-verification"
+  ) {
+    MofaVerificationPage.preload?.();
+    return;
+  }
+  if (path === "/blog") {
+    BlogList.preload?.();
+    return;
+  }
+  if (path.startsWith("/blog/")) {
+    BlogPostView.preload?.();
+    return;
+  }
+  if (
+    path === "/pricing" ||
+    path === "/fees" ||
+    path === "/attestation-charges" ||
+    path === "/apostille-fees"
+  ) {
+    PricingPage.preload?.();
+    return;
+  }
+  if (
+    path === "/apostille-attestation-cost-calculator" ||
+    path === "/cost-calculator" ||
+    path === "/attestation-cost-calculator" ||
+    path === "/apostille-cost-calculator" ||
+    path === "/processing-time-calculator"
+  ) {
+    CostCalculatorPage.preload?.();
+    return;
+  }
+  if (path === "/contact-us" || path === "/contact") {
+    ContactPage.preload?.();
+    return;
+  }
+  if (path === "/about-us" || path === "/about" || path === "/why-choose-us") {
+    AboutPage.preload?.();
+    return;
+  }
+  if (
+    path === "/b2b-partners" ||
+    path === "/b2b" ||
+    path === "/corporate-partners" ||
+    path === "/agency-partners"
+  ) {
+    B2BPartnersPage.preload?.();
+    return;
+  }
+  if (path === "/corporate-hr-services") {
+    CorporateHrServicesPage.preload?.();
+    return;
+  }
+  if (path === "/book-pickup" || path === "/schedule-pickup") {
+    SchedulePickupPage.preload?.();
+    return;
+  }
+  if (path === "/nri-services") {
+    NriServicesPage.preload?.();
+    return;
+  }
+  if (path === "/mea-embassy-holidays" || path === "/embassy-holidays") {
+    EmbassyHolidaysPage.preload?.();
+    return;
+  }
+  if (path === "/downloads") {
+    DownloadsTemplatesPage.preload?.();
+    return;
+  }
+  if (path === "/services/dataflow-wes-transcript-verification") {
+    DataflowWesPage.preload?.();
+    return;
+  }
+  if (path === "/services/affidavit-single-status-magistrate") {
+    AffidavitSingleStatusPage.preload?.();
+    return;
+  }
+  if (path === "/services/saudi-visa-stamping-wakala") {
+    SaudiVisaWakalaPage.preload?.();
+    return;
+  }
+  if (
+    path === "/guides/documentation-problems-solutions" ||
+    path === "/guides/pre-submission-checklists" ||
+    path === "/guides/common-documentation-problems" ||
+    path === "/guides/name-mismatch-attestation" ||
+    path === "/guides/original-vs-photocopy-attestation" ||
+    path === "/guides/translation-before-or-after-attestation"
+  ) {
+    DocumentationProblemsGuidePage.preload?.();
+    return;
+  }
+  if (path.startsWith("/guides/")) {
+    ProblemGuidePage.preload?.();
+    return;
+  }
+  if (path.startsWith("/services/")) {
+    DedicatedSeoPage.preload?.();
+    ServicePage.preload?.();
+    return;
+  }
+  if (path === "/faqs") {
+    FaqSection.preload?.();
+    return;
+  }
+  if (path === "/careers") {
+    CareersPage.preload?.();
+    return;
+  }
+  if (getLanguageTranslationByPath(path)) {
+    LanguageTranslationDetailPage.preload?.();
+    return;
+  }
+  if (resolveLegalPolicyByPath(path)) {
+    LegalPage.preload?.();
+    return;
+  }
+  if (getDedicatedPageByPath(path)) {
+    DedicatedSeoPage.preload?.();
+    return;
+  }
+  if (SERVICES.some((s) => s.slug === path)) {
+    ServicePage.preload?.();
+  }
+}
+
+registerRoutePreloader(preloadChunkForRoute);
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -589,9 +1077,16 @@ export default function App() {
     isTransitioningRef: isRouteTransitioningRef,
   });
 
-  // Reset the one-time scroll-to-top hardware back state whenever the user navigates to a new page
+  // Sync the one-time scroll-to-top hardware back state whenever the user navigates to a new page
   useEffect(() => {
-    hasPushedState.current = false;
+    const activeState =
+      typeof window !== "undefined" &&
+      window.history.state &&
+      typeof window.history.state === "object"
+        ? (window.history.state as Record<string, unknown>)
+        : null;
+    hasPushedState.current =
+      currentPath === "/" && Boolean(activeState?.__fgaHomeScrollSentinel);
     hasTriggeredScrollTopOnceThisVisit.current = false;
   }, [currentPath]);
 
@@ -642,11 +1137,31 @@ export default function App() {
   // Global mobile keyboard-safe focus assist so no search bar or form input hides behind soft keyboards
   useMobileKeyboardFocusAssist();
 
-  // Global Haptic Feedback delegation for all buttons, icons, and clickable cards
-  // Triggers ONLY on a clean onClick tap (never on touchstart or scroll gestures)
+  // Global keyboard-style haptic tick delegation for EVERY clickable element across the entire website
+  // Uses passive capture-phase click listener so modals/dropdowns calling stopPropagation() still feel crisp,
+  // while never firing on touchstart or scroll gestures and never interfering with any click handler.
   useEffect(() => {
-    const INTERACTIVE_SELECTOR =
-      'button, a, [role="button"], [role="link"], article[onClick], .fga-clickable-card, summary, select';
+    const INTERACTIVE_SELECTOR = [
+      "button",
+      "a",
+      "summary",
+      "select",
+      "label",
+      "input",
+      "textarea",
+      '[role="button"]',
+      '[role="link"]',
+      '[role="tab"]',
+      '[role="option"]',
+      '[role="menuitem"]',
+      '[role="switch"]',
+      '[role="radio"]',
+      '[role="checkbox"]',
+      '[role="combobox"]',
+      '[tabindex]:not([tabindex="-1"])',
+      ".fga-clickable-card",
+      ".cursor-pointer",
+    ].join(", ");
 
     const handleTouchStartTrack = (e: TouchEvent) => {
       if (e.touches && e.touches.length > 0) {
@@ -660,14 +1175,48 @@ export default function App() {
       }
     };
 
+    const handleTouchCancelTrack = () => {
+      recordHapticTouchCancel();
+    };
+
     const handleInteractiveClickFeedback = (e: MouseEvent) => {
       if (!isCleanTapForHaptic()) return;
-      const target = e.target as HTMLElement | null;
+      const rawTarget = e.target as Node | null;
+      const target =
+        rawTarget instanceof Element
+          ? rawTarget
+          : rawTarget?.parentElement ?? null;
       if (!target || typeof target.closest !== "function") return;
-      const interactiveEl = target.closest(INTERACTIVE_SELECTOR);
-      if (interactiveEl && !interactiveEl.hasAttribute("disabled")) {
-        triggerHaptic(50);
+      if (target.closest('[data-haptic="off"]')) return;
+
+      // 1. Interactive document checklist cards (`role="checkbox"`) across ALL service & guide pages
+      const checkboxEl = target.closest('[role="checkbox"]');
+      const innerInteractive = target.closest("button, a");
+      if (checkboxEl && (!innerInteractive || !checkboxEl.contains(innerInteractive))) {
+        const isNowChecked = checkboxEl.getAttribute("aria-checked") === "true";
+        triggerCheckboxHaptic(isNowChecked);
+        return;
       }
+
+      // 2. All clickable buttons, links, tabs, options, inputs, cards, summaries, and pointer controls
+      const interactiveEl = target.closest(INTERACTIVE_SELECTOR);
+      if (!interactiveEl) return;
+      if (
+        interactiveEl.hasAttribute("disabled") ||
+        interactiveEl.getAttribute("aria-disabled") === "true"
+      ) {
+        return;
+      }
+      // Do not vibrate on full-screen modal backdrop divs
+      if (
+        interactiveEl.tagName === "DIV" &&
+        interactiveEl.classList.contains("fixed") &&
+        interactiveEl.classList.contains("inset-0")
+      ) {
+        return;
+      }
+
+      triggerHaptic(KEYBOARD_TAP_HAPTIC_MS);
     };
 
     window.addEventListener("touchstart", handleTouchStartTrack, {
@@ -676,13 +1225,59 @@ export default function App() {
     window.addEventListener("touchmove", handleTouchMoveTrack, {
       passive: true,
     });
+    window.addEventListener("touchcancel", handleTouchCancelTrack, {
+      passive: true,
+    });
     window.addEventListener("click", handleInteractiveClickFeedback, {
+      capture: true,
       passive: true,
     });
     return () => {
       window.removeEventListener("touchstart", handleTouchStartTrack);
       window.removeEventListener("touchmove", handleTouchMoveTrack);
-      window.removeEventListener("click", handleInteractiveClickFeedback);
+      window.removeEventListener("touchcancel", handleTouchCancelTrack);
+      window.removeEventListener("click", handleInteractiveClickFeedback, {
+        capture: true,
+      });
+    };
+  }, []);
+
+  // Smart idle background preloading of the top core service routes so navigating feels instantaneous (0ms skeleton)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    const topChunks: Array<() => void> = [
+      () => ServicePage.preload?.(),
+      () => ApostilleServicesPage.preload?.(),
+      () => DegreeCertificateApostillePage.preload?.(),
+      () => EmbassyLegalizationPage.preload?.(),
+      () => DocumentSafetyTrustSection.preload?.(),
+      () => ExploreCountriesPage.preload?.(),
+    ];
+
+    const timers: number[] = [];
+    const startTimer = window.setTimeout(() => {
+      topChunks.forEach((preloadFn, idx) => {
+        timers.push(
+          window.setTimeout(() => {
+            if ("requestIdleCallback" in window) {
+              (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(
+                () => preloadFn(),
+                { timeout: 1200 }
+              );
+            } else {
+              preloadFn();
+            }
+          }, idx * 220)
+        );
+      });
+    }, 500);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      timers.forEach((t) => window.clearTimeout(t));
     };
   }, []);
 
@@ -717,9 +1312,14 @@ export default function App() {
           scrollToPageTop("smooth");
           return;
         }
-        // If user already manually scrolled back near the top after sentinel was pushed,
+        // If user already manually scrolled back near the top after sentinel was pushed
+        // (including after returning from a subpage to a sentinel Homepage entry),
         // avoid snapping them downward to an old saved scrollY on sentinel pop.
-        if (hasPushedState.current && currentY <= 400) {
+        if (
+          currentY <= 400 &&
+          (hasPushedState.current ||
+            (event.state && !event.state.__fgaHomeScrollSentinel))
+        ) {
           hasPushedState.current = false;
           hasTriggeredScrollTopOnceThisVisit.current = true;
           return;
@@ -1049,17 +1649,44 @@ export default function App() {
       ? getProblemGuideByPath(currentPath)
       : undefined;
 
-  // Normalize legacy plural /visa-checklists/* paths while preserving /visa-checklist as the directory URL
+  // Normalize legacy plural /visa-checklists/* and common hub shortcut paths cleanly
+  // Listen for SPA navigation requests dispatched from deeply nested components (e.g., QuoteForm -> /thank-you)
   useEffect(() => {
-    if (currentPath === "/visa-checklists") {
+    const handleCustomNavigate = (event: Event) => {
+      const customEvt = event as CustomEvent<{ path?: string }>;
+      const targetPath = customEvt.detail?.path;
+      if (typeof targetPath === "string" && targetPath.startsWith("/")) {
+        navigateTo(targetPath);
+      }
+    };
+    window.addEventListener("fga:navigate", handleCustomNavigate);
+    return () => {
+      window.removeEventListener("fga:navigate", handleCustomNavigate);
+    };
+  }, [navigateTo]);
+
+  useEffect(() => {
+    const HUB_SHORTCUTS: Record<string, string> = {
+      "/visa-checklists": "/visa-checklist",
+      "/faq": "/faqs",
+      "/services": "/apostille-services-india",
+      "/documents": "/apostille-services-india",
+      "/locations": "/locations/delhi",
+      "/guides": "/blog",
+      "/translation": "/services/document-translation",
+      "/verify": "/track-and-verify",
+    };
+
+    const shortcutTarget = HUB_SHORTCUTS[currentPath];
+    if (shortcutTarget) {
       try {
         window.history.replaceState(
           window.history.state || {},
           "",
-          "/visa-checklist"
+          shortcutTarget
         );
       } catch {}
-      setCurrentPath("/visa-checklist");
+      setCurrentPath(shortcutTarget);
     } else if (
       currentPath.startsWith("/visa-checklists/") &&
       activeVisaChecklist &&
@@ -1110,7 +1737,8 @@ export default function App() {
     if (localFound) return;
     let cancelled = false;
     setIsLoadingCloudBlog(true);
-    void fetchPublishedBlogPostsFromFirestore()
+    void import("./services/firestoreDataService")
+      .then((m) => m.fetchPublishedBlogPostsFromFirestore())
       .then((posts) => {
         if (!cancelled) {
           setCloudBlogPosts(posts);
@@ -1131,15 +1759,31 @@ export default function App() {
     : undefined;
 
   // Synchronize per-page title, meta description, canonical URL, OpenGraph, robots, and JSON-LD
+  // Loaded dynamically so initial Homepage render skips parsing the 309KB SEO/schema registry
+  // (server.ts & SSG already inject complete head metadata into the initial HTML).
   useEffect(() => {
-    applyRouteSEO(currentPath);
-    if (isBlogPost && activePost && typeof document !== "undefined") {
-      document.title = activePost.seoTitle || `${activePost.title} | Fatima Global Attestation`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc && (activePost.metaDescription || activePost.excerpt)) {
-        metaDesc.setAttribute("content", activePost.metaDescription || activePost.excerpt);
-      }
-    }
+    let cancelled = false;
+    void import("./utils/seo")
+      .then(({ applyRouteSEO }) => {
+        if (cancelled) return;
+        applyRouteSEO(currentPath);
+        if (isBlogPost && activePost && typeof document !== "undefined") {
+          document.title =
+            activePost.seoTitle ||
+            `${activePost.title} | Fatima Global Attestation`;
+          const metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc && (activePost.metaDescription || activePost.excerpt)) {
+            metaDesc.setAttribute(
+              "content",
+              activePost.metaDescription || activePost.excerpt
+            );
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [currentPath, isBlogPost, activePost]);
 
   return (
@@ -1160,6 +1804,9 @@ export default function App() {
 
       {/* Instant Top Teal Progress Bar (zero page slide/fade transition) */}
       <TopRouteProgressBar isPending={isPendingRoute} routeKey={currentPath} />
+
+      {/* Compositor-only Reading Progress Hairline on long inner guides, countries & service pages */}
+      <ReadingProgressBar currentPath={currentPath} />
 
       {/* Global LocalBusiness (ProfessionalService) JSON-LD Schema */}
       <GlobalSchemaScript />
@@ -1217,7 +1864,22 @@ export default function App() {
               currentPath === "/guides/remove-lamination" ||
               currentPath === "/remove-lamination-from-degree" ||
               currentPath === "/lamination-removal-attestation" ||
+              currentPath === "/guides/state-rac-hrd-directory" ||
+              currentPath === "/state-hrd-directory" ||
+              currentPath === "/rac-directory" ||
+              currentPath === "/guides/hague-convention-apostille-countries-list" ||
+              currentPath === "/hague-apostille-countries" ||
+              currentPath === "/hague-convention-countries" ||
+              currentPath === "/non-hague-countries" ||
+              currentPath === "/guides/ugc-fake-universities-hrd-attestation-india" ||
+              currentPath === "/ugc-fake-universities" ||
+              currentPath === "/fake-universities-india" ||
+              currentPath === "/guides/gulf-pcc-and-kuwait-visa-stamping-india" ||
+              currentPath === "/gulf-pcc-from-india" ||
+              currentPath === "/kuwait-visa-stamping" ||
+              currentPath === "/kuwait-visa-stamping-india" ||
               currentPath === "/guides/documentation-problems-solutions" ||
+              currentPath === "/guides/pre-submission-checklists" ||
               currentPath === "/guides/common-documentation-problems" ||
               currentPath === "/guides/name-mismatch-attestation" ||
               currentPath === "/guides/original-vs-photocopy-attestation" ||
@@ -1262,12 +1924,38 @@ export default function App() {
           currentPath === "/remove-lamination-from-degree" ||
           currentPath === "/lamination-removal-attestation" ? (
           <LaminationRemovalGuidePage onNavigate={navigateTo} />
+        ) : currentPath === "/guides/state-rac-hrd-directory" ||
+          currentPath === "/state-hrd-directory" ||
+          currentPath === "/rac-directory" ? (
+          <StateRacDirectoryPage onNavigate={navigateTo} />
+        ) : currentPath === "/guides/hague-convention-apostille-countries-list" ||
+          currentPath === "/hague-apostille-countries" ||
+          currentPath === "/hague-convention-countries" ||
+          currentPath === "/non-hague-countries" ? (
+          <HagueCountriesDirectoryPage onNavigate={navigateTo} />
+        ) : currentPath === "/guides/ugc-fake-universities-hrd-attestation-india" ||
+          currentPath === "/ugc-fake-universities" ||
+          currentPath === "/fake-universities-india" ? (
+          <UgcFakeUniversitiesPage onNavigate={navigateTo} />
+        ) : currentPath === "/guides/gulf-pcc-and-kuwait-visa-stamping-india" ||
+          currentPath === "/gulf-pcc-from-india" ||
+          currentPath === "/kuwait-visa-stamping" ||
+          currentPath === "/kuwait-visa-stamping-india" ? (
+          <GulfPccKuwaitVisaPage onNavigate={navigateTo} />
+        ) : currentPath === "/guides/pre-submission-checklists" ? (
+          <DocumentationProblemsGuidePage
+            onNavigate={navigateTo}
+            mode="checklists"
+          />
         ) : currentPath === "/guides/documentation-problems-solutions" ||
           currentPath === "/guides/common-documentation-problems" ||
           currentPath === "/guides/name-mismatch-attestation" ||
           currentPath === "/guides/original-vs-photocopy-attestation" ||
           currentPath === "/guides/translation-before-or-after-attestation" ? (
-          <DocumentationProblemsGuidePage onNavigate={navigateTo} />
+          <DocumentationProblemsGuidePage
+            onNavigate={navigateTo}
+            mode="guides"
+          />
         ) : activeProblemGuide ? (
           <ProblemGuidePage
             guide={activeProblemGuide}
@@ -1309,6 +1997,9 @@ export default function App() {
               heading="Your Documents Are Irreplaceable. Here Is How We Protect Them."
               subheading="Every original degree, birth, and marriage certificate received at our Mayur Vihar Phase 1, New Delhi office is protected by a 4-step physical safety protocol, CCTV unboxing video on WhatsApp, and live FGA barcode tracking."
             />
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+              <OfficialVerificationNotice />
+            </div>
           </main>
         ) : currentPath === "/services/document-translation" ||
           currentPath === "/services/translation" ||
@@ -1332,6 +2023,12 @@ export default function App() {
           currentPath === "/saudi-death-claim-assistance" ||
           currentPath === "/saudi-death-compensation-documents" ? (
           <SaudiDeathClaimPage onNavigate={navigateTo} />
+        ) : currentPath === "/services/dataflow-wes-transcript-verification" ? (
+          <DataflowWesPage onNavigate={navigateTo} />
+        ) : currentPath === "/services/affidavit-single-status-magistrate" ? (
+          <AffidavitSingleStatusPage onNavigate={navigateTo} />
+        ) : currentPath === "/services/saudi-visa-stamping-wakala" ? (
+          <SaudiVisaWakalaPage onNavigate={navigateTo} />
         ) : currentPath === "/services/mofa-attestation" ||
           currentPath === "/mofa-attestation" ||
           currentPath === "/mofa-attestation-services" ||
@@ -1425,8 +2122,16 @@ export default function App() {
           currentPath === "/attestation-charges" ||
           currentPath === "/apostille-fees" ? (
           <PricingPage onNavigate={navigateTo} />
+        ) : currentPath === "/apostille-attestation-cost-calculator" ||
+          currentPath === "/cost-calculator" ||
+          currentPath === "/attestation-cost-calculator" ||
+          currentPath === "/apostille-cost-calculator" ||
+          currentPath === "/processing-time-calculator" ? (
+          <CostCalculatorPage onNavigate={navigateTo} />
         ) : currentPath === "/contact-us" || currentPath === "/contact" ? (
           <ContactPage onNavigate={navigateTo} />
+        ) : currentPath === "/thank-you" ? (
+          <ThankYouPage onNavigate={navigateTo} />
         ) : currentPath === "/about-us" ||
           currentPath === "/about" ||
           currentPath === "/why-choose-us" ? (
@@ -1444,6 +2149,23 @@ export default function App() {
             policyKey={activeLegalPolicy.key}
             onNavigate={navigateTo}
           />
+        ) : currentPath === "/b2b-partners" ||
+          currentPath === "/b2b" ||
+          currentPath === "/corporate-partners" ||
+          currentPath === "/agency-partners" ? (
+          <B2BPartnersPage onNavigate={navigateTo} />
+        ) : currentPath === "/corporate-hr-services" ? (
+          <CorporateHrServicesPage onNavigate={navigateTo} />
+        ) : currentPath === "/book-pickup" ||
+          currentPath === "/schedule-pickup" ? (
+          <SchedulePickupPage onNavigate={navigateTo} />
+        ) : currentPath === "/nri-services" ? (
+          <NriServicesPage onNavigate={navigateTo} />
+        ) : currentPath === "/mea-embassy-holidays" ||
+          currentPath === "/embassy-holidays" ? (
+          <EmbassyHolidaysPage onNavigate={navigateTo} />
+        ) : currentPath === "/downloads" ? (
+          <DownloadsTemplatesPage onNavigate={navigateTo} />
         ) : currentPath === "/careers" ? (
           <CareersPage onNavigate={navigateTo} />
         ) : currentPath === "/faqs" ? (
@@ -1546,6 +2268,16 @@ export default function App() {
               <WhyChooseUs onNavigate={navigateTo} />
             </Suspense>
 
+            {/* 7-urgent. Urgent Document Attestation (Fast-Track Service) */}
+            <Suspense fallback={<TestimonialsSkeleton />}>
+              <UrgentAttestationSection onNavigate={navigateTo} />
+            </Suspense>
+
+            {/* 7a. New Delhi HQ & Delhi NCR Same-Day Pickup + Pan-India Coverage Hub */}
+            <Suspense fallback={<TestimonialsSkeleton />}>
+              <DelhiNcrAndPanIndiaHub onNavigate={navigateTo} />
+            </Suspense>
+
             {/* 7b. Transparent 4-Layer Fee Matrix (Simplified Homepage View) */}
             <Suspense fallback={<TestimonialsSkeleton />}>
               <FeeTransparencyMatrix variant="compact" onNavigate={navigateTo} />
@@ -1563,6 +2295,11 @@ export default function App() {
                 </Suspense>
               </div>
             </section>
+
+            {/* Tell Us About Your Need + Real Client Feedback & Google Reviews (Directly Above FAQs) */}
+            <Suspense fallback={<FaqSectionSkeleton />}>
+              <TellUsYourNeedAndFeedback onNavigate={navigateTo} />
+            </Suspense>
 
             {/* FAQs Section */}
             <Suspense fallback={<FaqSectionSkeleton />}>
@@ -1589,6 +2326,9 @@ export default function App() {
 
       {/* Floating WhatsApp & Back-to-Top / Homepage Fake-Agent Guide Action Button */}
       <FloatingWhatsApp currentPath={currentPath} onNavigate={navigateTo} />
+
+      {/* Floating Glassmorphism "Quick Enquiry" Right-Edge Side Tab */}
+      <QuickEnquiryTab currentPath={currentPath} />
 
       {/* Global Shared Priority Call Popup (reused across all Route Finders, Services & Pathways) */}
       <BookPriorityCallModal

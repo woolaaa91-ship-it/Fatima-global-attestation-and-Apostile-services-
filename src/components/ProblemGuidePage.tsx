@@ -2,26 +2,51 @@ import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
   ExternalLink,
   FileSearch,
   Globe2,
+  Phone,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
 import type { ProblemGuideData } from "../data/problemGuides";
-import { getWhatsAppUrl } from "../config/business";
+import { BUSINESS_CONFIG, getWhatsAppUrl } from "../config/business";
 import { scrollToSectionById } from "../utils/modalHistory";
 import { FAQAccordion } from "./FAQAccordion";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { QuoteForm } from "./QuoteForm";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { BookPriorityCallModal } from "./BookPriorityCallModal";
 
 interface ProblemGuidePageProps {
   guide: ProblemGuideData;
   onNavigate: (path: string) => void;
+}
+
+/**
+ * Safely renders **bold** emphasis spans stored in guide data strings
+ * without exposing raw markdown asterisks to readers.
+ */
+function renderInlineEmphasis(
+  text: string,
+  strongClassName = "font-semibold text-[#0A192F]"
+): React.ReactNode {
+  if (!text || !text.includes("**")) return text;
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className={strongClassName}>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
 }
 
 const GuideHeroVisual: React.FC<{
@@ -67,6 +92,8 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
   guide,
   onNavigate,
 }) => {
+  const [isPriorityCallOpen, setIsPriorityCallOpen] = useState(false);
+
   const handleInternalLink = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
@@ -75,12 +102,35 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
     onNavigate(href);
   };
 
+  const cleanTopicLabel = guide.shortLabel.replace(/\s*→\s*/g, " to ").trim();
+  const isQuestionTopic = cleanTopicLabel.endsWith("?");
+  const statementTopic = cleanTopicLabel.replace(/[?.!]+$/, "").trim();
+
+  const midCtaHeading = isQuestionTopic
+    ? "Need Verified Guidance From Our New Delhi Desk?"
+    : `Need Help With ${statementTopic}?`;
+
+  const quoteFormHeading = isQuestionTopic
+    ? "Get Exact Route & Quote From Our Delhi Desk"
+    : `Get Exact Route & Quote for ${statementTopic}`;
+
+  const priorityCallDocument = isQuestionTopic
+    ? guide.id === "does-indian-apostille-expire-validity"
+      ? "MEA Apostille Validity / Expiry"
+      : "MEA Apostille Route & Filing"
+    : statementTopic;
+
+  const priorityCallNote = isQuestionTopic
+    ? `Need route & apostille guidance: ${cleanTopicLabel} Please guide me.`
+    : `Need route & apostille guidance for ${statementTopic}. Please guide me.`;
+
   const sectionAnchors = [
     { id: "the-problem", label: "1. The Problem" },
     { id: "official-rule", label: "2. Official Rules" },
     { id: "how-we-help", label: "3. How We Help" },
     { id: "document-checklist", label: "4. Checklist" },
     { id: "problem-faqs", label: "5. FAQs" },
+    { id: "problem-quote-form", label: "Get Quote" },
   ];
 
   return (
@@ -148,19 +198,40 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
               {/* Direct Featured-Snippet Answer Box */}
               <div className="rounded-xl bg-white/10 border border-teal-400/30 p-4 text-sm sm:text-base text-slate-100 leading-relaxed">
                 <strong className="text-[#F3C969]">Direct Answer: </strong>
-                {guide.quickAnswer}
+                {renderInlineEmphasis(guide.quickAnswer, "font-bold text-white")}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href={getWhatsAppUrl(guide.whatsappMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0F766E] hover:bg-[#0d655e] text-white text-sm sm:text-base font-bold shadow-xs transition-colors"
-                >
-                  <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
-                  <span>{guide.whatsappCtaLabel}</span>
-                </a>
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+                  <a
+                    href={getWhatsAppUrl(guide.whatsappMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm sm:text-base font-extrabold shadow-xs transition-colors text-center"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                    <span>{guide.whatsappCtaLabel}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsPriorityCallOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-teal-400/50 hover:border-[#F3C969] text-white text-sm font-bold transition-colors cursor-pointer text-center"
+                  >
+                    <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                    <span>Book a Priority Call</span>
+                  </button>
+                </div>
+                <p className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>Free scan pre-check before sending originals</span>
+                  <span aria-hidden="true" className="text-slate-500">·</span>
+                  <a
+                    href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                    className="inline-flex items-center gap-1 font-semibold text-teal-300 hover:text-[#F3C969] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    <span>Delhi Desk: {BUSINESS_CONFIG.displayPhone}</span>
+                  </a>
+                </p>
               </div>
             </div>
 
@@ -215,7 +286,7 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
             </p>
             <div className="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
               {guide.theProblem.paragraphs.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
+                <p key={idx}>{renderInlineEmphasis(paragraph)}</p>
               ))}
             </div>
           </section>
@@ -238,61 +309,164 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
               </p>
             </div>
 
-            {/* Scannable Country Status Table (when provided) */}
+            {/* Scannable Country Status Matrix — Mobile Stacked Cards + Desktop Table (Zero Hidden Columns) */}
             {guide.officialRule.statusMatrix &&
               guide.officialRule.statusMatrix.length > 0 && (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="bg-[#0A192F] text-white">
-                        <th className="py-3 px-4 font-bold">Destination</th>
-                        <th className="py-3 px-4 font-bold">
-                          Indian Apostille Valid?
-                        </th>
-                        <th className="py-3 px-4 font-bold">
-                          Official HCCH Status
-                        </th>
-                        <th className="py-3 px-4 font-bold">
-                          Correct Verification Route
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 bg-white">
-                      {guide.officialRule.statusMatrix.map((row) => (
-                        <tr key={row.country} className="align-top">
-                          <td className="py-3.5 px-4 font-bold text-[#0A192F] whitespace-nowrap">
+                <>
+                  <div className="md:hidden space-y-3">
+                    {guide.officialRule.statusMatrix.map((row) => (
+                      <div
+                        key={row.country}
+                        className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs"
+                      >
+                        <div className="bg-[#0A192F] text-white px-4 py-3 flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold">
                             {row.country}
-                          </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            {row.indianApostilleValid === "Yes" ? (
-                              <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F766E]">
-                                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                                <span>Yes (Valid)</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 font-extrabold text-rose-700">
-                                <XCircle className="w-4 h-4 shrink-0" />
-                                <span>No (Not Valid)</span>
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3.5 px-4 text-slate-700">
-                            {row.treatyStatus}
-                          </td>
-                          <td className="py-3.5 px-4 text-slate-700">
-                            {row.requiredProcess}
-                          </td>
+                          </span>
+                          {row.indianApostilleValid === "Yes" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200 shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>Valid</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/40 text-xs font-bold text-rose-200 shrink-0">
+                              <XCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>Not Valid</span>
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-4 space-y-3 text-sm divide-y divide-slate-100">
+                          <div className="space-y-0.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                              Official HCCH Status
+                            </p>
+                            <p className="text-slate-700 leading-relaxed">
+                              {renderInlineEmphasis(row.treatyStatus)}
+                            </p>
+                          </div>
+                          <div className="pt-2.5 space-y-0.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                              Correct Verification Route
+                            </p>
+                            <p className="text-[#0A192F] font-semibold leading-relaxed">
+                              {renderInlineEmphasis(row.requiredProcess)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr className="bg-[#0A192F] text-white">
+                          <th className="py-3 px-4 font-bold">Destination</th>
+                          <th className="py-3 px-4 font-bold">
+                            Indian Apostille Valid?
+                          </th>
+                          <th className="py-3 px-4 font-bold">
+                            Official HCCH Status
+                          </th>
+                          <th className="py-3 px-4 font-bold">
+                            Correct Verification Route
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 bg-white">
+                        {guide.officialRule.statusMatrix.map((row) => (
+                          <tr key={row.country} className="align-top">
+                            <td className="py-3.5 px-4 font-bold text-[#0A192F] whitespace-nowrap">
+                              {row.country}
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              {row.indianApostilleValid === "Yes" ? (
+                                <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F766E]">
+                                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                  <span>Yes (Valid)</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 font-extrabold text-rose-700">
+                                  <XCircle className="w-4 h-4 shrink-0" />
+                                  <span>No (Not Valid)</span>
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-700">
+                              {renderInlineEmphasis(row.treatyStatus)}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-700">
+                              {renderInlineEmphasis(row.requiredProcess)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
-            {/* Scannable Reference Table with Official University / Portal Links (when provided) */}
+            {/* Scannable Reference Table — Mobile Stacked Cards + Desktop Table (Zero Hidden Columns) */}
             {guide.officialRule.comparisonTable && (
               <div className="space-y-2.5">
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="md:hidden space-y-3">
+                  {guide.officialRule.comparisonTable.rows.map((row, rowIdx) => (
+                    <div
+                      key={rowIdx}
+                      className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs"
+                    >
+                      <div className="bg-[#0A192F] text-white px-4 py-3 space-y-0.5">
+                        {guide.officialRule.comparisonTable?.headers[0] && (
+                          <p className="text-[10.5px] font-bold uppercase tracking-wider text-teal-300">
+                            {guide.officialRule.comparisonTable.headers[0]}
+                          </p>
+                        )}
+                        <p className="text-sm font-extrabold leading-snug">
+                          {row.cells[0]}
+                        </p>
+                      </div>
+                      <div className="p-4 space-y-2.5 text-sm divide-y divide-slate-100">
+                        {row.cells.slice(1).map((cell, offsetIdx) => {
+                          const colIdx = offsetIdx + 1;
+                          const colHeader =
+                            guide.officialRule.comparisonTable?.headers[colIdx];
+                          const isLastCell = colIdx === row.cells.length - 1;
+                          return (
+                            <div
+                              key={colIdx}
+                              className={offsetIdx > 0 ? "pt-2.5 space-y-0.5" : "space-y-0.5"}
+                            >
+                              {colHeader && (
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                  {colHeader}
+                                </p>
+                              )}
+                              <p className="text-slate-700 leading-relaxed">
+                                {renderInlineEmphasis(cell)}
+                              </p>
+                              {isLastCell && row.officialUrl && (
+                                <a
+                                  href={row.officialUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 mt-1.5 min-h-[36px] text-xs font-bold text-[#0F766E] hover:text-[#0A192F] underline underline-offset-2 transition-colors"
+                                >
+                                  <span>
+                                    {row.officialLinkLabel ||
+                                      "Visit Official Page"}
+                                  </span>
+                                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="bg-[#0A192F] text-white">
@@ -318,7 +492,9 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
                                     : "text-slate-700"
                                 }`}
                               >
-                                <span className="block">{cell}</span>
+                                <span className="block">
+                                  {renderInlineEmphasis(cell)}
+                                </span>
                                 {cellIdx === row.cells.length - 1 &&
                                   row.officialUrl && (
                                     <a
@@ -360,7 +536,7 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
                     {fact.title}
                   </h3>
                   <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {fact.detail}
+                    {renderInlineEmphasis(fact.detail)}
                   </p>
                 </div>
               ))}
@@ -398,23 +574,31 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
                     {step.title}
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    {step.detail}
+                    {renderInlineEmphasis(step.detail)}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="pt-1">
+            <div className="pt-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
               <a
                 href={getWhatsAppUrl(guide.whatsappMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm sm:text-base font-bold shadow-xs transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm sm:text-base font-extrabold shadow-xs transition-colors text-center"
               >
-                <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
                 <span>{guide.whatsappCtaLabel}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </a>
+              <button
+                type="button"
+                onClick={() => setIsPriorityCallOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#0A192F] hover:bg-[#0F2A4D] text-white text-sm font-bold shadow-xs transition-colors cursor-pointer text-center"
+              >
+                <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                <span>Book a Priority Call</span>
+              </button>
             </div>
           </section>
 
@@ -446,10 +630,86 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
                   className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm sm:text-base text-slate-700 leading-relaxed"
                 >
                   <CheckCircle2 className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
-                  <span>{item}</span>
+                  <span>{renderInlineEmphasis(item)}</span>
                 </li>
               ))}
             </ul>
+          </section>
+
+          {/* Direct New Delhi Desk Action CTA Banner */}
+          <section
+            aria-labelledby="guide-direct-cta-heading"
+            className="rounded-2xl bg-[#0A192F] text-white border border-slate-800 shadow-sm overflow-hidden"
+          >
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-[#0F766E] via-teal-400 to-[#F3C969]"
+            />
+            <div className="p-5 sm:p-7 space-y-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="text-xs font-bold uppercase tracking-wider text-teal-300">
+                    Direct New Delhi Processing Desk · Free Pre-Submission Audit
+                  </p>
+                  <h2
+                    id="guide-direct-cta-heading"
+                    className="text-lg sm:text-2xl font-extrabold font-display tracking-tight text-white leading-snug"
+                  >
+                    {midCtaHeading}
+                  </h2>
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    Send a clear photo or scan on WhatsApp before you courier originals. Our Mayur Vihar Phase 1 desk verifies your exact Notary, SDM, State HRD, MEA Apostille, or Embassy sequence with an upfront written timeline and quote.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full lg:w-auto">
+                  <a
+                    href={getWhatsAppUrl(guide.whatsappMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-extrabold shadow-xs transition-colors text-center"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+                    <span>Send Scan on WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsPriorityCallOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-teal-400/50 hover:border-[#F3C969] text-white text-sm font-bold transition-colors cursor-pointer text-center"
+                  >
+                    <CalendarClock className="w-4 h-4 text-[#F3C969] shrink-0" />
+                    <span>Book a Priority Call</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-semibold text-white">CCTV-Logged Original Handling</span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span>PAN-India Pickup &amp; Insured Delivery</span>
+                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span>100% Confidential</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <a
+                    href={`tel:${BUSINESS_CONFIG.telPhone}`}
+                    className="inline-flex items-center gap-1.5 font-bold text-teal-300 hover:text-[#F3C969] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    <span>{BUSINESS_CONFIG.displayPhone}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSectionById("problem-quote-form", "smooth")}
+                    className="inline-flex items-center gap-1 font-bold text-[#F3C969] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <span>Written Quote Form</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </section>
 
           {/* Official Government & Treaty Reference Sources */}
@@ -485,10 +745,10 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
                   className="flex items-center justify-between gap-3 p-3.5 min-h-[48px] rounded-xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-[#0F766E] transition-colors"
                 >
                   <div className="min-w-0">
-                    <span className="block text-sm font-bold text-[#0A192F]">
+                    <span className="block text-sm font-bold text-[#0A192F] leading-snug">
                       {source.label}
                     </span>
-                    <span className="block text-xs text-slate-500 truncate">
+                    <span className="block text-xs text-slate-500 leading-snug">
                       {source.authority}
                     </span>
                   </div>
@@ -552,11 +812,18 @@ export const ProblemGuidePage: React.FC<ProblemGuidePageProps> = ({
         {/* Direct Enquiry / Pre-Check Form */}
         <section id="problem-quote-form" className="scroll-mt-20">
           <QuoteForm
-            title="Confirm Your Destination Country Route Before Sending Originals"
-            subtitle="Share your destination country, document type, and purpose (study, work, family, or business) for an honest pre-submission route review."
+            title={quoteFormHeading}
+            subtitle="Share your destination country, document status, and timeline for an honest pre-submission review before you send originals."
           />
         </section>
       </main>
+
+      <BookPriorityCallModal
+        isOpen={isPriorityCallOpen}
+        onClose={() => setIsPriorityCallOpen(false)}
+        defaultDocument={priorityCallDocument}
+        defaultNote={priorityCallNote}
+      />
     </div>
   );
 };

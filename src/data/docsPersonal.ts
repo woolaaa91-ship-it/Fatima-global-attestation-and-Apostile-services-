@@ -40,7 +40,7 @@ export const PERSONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     steps: [
       { stepNumber: 1, heading: "Scan Check (Spelling, Language & CRS QR)", detail: "Send a photo on WhatsApp to confirm whether child's name, parent spelling, and QR seal are intact." },
       { stepNumber: 2, heading: "Regional-to-English Translation (If Applicable)", detail: "Prepared in mirror A4 format matching Passport spellings." },
-      { stepNumber: 3, heading: "Delhi SDM / Home Dept + MEA Apostille", detail: "Authenticated seamlessly within 2–3 working days." },
+      { stepNumber: 3, heading: "Delhi SDM / Home Dept + MEA Apostille", detail: "Completed in 2–3 working days at New Delhi counters." },
       { stepNumber: 4, heading: "Embassy Legalization & Express Dispatch", detail: "Stamping completed and returned securely in stiff sleeves." },
     ],
     faqs: [
@@ -371,8 +371,8 @@ export const PERSONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     typicalTimeline: "2–3 working days (Delhi SDM + MEA) · Embassy adds 3–6 working days",
     originalVsCopyRule: "Original executed Stamp Paper Affidavit bearing SDM stamp + clear seal margins.",
     destinationExamples: [
-      { country: "Spain, Italy & Austria", countrySlug: "/countries/italy-attestation", treatyType: "Hague Apostille", pathwaySummary: "Stamp Paper + Notary + SDM → MEA Apostille → Sworn Translation", notes: "Accepted by foreign civil registries / Comune alongside Birth Certificate (for Germany Standesamt, German Mission verification rules apply instead of Indian MEA Apostille)." },
-      { country: "UAE & Philippines/Thailand", countrySlug: "/countries/uae-mofa-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "SDM → MEA Normal → Foreign Embassy", notes: "Required for non-Muslim civil wedding filings or embassy NOC." },
+      { country: "Spain, Italy, Austria & Philippines", countrySlug: "/countries/italy-attestation", treatyType: "Hague Apostille", pathwaySummary: "Stamp Paper + Notary + SDM → MEA Apostille → Sworn Translation", notes: "Accepted by foreign civil registries / Comune alongside Birth Certificate (Philippines accepts Hague Apostille since May 2019; for Germany Standesamt, German Mission/Standesamt Amtshilfe verification applies instead of Indian MEA Apostille)." },
+      { country: "UAE, Qatar & Thailand", countrySlug: "/countries/uae-mofa-attestation", treatyType: "Embassy & MOFA", pathwaySummary: "SDM → MEA Normal → Foreign Embassy", notes: "Required for non-Muslim civil wedding filings or embassy NOC (Thailand requires Embassy legalization until Hague Apostille enters into force on Feb 28, 2027)." },
     ],
     requiredSupportingDocs: [
       "Applicant Passport & Aadhaar copy",
@@ -645,7 +645,7 @@ export const PERSONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     originalVsCopyRule: "Original Doctor-signed Medical Fitness Certificate on clinic/hospital letterhead with Doctor Reg. No. & rubber seal.",
     destinationExamples: [
       { country: "Israel & Europe Work Visas", countrySlug: "/visa-checklist/israel-work-visa", treatyType: "Hague Apostille", pathwaySummary: "Doctor Reg No. + Notary + SDM → MEA Apostille", notes: "Strictly paired with RPO PCC within a tight validity window." },
-      { country: "Russia / CIS MBBS", countrySlug: "/countries/russia", treatyType: "Hague Apostille", pathwaySummary: "SDM → MEA Apostille", notes: "Frequently requires HIV-negative & general fitness endorsement." },
+      { country: "Russia / CIS MBBS", countrySlug: "/countries/russia-attestation", treatyType: "Hague Apostille", pathwaySummary: "SDM → MEA Apostille", notes: "Frequently requires HIV-negative & general fitness endorsement." },
     ],
     requiredSupportingDocs: [
       "Original signed & sealed Medical Fitness Certificate",
@@ -724,7 +724,7 @@ export const PERSONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
     ],
     steps: [
       { stepNumber: 1, heading: "Letterhead & Seal Pre-Check", detail: "Share a scan on WhatsApp—we check company CIN/address, signatory designation, and stamp visibility." },
-      { stepNumber: 2, heading: "Notary & Delhi SDM", detail: "Authenticated seamlessly via Advocate Notary + SDM." },
+      { stepNumber: 2, heading: "Notary & Delhi SDM", detail: "Authenticated directly via Advocate Notary + Delhi SDM." },
       { stepNumber: 3, heading: "MEA Apostille / Embassy Seal", detail: "Stamped at MEA New Delhi and diplomatic mission if Non-Hague." },
       { stepNumber: 4, heading: "Protected Courier Return", detail: "Returned flat with live WhatsApp scan." },
     ],
@@ -1278,7 +1278,7 @@ export const PERSONAL_DOCUMENT_OPTIONS: DocumentOption[] = [
       {
         question: "What is a Driving License Extract (DL Extract) and why does Europe ask for it instead of just the plastic card?",
         answer:
-          "An official RTO Driving License Extract (printed on RTO letterhead or generated via Parivahan Sarathi) proves your original license issue date, vehicle classes, and validity history—European licensing bureaus (UK DVLA, Germany, Italy, Spain, Australia) require an apostilled DL Extract to convert your Indian license.",
+          "An official RTO Driving License Extract (printed on RTO letterhead or generated via Parivahan Sarathi) proves your original license issue date, vehicle classes, and validity history—foreign licensing bureaus (UK DVLA, Italy, Spain, Austria, Australia) commonly require an apostilled DL Extract to convert your Indian license (note: for Germany, Indian MEA Apostille is not accepted under HCCH Art. 12 — use an official RTO Extract + Sworn German Translation instead).",
       },
       {
         question: "How long does Driving License Extract Apostille take in New Delhi?",

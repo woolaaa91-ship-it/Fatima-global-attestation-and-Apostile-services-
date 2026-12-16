@@ -234,9 +234,33 @@ function parseBlogContentToHtml(
         )
         .join("")}</tbody>`;
 
-      blocks.push(
-        `<div class="my-5 overflow-x-auto rounded-xl border border-slate-200 shadow-2xs"><table class="w-full text-left border-collapse text-xs sm:text-sm">${theadHtml}${tbodyHtml}</table></div>`
-      );
+      const mobileRowsHtml = bodyRows
+        .map((row, rowIdx) => {
+          const titleHtml = renderInlineMarkdown(row[0] || "");
+          const previewHtml =
+            headers.length > 2 && row[1]
+              ? `<span class="block text-[11px] text-slate-500 mt-0.5 line-clamp-1">${renderInlineMarkdown(row[1])}</span>`
+              : "";
+          const detailsHtml = headers
+            .slice(1)
+            .map(
+              (headerCell, offset) =>
+                `<div class="space-y-0.5"><dt class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${renderInlineMarkdown(headerCell)}</dt><dd class="text-xs text-slate-700 leading-relaxed">${renderInlineMarkdown(row[offset + 1] || "")}</dd></div>`
+            )
+            .join("");
+          return `<details class="group bg-white"${
+            rowIdx === 0 ? " open" : ""
+          }><summary class="list-none cursor-pointer px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 transition-colors"><span class="min-w-0 flex-1"><span class="block text-sm font-bold text-[#0A192F] leading-snug">${titleHtml}</span>${previewHtml}</span><span class="shrink-0 text-slate-400 text-xs font-semibold group-open:rotate-180 transition-transform" aria-hidden="true">▾</span></summary><dl class="px-3.5 pb-3.5 pt-2.5 space-y-2.5 border-t border-slate-100 bg-slate-50/70">${detailsHtml}</dl></details>`;
+        })
+        .join("");
+
+      const mobileHtml = `<div class="md:hidden my-5 rounded-xl border border-slate-200 shadow-2xs overflow-hidden"><div class="px-3.5 py-2 bg-[#0A192F] text-white flex items-center justify-between gap-2"><span class="text-[11px] font-bold uppercase tracking-wider">${renderInlineMarkdown(
+        headers[0] || "Comparison"
+      )}</span><span class="text-[10px] text-teal-200 font-medium">Tap row to view</span></div><div class="divide-y divide-slate-200">${mobileRowsHtml}</div></div>`;
+
+      const desktopHtml = `<div class="hidden md:block my-5 overflow-x-auto rounded-xl border border-slate-200 shadow-2xs"><table class="w-full text-left border-collapse text-xs sm:text-sm">${theadHtml}${tbodyHtml}</table></div>`;
+
+      blocks.push(`${mobileHtml}${desktopHtml}`);
       continue;
     }
 

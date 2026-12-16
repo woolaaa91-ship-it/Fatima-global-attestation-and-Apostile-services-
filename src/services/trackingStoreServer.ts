@@ -213,8 +213,14 @@ export function isProductionEnvironment(
   envOverride?: NodeJS.ProcessEnv
 ): boolean {
   const env = envOverride || process.env;
-  if (String(env.NODE_ENV || "").trim().toLowerCase() === "production") return true;
-  if (Boolean(env.K_SERVICE || env.RENDER || env.VERCEL || env.FLY_APP_NAME || env.HEROKU_APP_ID || env.DIGITALOCEAN_APP_ID)) {
+  const nodeEnv = String(env.NODE_ENV || "").trim().toLowerCase();
+  if (nodeEnv === "production") return true;
+  if (nodeEnv === "development" || nodeEnv === "test") return false;
+  const kService = String(env.K_SERVICE || "").trim();
+  if (kService && !kService.startsWith("ais-dev-")) {
+    return true;
+  }
+  if (Boolean(env.RENDER || env.VERCEL || env.FLY_APP_NAME || env.HEROKU_APP_ID || env.DIGITALOCEAN_APP_ID)) {
     return true;
   }
   return false;

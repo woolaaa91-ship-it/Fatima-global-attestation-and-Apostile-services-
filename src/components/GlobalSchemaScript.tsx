@@ -90,6 +90,12 @@ export const GLOBAL_PROFESSIONAL_SERVICE_SCHEMA = {
   areaServed: [
     "India",
     "New Delhi",
+    "East Delhi",
+    "North Delhi",
+    "Mayur Vihar",
+    "Rohini",
+    "Bawana",
+    "Delhi NCR",
     "UAE",
     "Saudi Arabia",
     "Qatar",
@@ -141,12 +147,9 @@ export const GLOBAL_PROFESSIONAL_SERVICE_SCHEMA = {
       closes: "18:30",
     },
   ],
-  // Populate with verified external social & Google Business Profile URLs once live
-  sameAs: [],
 };
 
 export function buildServiceJsonLd(service: ServiceSchemaEntry) {
-  const verifiedDate = service.lastVerified || "2026-11-16";
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -156,23 +159,6 @@ export function buildServiceJsonLd(service: ServiceSchemaEntry) {
     url: service.url.startsWith("http")
       ? service.url
       : `${BUSINESS_CONFIG.siteUrl}${service.url}`,
-    author: {
-      "@type": "Person",
-      "@id": `${BUSINESS_CONFIG.siteUrl}/#founder-azad-k`,
-      name: service.authorName || BUSINESS_CONFIG.founderName,
-      jobTitle: BUSINESS_CONFIG.founderTitle,
-      url: `${BUSINESS_CONFIG.siteUrl}/about-us`,
-    },
-    reviewedBy: {
-      "@type": "Person",
-      "@id": `${BUSINESS_CONFIG.siteUrl}/#founder-azad-k`,
-      name: BUSINESS_CONFIG.founderName,
-      jobTitle: BUSINESS_CONFIG.founderTitle,
-      url: `${BUSINESS_CONFIG.siteUrl}/about-us`,
-    },
-    dateModified: verifiedDate,
-    lastReviewed: verifiedDate,
-    lastVerified: verifiedDate,
     provider: {
       "@type": ["LocalBusiness", "ProfessionalService"],
       "@id": `${BUSINESS_CONFIG.siteUrl}/#organization`,
@@ -235,11 +221,18 @@ export function buildBreadcrumbListJsonLd(breadcrumbs: BreadcrumbSchemaEntry[]) 
 
 /**
  * Global LocalBusiness / ProfessionalService JSON-LD Structured Data Component.
- * Route-specific Service, BreadcrumbList, and FAQPage schemas are injected dynamically
- * into <head id="fga-route-structured-data"> by applyRouteSEO() in src/utils/seo.ts
- * so there is never a duplicate BreadcrumbList or FAQPage block.
+ * Route-specific LocalBusiness, Service, BreadcrumbList, and FAQPage schemas are
+ * already injected into <head id="fga-route-structured-data"> by server.ts and
+ * applyRouteSEO() in src/utils/seo.ts, so this component only renders a fallback
+ * if the head schema script is absent or does not declare #organization.
  */
 export const GlobalSchemaScript: React.FC<GlobalSchemaScriptProps> = () => {
+  if (typeof document !== "undefined") {
+    const headSchema = document.getElementById("fga-route-structured-data");
+    if (headSchema?.textContent?.includes("#organization")) {
+      return null;
+    }
+  }
   return (
     <script
       type="application/ld+json"

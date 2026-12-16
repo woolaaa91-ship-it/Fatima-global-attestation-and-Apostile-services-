@@ -402,7 +402,10 @@ export const DocumentSafetyTrustSection: React.FC<DocumentSafetyTrustSectionProp
       </ol>
 
       {/* 2.5 Lamination Removal & Document Preparation Proof Bar (Zero-Scroll Compact Card + Instant Popup Modal) */}
-      <div className="mt-5 sm:mt-7 rounded-2xl bg-gradient-to-r from-[#0B2545] via-[#0F2D52] to-[#0F766E] p-5 sm:p-7 text-white shadow-md">
+      <div
+        data-fga-hide-quick-enquiry="true"
+        className="mt-5 sm:mt-7 rounded-2xl bg-gradient-to-r from-[#0B2545] via-[#0F2D52] to-[#0F766E] p-5 sm:p-7 text-white shadow-md"
+      >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0">
             {/* Dual Clickable Before/After Preview Thumbnails (Opens Zero-Scroll Popup Modal) */}
@@ -695,10 +698,10 @@ export const DocumentSafetyTrustSection: React.FC<DocumentSafetyTrustSectionProp
             {/* Compact Popup Header */}
             <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#0A192F] text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
               <div className="min-w-0 flex-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block truncate">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block leading-snug">
                   Real Delhi Desk Proof · 0% Ink or Paper Tear
                 </span>
-                <h3 className="text-xs sm:text-base font-extrabold text-white font-display truncate">
+                <h3 className="text-xs sm:text-base font-extrabold text-white font-display leading-snug">
                   Safe Lamination Removal (Swipe Before &amp; After)
                 </h3>
               </div>

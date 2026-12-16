@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { ServiceItem, SERVICES } from "../data/services";
+import { getDedicatedPageByPath } from "../data/dedicatedPages";
 import { QuoteForm } from "./QuoteForm";
 import { getWhatsAppUrl, BUSINESS_CONFIG } from "../config/business";
 import {
@@ -23,6 +24,7 @@ import { CountryDirectory } from "./CountryDirectory";
 import { DisclaimerBox } from "./DisclaimerBox";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { DocumentSafetyTrustSection } from "./DocumentSafetyTrustSection";
+import { RequiredDocumentsAndHolidayNotice } from "./RequiredDocumentsAndHolidayNotice";
 import { ServicePathwaySwitcher } from "./ServicePathwaySwitcher";
 import { LiveActivityBadge } from "./LiveActivityBadge";
 import { StickyPageTabs } from "./StickyPageTabs";
@@ -543,9 +545,9 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                       priorityCategory="personal"
                       theme="dark"
                       includeMultipleOption={false}
-                      placeholder="Search or select personal doc (e.g., Birth, Marriage, PCC)..."
+                      placeholder="Search doc (e.g., Birth, Marriage, PCC)..."
                       otherOptionLabel="Other Personal / Civil Document (Specify)"
-                      customPlaceholder="Type personal document (e.g., Adoption Deed, Single Status)..."
+                      customPlaceholder="Type doc (e.g., Adoption Deed, Single Status)..."
                       selectedValue={personalDocState.selectedValue}
                       customValue={personalDocState.customValue}
                       onSelectValue={personalDocState.setSelectedValue}
@@ -853,16 +855,30 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                       </div>
                     </div>
 
-                    <a
-                      href={getWhatsAppUrl(multiPersonalWhatsAppMsg)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
-                    >
-                      <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-                      <span>Ask now</span>
-                    </a>
+                    {selectedPersonalCardIds.length > 0 ? (
+                      <a
+                        href={getWhatsAppUrl(multiPersonalWhatsAppMsg)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors shrink-0"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+                        <span>Ask now</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        title="Select a document first to ask on WhatsApp"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs sm:text-sm font-extrabold shrink-0 cursor-not-allowed select-none opacity-75"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
+                        <span>Ask now</span>
+                      </button>
+                    )}
                   </div>
                 );
 
@@ -1109,20 +1125,32 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                                 )}
                               </div>
                             </div>
-                            <a
-                              href={getWhatsAppUrl(
-                                selectedCoveredListItems.length > 0
-                                  ? `Hello ${BUSINESS_CONFIG.shortName}, I selected the following Personal Documents (Notary + SDM / State Home Dept → MEA Apostille):\n• ${selectedCoveredListItems.join("\n• ")}\n\nPlease share the required process, timeline, and fee breakdown.`
-                                  : `Hello ${BUSINESS_CONFIG.shortName}, I need Personal Document Attestation (Notary + SDM / State Home Dept → MEA Apostille). Please guide me.`
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
-                            >
-                              <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                              <span>Ask now</span>
-                            </a>
+                            {selectedCoveredListItems.length > 0 ? (
+                              <a
+                                href={getWhatsAppUrl(
+                                  `Hello ${BUSINESS_CONFIG.shortName}, I selected the following Personal Documents (Notary + SDM / State Home Dept → MEA Apostille):\n• ${selectedCoveredListItems.join("\n• ")}\n\nPlease share the required process, timeline, and fee breakdown.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                              >
+                                <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                <span>Ask now</span>
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled
+                                aria-disabled="true"
+                                title="Select a document first to ask on WhatsApp"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                              >
+                                <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Ask now</span>
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1306,20 +1334,32 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                                       )}
                                     </div>
                                   </div>
-                                  <a
-                                    href={getWhatsAppUrl(
-                                      selectedEligibleDocs.length > 0
-                                        ? `Hello ${BUSINESS_CONFIG.shortName}, I need ${service.shortTitle} for:\n• ${selectedEligibleDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
-                                        : service.whatsappMessage
-                                    )}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
-                                  >
-                                    <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                                    <span>Ask now</span>
-                                  </a>
+                                  {selectedEligibleDocs.length > 0 ? (
+                                    <a
+                                      href={getWhatsAppUrl(
+                                        `Hello ${BUSINESS_CONFIG.shortName}, I need ${service.shortTitle} for:\n• ${selectedEligibleDocs.join("\n• ")}\n\nPlease share the required route, timeline, and fee breakdown.`
+                                      )}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shrink-0 transition-colors whitespace-nowrap"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                                      <span>Ask now</span>
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      aria-disabled="true"
+                                      title="Select a document first to ask on WhatsApp"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center justify-center min-h-[36px] gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                                    >
+                                      <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                      <span>Ask now</span>
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </li>
@@ -1491,25 +1531,29 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                   Related Authentication Services
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {relatedServicesList.map((rel) => (
-                    <a
-                      key={rel.id}
-                      href={rel.slug}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(rel.slug);
-                      }}
-                      className="p-3 text-left rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200/80 hover:border-teal-200 transition-colors group flex flex-col justify-between"
-                    >
-                      <span className="text-xs font-bold text-slate-900 group-hover:text-teal-900 break-words leading-snug">
-                        {rel.shortTitle}
-                      </span>
-                      <span className="text-[11px] text-teal-700 flex items-center gap-1 mt-2">
-                        <span>View details</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </a>
-                  ))}
+                  {relatedServicesList.map((rel) => {
+                    const canonicalHref =
+                      getDedicatedPageByPath(rel.slug)?.slug || rel.slug;
+                    return (
+                      <a
+                        key={rel.id}
+                        href={canonicalHref}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(canonicalHref);
+                        }}
+                        className="p-3 text-left rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200/80 hover:border-teal-200 transition-colors group flex flex-col justify-between"
+                      >
+                        <span className="text-xs font-bold text-slate-900 group-hover:text-teal-900 break-words leading-snug">
+                          {rel.shortTitle}
+                        </span>
+                        <span className="text-[11px] text-teal-700 flex items-center gap-1 mt-2">
+                          <span>View details</span>
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1525,10 +1569,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Compass className="w-4 h-4 text-teal-400 shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-xs font-bold block truncate">
+                      <span className="text-xs font-bold block leading-snug">
                         Document Route Finder
                       </span>
-                      <span className="text-[11px] text-slate-300 block truncate">
+                      <span className="text-[11px] text-slate-300 block leading-snug">
                         Check your exact country &amp; document route
                       </span>
                     </div>
@@ -1547,10 +1591,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                   <div className="flex items-center gap-2.5 min-w-0">
                     <BookOpen className="w-4 h-4 text-teal-700 shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-xs font-bold block truncate">
+                      <span className="text-xs font-bold block leading-snug">
                         Knowledge Centre &amp; Guides
                       </span>
-                      <span className="text-[11px] text-teal-800 block truncate">
+                      <span className="text-[11px] text-teal-800 block leading-snug">
                         Read procedural &amp; country checklists
                       </span>
                     </div>
@@ -1559,6 +1603,22 @@ export const ServicePage: React.FC<ServicePageProps> = ({ service, onNavigate })
                 </a>
               </div>
             </section>
+
+            {/* Standard Required Documents & MEA/Embassy Working-Days Holiday Notice */}
+            <RequiredDocumentsAndHolidayNotice
+              variant={
+                service.slug.includes("commercial")
+                  ? "commercial"
+                  : service.slug.includes("personal")
+                  ? "personal"
+                  : service.slug.includes("educational") ||
+                    service.slug.includes("hrd")
+                  ? "educational"
+                  : "general"
+              }
+              contextLabel={service.shortTitle}
+              onNavigate={onNavigate}
+            />
 
             {/* Human-Touching Editorial Quote ("The Journey of Your Document") */}
             <StoryQuote

@@ -65,8 +65,20 @@ function getCleanLocationName(h1: string): string {
 
 
 
+function isDelhiNcrSatelliteCity(nameOrSlug: string): boolean {
+  const lower = nameOrSlug.toLowerCase();
+  return (
+    lower.includes("noida") ||
+    lower.includes("gurugram") ||
+    lower.includes("gurgaon") ||
+    lower.includes("faridabad") ||
+    lower.includes("ghaziabad")
+  );
+}
+
 export function buildCityFaqs(cityName: string): FAQItem[] {
   const isDelhi = cityName.toLowerCase().includes("delhi");
+  const isNcrSatellite = !isDelhi && isDelhiNcrSatelliteCity(cityName);
   const hrdProfile = getStateHrdAuthorityProfile(cityName);
 
   if (isDelhi) {
@@ -122,12 +134,15 @@ export function buildCityFaqs(cityName: string): FAQItem[] {
   return [
     {
       question: "Do I need to travel to Delhi for attestation?",
-      answer: `No. We understand that sending original documents can be stressful, so here is exactly what you need to do: share a clear scan on WhatsApp first for a pre-submission audit, then send your documents via tracked courier from ${cityName} to our Mayur Vihar Phase 1, New Delhi office. We complete the stamping and courier them securely back to you.`,
+      answer: isNcrSatellite
+        ? `No. Our Mayur Vihar Phase 1, New Delhi headquarters is right next to ${cityName}, so we arrange same-day doorstep executive pickup and return delivery across ${cityName}—or you can visit our Mayur Vihar Phase 1 desk directly by appointment after a quick WhatsApp scan audit.`
+        : `No. We understand that sending original documents can be stressful, so here is exactly what you need to do: share a clear scan on WhatsApp first for a pre-submission audit, then send your documents via tracked courier from ${cityName} to our Mayur Vihar Phase 1, New Delhi office. We complete the stamping and courier them securely back to you.`,
     },
     {
       question: "How will I get my original documents back?",
-      answer:
-        "Once the final attestation is complete, we share a photo of the final document. We then dispatch it via insured, trackable courier (like BlueDart) to your address. The tracking number is shared with you on WhatsApp immediately.",
+      answer: isNcrSatellite
+        ? `Once the final attestation or MEA Apostille is complete, we share a high-resolution scan of your stamped document on WhatsApp first, then deliver it safely back to your ${cityName} home or office via same-day NCR executive hand delivery or insured tracked courier.`
+        : "Once the final attestation is complete, we share a photo of the final document. We then dispatch it via insured, trackable courier (like BlueDart) to your address. The tracking number is shared with you on WhatsApp immediately.",
     },
     {
       question: `What if my name is spelled differently on my ${cityName} degree vs. my passport?`,
@@ -135,9 +150,12 @@ export function buildCityFaqs(cityName: string): FAQItem[] {
         "Don't panic—this is one of the most common issues we solve for students and professionals across India. If your name or your parents' name has a spelling variation or initial difference between your degree and passport, our New Delhi legal desk drafts a 'One and the Same Person' Affidavit and gets it notarized, SDM-authenticated, and MEA-apostilled alongside your certificate so your visa application proceeds smoothly.",
     },
     {
-      question: "How long does courier pickup and delivery take?",
-      answer:
-        "Courier transit usually takes 2-4 business days each way, depending on the city. We provide tracking details.",
+      question: isNcrSatellite
+        ? `How fast is doorstep pickup and delivery in ${cityName}?`
+        : "How long does courier pickup and delivery take?",
+      answer: isNcrSatellite
+        ? `Same-day or next-day secure doorstep pickup and return delivery is available across ${cityName} and Delhi NCR directly from our Mayur Vihar Phase 1, New Delhi desk, with a digital receipt and live FGA tracking ID.`
+        : "Courier transit usually takes 2-4 business days each way, depending on the city. We provide tracking details.",
     },
     {
       question: `Are you a government office in ${cityName}?`,
@@ -149,7 +167,7 @@ export function buildCityFaqs(cityName: string): FAQItem[] {
     },
     {
       question: `When is State HRD in ${cityName} mandatory vs. the 2–3 day Delhi SDM route?`,
-      answer: `State HRD from ${hrdProfile.nodalCity} is mandatory for Saudi Arabia Cultural Mission (SACM), Kuwait Embassy, and specific European universities (such as certain Italian DOV or German programs) that explicitly demand State Education Secretariat authentication. For most USA, UK, European Apostille, and UAE/Qatar/Oman work visas, the 2–3 working day Delhi SDM + MEA route is legally accepted.`,
+      answer: `State HRD from ${hrdProfile.nodalCity} is mandatory for Qatar Embassy degree attestations, Saudi Arabia Cultural Mission (SACM) / Mosadaqa where demanded, Kuwait Embassy degrees, and specific European universities (such as Italian DOV or German programs) that explicitly demand State Education Secretariat authentication. For most USA, UK, European Apostille, and UAE/Oman/Bahrain work visas, the 2–3 working day Delhi SDM + MEA route is legally accepted.`,
     },
     {
       question: `Can you attest Birth and Marriage certificates issued in ${cityName}?`,
@@ -229,7 +247,7 @@ export function getCityDocumentCheckOptions(
         badge: "MCD / NDMC",
         h3Title: "Birth Certificates (MCD & Delhi Registrar)",
         issuingBodies:
-          "MCD (Municipal Corporation of Delhi - North/South/East), NDMC, Delhi Cantonment Board, Sub-Registrar Office",
+          "MCD (Municipal Corporation of Delhi), NDMC, Delhi Cantonment Board, Sub-Registrar Office",
         primaryPathTitle: "Delhi SDM Route → MEA Apostille / Embassy Legalization",
         primaryPathDesc:
           "Municipal birth certificates issued in Delhi are authenticated by the Sub-Divisional Magistrate (SDM) followed by the Ministry of External Affairs (MEA) Apostille for visa, PR, or family reunion abroad.",
@@ -356,7 +374,7 @@ export function getCityDocumentCheckOptions(
       officialFee: "₹50 per MEA Apostille sticker",
       steps: [
         `Courier Pickup from your address in ${cityName}`,
-        `SDM / State Home Department Verification in New Delhi`,
+        `Delhi SDM (New Delhi) or ${hrdProfile.stateLabel} Home Department (${hrdProfile.nodalCity}) Verification`,
         `Ministry of External Affairs (MEA) Apostille (CPV Division)`,
         `Tracked Courier Return to ${cityName}`,
       ],
@@ -377,7 +395,7 @@ export function getCityDocumentCheckOptions(
       officialFee: "₹50 per MEA Apostille sticker",
       steps: [
         `Courier Pickup from your address in ${cityName}`,
-        `SDM / State Home Dept Attestation in New Delhi`,
+        `Delhi SDM (New Delhi) or ${hrdProfile.stateLabel} Home Dept (${hrdProfile.nodalCity}) Attestation`,
         `Ministry of External Affairs (MEA) Apostille / Normal Attestation`,
         `Consular Legalization at UAE / Saudi Embassy (for Gulf visas)`,
       ],
@@ -439,6 +457,8 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
     cityName.toLowerCase().includes("delhi") ||
     slug.includes("delhi") ||
     slug.endsWith("-delhi");
+  const isNcrSatellite =
+    !isDelhi && (isDelhiNcrSatelliteCity(cityName) || isDelhiNcrSatelliteCity(slug));
 
   const dedicatedLocationData = getDedicatedPageByPath(slug);
   const hrdProfile = getStateHrdAuthorityProfile(cityName);
@@ -675,7 +695,7 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
       "@type": "ItemList",
       name: "Pan-India Apostille & Attestation State Locations",
       description:
-        "Dedicated MEA Apostille, State HRD, and Embassy Attestation service pages across all 36 Indian States and Union Territories.",
+        "Dedicated MEA Apostille, State HRD, and Embassy Attestation service pages across all 28 Indian States and 8 Union Territories.",
       numberOfItems: ALL_36_INDIAN_STATES_AND_UTS.length,
       itemListElement: ALL_36_INDIAN_STATES_AND_UTS.map((stateItem, index) => ({
         "@type": "ListItem",
@@ -765,8 +785,8 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <a
-              href="/#locations"
-              onClick={(e) => handleLinkClick(e, "/#locations")}
+              href="/#delhi-ncr-pan-india-hub"
+              onClick={(e) => handleLinkClick(e, "/#delhi-ncr-pan-india-hub")}
               className="hover:text-[#0A192F] transition-colors shrink-0"
             >
               Locations
@@ -795,7 +815,13 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-200 text-xs font-bold">
               <Truck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span>{isDelhi ? "Same-Day CP Desk Pickup" : `Doorstep Courier in ${cityName}`}</span>
+              <span>
+                {isDelhi
+                  ? "Same-Day Delhi NCR Pickup"
+                  : isNcrSatellite
+                  ? `Same-Day Doorstep Pickup in ${cityName}`
+                  : `Doorstep Courier in ${cityName}`}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-200 text-xs font-bold">
               <Stamp className="w-3.5 h-3.5 text-amber-300 shrink-0" />
@@ -803,7 +829,11 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span>{isDelhi ? "Mayur Vihar Phase 1 Office" : "Coordinated via New Delhi Desk"}</span>
+              <span>
+                {isDelhi || isNcrSatellite
+                  ? "Mayur Vihar Phase 1 HQ Desk"
+                  : "Coordinated via New Delhi Desk"}
+              </span>
             </span>
           </div>
 
@@ -974,7 +1004,7 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
 
               {/* SEO Crawlability: Hidden sr-only HTML links for all 36 Indian States & UTs */}
               <nav
-                aria-label="All 36 Indian States and Union Territories Apostille & Attestation Pages"
+                aria-label="All 28 Indian States and 8 Union Territories Apostille & Attestation Pages"
                 className="sr-only"
               >
                 <ul>
@@ -1206,7 +1236,7 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
                     SDM Attestation in Delhi
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Need rapid Sub-Divisional Magistrate (SDM) counter-verification before MEA Apostille or UAE/Qatar Embassy attestation? We coordinate authentic Notary Public + New Delhi SDM stamping for DU, JNU, IP University, IGNOU degrees and Delhi MCD birth/marriage certificates without requiring you to queue at magistrate offices.
+                    Need rapid Sub-Divisional Magistrate (SDM) counter-verification before MEA Apostille, UAE Embassy, or Qatar personal document attestation (note: Qatar Embassy degrees strictly require State HRD)? We coordinate authentic Notary Public + New Delhi SDM stamping for DU, JNU, IP University, IGNOU degrees and Delhi MCD birth/marriage certificates without requiring you to queue at magistrate offices.
                   </p>
                 </div>
                 <p className="text-[11px] font-semibold text-teal-900 bg-white border border-teal-100 rounded-lg px-3 py-2 leading-relaxed">
@@ -1329,9 +1359,9 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
                 MEA Apostille for 120+ Hague Countries
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {isDelhi
-                  ? "For UK, USA, Italy, France, Austria, Netherlands, Spain, Australia, Canada, Oman & Bahrain. We coordinate SDM/HRD verification and MEA QR Apostille directly from our New Delhi desk."
-                  : `For UK, USA, Italy, France, Austria, Netherlands, Spain, Australia, Canada, Oman & Bahrain. We arrange tracked pickup in ${cityName}, complete SDM/HRD + MEA Apostille at our New Delhi desk, and courier safely back.`}
+                {isDelhi || isNcrSatellite
+                  ? `For UK, USA, Italy, France, Austria, Netherlands, Spain, Australia, Canada, Oman, Bahrain & Vietnam (since Sep 2026). We arrange same-day doorstep pickup in ${isDelhi ? "Delhi NCR" : cityName} and complete SDM/HRD + MEA QR Apostille directly from our New Delhi desk.`
+                  : `For UK, USA, Italy, France, Austria, Netherlands, Spain, Australia, Canada, Oman, Bahrain & Vietnam (since Sep 2026). We arrange tracked pickup in ${cityName}, complete SDM/HRD + MEA Apostille at our New Delhi desk, and courier safely back.`}
               </p>
             </div>
 
@@ -1344,9 +1374,9 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
                 Gulf &amp; Non-Hague Embassy Attestation
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {isDelhi
-                  ? "For UAE, Qatar, Kuwait, Mainland China, Egypt & Vietnam. We handle MEA Normal Attestation and Foreign Embassy consular stamping in New Delhi, followed by MOFA where required."
-                  : `For UAE, Qatar, Kuwait, Mainland China, Egypt & Vietnam. We coordinate MEA Normal Attestation and Foreign Embassy consular stamping in New Delhi for ${cityName} applicants, followed by MOFA.`}
+                {isDelhi || isNcrSatellite
+                  ? `For UAE, Qatar, Kuwait, Mainland China (Art. 12), Malaysia, Thailand & Egypt. We handle MEA Normal Attestation and Foreign Embassy consular stamping in New Delhi for ${isDelhi ? "Delhi NCR" : cityName} clients, followed by MOFA where required.`
+                  : `For UAE, Qatar, Kuwait, Mainland China (Art. 12), Malaysia, Thailand & Egypt. We coordinate MEA Normal Attestation and Foreign Embassy consular stamping in New Delhi for ${cityName} applicants, followed by MOFA.`}
               </p>
             </div>
           </div>
@@ -1512,16 +1542,30 @@ export const CityLandingPage: React.FC<CityLandingPageProps> = ({
                           </div>
                         </div>
 
-                        <a
-                          href={citySelectedDocsWhatsappHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center justify-center min-h-[40px] gap-1.5 px-4 py-2 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shadow-xs transition-colors shrink-0 whitespace-nowrap"
-                        >
-                          <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
-                          <span>Ask now</span>
-                        </a>
+                        {selectedCityDocIds.length > 0 ? (
+                          <a
+                            href={citySelectedDocsWhatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center justify-center min-h-[40px] gap-1.5 px-4 py-2 rounded-full bg-[#12A652] hover:bg-[#0f9147] text-white text-xs font-extrabold shadow-xs transition-colors shrink-0 whitespace-nowrap"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5 text-white shrink-0" />
+                            <span>Ask now</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            aria-disabled="true"
+                            title="Select a document first to ask on WhatsApp"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center justify-center min-h-[40px] gap-1.5 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-slate-400 text-xs font-extrabold shrink-0 cursor-not-allowed select-none whitespace-nowrap opacity-75"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>Ask now</span>
+                          </button>
+                        )}
                       </div>
 
                       <button

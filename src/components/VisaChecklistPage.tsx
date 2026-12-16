@@ -22,7 +22,9 @@ import {
 import {
   VISA_CHECKLIST_COUNTRIES,
   VISA_CHECKLIST_PAGES,
+  VISA_COUNTRY_SEARCH_ALIASES,
   getRotatingPopularItems,
+  getVisaCountryRouteLabel,
   type VisaChecklistData,
   type VisaTypeSlug,
 } from "../data/visaChecklists";
@@ -43,6 +45,11 @@ import { StickyPageTabs, type PageTabItem } from "./StickyPageTabs";
 import { DocumentSafetyTrustSection } from "./DocumentSafetyTrustSection";
 import { DirectWhatsAppConsultationBox } from "./DirectWhatsAppConsultationBox";
 import { QuoteForm } from "./QuoteForm";
+import { VisaCountryCombobox } from "./VisaCountryCombobox";
+import {
+  isBlockedDestinationQuery,
+  BLOCKED_DESTINATION_MESSAGE,
+} from "../utils/countryRestrictions";
 
 interface VisaChecklistPageProps {
   checklist: VisaChecklistData;
@@ -64,7 +71,11 @@ const VISA_PAGE_TABS: PageTabItem[] = [
   { id: "visa-checklist-cards-section", label: "1. Visa Checklist", icon: "services" },
   { id: "document-safety-section", label: "2. Document Safety", icon: "safety" },
   { id: "visa-human-tips-section", label: "3. VFS & Embassy Tips", icon: "process" },
-  { id: "all-visa-directory-section", label: "4. All 64 Countries", icon: "finder" },
+  {
+    id: "all-visa-directory-section",
+    label: `4. All ${VISA_CHECKLIST_COUNTRIES.length} Countries`,
+    icon: "finder",
+  },
   { id: "visa-checklist-faq-section", label: "5. FAQs", icon: "faqs" },
 ];
 
@@ -100,8 +111,7 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
     router.push(path);
   };
 
-  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const nextCountrySlug = e.target.value;
+  const handleCountrySelect = (nextCountrySlug: string) => {
     const nextPath = `/visa-checklist/${nextCountrySlug}-${checklist.visaType}`;
     router.push(nextPath);
   };
@@ -129,11 +139,17 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
         return false;
       }
       if (!query) return true;
+      const aliases = VISA_COUNTRY_SEARCH_ALIASES[item.countrySlug] || [];
       return (
         item.countryName.toLowerCase().includes(query) ||
+        item.countrySlug.toLowerCase().includes(query) ||
         item.visaSubtypeNote.toLowerCase().includes(query) ||
         item.visaTypeDisplay.toLowerCase().includes(query) ||
-        item.isoCode.toLowerCase().includes(query)
+        item.isoCode.toLowerCase().includes(query) ||
+        getVisaCountryRouteLabel(item.countrySlug, item.isHagueMember)
+          .toLowerCase()
+          .includes(query) ||
+        aliases.some((alias) => alias.includes(query))
       );
     });
   }, [directorySearch, directoryFilter]);
@@ -191,7 +207,9 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0B2545] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>View All 64 Countries (128 Visa Checklists)</span>
+            <span>
+              View All {VISA_CHECKLIST_COUNTRIES.length} Countries ({VISA_CHECKLIST_PAGES.length} Visa Checklists)
+            </span>
           </a>
         </div>
       </div>
@@ -218,7 +236,7 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-bold text-[#F3C969] transition-colors"
             >
               <Globe2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Browse All 64 Countries Directory</span>
+              <span>Browse All {VISA_CHECKLIST_COUNTRIES.length} Countries Directory</span>
             </a>
           </div>
 
@@ -256,12 +274,12 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
                 onClick={(e) => handleLinkClick(e, "/visa-checklist")}
                 className="text-xs font-bold text-teal-300 hover:text-white underline underline-offset-4 transition-colors"
               >
-                Open Full 64-Country Visa Checklist Hub →
+                Open Full {VISA_CHECKLIST_COUNTRIES.length}-Country Visa Checklist Hub →
               </a>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Dropdown 1: Select Country */}
+              {/* Dropdown 1: Searchable Select Country */}
               <div>
                 <label
                   htmlFor="visa-checklist-country-select"
@@ -269,21 +287,13 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
                 >
                   1. Select Country ({VISA_CHECKLIST_COUNTRIES.length} Countries Available)
                 </label>
-                <div className="relative">
-                  <select
-                    id="visa-checklist-country-select"
-                    value={checklist.countrySlug}
-                    onChange={handleCountryChange}
-                    className="w-full appearance-none rounded-xl bg-slate-950 border border-teal-500/50 hover:border-teal-400 focus:border-teal-300 text-white text-sm font-semibold px-3.5 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
-                  >
-                    {VISA_CHECKLIST_COUNTRIES.map((c) => (
-                      <option key={c.countrySlug} value={c.countrySlug}>
-                        {c.countryName} ({c.isHagueMember ? "Hague Apostille" : "Embassy Attestation"})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-teal-300 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
-                </div>
+                <VisaCountryCombobox
+                  id="visa-checklist-country-select"
+                  value={checklist.countrySlug}
+                  onChange={handleCountrySelect}
+                  theme="dark"
+                  ariaLabel={`Select Country (${VISA_CHECKLIST_COUNTRIES.length} Countries Available)`}
+                />
               </div>
 
               {/* Dropdown 2: Select Visa Type */}
@@ -766,37 +776,65 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
               </button>
             </form>
 
-            <div ref={directoryGridRef} className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 transition-all duration-300 ease-in-out scroll-mt-24">
-              {visibleDirectoryPages.map((item) => {
-                const isActive = item.slug === checklist.slug;
-                return (
-                  <a
-                    key={item.slug}
-                    href={item.slug}
-                    onClick={(e) => handleLinkClick(e, item.slug)}
-                    className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
-                      isActive
-                        ? "bg-[#0B2545] text-white border-[#0B2545]"
-                        : "bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#0F766E] hover:text-[#0F766E]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <CountryFlag
-                        isoCode={item.isoCode}
-                        countryName={item.countryName}
-                        size="sm"
-                        className="!w-4 !h-3 rounded-xs shrink-0"
-                      />
-                      <span className="truncate">
-                        {item.countryName}{" "}
-                        {item.visaType === "student-visa" ? "Student Visa" : "Work Visa"}
-                      </span>
-                    </div>
-                    <ArrowRight className="w-3 h-3 shrink-0 opacity-60" />
-                  </a>
-                );
-              })}
-            </div>
+            {visibleDirectoryPages.length > 0 ? (
+              <div ref={directoryGridRef} className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 transition-all duration-300 ease-in-out scroll-mt-24">
+                {visibleDirectoryPages.map((item) => {
+                  const isActive = item.slug === checklist.slug;
+                  return (
+                    <a
+                      key={item.slug}
+                      href={item.slug}
+                      onClick={(e) => handleLinkClick(e, item.slug)}
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
+                        isActive
+                          ? "bg-[#0B2545] text-white border-[#0B2545]"
+                          : "bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#0F766E] hover:text-[#0F766E]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CountryFlag
+                          isoCode={item.isoCode}
+                          countryName={item.countryName}
+                          size="sm"
+                          className="!w-4 !h-3 rounded-xs shrink-0"
+                        />
+                        <span className="truncate">
+                          {item.countryName}{" "}
+                          {item.visaType === "student-visa" ? "Student Visa" : "Work Visa"}
+                        </span>
+                      </div>
+                      <ArrowRight className="w-3 h-3 shrink-0 opacity-60" />
+                    </a>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                ref={directoryGridRef}
+                role={isBlockedDestinationQuery(directorySearch) ? "alert" : "status"}
+                className={`rounded-xl border p-6 text-center space-y-2.5 scroll-mt-24 ${
+                  isBlockedDestinationQuery(directorySearch)
+                    ? "bg-red-50/70 border-red-200 text-red-800"
+                    : "bg-slate-50 border-slate-200 text-slate-600"
+                }`}
+              >
+                <p className="text-xs sm:text-sm font-bold">
+                  {isBlockedDestinationQuery(directorySearch)
+                    ? BLOCKED_DESTINATION_MESSAGE
+                    : `No country visa checklist matched "${directorySearch.trim()}".`}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirectorySearch("");
+                    setDirectoryFilter("all");
+                  }}
+                  className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#0B2545] hover:bg-slate-100 cursor-pointer"
+                >
+                  Reset Search
+                </button>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               {directorySearch.trim() === "" &&
@@ -842,11 +880,10 @@ export const VisaChecklistPage: React.FC<VisaChecklistPageProps> = React.memo(({
             subjectName={`${checklist.countryName} ${checklist.visaTypeDisplay}`}
             shortName={checklist.countryName}
             countryIsoCode={checklist.isoCode}
-            routeBadge={
+            routeBadge={getVisaCountryRouteLabel(
+              checklist.countrySlug,
               checklist.isHagueMember
-                ? "MEA Hague Apostille"
-                : `${checklist.countryName} Embassy Attestation`
-            }
+            )}
           />
 
           <QuoteForm

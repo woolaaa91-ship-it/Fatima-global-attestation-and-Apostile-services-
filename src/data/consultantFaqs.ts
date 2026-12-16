@@ -206,7 +206,7 @@ export const VISA_HUB_FAQS: ConsultantFaqEntry[] = [
     question:
       "Should I get my documents translated before or after the MEA Apostille / Embassy Attestation?",
     answer:
-      "Always complete State HRD/SDM and MEA Apostille (or Embassy Attestation) on your original Indian certificate first. Once the government stamps and QR Apostille sticker are affixed on the back of your document, we perform the certified translation (into Italian, German, Spanish, French, Portuguese, or Arabic) so that the translation also includes the official authentication serial numbers.",
+      "Always complete State HRD/SDM and MEA Apostille (or Embassy Attestation) on your original Indian certificate first. Once the government stamps and QR Apostille sticker are affixed on the back of your document, we perform the certified translation (into Italian, Spanish, French, Portuguese, Greek, or Arabic) so that the translation also includes the official authentication serial numbers. (Note: for Germany, Indian MEA Apostille is not accepted under HCCH Art. 12, so Sworn German Translation is performed directly on the clean original certificate.)",
   },
   {
     question:

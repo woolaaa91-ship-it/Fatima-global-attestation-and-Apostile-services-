@@ -69,6 +69,32 @@ export const BUSINESS_CONFIG = {
   sundayHours: "Sunday: Closed (WhatsApp enquiries monitored periodically)",
 
   /**
+   * Verified Google Business Profile / Maps listing URL (Mayur Vihar Phase 1, New Delhi).
+   * Replace googleReviewUrl with your direct g.page/r/.../review short link once generated in GBP.
+   */
+  googleMapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=Fatima+Global+Attestation+147+Ground+Floor+Pocket+5+DDA+Flats+Mayur+Vihar+Phase+1+New+Delhi+110091",
+  googleReviewUrl:
+    "https://www.google.com/maps/search/?api=1&query=Fatima+Global+Attestation+147+Ground+Floor+Pocket+5+DDA+Flats+Mayur+Vihar+Phase+1+New+Delhi+110091",
+
+  /**
+   * Optional comma-separated verified off-page profile URLs (Google Business Profile,
+   * Justdial, IndiaMART, Sulekha, LinkedIn, Instagram) injected into Schema.org `sameAs`.
+   */
+  sameAsUrls: (() => {
+    const raw =
+      (typeof import.meta !== "undefined"
+        ? (import.meta as any).env?.VITE_SAME_AS_URLS
+        : undefined) ||
+      (typeof process !== "undefined" ? process.env?.VITE_SAME_AS_URLS : undefined) ||
+      "";
+    return String(raw)
+      .split(",")
+      .map((u) => u.trim())
+      .filter((u) => /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i.test(u));
+  })(),
+
+  /**
    * Mandatory Regulatory Disclaimer
    */
   disclaimer:

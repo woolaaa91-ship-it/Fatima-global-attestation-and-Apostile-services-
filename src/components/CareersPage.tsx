@@ -13,7 +13,7 @@ import {
   FileCheck,
   Headphones,
 } from 'lucide-react';
-import { BUSINESS_CONFIG } from '../config/business';
+import { BUSINESS_CONFIG, getWhatsAppUrl } from '../config/business';
 import { trackWhatsAppClick } from '../utils/analytics';
 
 interface OpenPosition {
@@ -62,8 +62,9 @@ const OPEN_POSITIONS: OpenPosition[] = [
   },
 ];
 
-const CAREERS_WHATSAPP_URL =
-  'https://wa.me/919310862661?text=Hi,%20I%20want%20to%20apply%20for%20a%20job%20at%20Fatima%20Global.';
+const CAREERS_WHATSAPP_URL = getWhatsAppUrl(
+  'Hi, I want to apply for a job at Fatima Global.'
+);
 
 export const CareersPage: React.FC = React.memo(() => {
   return (
@@ -137,7 +138,13 @@ export const CareersPage: React.FC = React.memo(() => {
             href={CAREERS_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackWhatsAppClick('/careers')}
+            onClick={() =>
+              trackWhatsAppClick(
+                '/careers',
+                'Careers Banner Send Resume on WhatsApp',
+                CAREERS_WHATSAPP_URL
+              )
+            }
             className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md transition-all shrink-0"
           >
             <MessageCircle className="w-4 h-4" />
@@ -209,12 +216,21 @@ export const CareersPage: React.FC = React.memo(() => {
 
                 <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <a
-                    href={`https://wa.me/919310862661?text=${encodeURIComponent(
+                    href={getWhatsAppUrl(
                       `Hi, I want to apply for the ${job.title} position at Fatima Global.`
-                    )}`}
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick('/careers')}
+                    onClick={() => {
+                      const jobWaUrl = getWhatsAppUrl(
+                        `Hi, I want to apply for the ${job.title} position at Fatima Global.`
+                      );
+                      trackWhatsAppClick(
+                        '/careers',
+                        `Apply via WhatsApp (${job.title})`,
+                        jobWaUrl
+                      );
+                    }}
                     className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0A192F] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 text-[#25D366]" />
@@ -262,7 +278,13 @@ export const CareersPage: React.FC = React.memo(() => {
                 href={CAREERS_WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick('/careers')}
+                onClick={() =>
+                  trackWhatsAppClick(
+                    '/careers',
+                    'Careers How to Apply Send Resume on WhatsApp',
+                    CAREERS_WHATSAPP_URL
+                  )
+                }
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm sm:text-base shadow-lg transition-all"
               >
                 <MessageCircle className="w-5 h-5" />

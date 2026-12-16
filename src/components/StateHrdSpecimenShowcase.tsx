@@ -43,6 +43,7 @@ export const StateHrdSpecimenShowcase: React.FC = () => {
 
   return (
     <section
+      data-fga-hide-quick-enquiry="true"
       aria-labelledby="maharashtra-hrd-specimen-heading"
       className="rounded-2xl bg-white border border-slate-200 overflow-hidden"
     >

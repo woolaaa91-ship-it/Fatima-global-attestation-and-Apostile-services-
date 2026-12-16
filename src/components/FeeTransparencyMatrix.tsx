@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ArrowRight,
   Building2,
+  Calculator,
   CheckCircle2,
   Clock,
   Landmark,
@@ -97,14 +98,26 @@ export const FeeTransparencyMatrix: React.FC<FeeTransparencyMatrixProps> = ({
           </div>
 
           {isCompact ? (
-            <a
-              href="/pricing"
-              onClick={(e) => handleLinkClick(e, "/pricing")}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A192F] hover:bg-[#0B2545] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 self-start lg:self-end"
-            >
-              <span>View Full Fee Matrix &amp; FAQs</span>
-              <ArrowRight className="w-4 h-4 text-teal-300 shrink-0" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-end shrink-0">
+              <a
+                href="/apostille-attestation-cost-calculator"
+                onClick={(e) =>
+                  handleLinkClick(e, "/apostille-attestation-cost-calculator")
+                }
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0d625b] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+              >
+                <Calculator className="w-4 h-4 text-teal-100 shrink-0" aria-hidden="true" />
+                <span>Cost &amp; Days Calculator</span>
+              </a>
+              <a
+                href="/pricing"
+                onClick={(e) => handleLinkClick(e, "/pricing")}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A192F] hover:bg-[#0B2545] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Full Fee Matrix</span>
+                <ArrowRight className="w-4 h-4 text-teal-300 shrink-0" />
+              </a>
+            </div>
           ) : (
             <div
               role="tablist"
@@ -135,59 +148,59 @@ export const FeeTransparencyMatrix: React.FC<FeeTransparencyMatrixProps> = ({
         </div>
 
         {/* 4-Layer Visual Legend Bar */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
-          <div className="bg-white rounded-xl border border-slate-200 p-3 flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#0A192F]/5 text-[#0A192F] flex items-center justify-center shrink-0 mt-0.5">
-              <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+          <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex items-start gap-2.5 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#0A192F]/8 text-[#0A192F] flex items-center justify-center shrink-0 mt-0.5">
+              <Landmark className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0A192F] leading-snug">
-                1. Government Fee
+              <p className="text-xs font-extrabold text-[#0A192F] leading-snug">
+                1. Government (MEA) Fee
               </p>
-              <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                MEA Apostille ₹50 · MEA Normal ₹0
+              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                MEA Apostille ₹50 · MEA Normal ₹0 (+ ~₹84–90 center fee)
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-3 flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
-              <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex items-start gap-2.5 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-800 flex items-center justify-center shrink-0 mt-0.5">
+              <Building2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0A192F] leading-snug">
+              <p className="text-xs font-extrabold text-[#0A192F] leading-snug">
                 2. University / HRD Fee
               </p>
-              <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                At actuals with receipt (or ₹0 SDM)
+              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                Paid at actuals with university receipt (N/A on SDM route)
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-3 flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-              <ReceiptText className="w-3.5 h-3.5" aria-hidden="true" />
+          <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex items-start gap-2.5 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+              <ReceiptText className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0A192F] leading-snug">
+              <p className="text-xs font-extrabold text-[#0A192F] leading-snug">
                 3. Embassy / MOFA Fee
               </p>
-              <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                ₹0 for Hague · Official mission rate
+              <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                Official foreign mission fee (Not required for Hague nations)
               </p>
             </div>
           </div>
 
-          <div className="bg-teal-50/70 rounded-xl border border-teal-200/80 p-3 flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0 mt-0.5">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          <div className="bg-teal-50/80 rounded-xl border border-teal-200 p-3.5 flex items-start gap-2.5 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center shrink-0 mt-0.5">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0A192F] leading-snug">
+              <p className="text-xs font-extrabold text-[#0A192F] leading-snug">
                 4. Fatima Global Fee
               </p>
-              <p className="text-[11px] text-[#0F766E] font-medium leading-snug mt-0.5">
-                Flat written quote before pickup
+              <p className="text-[11px] text-[#0F766E] font-semibold leading-snug mt-0.5">
+                Flat written coordination quote before pickup
               </p>
             </div>
           </div>
@@ -384,8 +397,17 @@ export const FeeTransparencyMatrix: React.FC<FeeTransparencyMatrixProps> = ({
           ))}
         </div>
 
+        {/* Clear Statutory University & HRD Fee Clarification Note */}
+        <div className="mt-4 rounded-xl bg-amber-50/75 border border-amber-200/90 px-4 py-3 text-xs text-slate-700 leading-relaxed flex items-start gap-2.5">
+          <Building2 className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            <strong className="text-[#0A192F]">About University &amp; State HRD Fees:</strong>{" "}
+            Every Indian university and state board sets its own official verification fee (typically ₹500 – ₹3,500+, payable via Demand Draft, university portal, or e-Sanad). When State HRD is mandatory, you pay the university fee strictly at actuals with the official receipt—never marked up. When Delhi SDM is accepted by your destination country, State HRD is bypassed.
+          </p>
+        </div>
+
         {/* Transparent Trust Strip & Instant Quote Action */}
-        <div className="mt-5 bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="mt-4 bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <CheckCircle2
               className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5"
@@ -396,7 +418,7 @@ export const FeeTransparencyMatrix: React.FC<FeeTransparencyMatrixProps> = ({
                 Want an exact itemized quote for your specific document &amp; country?
               </p>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Send a clear photo of your certificate on WhatsApp. Our Delhi desk confirms the exact statutory fees, university/HRD requirement, and total timeline in 15 minutes—free of charge.
+                Send a clear photo of your certificate on WhatsApp. Our Mayur Vihar Phase 1, New Delhi desk confirms exact government fees, university/HRD requirement, and total timeline in writing before you courier any original.
               </p>
             </div>
           </div>
@@ -423,7 +445,7 @@ export const FeeTransparencyMatrix: React.FC<FeeTransparencyMatrixProps> = ({
                 onClick={(e) => handleLinkClick(e, "/pricing")}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-[#0A192F] text-[#0A192F] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
               >
-                <span>See All 8 Routes</span>
+                <span>See All {FEE_TRANSPARENCY_ROWS.length} Routes</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </a>
             )}

@@ -212,7 +212,7 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete, forceShow = 
           }`}
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-50 border border-slate-200/70 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C89D4B] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C89D4B]" aria-hidden="true" />
             <p className="text-[10px] sm:text-xs font-semibold tracking-[0.16em] sm:tracking-[0.2em] text-slate-700 uppercase font-sans">
               YOUR DOCUMENTS, READY FOR THE WORLD
             </p>

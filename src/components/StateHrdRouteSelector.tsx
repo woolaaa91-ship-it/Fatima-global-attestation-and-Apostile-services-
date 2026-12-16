@@ -885,6 +885,7 @@ export const StateHrdRouteSelector: React.FC = () => {
 
   return (
     <section
+      data-fga-hide-quick-enquiry="true"
       aria-label="State HRD & Home Department Interactive Route Selector"
       className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs space-y-6"
     >
@@ -976,7 +977,7 @@ export const StateHrdRouteSelector: React.FC = () => {
                 value={customDocName}
                 aria-invalid={isCustomDocInvalid}
                 onChange={(e) => setCustomDocName(e.target.value)}
-                placeholder="Enter valid document name (letters & spaces only, max 30 chars)..."
+                placeholder="Enter document name (max 30 chars)..."
                 aria-label="Specify your document name"
                 className={`w-full pl-3.5 pr-14 py-2.5 rounded-xl bg-white border-2 focus:outline-none text-xs sm:text-sm text-[#0A192F] font-semibold placeholder:text-slate-400 transition-colors ${
                   isCustomDocInvalid
@@ -1084,21 +1085,64 @@ export const StateHrdRouteSelector: React.FC = () => {
                 });
               }
             }}
-            className="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#0F766E]/70 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 focus:outline-none text-xs sm:text-sm font-semibold text-[#0A192F] cursor-pointer flex items-center justify-between gap-2 text-left"
+            className={`group w-full px-3.5 py-3 min-h-[58px] rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 cursor-pointer flex items-center justify-between gap-3 text-left transition-all ${
+              selectedState
+                ? "bg-[#0A192F] border-[#0F766E] text-white shadow-sm ring-2 ring-[#0F766E]/20"
+                : "bg-gradient-to-r from-teal-50/90 via-white to-teal-50/50 hover:from-teal-50 hover:to-teal-50/80 border-[#0F766E]/55 hover:border-[#0F766E] text-[#0A192F] shadow-sm hover:shadow-md"
+            }`}
           >
-            <span className={selectedState ? "text-[#0A192F] truncate" : "text-slate-500 truncate"}>
-              {selectedState
-                ? selectedState.id === "other-state"
-                  ? "Other (Enter Specific University, Board or Authority)"
-                  : selectedState.name
-                : "Select any of India's 28 States or 8 Union Territories..."}
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${
-                isStateDropdownOpen ? "rotate-180 text-[#0F766E]" : ""
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                  selectedState
+                    ? "bg-teal-500/20 text-teal-300 border border-teal-400/30"
+                    : "bg-[#0F766E] text-white shadow-2xs group-hover:bg-[#0D625B]"
+                }`}
+                aria-hidden="true"
+              >
+                {selectedState ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <Search className="w-4 h-4" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 flex flex-col">
+                <span
+                  className={`text-xs sm:text-sm font-extrabold leading-snug whitespace-normal ${
+                    selectedState ? "text-white" : "text-[#0A192F]"
+                  }`}
+                >
+                  {selectedState
+                    ? selectedState.id === "other-state"
+                      ? "Other (Specific University, Board or Authority)"
+                      : selectedState.name
+                    : "Search All 28 States & 8 Union Territories"}
+                </span>
+                <span
+                  className={`text-[11px] font-semibold leading-tight whitespace-normal mt-0.5 ${
+                    selectedState ? "text-teal-200" : "text-[#0F766E]"
+                  }`}
+                >
+                  {selectedState
+                    ? "Tap to change state or union territory"
+                    : "Tap to browse or type your issuing state, UT, or board"}
+                </span>
+              </span>
+            </div>
+            <span
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                selectedState
+                  ? "bg-white/10 text-teal-300"
+                  : "bg-[#0F766E]/10 text-[#0F766E] group-hover:bg-[#0F766E]/15"
               }`}
               aria-hidden="true"
-            />
+            >
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${
+                  isStateDropdownOpen ? "rotate-180" : ""
+                }`}
+              />
+            </span>
           </button>
 
           {/* Desktop Inline Searchable Dropdown */}
@@ -1164,7 +1208,7 @@ export const StateHrdRouteSelector: React.FC = () => {
             searchValue={stateSearchQuery}
             onSearchChange={setStateSearchQuery}
             onClearSearch={() => setStateSearchQuery("")}
-            placeholder="Search state or UT (e.g., UP, Delhi, Maharashtra, Kerala)..."
+            placeholder="Search state or UT (e.g., Delhi, UP, Kerala)..."
             searchAriaLabel="Search issuing Indian state or union territory"
             theme="light"
           >
@@ -1222,7 +1266,7 @@ export const StateHrdRouteSelector: React.FC = () => {
                   setCustomStateName(e.target.value);
                   setIsUniComboboxOpen(true);
                 }}
-                placeholder="Search or enter University / Board (e.g., CBSE, IGNOU, Amity University, Anna University)..."
+                placeholder="Search University / Board (e.g., CBSE, IGNOU, DU)..."
                 aria-label="Specify issuing university, board, or authority"
                 className={`w-full pl-9 pr-9 py-2.5 rounded-xl bg-white border-2 focus:outline-none text-base sm:text-sm font-semibold text-[#0A192F] placeholder:text-slate-400 transition-colors ${
                   isCustomStateInvalid

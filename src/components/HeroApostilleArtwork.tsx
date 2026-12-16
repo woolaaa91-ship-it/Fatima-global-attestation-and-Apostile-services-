@@ -7,9 +7,9 @@ interface HeroApostilleArtworkProps {
 
 // Original seamless side-blend Hero illustration (688x908) + animated aeroplane sprite (260x145)
 const HERO_SIDE_ILLUSTRATION_SRC =
-  "/assets/aistudio/hero_reference_illustration_clean.webp";
+  "/assets/media/hero_reference_illustration_clean.webp";
 const HERO_AEROPLANE_SPRITE_SRC =
-  "/assets/aistudio/hero_aeroplane_sprite.webp";
+  "/assets/media/hero_aeroplane_sprite.webp";
 
 export const HeroApostilleArtwork: React.FC<HeroApostilleArtworkProps> = ({
   alt,
@@ -50,21 +50,23 @@ export const HeroApostilleArtwork: React.FC<HeroApostilleArtworkProps> = ({
         className="fga-hero-artwork-img fga-hero-side-feather w-full h-full object-contain block select-none"
       />
 
-      {/* Static crisp "APOSTILLE" header printed right above the MEA Apostille sticker inside the cream folder (zero animation) */}
+      {/* Static crisp "APOSTILLE" header aligned strictly from sticker start to sticker end (14.6° exact sticker slope, zero overflow) */}
       <svg
         viewBox="0 0 688 908"
         aria-hidden="true"
         className="fga-hero-apostille-label absolute inset-0 w-full h-full pointer-events-none select-none"
       >
         <text
-          x="516"
-          y="716"
+          x="506"
+          y="719"
           textAnchor="middle"
-          transform="rotate(16.7 516 716)"
+          transform="rotate(14.6 506 719)"
           fill="#0B2545"
-          fontSize="36"
+          fontSize="28"
           fontWeight="800"
-          letterSpacing="2.4"
+          letterSpacing="1.2"
+          textLength="190"
+          lengthAdjust="spacingAndGlyphs"
           fontFamily="Merriweather, Georgia, 'Times New Roman', serif"
         >
           APOSTILLE

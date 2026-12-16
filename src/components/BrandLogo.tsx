@@ -39,7 +39,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (variant === "mark") {
     return (
       <img
-        src="/assets/aistudio/emblem_transparent.png"
+        src="/assets/media/emblem_transparent.webp"
         alt="Fatima Global Attestation - Official Brand Emblem Mark"
         width={44}
         height={44}
@@ -55,7 +55,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <div className={`inline-flex flex-col select-none max-w-full ${className}`}>
         <img
-          src={useInverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
+          src={useInverted ? "/assets/media/logo_inverted.webp" : "/assets/media/logo_transparent.webp"}
           alt="Fatima Global Attestation & Apostille Services - New Delhi Navigation Brand Logo"
           width={260}
           height={44}
@@ -81,11 +81,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   // Compact Header / Navbar Lockup (Default Above-the-Fold Priority)
   return (
     <img
-      src={useInverted ? "/assets/aistudio/logo_inverted.png" : "/assets/aistudio/logo_transparent.png"}
+      src={useInverted ? "/assets/media/logo_inverted.webp" : "/assets/media/logo_transparent.webp"}
       alt="Fatima Global Attestation - Compact Header & Footer Wordmark Logo"
       width={240}
       height={44}
-      className={`h-[31px] sm:h-[44px] md:h-[48px] w-auto max-w-[190px] sm:max-w-[322px] md:max-w-[356px] object-contain select-none ${
+      className={`w-auto max-w-[190px] sm:max-w-[322px] md:max-w-[356px] object-contain select-none ${
         useInverted ? "brightness-0 invert" : ""
       } ${className}`}
       loading={inverted ? "lazy" : "eager"}

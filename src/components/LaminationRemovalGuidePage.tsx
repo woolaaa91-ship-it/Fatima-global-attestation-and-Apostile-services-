@@ -25,9 +25,9 @@ import { DisclaimerBox } from "./DisclaimerBox";
 import { LAMINATION_GUIDE_FAQS } from "../data/consultantFaqs";
 
 export const LAMINATION_BEFORE_IMAGE =
-  "/assets/aistudio/IMG20261107160216_1a7a081b.jpg?v=2";
+  "/assets/media/laminated-certificate-before-preparation.webp?v=2";
 export const LAMINATION_AFTER_IMAGE =
-  "/assets/aistudio/IMG20261107160206_78ca437f.jpg?v=2";
+  "/assets/media/laminated-certificate-after-back-window-preparation.webp?v=2";
 
 export const LAMINATION_WHATSAPP_PREFILL =
   "Hello Fatima Global Attestation, my original certificate/degree is laminated. I am sending a photo for a pre-submission assessment on safe lamination removal and attestation.";
@@ -110,6 +110,7 @@ export const LaminationBeforeAfterCard: React.FC<
 
   return (
     <section
+      data-fga-hide-quick-enquiry="true"
       aria-label="Safe Lamination Removal Before and After Proof"
       className={`rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden ${className}`}
     >
@@ -340,10 +341,10 @@ export const LaminationBeforeAfterCard: React.FC<
             {/* Compact Navy Header */}
             <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#0A192F] text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
               <div className="min-w-0 flex-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block truncate">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block leading-snug">
                   Real Delhi Desk Proof · 0% Ink or Paper Tear
                 </span>
-                <h4 className="text-xs sm:text-base font-extrabold text-white font-display truncate">
+                <h4 className="text-xs sm:text-base font-extrabold text-white font-display leading-snug">
                   Safe Lamination Removal (Swipe Before &amp; After)
                 </h4>
               </div>
