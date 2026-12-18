@@ -3429,6 +3429,142 @@ export const COUNTRY_VISA_SPECS: CountryVisaSpec[] = [
     studentBadgeFinancial: "Admission Proof + Health Insurance",
     workBadgeFinancial: "ESA Work Approval + Contract",
   },
+  {
+    countrySlug: "afghanistan",
+    countryName: "Afghanistan",
+    isoCode: "AF",
+    isHagueMember: false,
+    primaryLanguage: "Dari / Pashto / English",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/afghanistan-attestation",
+    submissionChannel: "Consular Mission Desk in New Delhi (Confirm Active Submission Channel Prior to Filing)",
+    studentVisaCode: "Afghanistan Student / Academic Entry Visa · University Acceptance",
+    workVisaCode: "Afghanistan Work / Project Entry Visa · Sponsor & Employer Authorization",
+    studentImportantRule:
+      "Afghanistan is a Non-Hague country. Indian academic and civil records require preliminary verification (State HRD/SDM) and MEA Normal Attestation, with case-by-case confirmation of active consular legalization counters in New Delhi before dispatch.",
+    workImportantRule:
+      "Afghanistan is a Non-Hague country. Indian degrees, experience letters, and civil certificates require preliminary verification + MEA Normal Attestation and prior verification of current consular legalization acceptance with our New Delhi desk.",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts authenticated via State HRD/SDM → MEA Normal Attestation (confirm current consular endorsement requirement with receiving university).",
+    workAcademicRule:
+      "Original University Degree / Technical Qualification authenticated via State HRD/SDM → MEA Normal Attestation + consular legalization where active.",
+    studentPersonalRule:
+      "Original Birth Certificate, Medical Fitness Record, and valid Passport with MEA Normal Attestation where required by the host authority.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage/Birth Certificates, and Medical Report authenticated via SDM/Home → MEA Normal Attestation + applicable consular confirmation.",
+    studentFinancialRule:
+      "Official University Acceptance Letter, Financial Support Proof, and Sponsor Undertaking.",
+    workFinancialRule:
+      "Host Organization Invitation / Project Contract, Employer Authorization, and Approved Medical Certificate.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA Normal (Confirm Consular)",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA Normal (Confirm Consular)",
+    studentBadgePersonal: "Confirm Active Consular & Translation Rules",
+    workBadgePersonal: "PCC & Civil Docs Need MEA + Consular Check",
+    studentBadgeFinancial: "Admission Letter + Sponsor Proof",
+    workBadgeFinancial: "Host Invitation + Signed Contract",
+  },
+  {
+    countrySlug: "syria",
+    countryName: "Syria",
+    isoCode: "SY",
+    isHagueMember: false,
+    primaryLanguage: "Arabic",
+    translationPath: "/translation/arabic-translation",
+    countryGuidePath: "/countries/syria-attestation",
+    submissionChannel: "Embassy of the Syrian Arab Republic, New Delhi (Confirm Current Consular Counter Hours)",
+    studentVisaCode: "Syria Student Entry Visa & Residence Permit · University Acceptance",
+    workVisaCode: "Syria Work / Technical Specialist Visa · Ministry & Sponsor Approval",
+    studentImportantRule:
+      "Syria is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian degrees and civil records require State HRD/SDM → MEA Normal Attestation → Embassy of the Syrian Arab Republic legalization in New Delhi.",
+    workImportantRule:
+      "Syria is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian degrees, PCC, and civil documents require State HRD/SDM → MEA Normal Attestation → Embassy of Syria New Delhi legalization (confirm Arabic translation with receiving authority).",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts attested via State HRD/SDM → MEA Normal Attestation → Embassy of Syria in New Delhi.",
+    workAcademicRule:
+      "Original University Degree / Engineering Diploma attested via State HRD/SDM → MEA Normal Attestation → Embassy of Syria in New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, Medical Fitness Certificate, and valid Passport attested via SDM → MEA Normal → Embassy of Syria.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Embassy of Syria (plus Arabic translation where required).",
+    studentFinancialRule:
+      "Syrian University Admission Notice, Financial Guarantee / Bank Statement, and Valid Passport.",
+    workFinancialRule:
+      "Signed Employment Contract / Project Sponsorship Letter, Employer Clearance, and Medical Fitness Certificate.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Syria Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Syria Embassy",
+    studentBadgePersonal: "Birth & Medical Docs Need Syria Embassy Stamp",
+    workBadgePersonal: "PCC & Civil Docs Need Syria Embassy + Arabic Check",
+    studentBadgeFinancial: "Admission Notice + Financial Proof",
+    workBadgeFinancial: "Sponsor Clearance + Signed Contract",
+  },
+  {
+    countrySlug: "libya",
+    countryName: "Libya",
+    isoCode: "LY",
+    isHagueMember: false,
+    primaryLanguage: "Arabic",
+    translationPath: "/translation/arabic-translation",
+    countryGuidePath: "/countries/libya-attestation",
+    submissionChannel: "Embassy of the State of Libya, New Delhi (Confirm Current Consular Counter Schedule)",
+    studentVisaCode: "Libya Student Entry Visa & Residence Permit · Higher Education Approval",
+    workVisaCode: "Libya Work Visa (Oil & Gas, Healthcare, Engineering & Education) · Labor Approval",
+    studentImportantRule:
+      "Libya is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian educational and civil documents require State HRD/SDM → MEA Normal Attestation → Legal Arabic Translation (where required) → Embassy of Libya legalization in New Delhi.",
+    workImportantRule:
+      "Libya is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian doctors, nurses, engineers, and professors require State HRD/SDM → MEA Normal Attestation → Approved Arabic Translation → Embassy of Libya New Delhi legalization.",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts attested via State HRD/SDM → MEA Normal Attestation → Arabic Translation → Embassy of Libya New Delhi.",
+    workAcademicRule:
+      "Original University Degree / Medical or Engineering Qualification attested via State HRD/SDM → MEA Normal → Approved Arabic Translation → Embassy of Libya New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, Medical Certificate, and valid Passport attested via SDM → MEA Normal → Embassy of Libya.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Approved Arabic Translation → Embassy of Libya New Delhi.",
+    studentFinancialRule:
+      "Libyan Institution Admission Letter, Financial Sponsorship Proof, and Valid Passport.",
+    workFinancialRule:
+      "Libyan Employer Work Visa Approval Number, Signed Employment Contract, and Approved Medical Fitness Report.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Libya Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA + Arabic → Libya Embassy",
+    studentBadgePersonal: "Birth & Medical Docs Need Libya Embassy Stamp",
+    workBadgePersonal: "PCC & Civil Docs Need Libya Embassy + Arabic",
+    studentBadgeFinancial: "Admission Letter + Sponsor Proof",
+    workBadgeFinancial: "Libya Visa Approval + Employment Contract",
+  },
+  {
+    countrySlug: "myanmar",
+    countryName: "Myanmar",
+    isoCode: "MM",
+    isHagueMember: false,
+    primaryLanguage: "English / Burmese",
+    translationPath: "/services/document-translation",
+    countryGuidePath: "/countries/myanmar-attestation",
+    submissionChannel: "Embassy of the Republic of the Union of Myanmar, New Delhi",
+    studentVisaCode: "Myanmar Education Visa (E-Visa / Embassy Education Visa) · Institution Acceptance",
+    workVisaCode: "Myanmar Business / Employment Visa · Sponsor Company & Ministry Invitation",
+    studentImportantRule:
+      "Myanmar is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian academic and civil certificates require State HRD/SDM → MEA Normal Attestation → Embassy of Myanmar legalization in New Delhi.",
+    workImportantRule:
+      "Myanmar is a Non-Hague country — do NOT apply an MEA Apostille sticker. Indian professionals, project managers, and corporate assignees require State HRD/SDM → MEA Normal Attestation → Embassy of Myanmar New Delhi legalization.",
+    studentAcademicRule:
+      "Original Class 12 / University Degree & Transcripts attested via State HRD/SDM → MEA Normal Attestation → Embassy of Myanmar in New Delhi.",
+    workAcademicRule:
+      "Original University Degree / Technical Diploma & Experience Letters attested via State HRD/SDM → MEA Normal Attestation → Embassy of Myanmar in New Delhi.",
+    studentPersonalRule:
+      "Original Birth Certificate, Valid Passport, and Health/Vaccination Records attested via SDM → MEA Normal → Embassy of Myanmar where requested.",
+    workPersonalRule:
+      "PSK Police Clearance Certificate (PCC), Marriage Certificate, and Birth Certificates attested via SDM → MEA Normal → Embassy of Myanmar in New Delhi.",
+    studentFinancialRule:
+      "Myanmar Institution Acceptance Letter, Tuition/Financial Proof, and Valid Passport.",
+    workFinancialRule:
+      "Myanmar Sponsor Company Recommendation & Invitation Letter, Company Registration Extract, and Signed Employment Contract.",
+    studentBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Myanmar Embassy",
+    workBadgeAcademic: "Non-Hague · HRD/SDM → MEA → Myanmar Embassy",
+    studentBadgePersonal: "Birth Cert & Personal Docs Need Myanmar Embassy Stamp",
+    workBadgePersonal: "PCC & Civil Docs Need MEA → Myanmar Embassy",
+    studentBadgeFinancial: "Institution Acceptance + Financial Proof",
+    workBadgeFinancial: "Sponsor Invitation + Company Registration",
+  },
 ];
 
 

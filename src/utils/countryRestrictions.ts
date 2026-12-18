@@ -1,24 +1,16 @@
 /**
  * Central destination policy & search restriction helper.
  *
- * 1. Strictly blocks unsupported destinations (including spelling variations,
- *    elongations, phonetic typos, punctuation tricks, ISO codes, and major cities).
- * 2. Hides operationally restricted countries (Syria, Libya, Myanmar)
- *    from active destination dropdown lists.
+ * Strictly blocks unsupported destinations (including spelling variations,
+ * elongations, phonetic typos, punctuation tricks, ISO codes, and major cities).
  */
 
 export const BLOCKED_DESTINATION_MESSAGE =
   "We currently do not provide services for this destination.";
 
-export const HIDDEN_DROPDOWN_COUNTRY_SLUGS = new Set<string>([
-  "syria",
-  "syrian-arab-republic",
-  "libya",
-  "myanmar",
-  "burma",
-]);
+export const HIDDEN_DROPDOWN_COUNTRY_SLUGS = new Set<string>([]);
 
-export const HIDDEN_DROPDOWN_COUNTRY_ISOS = new Set<string>(["SY", "LY", "MM"]);
+export const HIDDEN_DROPDOWN_COUNTRY_ISOS = new Set<string>([]);
 
 const BLOCKED_CITY_AND_ALIAS_TOKENS = new Set<string>([
   "pk",
@@ -119,8 +111,7 @@ export function isBlockedDestinationQuery(raw: string): boolean {
 
 /**
  * Returns true if a country should be hidden from active dropdown lists
- * (strictly blocked destinations plus operationally restricted regions:
- * Syria, Libya, and Myanmar).
+ * (strictly blocked destinations only).
  */
 export function isHiddenDropdownCountry(params: {
   slug?: string;
@@ -139,22 +130,6 @@ export function isHiddenDropdownCountry(params: {
   if (
     HIDDEN_DROPDOWN_COUNTRY_SLUGS.has(slug) ||
     HIDDEN_DROPDOWN_COUNTRY_SLUGS.has(canonical)
-  ) {
-    return true;
-  }
-
-  const nameNorm = (params.name || "").trim().toLowerCase();
-  const shortNorm = (params.shortName || "").trim().toLowerCase();
-  if (
-    nameNorm === "syria" ||
-    shortNorm === "syria" ||
-    nameNorm.includes("syrian arab republic") ||
-    nameNorm === "libya" ||
-    shortNorm === "libya" ||
-    nameNorm === "myanmar" ||
-    shortNorm === "myanmar" ||
-    nameNorm.includes("myanmar") ||
-    nameNorm === "burma"
   ) {
     return true;
   }

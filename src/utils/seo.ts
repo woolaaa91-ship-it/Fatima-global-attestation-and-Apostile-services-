@@ -230,8 +230,129 @@ export function generateRobotsTxt(customBaseUrl?: string): string {
     "Allow: /",
     ...sharedDisallows,
     "",
+    "# Block Offline Website-Cloning / Bulk Mirroring Tools Only (Zero impact on Search Engines)",
+    "User-agent: HTTrack",
+    "Disallow: /",
+    "",
+    "User-agent: WebCopier",
+    "Disallow: /",
+    "",
+    "User-agent: SiteSucker",
+    "Disallow: /",
+    "",
+    "User-agent: Offline Explorer",
+    "Disallow: /",
+    "",
+    "User-agent: Teleport Pro",
+    "Disallow: /",
+    "",
+    "User-agent: WebZIP",
+    "Disallow: /",
+    "",
+    "User-agent: WebReaper",
+    "Disallow: /",
+    "",
+    "User-agent: Website Extractor",
+    "Disallow: /",
+    "",
     `# AI Discovery Directory: ${baseUrl}/llms.txt`,
+    `# Official RSS Feed: ${baseUrl}/feed.xml`,
     `Sitemap: ${baseUrl}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
+function escapeRssXml(value: string): string {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function toRfc2822Date(rawDate?: string): string {
+  const parsed = rawDate ? new Date(rawDate) : new Date(`${DEFAULT_LAST_VERIFIED_DATE}T09:00:00Z`);
+  return Number.isNaN(parsed.getTime())
+    ? new Date(`${DEFAULT_LAST_VERIFIED_DATE}T09:00:00Z`).toUTCString()
+    : parsed.toUTCString();
+}
+
+/**
+ * Generates an official timestamped RSS 2.0 Feed (`/feed.xml`) containing all
+ * Knowledge Centre blog articles and fact-checked problem/compliance guides
+ * with absolute canonical links and copyright ownership attribution.
+ */
+export function generateRssFeedXml(customBaseUrl?: string): string {
+  const baseUrl = getCanonicalBaseUrl(customBaseUrl);
+  const feedUrl = `${baseUrl}/feed.xml`;
+  const lastBuildDate = toRfc2822Date(`${DEFAULT_LAST_VERIFIED_DATE}T09:00:00Z`);
+
+  const items: Array<{
+    title: string;
+    link: string;
+    description: string;
+    pubDate: string;
+    category: string;
+    author: string;
+  }> = [];
+
+  for (const post of INITIAL_BLOG_POSTS) {
+    const resolvedAuthor =
+      typeof post.author === "string"
+        ? post.author
+        : post.author?.name || BUSINESS_CONFIG.founderName;
+    items.push({
+      title: post.title,
+      link: `${baseUrl}/blog/${post.slug}`,
+      description: post.excerpt,
+      pubDate: toRfc2822Date(post.updatedDate || post.publishedDate),
+      category: post.category || "Attestation & Apostille Guide",
+      author: resolvedAuthor,
+    });
+  }
+
+  for (const guide of PROBLEM_GUIDES) {
+    items.push({
+      title: guide.h1,
+      link: `${baseUrl}${guide.slug}`,
+      description: guide.metaDescription,
+      pubDate: toRfc2822Date(guide.lastVerified),
+      category: "Documentation Compliance Guide",
+      author: BUSINESS_CONFIG.founderName,
+    });
+  }
+
+  const itemXml = items
+    .map((item) =>
+      [
+        "    <item>",
+        `      <title>${escapeRssXml(item.title)}</title>`,
+        `      <link>${escapeRssXml(item.link)}</link>`,
+        `      <guid isPermaLink="true">${escapeRssXml(item.link)}</guid>`,
+        `      <description>${escapeRssXml(item.description)}</description>`,
+        `      <pubDate>${escapeRssXml(item.pubDate)}</pubDate>`,
+        `      <category>${escapeRssXml(item.category)}</category>`,
+        `      <dc:creator>${escapeRssXml(item.author)}</dc:creator>`,
+        "    </item>",
+      ].join("\n")
+    )
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+    "  <channel>",
+    "    <title>Fatima Global Attestation &amp; Apostille Services — Official Guides &amp; Updates</title>",
+    `    <link>${escapeRssXml(baseUrl)}/</link>`,
+    "    <description>Official MEA Hague Apostille, State HRD, Delhi SDM, Gulf Embassy &amp; MOFA attestation guides and compliance updates from Fatima Global Attestation, New Delhi.</description>",
+    "    <language>en-in</language>",
+    `    <copyright>Copyright 2026 ${escapeRssXml(BUSINESS_CONFIG.name)}. All rights reserved.</copyright>`,
+    `    <lastBuildDate>${escapeRssXml(lastBuildDate)}</lastBuildDate>`,
+    `    <atom:link href="${escapeRssXml(feedUrl)}" rel="self" type="application/rss+xml" />`,
+    itemXml,
+    "  </channel>",
+    "</rss>",
     "",
   ].join("\n");
 }
@@ -673,6 +794,8 @@ function buildTrustWebPageSchema(
         }
       : {}),
     publisher: buildOrganizationSchema(baseUrl),
+    copyrightHolder: { "@id": `${baseUrl}/#organization` },
+    copyrightYear: 2026,
     ...buildContentTrustMetadata(baseUrl, options),
   };
 }
@@ -741,6 +864,9 @@ function resolveRouteSEOInternal(
           url: `${baseUrl}/`,
           name: "Fatima Global Attestation",
           publisher: { "@id": `${baseUrl}/#organization` },
+          copyrightHolder: { "@id": `${baseUrl}/#organization` },
+          copyrightYear: 2026,
+          inLanguage: "en-IN",
           potentialAction: {
             "@type": "SearchAction",
             target: {

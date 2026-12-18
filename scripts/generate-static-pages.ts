@@ -20,6 +20,7 @@ import {
   generateRobotsTxt,
   generateLlmsTxt,
   generateLlmsFullTxt,
+  generateRssFeedXml,
 } from "../src/utils/seo.ts";
 import {
   PUBLIC_INDEXABLE_ROUTES,
@@ -233,16 +234,19 @@ function runStaticGeneration() {
   const notFoundHtml = buildStaticHtmlForRoute(templateHtml, "/404");
   fs.writeFileSync(path.join(distDir, "404.html"), notFoundHtml, "utf-8");
 
-  // 5. Write static sitemap.xml, llms.txt, llms-full.txt, and robots.txt synced to both dist/ and public/
+  // 5. Write static sitemap.xml, feed.xml, llms.txt, llms-full.txt, and robots.txt synced to both dist/ and public/
   const sitemapXml = generateSitemapXml();
   const crawlStats = crawlSiteRoutes();
   const robotsTxt = generateRobotsTxt();
   const llmsTxt = generateLlmsTxt();
   const llmsFullTxt = generateLlmsFullTxt();
+  const rssFeedXml = generateRssFeedXml();
   const publicDir = path.resolve(__dirname, "../public");
 
   fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf-8");
   fs.writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf-8");
+  fs.writeFileSync(path.join(distDir, "feed.xml"), rssFeedXml, "utf-8");
+  fs.writeFileSync(path.join(publicDir, "feed.xml"), rssFeedXml, "utf-8");
   fs.writeFileSync(path.join(distDir, "robots.txt"), robotsTxt, "utf-8");
   fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt, "utf-8");
   fs.writeFileSync(path.join(distDir, "llms.txt"), llmsTxt, "utf-8");
@@ -251,7 +255,7 @@ function runStaticGeneration() {
   fs.writeFileSync(path.join(publicDir, "llms-full.txt"), llmsFullTxt, "utf-8");
 
   console.log(
-    `[SSG] Pre-generated ${generatedVisaCount} /visa-checklist/[slug] + ${generatedLocationCount} /locations/[state] + ${generatedDocumentCount} /documents/[slug] pages (${totalRoutesGenerated} total static SEO pages) + Homepage index.html + sitemap.xml (${crawlStats.totalUrls} canonical URLs across ${crawlStats.deepLinksScanned} deep links), robots.txt & llms.txt.`
+    `[SSG] Pre-generated ${generatedVisaCount} /visa-checklist/[slug] + ${generatedLocationCount} /locations/[state] + ${generatedDocumentCount} /documents/[slug] pages (${totalRoutesGenerated} total static SEO pages) + Homepage index.html + sitemap.xml (${crawlStats.totalUrls} canonical URLs across ${crawlStats.deepLinksScanned} deep links), feed.xml, robots.txt & llms.txt.`
   );
 }
 

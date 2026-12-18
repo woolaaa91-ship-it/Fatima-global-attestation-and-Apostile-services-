@@ -188,6 +188,10 @@ export const VISA_COUNTRY_SEARCH_ALIASES: Record<string, string[]> = {
   belarus: ["minsk", "mbbs"],
   brunei: ["bandar seri begawan"],
   fiji: ["suva"],
+  afghanistan: ["kabul", "afganistan", "afghan", "dari", "pashto"],
+  syria: ["damascus", "syrian", "syrian arab republic"],
+  libya: ["tripoli", "benghazi", "libyan", "state of libya"],
+  myanmar: ["burma", "yangon", "naypyidaw", "burmese"],
 };
 
 export interface VisaCountryMeta {

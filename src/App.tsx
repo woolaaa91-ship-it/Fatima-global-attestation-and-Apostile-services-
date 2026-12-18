@@ -1054,6 +1054,38 @@ export default function App() {
     });
   }, []);
 
+  // Non-intrusive long-text copy attribution (>= 260 chars of article/guide copy only;
+  // never alters phone numbers, emails, addresses, tracking IDs, or form inputs)
+  useEffect(() => {
+    const handleLongTextCopy = (event: ClipboardEvent) => {
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.isContentEditable)
+      ) {
+        return;
+      }
+      const selection = window.getSelection();
+      const selectedText = selection ? selection.toString() : "";
+      if (!selectedText || selectedText.trim().length < 260) {
+        return;
+      }
+      if (!event.clipboardData) return;
+      const canonicalHref =
+        document
+          .querySelector<HTMLLinkElement>('link[rel="canonical"]')
+          ?.getAttribute("href") ||
+        `https://fatimaglobalattestation.com${window.location.pathname}`;
+      const attributed = `${selectedText.trim()}\n\nSource: Fatima Global Attestation & Apostille Services — ${canonicalHref}`;
+      event.preventDefault();
+      event.clipboardData.setData("text/plain", attributed);
+    };
+    document.addEventListener("copy", handleLongTextCopy);
+    return () => document.removeEventListener("copy", handleLongTextCopy);
+  }, []);
+
   // Track pending anchor target or history popstate scroll restoration across route transitions
   const pendingAnchorRef = useRef<string | null>(null);
   const pendingPopScrollYRef = useRef<number | null>(null);

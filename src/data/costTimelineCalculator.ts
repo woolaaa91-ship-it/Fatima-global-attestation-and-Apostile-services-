@@ -968,6 +968,110 @@ export const CALCULATOR_COUNTRIES: CalculatorCountryOption[] = [
     countryGuideHref: "/countries/taiwan-attestation",
   },
   {
+    id: "afghanistan",
+    name: "Afghanistan (Kabul)",
+    shortName: "Afghanistan",
+    isoCode: "AF",
+    aliases: ["kabul", "afganistan", "afghan", "dari", "pashto"],
+    group: "Special Treaty / Non-Hague",
+    treatyType: "embassy",
+    mandatoryHrdForDegree: false,
+    embassyMinDays: 5,
+    embassyMaxDays: 12,
+    embassyEduFee: "MEA ₹0 + Consular Desk Confirmation",
+    embassyEduDetail:
+      "Afghanistan is Non-Hague — requires preliminary verification + MEA Normal Attestation and prior confirmation of current consular legalization channel in New Delhi.",
+    embassyCommercialExportFee: "MEA ₹0 + Consular Desk Confirmation",
+    embassyCommercialExportDetail:
+      "Chamber of Commerce + MEA Normal Attestation + case-by-case consular confirmation.",
+    embassyCommercialLegalFee: "MEA ₹0 + Consular Desk Confirmation",
+    embassyCommercialLegalDetail:
+      "Chamber of Commerce + MEA Normal Attestation + case-by-case consular confirmation.",
+    translationNote:
+      "Confirm whether your receiving institution requires certified Dari, Pashto, or English translation.",
+    countryGuideHref: "/countries/afghanistan-attestation",
+    specialAlert:
+      "Afghanistan is outside the Hague Apostille Convention. Because consular submission counters and receiving authority acceptance can vary, please confirm active mission rules with our New Delhi desk before dispatching originals.",
+  },
+  {
+    id: "syria",
+    name: "Syria (Syrian Arab Republic)",
+    shortName: "Syria",
+    isoCode: "SY",
+    aliases: ["damascus", "syrian", "syrian arab republic", "arabic"],
+    group: "Special Treaty / Non-Hague",
+    treatyType: "embassy",
+    mandatoryHrdForDegree: false,
+    embassyMinDays: 5,
+    embassyMaxDays: 10,
+    embassyEduFee: "MEA ₹0 + Embassy of Syria Schedule",
+    embassyEduDetail:
+      "Syria is Non-Hague — requires preliminary verification + MEA Normal Attestation + Embassy of the Syrian Arab Republic legalization in New Delhi.",
+    embassyCommercialExportFee: "Official Syria Embassy Commercial Rate",
+    embassyCommercialExportDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Syria New Delhi commercial legalization.",
+    embassyCommercialLegalFee: "Official Syria Embassy Commercial Rate",
+    embassyCommercialLegalDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Syria New Delhi commercial/legal stamping.",
+    translationNote:
+      "Approved legal Arabic translation may be required depending on the Syrian receiving ministry or embassy desk.",
+    countryGuideHref: "/countries/syria-attestation",
+    specialAlert:
+      "Syria is Non-Hague — never apply an Indian MEA Apostille sticker. Confirm current Embassy of Syria New Delhi counter timings, Arabic translation rules, and supporting document checklist with our desk prior to dispatch.",
+  },
+  {
+    id: "libya",
+    name: "Libya (State of Libya)",
+    shortName: "Libya",
+    isoCode: "LY",
+    aliases: ["tripoli", "benghazi", "libyan", "state of libya", "arabic"],
+    group: "Special Treaty / Non-Hague",
+    treatyType: "embassy",
+    mandatoryHrdForDegree: false,
+    embassyMinDays: 5,
+    embassyMaxDays: 10,
+    embassyEduFee: "MEA ₹0 + Embassy of Libya Schedule",
+    embassyEduDetail:
+      "Libya is Non-Hague — requires preliminary verification + MEA Normal Attestation + Embassy of the State of Libya legalization in New Delhi.",
+    embassyCommercialExportFee: "Official Libya Embassy Commercial Rate",
+    embassyCommercialExportDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Libya New Delhi commercial legalization.",
+    embassyCommercialLegalFee: "Official Libya Embassy Commercial Rate",
+    embassyCommercialLegalDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Libya New Delhi commercial/legal stamping.",
+    translationNote:
+      "Approved legal Arabic translation is frequently required alongside English originals for Libyan consular and ministry filings.",
+    countryGuideHref: "/countries/libya-attestation",
+    specialAlert:
+      "Libya is Non-Hague — never apply an Indian MEA Apostille sticker. Confirm current Embassy of Libya New Delhi Arabic translation rules and supporting offer/contract requirements with our desk prior to dispatch.",
+  },
+  {
+    id: "myanmar",
+    name: "Myanmar (Burma)",
+    shortName: "Myanmar",
+    isoCode: "MM",
+    aliases: ["burma", "yangon", "naypyidaw", "burmese"],
+    group: "Special Treaty / Non-Hague",
+    treatyType: "embassy",
+    mandatoryHrdForDegree: false,
+    embassyMinDays: 4,
+    embassyMaxDays: 9,
+    embassyEduFee: "MEA ₹0 + Embassy of Myanmar Schedule",
+    embassyEduDetail:
+      "Myanmar is Non-Hague — requires preliminary verification + MEA Normal Attestation + Embassy of the Republic of the Union of Myanmar legalization in New Delhi.",
+    embassyCommercialExportFee: "Official Myanmar Embassy Commercial Rate",
+    embassyCommercialExportDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Myanmar New Delhi commercial legalization.",
+    embassyCommercialLegalFee: "Official Myanmar Embassy Commercial Rate",
+    embassyCommercialLegalDetail:
+      "Chamber of Commerce + MEA Normal + Embassy of Myanmar New Delhi commercial/legal stamping.",
+    translationNote:
+      "English originals are commonly accepted; confirm whether your receiving institution in Myanmar requests certified Burmese translation.",
+    countryGuideHref: "/countries/myanmar-attestation",
+    specialAlert:
+      "Myanmar is Non-Hague — never apply an Indian MEA Apostille sticker. Confirm current Embassy of Myanmar New Delhi supporting checklist and counter hours with our desk before submitting originals.",
+  },
+  {
     id: "other_non_hague",
     name: "Other Non-Hague Destination (Kenya, Jordan, Nepal, etc.)",
     shortName: "Non-Hague Destination",

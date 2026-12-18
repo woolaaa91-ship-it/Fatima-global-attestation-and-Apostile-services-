@@ -236,7 +236,7 @@ export const GENERAL_FAQS: FAQItem[] = [
     question:
       "How do your Country Student Visa and Work Visa Document Checklists help Indian applicants?",
     answer:
-      "Our Visa Checklists hub (/visa-checklist) provides country-by-country document preparation guides for 100 countries (200 Student & Work Visa checklists)—including Italy Student Visa (DOV / CIMEA), Germany Student & Opportunity Card / EU Blue Card, Israel B/1 Work Visa (PCC & Medical rules), France Campus France, Spain BLS, Poland, Lithuania, Portugal, Greece, UK, USA, UAE, and Saudi Arabia. Note that we are a document authentication, apostille, attestation, and translation agency (not a visa grant agent or job recruiter)—we help you prepare, apostille, attest, and translate your mandatory civil, educational, and police clearance documents so your VFS or Embassy file is 100% compliant.",
+      "Our Visa Checklists hub (/visa-checklist) provides country-by-country document preparation guides for 100+ countries (200+ Student & Work Visa checklists)—including Italy Student Visa (DOV / CIMEA), Germany Student & Opportunity Card / EU Blue Card, Israel B/1 Work Visa (PCC & Medical rules), France Campus France, Spain BLS, Poland, Lithuania, Portugal, Greece, UK, USA, UAE, and Saudi Arabia. Note that we are a document authentication, apostille, attestation, and translation agency (not a visa grant agent or job recruiter)—we help you prepare, apostille, attest, and translate your mandatory civil, educational, and police clearance documents so your VFS or Embassy file is 100% compliant.",
   },
 
   // === 8. PROCESS, QUOTES, COURIER SAFETY & FGA LIVE ORDER TRACKING ===

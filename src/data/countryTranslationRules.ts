@@ -492,6 +492,42 @@ export function getCountryTranslationRule(
     };
   }
 
+  // Afghanistan (Dari / Pashto / English)
+  if (normalized === "afghanistan") {
+    return {
+      countryKey: normalized,
+      countryName: displayCountry,
+      shortName: displayCountry,
+      officialLanguage: "Dari / Pashto / English",
+      certificationTypeBadge: "Certified Dari / Pashto / English Translation",
+      swornTerm: "Certified Translation (Confirm Receiving Authority Requirement)",
+      requirementRule:
+        "Dari, Pashto, or English depending on the receiving institution or diplomatic authority. Confirm language preference before MEA Normal Attestation and consular submission.",
+      authorityDetails:
+        "Accepted by receiving academic, civil, and commercial authorities after confirming current consular submission guidelines.",
+      countryPageSlug: countrySlugOrKey,
+      category: "other-certified",
+    };
+  }
+
+  // Myanmar (English / Burmese)
+  if (normalized === "myanmar" || normalized === "burma") {
+    return {
+      countryKey: "myanmar",
+      countryName: displayCountry,
+      shortName: "Myanmar",
+      officialLanguage: "English / Burmese (Myanmar)",
+      certificationTypeBadge: "Certified English / Burmese Translation",
+      swornTerm: "Certified Translator (Embassy / Receiving Authority)",
+      requirementRule:
+        "English originals are widely accepted for Embassy of Myanmar legalization; certified Burmese translation is arranged when mandated by a local ministry or court.",
+      authorityDetails:
+        "Accepted by the Embassy of the Republic of the Union of Myanmar in New Delhi and destination authorities in Yangon / Naypyidaw.",
+      countryPageSlug: countrySlugOrKey,
+      category: "other-certified",
+    };
+  }
+
   // Default international rule for any other destination
   return {
     countryKey: normalized,

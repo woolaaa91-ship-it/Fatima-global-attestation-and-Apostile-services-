@@ -22,6 +22,7 @@ import {
   generateRobotsTxt,
   generateLlmsTxt,
   generateLlmsFullTxt,
+  generateRssFeedXml,
 } from "./src/utils/seo.ts";
 import { generateSitemapXml } from "./src/utils/generateSitemap.ts";
 import {
@@ -753,9 +754,21 @@ async function startServer() {
     })
   );
 
+  // Block only explicit offline site-cloning / bulk-mirroring tools (never search engines or real browsers)
+  const SITE_CLONER_UA_RE =
+    /\b(httrack|webcopier|sitesucker|offline\s+explorer|teleport\s+pro|webzip|webreaper|website\s+extractor)\b/i;
+
   // Essential HTTP Security Headers (iframe-safe for preview & strict MIME/referrer hygiene)
   const isProdServer = isProductionEnvironment(process.env);
-  app.use((_req: Request, res: Response, next: NextFunction) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const userAgent = String(req.headers["user-agent"] || "");
+    if (userAgent && SITE_CLONER_UA_RE.test(userAgent)) {
+      res
+        .status(403)
+        .setHeader("Content-Type", "text/plain; charset=utf-8")
+        .send("Automated site cloning is not permitted.");
+      return;
+    }
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("X-DNS-Prefetch-Control", "off");
@@ -3085,11 +3098,12 @@ async function startServer() {
       .json({ error: "API endpoint not found." });
   });
 
-  // In-memory cached robots.txt, sitemap.xml, llms.txt & llms-full.txt
+  // In-memory cached robots.txt, sitemap.xml, llms.txt, llms-full.txt & feed.xml
   let cachedRobotsTxt: string | null = null;
   let cachedSitemapXml: string | null = null;
   let cachedLlmsTxt: string | null = null;
   let cachedLlmsFullTxt: string | null = null;
+  let cachedRssFeedXml: string | null = null;
 
   app.get("/robots.txt", (_req, res) => {
     if (!cachedRobotsTxt) {
@@ -3117,6 +3131,24 @@ async function startServer() {
         "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
       )
       .send(cachedSitemapXml);
+  });
+
+  app.get("/feed.xml", (_req, res) => {
+    if (!cachedRssFeedXml) {
+      cachedRssFeedXml = generateRssFeedXml();
+    }
+    res
+      .status(200)
+      .setHeader("Content-Type", "application/rss+xml; charset=utf-8")
+      .setHeader(
+        "Cache-Control",
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      )
+      .send(cachedRssFeedXml);
+  });
+
+  app.get("/rss.xml", (_req, res) => {
+    res.redirect(301, "/feed.xml");
   });
 
   app.get("/llms.txt", (_req, res) => {
@@ -3161,6 +3193,7 @@ async function startServer() {
     html: string;
     status: number;
     robots: string;
+    canonicalUrl: string;
     cachedAt: number;
   }
 
@@ -3172,7 +3205,7 @@ async function startServer() {
     rawHtml: string,
     reqPath: string,
     useCache = false
-  ): { html: string; status: number; robots: string } => {
+  ): { html: string; status: number; robots: string; canonicalUrl: string } => {
     const cacheKey = reqPath.trim() || "/";
     if (useCache) {
       const existing = renderedRouteHtmlCache.get(cacheKey);
@@ -3308,6 +3341,7 @@ async function startServer() {
       html,
       status: seo.isFound ? 200 : 404,
       robots: seo.robots,
+      canonicalUrl: seo.isFound ? seo.canonicalUrl : "",
       cachedAt: Date.now(),
     };
 
@@ -3521,7 +3555,7 @@ async function startServer() {
       try {
         // Only bypass HTML cache if query string has a unique tracking token
         const hasDynamicQuery = fullReqUrl.includes("?");
-        const { html, status, robots } = injectRouteSEOIntoHtml(
+        const { html, status, robots, canonicalUrl } = injectRouteSEOIntoHtml(
           cachedBaseDistHtml,
           fullReqUrl,
           !hasDynamicQuery
@@ -3529,7 +3563,11 @@ async function startServer() {
         res
           .status(status)
           .setHeader("Content-Type", "text/html; charset=utf-8")
-          .setHeader("X-Robots-Tag", robots)
+          .setHeader("X-Robots-Tag", robots);
+        if (status === 200 && canonicalUrl) {
+          res.setHeader("Link", `<${canonicalUrl}>; rel="canonical"`);
+        }
+        res
           .setHeader(
             "Cache-Control",
             hasDynamicQuery || status !== 200
@@ -3660,7 +3698,7 @@ async function startServer() {
           req.originalUrl,
           template
         );
-        const { html, status, robots } = injectRouteSEOIntoHtml(
+        const { html, status, robots, canonicalUrl } = injectRouteSEOIntoHtml(
           transformed,
           fullReqUrl,
           false
@@ -3668,8 +3706,11 @@ async function startServer() {
         res
           .status(status)
           .setHeader("Content-Type", "text/html; charset=utf-8")
-          .setHeader("X-Robots-Tag", robots)
-          .send(html);
+          .setHeader("X-Robots-Tag", robots);
+        if (status === 200 && canonicalUrl) {
+          res.setHeader("Link", `<${canonicalUrl}>; rel="canonical"`);
+        }
+        res.send(html);
       } catch (transformErr) {
         console.error("Vite transformIndexHtml fallback triggered:", transformErr);
         try {
@@ -3677,7 +3718,7 @@ async function startServer() {
             ? distIndexFile
             : path.resolve(__dirname, "index.html");
           const rawHtml = fs.readFileSync(targetHtmlFile, "utf-8");
-          const { html, status, robots } = injectRouteSEOIntoHtml(
+          const { html, status, robots, canonicalUrl } = injectRouteSEOIntoHtml(
             rawHtml,
             fullReqUrl,
             true
@@ -3685,8 +3726,11 @@ async function startServer() {
           res
             .status(status)
             .setHeader("Content-Type", "text/html; charset=utf-8")
-            .setHeader("X-Robots-Tag", robots)
-            .send(html);
+            .setHeader("X-Robots-Tag", robots);
+          if (status === 200 && canonicalUrl) {
+            res.setHeader("Link", `<${canonicalUrl}>; rel="canonical"`);
+          }
+          res.send(html);
         } catch (fallbackErr) {
           next(fallbackErr);
         }

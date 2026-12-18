@@ -986,6 +986,18 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/afghanistan-student-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/afghanistan-work-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://fatimaglobalattestation.com/visa-checklist/albania-student-visa</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -1430,6 +1442,18 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/libya-student-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/libya-work-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://fatimaglobalattestation.com/visa-checklist/luxembourg-student-visa</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -1521,6 +1545,18 @@
   </url>
   <url>
     <loc>https://fatimaglobalattestation.com/visa-checklist/morocco-work-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/myanmar-student-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/myanmar-work-visa</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -1677,6 +1713,18 @@
   </url>
   <url>
     <loc>https://fatimaglobalattestation.com/visa-checklist/sweden-work-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/syria-student-visa</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/visa-checklist/syria-work-visa</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -2234,6 +2282,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://fatimaglobalattestation.com/countries/afghanistan-attestation</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://fatimaglobalattestation.com/countries/egypt-attestation</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -2330,6 +2384,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://fatimaglobalattestation.com/countries/myanmar-attestation</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://fatimaglobalattestation.com/countries/israel-attestation</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -2342,6 +2402,12 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://fatimaglobalattestation.com/countries/libya-attestation</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://fatimaglobalattestation.com/countries/qatar-attestation</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -2350,6 +2416,12 @@
   <url>
     <loc>https://fatimaglobalattestation.com/countries/oman-attestation</loc>
     <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://fatimaglobalattestation.com/countries/syria-attestation</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>

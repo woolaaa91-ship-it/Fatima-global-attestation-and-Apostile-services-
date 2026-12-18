@@ -607,7 +607,7 @@ export function getCountryVisaLiveAssistanceMessage(options?: {
   return {
     badgeTitle: "VERIFIED NEW DELHI STUDENT & WORK VISA DOCUMENT DESK",
     bodyText:
-      "Our Mayur Vihar Phase 1, New Delhi team personally reviews student and work visa checklists across 100 countries—helping you confirm whether your university or employer requires State HRD, fast-track Delhi SDM, MEA Hague Apostille, Sworn Translation, or Embassy legalization.",
+      "Our Mayur Vihar Phase 1, New Delhi team personally reviews student and work visa checklists across 100+ countries—helping you confirm whether your university or employer requires State HRD, fast-track Delhi SDM, MEA Hague Apostille, Sworn Translation, or Embassy legalization.",
     footerText:
       "WhatsApp Scan Pre-Check · Zero Middlemen · PAN-India Insured Courier",
   };

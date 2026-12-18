@@ -291,5 +291,31 @@ Disallow: /mofa-verification?*
 Disallow: /mofa-tracking?*
 Disallow: /api/
 
+# Block Offline Website-Cloning / Bulk Mirroring Tools Only (Zero impact on Search Engines)
+User-agent: HTTrack
+Disallow: /
+
+User-agent: WebCopier
+Disallow: /
+
+User-agent: SiteSucker
+Disallow: /
+
+User-agent: Offline Explorer
+Disallow: /
+
+User-agent: Teleport Pro
+Disallow: /
+
+User-agent: WebZIP
+Disallow: /
+
+User-agent: WebReaper
+Disallow: /
+
+User-agent: Website Extractor
+Disallow: /
+
 # AI Discovery Directory: https://fatimaglobalattestation.com/llms.txt
+# Official RSS Feed: https://fatimaglobalattestation.com/feed.xml
 Sitemap: https://fatimaglobalattestation.com/sitemap.xml
